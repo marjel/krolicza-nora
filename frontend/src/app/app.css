@@ -38,22 +38,13 @@
 
 .brand-mark {
   display: inline-flex;
-  gap: 0.65rem;
   align-items: center;
-  color: var(--color-on-hero);
-  font-weight: 950;
-  text-decoration: none;
 }
 
 .brand-mark img {
   display: block;
-  width: 2.7rem;
-  height: 2.7rem;
-  object-fit: contain;
-}
-
-.brand-mark span {
-  font-size: clamp(1rem, 1.6vw, 1.3rem);
+  width: clamp(8rem, 16vw, 13rem);
+  height: auto;
 }
 
 .site-nav {
@@ -194,20 +185,13 @@ h3 {
 
 .logo-lockup {
   display: grid;
-  gap: 0.85rem;
   justify-items: start;
 }
 
 .logo-lockup img {
-  width: min(100%, 12rem);
-  min-height: 7rem;
+  width: min(100%, 19rem);
+  height: auto;
   object-fit: contain;
-}
-
-.logo-lockup strong {
-  color: var(--color-on-hero);
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  line-height: 0.95;
 }
 
 .hero-panel p {
