@@ -1,34 +1,33 @@
-﻿import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     localStorage.clear();
-
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([])] }).compileComponents();
   });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render the shop name', async () => {
+  it('should render the main navigation with the shop link featured', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Krolicza Nora');
+    expect(compiled.querySelector('.site-nav a.is-featured')?.textContent).toContain('W Króliczej Norze');
   });
 
-  it('should expose an accessible theme switcher', async () => {
+  it('should expose cart, account, accessibility and language controls outside the main nav', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    const switcher = compiled.querySelector('.theme-switcher');
-    expect(switcher?.getAttribute('aria-label')).toBe('Motyw kolorystyczny');
-    expect(compiled.querySelectorAll('.theme-switcher button').length).toBe(3);
+    expect(compiled.querySelector('.cart-link')?.textContent).toContain('Koszyk');
+    expect(compiled.querySelector('.site-actions a[href="/konto"]')?.textContent).toContain('Konto');
+    expect(compiled.querySelector('.site-actions a[href="/dostepnosc"]')?.textContent).toContain('Dostępność');
+    expect(compiled.querySelectorAll('.language-switcher button').length).toBe(2);
   });
 });

@@ -1,101 +1,55 @@
-﻿<a class="skip-link" href="#main-content">Przejdz do tresci</a>
+<a class="skip-link" href="#main-content">Przejd&#x17A; do tre&#x15B;ci</a>
 
-<header class="site-header" aria-label="Naglowek sklepu">
-  <a class="brand-mark" href="/" aria-label="Krolicza Nora - strona glowna">
-    <img src="assets/brand/krolicza-nora-gray.svg" alt="Krolicza Nora" />
+<header class="site-header" aria-label="Nag&#x142;&#xF3;wek serwisu">
+  <a class="brand-mark" routerLink="/" aria-label="Kr&#xF3;licza Nora - strona g&#x142;&#xF3;wna">
+    <img src="assets/brand/krolicza-nora-gray.svg" alt="Kr&#xF3;licza Nora" />
   </a>
 
-  <nav class="site-nav" aria-label="Glowne sekcje">
-    <a href="#kolekcje">Kolekcje</a>
-    <a href="#obietnice">Obietnice</a>
-    <a href="#domeny">Domeny</a>
+  <nav id="main-navigation" class="site-nav" aria-label="G&#x142;&#xF3;wne menu">
+    @for (link of mainNavLinks; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: link.path === '/' }" [class.is-featured]="link.featured">{{ link.label }}</a>
+    }
   </nav>
 
-  <section class="theme-switcher" aria-label="Motyw kolorystyczny">
-    @for (theme of themes; track theme.name) {
-      <button
-        type="button"
-        [class.is-active]="activeTheme() === theme.name"
-        [attr.aria-pressed]="activeTheme() === theme.name"
-        (click)="setTheme(theme.name)"
-      >
-        {{ theme.label }}
-      </button>
+  <section class="site-actions" aria-label="Szybkie akcje">
+    @for (link of utilityLinks; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="is-active">{{ link.label }}</a>
     }
+    <a class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" aria-label="Koszyk">Koszyk <span>{{ cart.itemCount() }}</span></a>
+    <div class="language-switcher" aria-label="Wersja j&#x119;zykowa">
+      @for (language of language.languages; track language.code) {
+        <button type="button" [class.is-active]="this.language.activeLanguage() === language.code" [attr.aria-pressed]="this.language.activeLanguage() === language.code" (click)="this.language.setLanguage(language.code)">{{ language.label }}</button>
+      }
+    </div>
   </section>
+
+  <details class="mobile-menu">
+    <summary aria-label="Prze&#x142;&#x105;cz menu"><span></span><span></span><span></span></summary>
+    <nav aria-label="Menu mobilne">
+      @for (link of mainNavLinks; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: link.path === '/' }" [class.is-featured]="link.featured">{{ link.label }}</a>
+      }
+      @for (link of utilityLinks; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="is-active">{{ link.label }}</a>
+      }
+      <a class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" aria-label="Koszyk">Koszyk <span>{{ cart.itemCount() }}</span></a>
+    </nav>
+  </details>
 </header>
 
-<main id="main-content" class="home" tabindex="-1">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow">Sklep internetowy w przygotowaniu</p>
-      <h1 id="hero-title">{{ title() }}</h1>
-      <p class="lead">
-        Budujemy ciepla, sprytna i dostepna przestrzen zakupowa dla marki inspirowanej energia konury ognistobrzuchej.
-      </p>
-      <div class="hero-actions" aria-label="Najwazniejsze akcje">
-        <a class="primary-action" href="#kolekcje">Zobacz szkic oferty</a>
-        <a class="secondary-action" href="#obietnice">Poznaj zalozenia</a>
-      </div>
-    </div>
-
-    <aside class="hero-panel" aria-label="Identyfikacja marki">
-      <div class="logo-lockup">
-        <img src="assets/brand/krolicza-nora-gray.svg" alt="Logo Krolicza Nora" />
-      </div>
-      <p>Logo startowe dla domeny kroliczanora.shop</p>
-    </aside>
-  </section>
-
-  <section id="kolekcje" class="section-band" aria-labelledby="collections-title">
-    <div class="section-heading">
-      <p class="eyebrow">Pierwszy szkielet sklepu</p>
-      <h2 id="collections-title">Miejsce na kolekcje i kategorie</h2>
-    </div>
-
-    <div class="collection-grid">
-      <article>
-        <span class="swatch swatch-green" aria-hidden="true"></span>
-        <h3>Produkty glowne</h3>
-        <p>Docelowo pojawia sie tu kategorie, bestsellerowe produkty i szybkie wejscia do koszyka.</p>
-      </article>
-      <article>
-        <span class="swatch swatch-orange" aria-hidden="true"></span>
-        <h3>Nowosci</h3>
-        <p>Sekcja gotowa pod premiere kolekcji, limitowane serie i komunikaty sezonowe.</p>
-      </article>
-      <article>
-        <span class="swatch swatch-moss" aria-hidden="true"></span>
-        <h3>Poradnik</h3>
-        <p>Przestrzen na content edukacyjny, opisy materialow, historie marki i FAQ.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="obietnice" class="promise-strip" aria-labelledby="promise-title">
-    <div>
-      <p class="eyebrow">Fundament UX</p>
-      <h2 id="promise-title">Od poczatku projektujemy pod dostepnosc</h2>
-    </div>
-    <ul>
-      <li>Semantyczne landmarki i czytelna nawigacja klawiatura.</li>
-      <li>Globalne tokeny kolorow przygotowane pod zmiane motywow.</li>
-      <li>Wysoki kontrast, widoczne focusy i wsparcie reduced motion.</li>
-    </ul>
-  </section>
-
-  <section id="domeny" class="domain-section" aria-labelledby="domains-title">
-    <div class="section-heading">
-      <p class="eyebrow">Kupione domeny</p>
-      <h2 id="domains-title">Logo bedzie dobierane do wejscia</h2>
-    </div>
-    <div class="domain-list" role="list">
-      <div role="listitem">kroliczanora.shop</div>
-      <div role="listitem">wkroliczejnorze.com</div>
-      <div role="listitem">wkroliczejnorze.com.pl</div>
-      <div role="listitem">wkroliczejnorze.pl</div>
-    </div>
-  </section>
+<main id="main-content" tabindex="-1">
+  <router-outlet />
 </main>
 
-<router-outlet />
+<footer class="site-footer">
+  <div>
+    <img src="assets/brand/w-kroliczej-norze-gray.svg" alt="W Kr&#xF3;liczej Norze" />
+    <p>Sklep, fundacja i wiedza o dobrostanie zwierz&#x105;t w jednym ekosystemie.</p>
+  </div>
+  <nav aria-label="Stopka">
+    <a routerLink="/sklep">Sklep</a>
+    <a routerLink="/fundacja">Fundacja</a>
+    <a routerLink="/kontakt">Kontakt</a>
+    <a routerLink="/dostepnosc">Dost&#x119;pno&#x15B;&#x107;</a>
+  </nav>
+</footer>
