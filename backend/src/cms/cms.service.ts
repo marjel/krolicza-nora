@@ -1,15 +1,24 @@
 import { Injectable } from '@nestjs/common';
 
 import { navigation, products, shopCategories } from './cms.seed';
+import { CategoryNode, NavLink } from './cms.types';
 
 @Injectable()
 export class CmsService {
   getNavigation(language: string) {
     if (this.isEnglish(language)) {
+      const localizedCategories = this.localizeCategories(shopCategories);
+
       return {
         main: [
           { label: 'Królicza Nora', path: '/', icon: 'home' },
-          { ...navigation.main[1], label: 'In The Rabbit Burrow' },
+          {
+            label: 'In The Rabbit Burrow',
+            path: '/sklep',
+            icon: 'storefront',
+            featured: true,
+            children: this.categoriesToNavLinks(localizedCategories),
+          },
           { label: 'Blog', path: '/blog', icon: 'article' },
           { label: 'Foundation', path: '/fundacja', icon: 'volunteer_activism' },
           { label: 'Contact', path: '/kontakt', icon: 'mail' },
@@ -64,7 +73,7 @@ export class CmsService {
         body: 'Categories are prepared as a CMS tree. Shared sections can appear in several menu places without duplicating product data.',
         calloutTitle: 'Backend-managed categories',
         calloutBody: 'The administrator will change order, names, statuses and visibility without a frontend deployment.',
-        categories: shopCategories,
+        categories: this.localizeCategories(shopCategories),
       };
     }
 
@@ -113,5 +122,89 @@ export class CmsService {
 
   private isEnglish(language: string): boolean {
     return language.toLowerCase().startsWith('en');
+  }
+
+  private categoriesToNavLinks(categories: CategoryNode[]): NavLink[] {
+    return categories.map((category) => ({
+      label: category.label,
+      path: `/sklep/kategoria/${category.slug}`,
+      icon: category.status === 'future' ? 'schedule' : 'chevron_right',
+      children: category.children?.map((child) => ({
+        label: child.label,
+        path: `/sklep/kategoria/${child.slug}`,
+        icon: 'subdirectory_arrow_right',
+        children: child.children?.map((subChild) => ({
+          label: subChild.label,
+          path: `/sklep/kategoria/${subChild.slug}`,
+          icon: 'keyboard_arrow_right',
+        })),
+      })),
+    }));
+  }
+
+  private localizeCategories(categories: CategoryNode[]): CategoryNode[] {
+    const labels: Record<string, string> = {
+      akcesoria: 'Accessories',
+      bawelna: 'Cotton bedding',
+      celuloza: 'Cellulose bedding',
+      domki: 'Houses',
+      figurki: 'Figurines',
+      galazki: 'Branches',
+      granulaty: 'Pellets',
+      higiena: 'Hygiene',
+      'karma-ratunkowa': 'Recovery food',
+      'kawie-domowe': 'Guinea pigs',
+      korzenie: 'Roots',
+      ksiazka: 'Book',
+      kroliki: 'Rabbits',
+      'kroliki-galazki': 'Branches',
+      'kroliki-siano': 'Hay',
+      kuwety: 'Litter boxes',
+      kwiaty: 'Flowers',
+      lampki: 'Lamps',
+      'lozeczka-i-dywaniki': 'Beds and rugs',
+      malpy: 'Humans',
+      maty: 'Mats',
+      miarki: 'Measuring cups',
+      miski: 'Bowls',
+      mieszanki: 'Mixes',
+      naczynia: 'Tableware',
+      nasiona: 'Seeds',
+      owoce: 'Fruit',
+      papugi: 'Parrots',
+      parownice: 'Steam cleaners',
+      'pasniki-i-kuwetopasniki': 'Hay racks and litter-rack boxes',
+      pellet: 'Pellet litter',
+      'plyn-na-odklaczanie': 'Hairball support liquid',
+      podklady: 'Pads',
+      poduszki: 'Pillows',
+      probiotyki: 'Probiotics',
+      przysmaki: 'Treats',
+      siano: 'Hay',
+      'srodki-do-czyszczenia': 'Cleaning products',
+      'srodki-do-dezynfekcji': 'Disinfectants',
+      strzykawki: 'Syringes',
+      suplementy: 'Supplements',
+      szynszyle: 'Chinchillas',
+      tunele: 'Tunnels',
+      witaminy: 'Vitamins',
+      zabawki: 'Toys',
+      ziola: 'Herbs',
+      'ziola-jednorodne': 'Single herbs',
+    };
+
+    const descriptions: Record<string, string> = {
+      galazki: 'Safe branches and natural chews.',
+      kroliki: 'Complete product catalogue for rabbits.',
+      malpy: 'Products for humans that support the shop and foundation mission.',
+      siano: 'Base and specialist hay.',
+    };
+
+    return categories.map((category) => ({
+      ...category,
+      label: labels[category.slug] ?? category.label,
+      description: descriptions[category.slug] ?? category.description,
+      children: category.children ? this.localizeCategories(category.children) : undefined,
+    }));
   }
 }

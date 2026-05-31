@@ -1,7 +1,7 @@
-<a class="skip-link" href="#main-content">Przejdź do treści</a>
+<a class="skip-link" href="#main-content">{{ shellText().skip }}</a>
 
-<mat-toolbar class="site-header" aria-label="Nagłówek serwisu">
-  <nav id="main-navigation" class="site-nav" aria-label="Główne menu">
+<mat-toolbar class="site-header" [attr.aria-label]="shellText().headerLabel">
+  <nav id="main-navigation" class="site-nav" [attr.aria-label]="shellText().mainMenu">
     @for (link of mainNavLinks(); track link.path) {
       <div class="nav-item" [class.has-children]="link.children?.length">
         @if (link.children?.length) {
@@ -16,37 +16,32 @@
             <span>{{ link.label }}</span>
             <mat-icon aria-hidden="true">{{ activeDesktopMenuPath() === link.path ? 'expand_less' : 'expand_more' }}</mat-icon>
           </button>
-          <div
+          <section
             class="desktop-submenu"
             [class.is-open]="activeDesktopMenuPath() === link.path"
             [id]="'submenu-' + link.path.replace('/', 'root')"
-            role="menu"
           >
-            @for (child of link.children; track child.path) {
-              <section class="submenu-group">
-                <a [routerLink]="child.path" role="menuitem" (click)="closeDesktopMenu()">
-                  <span>{{ child.label }}</span>
-                  <mat-icon aria-hidden="true">{{ child.icon }}</mat-icon>
-                </a>
-                @if (child.children?.length) {
-                  <ul>
-                    @for (subChild of child.children; track subChild.path) {
-                      <li>
-                        <a [routerLink]="subChild.path" (click)="closeDesktopMenu()">{{ subChild.label }}</a>
-                        @if (subChild.children?.length) {
-                          <ul>
-                            @for (thirdLevel of subChild.children; track thirdLevel.path) {
-                              <li><a [routerLink]="thirdLevel.path" (click)="closeDesktopMenu()">{{ thirdLevel.label }}</a></li>
-                            }
-                          </ul>
-                        }
-                      </li>
-                    }
-                  </ul>
-                }
-              </section>
-            }
-          </div>
+            <mat-tree #desktopTree [dataSource]="link.children ?? []" [childrenAccessor]="childrenAccessor" class="nav-tree">
+              <mat-nested-tree-node *matTreeNodeDef="let node">
+                <div class="mat-tree-node">
+                  <span class="tree-spacer" aria-hidden="true"></span>
+                  <a [routerLink]="node.path" (click)="closeDesktopMenu()">{{ node.label }}</a>
+                </div>
+              </mat-nested-tree-node>
+
+              <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild">
+                <div class="mat-tree-node">
+                  <button mat-icon-button matTreeNodeToggle type="button" [attr.aria-label]="shellText().toggleCategory">
+                    <mat-icon aria-hidden="true">{{ desktopTree.isExpanded(node) ? 'expand_more' : 'chevron_right' }}</mat-icon>
+                  </button>
+                  <a [routerLink]="node.path" (click)="closeDesktopMenu()">{{ node.label }}</a>
+                </div>
+                <div [class.tree-invisible]="!desktopTree.isExpanded(node)" role="group">
+                  <ng-container matTreeNodeOutlet />
+                </div>
+              </mat-nested-tree-node>
+            </mat-tree>
+          </section>
         } @else {
           <a
             mat-button
@@ -63,39 +58,39 @@
     }
   </nav>
 
-  <a class="brand-mark" routerLink="/sklep" aria-label="W Króliczej Norze - sklep" (click)="closeMobileMenu(); closeDesktopMenu()">
+  <a class="brand-mark" routerLink="/sklep" [attr.aria-label]="shellText().shopAria" (click)="closeMobileMenu(); closeDesktopMenu()">
     <img src="assets/brand/w-kroliczej-norze-gray.svg" alt="W Króliczej Norze" />
   </a>
 
-  <section class="site-actions" aria-label="Szybkie akcje">
-    @for (link of utilityLinks(); track link.path) {
-      <a mat-icon-button [routerLink]="link.path" routerLinkActive="is-active" [attr.aria-label]="link.label" [title]="link.label">
-        <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+  <section class="site-actions" [attr.aria-label]="shellText().quickActions">
+    @if (accountLink(); as account) {
+      <a mat-icon-button [routerLink]="account.path" routerLinkActive="is-active" [attr.aria-label]="account.label" [title]="account.label">
+        <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
       </a>
     }
-    <a mat-icon-button class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" aria-label="Koszyk" title="Koszyk">
+    <a mat-icon-button class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" [attr.aria-label]="shellText().cart" [title]="shellText().cart">
       <mat-icon aria-hidden="true">shopping_cart</mat-icon>
       <strong>{{ cart.itemCount() }}</strong>
     </a>
-    <div class="language-switcher" aria-label="Wersja językowa">
-      @for (language of language.languages; track language.code) {
-        <button
-          type="button"
-          [class.is-active]="this.language.activeLanguage() === language.code"
-          [attr.aria-pressed]="this.language.activeLanguage() === language.code"
-          (click)="this.language.setLanguage(language.code)"
-        >
-          {{ language.label }}
+    <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="language-menu-button" [attr.aria-label]="shellText().language">
+      <span>{{ activeLanguage().label }}</span>
+      <mat-icon aria-hidden="true">expand_more</mat-icon>
+    </button>
+    <mat-menu #languageMenu="matMenu">
+      @for (entry of language.languages; track entry.code) {
+        <button mat-menu-item type="button" (click)="language.setLanguage(entry.code)">
+          <mat-icon aria-hidden="true">{{ language.activeLanguage() === entry.code ? 'check' : 'language' }}</mat-icon>
+          <span>{{ entry.label }}</span>
         </button>
       }
-    </div>
+    </mat-menu>
   </section>
 
   <button
     mat-icon-button
     class="mobile-menu-button"
     type="button"
-    aria-label="Przełącz menu"
+    [attr.aria-label]="shellText().toggleMenu"
     [attr.aria-expanded]="mobileMenuOpen()"
     aria-controls="mobile-navigation"
     (click)="toggleMobileMenu()"
@@ -105,65 +100,115 @@
 </mat-toolbar>
 
 @if (mobileMenuOpen()) {
-  <nav id="mobile-navigation" class="mobile-panel" aria-label="Menu mobilne">
+  <nav id="mobile-navigation" class="mobile-panel" [attr.aria-label]="shellText().mobileMenu">
     @for (link of mainNavLinks(); track link.path) {
       <section class="mobile-group">
-        <a
-          [routerLink]="link.path"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-          [class.is-featured]="link.featured"
-          (click)="closeMobileMenu()"
-        >
-          <span>{{ link.label }}</span>
-        </a>
         @if (link.children?.length) {
-          <ul>
-            @for (child of link.children; track child.path) {
-              <li>
-                <a [routerLink]="child.path" (click)="closeMobileMenu()">{{ child.label }}</a>
-                @if (child.children?.length) {
-                  <ul>
-                    @for (subChild of child.children; track subChild.path) {
-                      <li>
-                        <a [routerLink]="subChild.path" (click)="closeMobileMenu()">{{ subChild.label }}</a>
-                        @if (subChild.children?.length) {
-                          <ul>
-                            @for (thirdLevel of subChild.children; track thirdLevel.path) {
-                              <li><a [routerLink]="thirdLevel.path" (click)="closeMobileMenu()">{{ thirdLevel.label }}</a></li>
-                            }
-                          </ul>
-                        }
-                      </li>
-                    }
-                  </ul>
-                }
-              </li>
-            }
-          </ul>
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            [class.is-featured]="link.featured"
+            (click)="closeMobileMenu()"
+          >
+            <span>{{ link.label }}</span>
+          </a>
+          <mat-tree #mobileTree [dataSource]="link.children ?? []" [childrenAccessor]="childrenAccessor" class="nav-tree mobile-tree">
+            <mat-nested-tree-node *matTreeNodeDef="let node">
+              <div class="mat-tree-node">
+                <span class="tree-spacer" aria-hidden="true"></span>
+                <a [routerLink]="node.path" (click)="closeMobileMenu()">{{ node.label }}</a>
+              </div>
+            </mat-nested-tree-node>
+
+            <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild">
+              <div class="mat-tree-node">
+                <button mat-icon-button matTreeNodeToggle type="button" [attr.aria-label]="shellText().toggleCategory">
+                  <mat-icon aria-hidden="true">{{ mobileTree.isExpanded(node) ? 'expand_more' : 'chevron_right' }}</mat-icon>
+                </button>
+                <a [routerLink]="node.path" (click)="closeMobileMenu()">{{ node.label }}</a>
+              </div>
+              <div [class.tree-invisible]="!mobileTree.isExpanded(node)" role="group">
+                <ng-container matTreeNodeOutlet />
+              </div>
+            </mat-nested-tree-node>
+          </mat-tree>
+        } @else {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            [class.is-featured]="link.featured"
+            (click)="closeMobileMenu()"
+          >
+            <span>{{ link.label }}</span>
+          </a>
         }
       </section>
     }
   </nav>
 }
 
+<button
+  mat-fab
+  type="button"
+  class="accessibility-tab"
+  [attr.aria-label]="shellText().accessibility"
+  [attr.aria-expanded]="accessibilityPanelOpen()"
+  (click)="toggleAccessibilityPanel()"
+>
+  <mat-icon aria-hidden="true">accessibility_new</mat-icon>
+</button>
+
+<aside class="accessibility-panel" [class.is-open]="accessibilityPanelOpen()" [attr.aria-label]="shellText().accessibility">
+  <div class="panel-header">
+    <h2>{{ shellText().accessibility }}</h2>
+    <button mat-icon-button type="button" [attr.aria-label]="shellText().close" (click)="toggleAccessibilityPanel()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </div>
+  <button mat-stroked-button type="button" (click)="ui.toggleLargeText()" [attr.aria-pressed]="ui.largeText()">
+    <mat-icon aria-hidden="true">format_size</mat-icon>
+    <span>{{ shellText().textSize }}: {{ ui.largeText() ? shellText().on : shellText().off }}</span>
+  </button>
+  <button mat-stroked-button type="button" (click)="ui.toggleReducedMotion()" [attr.aria-pressed]="ui.reducedMotion()">
+    <mat-icon aria-hidden="true">motion_photos_off</mat-icon>
+    <span>{{ shellText().reducedMotion }}: {{ ui.reducedMotion() ? shellText().on : shellText().off }}</span>
+  </button>
+  <div class="theme-switcher" [attr.aria-label]="shellText().theme">
+    @for (theme of ui.themes; track theme.name) {
+      <button
+        type="button"
+        [class.is-active]="ui.activeTheme() === theme.name"
+        [attr.aria-pressed]="ui.activeTheme() === theme.name"
+        (click)="ui.setTheme(theme.name)"
+      >
+        {{ theme.label }}
+      </button>
+    }
+  </div>
+</aside>
+
 <main id="main-content" tabindex="-1">
   <router-outlet />
 </main>
 
 <footer class="site-footer">
-  <a class="footer-brand" routerLink="/" aria-label="Królicza Nora - strona główna">
+  <a class="footer-brand" routerLink="/" aria-label="Królicza Nora">
     <img src="assets/brand/krolicza-nora-gray.svg" alt="Królicza Nora" />
   </a>
-  <p>Sklep, fundacja i wiedza o dobrostanie zwierząt w jednym ekosystemie.</p>
-  <nav aria-label="Stopka">
-    <a routerLink="/sklep">Sklep</a>
-    <a routerLink="/fundacja">Fundacja</a>
-    <a routerLink="/kontakt">Kontakt</a>
-    @for (link of utilityLinks(); track link.path) {
+  <p>{{ shellText().footerDescription }}</p>
+  <nav [attr.aria-label]="shellText().footerLabel">
+    @for (link of mainNavLinks(); track link.path) {
       <a [routerLink]="link.path">{{ link.label }}</a>
     }
-    <a routerLink="/koszyk">Koszyk</a>
+    @if (accountLink(); as account) {
+      <a [routerLink]="account.path">{{ account.label }}</a>
+    }
+    @if (accessibilityLink(); as accessibility) {
+      <a [routerLink]="accessibility.path">{{ accessibility.label }}</a>
+    }
+    <a routerLink="/koszyk">{{ shellText().cart }}</a>
   </nav>
-  <p class="credits">designed and developed by KróliczaNora</p>
+  <p class="credits">{{ shellText().credits }}</p>
 </footer>

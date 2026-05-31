@@ -31,10 +31,10 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.site-actions a[href="/konto"]')).toBeTruthy();
-    expect(compiled.querySelector('.site-actions a[href="/dostepnosc"]')).toBeTruthy();
+    expect(compiled.querySelector('.accessibility-tab')).toBeTruthy();
     expect(compiled.querySelector('.cart-link[href="/koszyk"]')).toBeTruthy();
     expect(compiled.querySelector('.site-nav a[href="/konto"]')).toBeFalsy();
     expect(compiled.querySelector('.site-nav a[href="/dostepnosc"]')).toBeFalsy();
-    expect(compiled.querySelectorAll('.language-switcher button').length).toBe(2);
+    expect(compiled.querySelector('.language-menu-button')?.textContent).toContain('PL');
   });
 });
