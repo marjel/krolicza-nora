@@ -1,3 +1,7 @@
 import { Component } from '@angular/core';
-@Component({ selector: 'app-foundation-page', template: `<section class="content-band page-intro" aria-labelledby="foundation-title"><p class="eyebrow">Fundacja</p><h1 id="foundation-title">Fundacja Kr&oacute;liczej Nory im. Maczka.</h1><p>Tu znajd&#x105; si&#x119; podstawowe informacje, statut oraz kr&oacute;liczki do adopcji. Osobna strona fundacji mo&#x17C;e dzia&#x142;a&#x107; r&oacute;wnolegle.</p></section><section class="content-band feature-grid three-columns" aria-label="Sekcje fundacji"><article><h2>Informacje</h2><p>Dane fundacji, misja i dokumenty.</p></article><article><h2>Statut</h2><p>Tre&#x15B;&#x107; zarz&#x105;dzana z CMS i wersjonowana.</p></article><article><h2>Kr&oacute;liczki do adopcji</h2><p>Profile zwierz&#x105;t, status adopcji i formularz kontaktowy.</p></article></section>` })
+
+@Component({
+  selector: 'app-foundation-page',
+  templateUrl: './foundation.page.html',
+})
 export class FoundationPage {}

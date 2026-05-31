@@ -1,41 +1,150 @@
-<a class="skip-link" href="#main-content">Przejd&#x17A; do tre&#x15B;ci</a>
+<a class="skip-link" href="#main-content">Przejdź do treści</a>
 
-<header class="site-header" aria-label="Nag&#x142;&#xF3;wek serwisu">
-  <a class="brand-mark" routerLink="/" aria-label="Kr&#xF3;licza Nora - strona g&#x142;&#xF3;wna">
-    <img src="assets/brand/krolicza-nora-gray.svg" alt="Kr&#xF3;licza Nora" />
+<mat-toolbar class="site-header" aria-label="Nagłówek serwisu">
+  <a class="brand-mark" routerLink="/" aria-label="Królicza Nora - strona główna" (click)="closeMobileMenu()">
+    <img src="assets/brand/krolicza-nora-gray.svg" alt="Królicza Nora" />
   </a>
 
-  <nav id="main-navigation" class="site-nav" aria-label="G&#x142;&#xF3;wne menu">
-    @for (link of mainNavLinks; track link.path) {
-      <a [routerLink]="link.path" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: link.path === '/' }" [class.is-featured]="link.featured">{{ link.label }}</a>
+  <nav id="main-navigation" class="site-nav" aria-label="Główne menu">
+    @for (link of mainNavLinks(); track link.path) {
+      <div class="nav-item" [class.has-children]="link.children?.length">
+        <a
+          mat-button
+          [routerLink]="link.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          [class.is-featured]="link.featured"
+        >
+          <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+          <span>{{ link.label }}</span>
+        </a>
+        @if (link.children?.length) {
+          <div class="desktop-submenu" role="menu">
+            @for (child of link.children; track child.path) {
+              <section class="submenu-group">
+                <a [routerLink]="child.path" role="menuitem">
+                  <span>{{ child.label }}</span>
+                  <mat-icon aria-hidden="true">{{ child.icon }}</mat-icon>
+                </a>
+                @if (child.children?.length) {
+                  <ul>
+                    @for (subChild of child.children; track subChild.path) {
+                      <li>
+                        <a [routerLink]="subChild.path">{{ subChild.label }}</a>
+                        @if (subChild.children?.length) {
+                          <ul>
+                            @for (thirdLevel of subChild.children; track thirdLevel.path) {
+                              <li><a [routerLink]="thirdLevel.path">{{ thirdLevel.label }}</a></li>
+                            }
+                          </ul>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </section>
+            }
+          </div>
+        }
+      </div>
     }
   </nav>
 
   <section class="site-actions" aria-label="Szybkie akcje">
-    @for (link of utilityLinks; track link.path) {
-      <a [routerLink]="link.path" routerLinkActive="is-active">{{ link.label }}</a>
+    @for (link of utilityLinks(); track link.path) {
+      <a mat-button [routerLink]="link.path" routerLinkActive="is-active">
+        <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+        <span>{{ link.label }}</span>
+      </a>
     }
-    <a class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" aria-label="Koszyk">Koszyk <span>{{ cart.itemCount() }}</span></a>
-    <div class="language-switcher" aria-label="Wersja j&#x119;zykowa">
+    <a mat-button class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" aria-label="Koszyk">
+      <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+      <span>Koszyk</span>
+      <strong>{{ cart.itemCount() }}</strong>
+    </a>
+    <div class="language-switcher" aria-label="Wersja językowa">
       @for (language of language.languages; track language.code) {
-        <button type="button" [class.is-active]="this.language.activeLanguage() === language.code" [attr.aria-pressed]="this.language.activeLanguage() === language.code" (click)="this.language.setLanguage(language.code)">{{ language.label }}</button>
+        <button
+          type="button"
+          [class.is-active]="this.language.activeLanguage() === language.code"
+          [attr.aria-pressed]="this.language.activeLanguage() === language.code"
+          (click)="this.language.setLanguage(language.code)"
+        >
+          {{ language.label }}
+        </button>
       }
     </div>
   </section>
 
-  <details class="mobile-menu">
-    <summary aria-label="Prze&#x142;&#x105;cz menu"><span></span><span></span><span></span></summary>
-    <nav aria-label="Menu mobilne">
-      @for (link of mainNavLinks; track link.path) {
-        <a [routerLink]="link.path" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: link.path === '/' }" [class.is-featured]="link.featured">{{ link.label }}</a>
+  <button
+    mat-icon-button
+    class="mobile-menu-button"
+    type="button"
+    aria-label="Przełącz menu"
+    [attr.aria-expanded]="mobileMenuOpen()"
+    aria-controls="mobile-navigation"
+    (click)="toggleMobileMenu()"
+  >
+    <mat-icon aria-hidden="true">{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
+  </button>
+</mat-toolbar>
+
+@if (mobileMenuOpen()) {
+  <nav id="mobile-navigation" class="mobile-panel" aria-label="Menu mobilne">
+    @for (link of mainNavLinks(); track link.path) {
+      <section class="mobile-group">
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          [class.is-featured]="link.featured"
+          (click)="closeMobileMenu()"
+        >
+          <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+          <span>{{ link.label }}</span>
+        </a>
+        @if (link.children?.length) {
+          <ul>
+            @for (child of link.children; track child.path) {
+              <li>
+                <a [routerLink]="child.path" (click)="closeMobileMenu()">{{ child.label }}</a>
+                @if (child.children?.length) {
+                  <ul>
+                    @for (subChild of child.children; track subChild.path) {
+                      <li>
+                        <a [routerLink]="subChild.path" (click)="closeMobileMenu()">{{ subChild.label }}</a>
+                        @if (subChild.children?.length) {
+                          <ul>
+                            @for (thirdLevel of subChild.children; track thirdLevel.path) {
+                              <li><a [routerLink]="thirdLevel.path" (click)="closeMobileMenu()">{{ thirdLevel.label }}</a></li>
+                            }
+                          </ul>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+    <section class="mobile-utility">
+      @for (link of utilityLinks(); track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="is-active" (click)="closeMobileMenu()">
+          <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+          <span>{{ link.label }}</span>
+        </a>
       }
-      @for (link of utilityLinks; track link.path) {
-        <a [routerLink]="link.path" routerLinkActive="is-active">{{ link.label }}</a>
-      }
-      <a class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" aria-label="Koszyk">Koszyk <span>{{ cart.itemCount() }}</span></a>
-    </nav>
-  </details>
-</header>
+      <a class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" aria-label="Koszyk" (click)="closeMobileMenu()">
+        <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+        <span>Koszyk</span>
+        <strong>{{ cart.itemCount() }}</strong>
+      </a>
+    </section>
+  </nav>
+}
 
 <main id="main-content" tabindex="-1">
   <router-outlet />
@@ -43,13 +152,13 @@
 
 <footer class="site-footer">
   <div>
-    <img src="assets/brand/w-kroliczej-norze-gray.svg" alt="W Kr&#xF3;liczej Norze" />
-    <p>Sklep, fundacja i wiedza o dobrostanie zwierz&#x105;t w jednym ekosystemie.</p>
+    <img src="assets/brand/w-kroliczej-norze-gray.svg" alt="W Króliczej Norze" />
+    <p>Sklep, fundacja i wiedza o dobrostanie zwierząt w jednym ekosystemie.</p>
   </div>
   <nav aria-label="Stopka">
     <a routerLink="/sklep">Sklep</a>
     <a routerLink="/fundacja">Fundacja</a>
     <a routerLink="/kontakt">Kontakt</a>
-    <a routerLink="/dostepnosc">Dost&#x119;pno&#x15B;&#x107;</a>
+    <a routerLink="/dostepnosc">Dostępność</a>
   </nav>
 </footer>

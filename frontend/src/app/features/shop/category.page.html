@@ -1,0 +1,28 @@
+<section class="content-band page-intro" aria-labelledby="category-title">
+  <p class="eyebrow">Kategoria sklepu</p>
+  <h1 id="category-title">{{ content().title }}</h1>
+  <p>{{ content().body }}</p>
+</section>
+
+<section class="content-band split-layout" aria-label="Lista produktów">
+  <aside class="filter-panel">
+    <h2>Filtry</h2>
+    @for (filter of content().filters; track filter) {
+      <mat-checkbox>{{ filter }}</mat-checkbox>
+    }
+  </aside>
+  <div class="product-grid">
+    @for (product of content().products; track product.id) {
+      <article>
+        <p class="eyebrow">Produkt testowy</p>
+        <h2>{{ product.name }}</h2>
+        <p>{{ product.description }}</p>
+        <strong>{{ product.price }} zł</strong>
+        <button mat-flat-button type="button" (click)="cart.addItem(product)">
+          <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+          <span>Dodaj do koszyka</span>
+        </button>
+      </article>
+    }
+  </div>
+</section>

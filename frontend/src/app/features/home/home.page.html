@@ -1,0 +1,37 @@
+<section class="hero-page home-hero" aria-labelledby="home-title">
+  <div class="hero-copy">
+    <p class="eyebrow">{{ content().eyebrow }}</p>
+    <h1 id="home-title">{{ content().title }}</h1>
+    <p>{{ content().body }}</p>
+    <div class="hero-actions">
+      <a class="primary-action" routerLink="/sklep">
+        <mat-icon aria-hidden="true">storefront</mat-icon>
+        <span>Przejdź do sklepu</span>
+      </a>
+      <a class="secondary-action" routerLink="/fundacja">
+        <mat-icon aria-hidden="true">volunteer_activism</mat-icon>
+        <span>Poznaj fundację</span>
+      </a>
+    </div>
+  </div>
+  <aside class="hero-callout" aria-label="Skrót misji">
+    <h2>{{ content().missionTitle }}</h2>
+    <p>{{ content().missionBody }}</p>
+  </aside>
+</section>
+
+<section class="content-band" aria-labelledby="home-sections-title">
+  <div class="section-heading">
+    <p class="eyebrow">Serwis</p>
+    <h2 id="home-sections-title">Główne moduły strony</h2>
+  </div>
+  <div class="feature-grid four-columns">
+    @for (section of content().sections; track section.title) {
+      <article>
+        <mat-icon aria-hidden="true">{{ section.icon }}</mat-icon>
+        <h3>{{ section.title }}</h3>
+        <p>{{ section.body }}</p>
+      </article>
+    }
+  </div>
+</section>

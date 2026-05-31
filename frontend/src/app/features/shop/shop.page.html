@@ -1,0 +1,60 @@
+<section class="hero-page shop-hero" aria-labelledby="shop-title">
+  <div class="hero-copy">
+    <p class="eyebrow">{{ content().eyebrow }}</p>
+    <h1 id="shop-title">{{ content().title }}</h1>
+    <p>{{ content().body }}</p>
+    <div class="hero-actions">
+      <a class="primary-action" routerLink="/koszyk">
+        <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+        <span>Koszyk</span>
+      </a>
+      <a class="secondary-action" routerLink="/zamowienie">
+        <mat-icon aria-hidden="true">fact_check</mat-icon>
+        <span>Kreator zamówienia</span>
+      </a>
+    </div>
+  </div>
+  <aside class="hero-callout">
+    <h2>{{ content().calloutTitle }}</h2>
+    <p>{{ content().calloutBody }}</p>
+  </aside>
+</section>
+
+<section class="content-band" aria-labelledby="categories-title">
+  <div class="section-heading">
+    <p class="eyebrow">Katalog</p>
+    <h2 id="categories-title">Struktura sklepu</h2>
+  </div>
+  <div class="category-tree">
+    @for (category of content().categories; track category.slug) {
+      <article>
+        <div class="category-heading">
+          <h3>{{ category.label }}</h3>
+          @if (category.status === 'future') {
+            <span>W przyszłości</span>
+          }
+        </div>
+        @if (category.description) {
+          <p>{{ category.description }}</p>
+        }
+        <a [routerLink]="['/sklep/kategoria', category.slug]">Otwórz kategorię</a>
+        @if (category.children?.length) {
+          <ul>
+            @for (child of category.children; track child.slug) {
+              <li>
+                <a [routerLink]="['/sklep/kategoria', child.slug]">{{ child.label }}</a>
+                @if (child.children?.length) {
+                  <ul>
+                    @for (subChild of child.children; track subChild.slug) {
+                      <li><a [routerLink]="['/sklep/kategoria', subChild.slug]">{{ subChild.label }}</a></li>
+                    }
+                  </ul>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    }
+  </div>
+</section>
