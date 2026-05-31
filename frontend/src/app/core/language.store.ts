@@ -17,11 +17,16 @@ export class LanguageStore {
   }
 
   setLanguage(language: LanguageCode, persist = true): void {
+    const previousLanguage = this.activeLanguage();
     this.activeLanguage.set(language);
     document.documentElement.lang = language;
 
     if (persist) {
       localStorage.setItem('krolicza-nora-language', language);
+
+      if (previousLanguage !== language) {
+        window.location.reload();
+      }
     }
   }
 }

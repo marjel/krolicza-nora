@@ -10,6 +10,7 @@ import {
   fallbackNavigation,
   fallbackShopContent,
 } from './cms-fallback.data';
+import { LanguageStore } from './language.store';
 
 export const CMS_API_BASE_URL = new InjectionToken<string>('CMS_API_BASE_URL', {
   factory: () => 'http://localhost:3000/api/cms',
@@ -18,6 +19,7 @@ export const CMS_API_BASE_URL = new InjectionToken<string>('CMS_API_BASE_URL', {
 @Injectable({ providedIn: 'root' })
 export class ContentApiService {
   private readonly http = inject(HttpClient);
+  private readonly language = inject(LanguageStore);
   private readonly baseUrl = inject(CMS_API_BASE_URL);
 
   getNavigation(): Observable<NavigationContent> {
@@ -41,6 +43,8 @@ export class ContentApiService {
   }
 
   private getWithFallback<T>(path: string, fallback: T): Observable<T> {
-    return this.http.get<T>(`${this.baseUrl}/${path}`).pipe(catchError(() => of(fallback)));
+    return this.http
+      .get<T>(`${this.baseUrl}/${path}`, { params: { lang: this.language.activeLanguage() } })
+      .pipe(catchError(() => of(fallback)));
   }
 }

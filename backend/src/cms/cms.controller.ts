@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 
 import { CmsService } from './cms.service';
 
@@ -7,27 +7,27 @@ export class CmsController {
   constructor(private readonly cmsService: CmsService) {}
 
   @Get('navigation')
-  getNavigation() {
-    return this.cmsService.getNavigation();
+  getNavigation(@Query('lang') language = 'pl') {
+    return this.cmsService.getNavigation(language);
   }
 
   @Get('pages/home')
-  getHomePage() {
-    return this.cmsService.getHomePage();
+  getHomePage(@Query('lang') language = 'pl') {
+    return this.cmsService.getHomePage(language);
   }
 
   @Get('shop')
-  getShop() {
-    return this.cmsService.getShop();
+  getShop(@Query('lang') language = 'pl') {
+    return this.cmsService.getShop(language);
   }
 
   @Get('shop/categories/:slug')
-  getCategory(@Param('slug') slug: string) {
-    return this.cmsService.getCategory(slug);
+  getCategory(@Param('slug') slug: string, @Query('lang') language = 'pl') {
+    return this.cmsService.getCategory(slug, language);
   }
 
   @Get('checkout')
-  getCheckout() {
-    return this.cmsService.getCheckout();
+  getCheckout(@Query('lang') language = 'pl') {
+    return this.cmsService.getCheckout(language);
   }
 }

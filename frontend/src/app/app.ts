@@ -23,12 +23,21 @@ export class App {
   protected readonly language = inject(LanguageStore);
   protected readonly ui = inject(UiPreferencesStore);
   protected readonly mobileMenuOpen = signal(false);
+  protected readonly activeDesktopMenuPath = signal<string | null>(null);
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
   protected readonly mainNavLinks = computed(() => this.navigation().main);
   protected readonly utilityLinks = computed(() => this.navigation().utility);
 
+  protected closeDesktopMenu(): void {
+    this.activeDesktopMenuPath.set(null);
+  }
+
   protected closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
+  }
+
+  protected toggleDesktopMenu(path: string): void {
+    this.activeDesktopMenuPath.update((activePath) => (activePath === path ? null : path));
   }
 
   protected toggleMobileMenu(): void {

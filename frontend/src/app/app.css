@@ -28,10 +28,10 @@
   top: 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
-  min-height: 4.8rem;
+  min-height: 5rem;
   border-bottom: 1px solid var(--color-border);
   padding: 0.75rem clamp(1rem, 4vw, 4rem);
   background: var(--color-header);
@@ -40,12 +40,13 @@
 
 .brand-mark {
   display: inline-flex;
+  justify-self: center;
   align-items: center;
 }
 
 .brand-mark img {
   display: block;
-  width: clamp(7rem, 12vw, 11rem);
+  width: clamp(8rem, 14vw, 13rem);
   height: auto;
 }
 
@@ -57,7 +58,7 @@
 }
 
 .site-nav {
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.25rem;
 }
 
@@ -66,36 +67,37 @@
 }
 
 .site-nav a,
+.site-nav button,
 .site-actions a {
   color: var(--color-header-text);
   font-weight: 800;
 }
 
 .site-nav a.is-active,
+.site-nav button[aria-expanded='true'],
 .site-actions a.is-active {
   background: var(--color-surface-muted);
   color: var(--color-text);
 }
 
-.site-nav a.is-featured {
+.site-nav a.is-featured,
+.site-nav button.is-featured {
   background: var(--color-accent);
   color: var(--color-accent-text);
 }
 
-.site-nav mat-icon,
-.site-actions mat-icon {
-  margin-right: 0.35rem;
+.site-nav mat-icon {
+  margin-left: 0.25rem;
 }
 
 .desktop-submenu {
   position: absolute;
-  left: 50%;
+  left: 0;
   top: calc(100% + 0.65rem);
   display: none;
   width: min(72rem, calc(100vw - 2rem));
   max-height: min(72vh, 42rem);
   overflow: auto;
-  transform: translateX(-50%);
   grid-template-columns: repeat(4, minmax(12rem, 1fr));
   gap: 0.9rem;
   border: 1px solid var(--color-border);
@@ -105,8 +107,7 @@
   box-shadow: var(--shadow-soft);
 }
 
-.nav-item:hover .desktop-submenu,
-.nav-item:focus-within .desktop-submenu {
+.desktop-submenu.is-open {
   display: grid;
 }
 
@@ -148,16 +149,23 @@
   gap: 0.35rem;
 }
 
+.cart-link {
+  position: relative;
+}
+
 .cart-link strong {
+  position: absolute;
+  right: -0.15rem;
+  top: -0.15rem;
   display: inline-grid;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  margin-left: 0.25rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
   place-items: center;
   border-radius: 999px;
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: 0.85rem;
+  font-size: 0.72rem;
+  line-height: 1;
 }
 
 .language-switcher {
@@ -191,11 +199,11 @@
 
 .mobile-panel {
   position: sticky;
-  top: 4.8rem;
+  top: 5rem;
   z-index: 25;
   display: grid;
   width: 100%;
-  max-height: calc(100vh - 4.8rem);
+  max-height: calc(100vh - 5rem);
   overflow: auto;
   gap: 0.5rem;
   border-bottom: 1px solid var(--color-border);
@@ -204,14 +212,12 @@
   box-shadow: var(--shadow-soft);
 }
 
-.mobile-group,
-.mobile-utility {
+.mobile-group {
   display: grid;
   gap: 0.25rem;
 }
 
-.mobile-group > a,
-.mobile-utility > a {
+.mobile-group > a {
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -228,40 +234,36 @@
   padding-inline: 0.8rem;
 }
 
-.mobile-utility {
-  border-top: 1px solid var(--color-border);
-  margin-top: 0.6rem;
-  padding-top: 0.6rem;
-}
-
 main {
   min-height: 62vh;
 }
 
 .site-footer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2rem;
-  align-items: start;
+  justify-items: center;
+  gap: 1rem;
   border-top: 1px solid var(--color-border);
   padding: 2rem clamp(1rem, 4vw, 4rem);
   background: var(--color-footer);
+  text-align: center;
 }
 
-.site-footer img {
-  width: min(18rem, 100%);
+.footer-brand img {
+  display: block;
+  width: min(9rem, 70vw);
   height: auto;
 }
 
 .site-footer p {
   max-width: 34rem;
-  margin: 0.8rem 0 0;
+  margin: 0;
   color: var(--color-text-muted);
 }
 
 .site-footer nav {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.8rem;
 }
 
@@ -271,23 +273,42 @@ main {
   text-decoration: none;
 }
 
+.site-footer .credits {
+  font-size: 0.9rem;
+}
+
 @media (max-width: 1180px) {
   .site-header {
     grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .brand-mark {
+    justify-self: center;
   }
 
   .mobile-menu-button {
     display: inline-flex;
   }
 
-  .site-nav,
-  .site-actions {
+  .site-nav {
     display: none;
   }
 }
 
-@media (max-width: 680px) {
-  .site-footer {
-    grid-template-columns: 1fr;
+@media (max-width: 720px) {
+  .site-header {
+    gap: 0.5rem;
+  }
+
+  .site-actions {
+    gap: 0.1rem;
+  }
+
+  .brand-mark img {
+    width: clamp(7rem, 32vw, 10rem);
+  }
+
+  .language-switcher button {
+    padding-inline: 0.45rem;
   }
 }
