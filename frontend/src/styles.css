@@ -7,9 +7,9 @@
 :root {
   color-scheme: light;
   --font-sans: "Sitka Text", "Sitka Small", "Sitka Heading", Georgia, serif;
-  --radius-sm: 0.45rem;
-  --radius-md: 0.7rem;
-  --radius-lg: 1rem;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
   --shadow-soft: 0 1rem 3rem rgb(28 42 31 / 0.11);
   --color-primary: #1f7a3f;
   --color-secondary: #6f8f3a;
@@ -85,6 +85,7 @@
 
 * {
   box-sizing: border-box;
+  border-radius: 0 !important;
 }
 
 html {
@@ -235,7 +236,6 @@ label {
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  border-radius: var(--radius-md);
   font: inherit;
   font-weight: 900;
   padding: 0.75rem 1rem;
@@ -264,7 +264,6 @@ label {
 .order-summary,
 .checkout-panel {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   background: var(--color-card);
   padding: 1.25rem;
   box-shadow: var(--shadow-soft);
@@ -300,7 +299,6 @@ label {
 }
 
 .category-heading span {
-  border-radius: 999px;
   background: var(--color-surface-muted);
   color: var(--color-text-muted);
   font-size: 0.78rem;
@@ -349,7 +347,6 @@ label {
   align-items: center;
   justify-content: space-between;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   background: var(--color-card);
   padding: 1rem;
 }
@@ -364,7 +361,6 @@ label {
   width: 2.25rem;
   height: 2.25rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   font-weight: 900;
@@ -386,7 +382,6 @@ label {
 
 .checkout-steps li {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
   background: var(--color-card);
   font-weight: 900;
   padding: 0.8rem 1rem;
@@ -407,14 +402,12 @@ label {
   display: inline-flex;
   gap: 0.25rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: 0.25rem;
   background: var(--color-surface-muted);
 }
 
 .theme-switcher button {
   border: 0;
-  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text);
   cursor: pointer;

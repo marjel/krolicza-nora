@@ -1,0 +1,93 @@
+<mat-toolbar class="site-header" [attr.aria-label]="text().headerLabel">
+  <a class="brand-mark" routerLink="/sklep" [attr.aria-label]="text().shopAria" (click)="closeMobileMenu(); closeDesktopMenu()">
+    <img src="assets/brand/w-kroliczej-norze-gray.svg" alt="W Króliczej Norze" />
+  </a>
+
+  <nav id="main-navigation" class="site-nav" [attr.aria-label]="text().mainMenu">
+    @for (link of mainNavLinks(); track link.path) {
+      <div class="nav-item" [class.has-children]="link.children?.length">
+        @if (link.children?.length) {
+          <button
+            mat-button
+            type="button"
+            [class.is-featured]="link.featured"
+            [attr.aria-expanded]="activeDesktopMenuPath() === link.path"
+            [attr.aria-controls]="'submenu-' + link.path.replace('/', 'root')"
+            (click)="toggleDesktopMenu(link.path)"
+          >
+            <span>{{ link.label }}</span>
+            <mat-icon aria-hidden="true">{{ activeDesktopMenuPath() === link.path ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+          <section
+            class="desktop-submenu"
+            [class.is-open]="activeDesktopMenuPath() === link.path"
+            [id]="'submenu-' + link.path.replace('/', 'root')"
+          >
+            <app-navigation-tree
+              [nodes]="link.children ?? []"
+              [toggleLabel]="text().toggleCategory"
+              (navigate)="closeDesktopMenu()"
+            />
+          </section>
+        } @else {
+          <a
+            mat-button
+            [routerLink]="link.path"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            [class.is-featured]="link.featured"
+            (click)="closeDesktopMenu()"
+          >
+            <span>{{ link.label }}</span>
+          </a>
+        }
+      </div>
+    }
+  </nav>
+
+  <section class="site-actions" [attr.aria-label]="text().quickActions">
+    @if (accountLink(); as account) {
+      <a mat-icon-button [routerLink]="account.path" routerLinkActive="is-active" [attr.aria-label]="account.label" [title]="account.label">
+        <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
+      </a>
+    }
+    <a mat-icon-button class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" [attr.aria-label]="text().cart" [title]="text().cart">
+      <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+      <strong>{{ cart.itemCount() }}</strong>
+    </a>
+    <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="language-menu-button" [attr.aria-label]="text().language">
+      <span>{{ activeLanguage().label }}</span>
+      <mat-icon aria-hidden="true">expand_more</mat-icon>
+    </button>
+    <mat-menu #languageMenu="matMenu">
+      @for (entry of language.languages; track entry.code) {
+        <button mat-menu-item type="button" (click)="language.setLanguage(entry.code)">
+          <mat-icon aria-hidden="true">{{ language.activeLanguage() === entry.code ? 'check' : 'language' }}</mat-icon>
+          <span>{{ entry.label }}</span>
+        </button>
+      }
+    </mat-menu>
+  </section>
+
+  <button
+    mat-icon-button
+    class="mobile-menu-button"
+    type="button"
+    [attr.aria-label]="text().toggleMenu"
+    [attr.aria-expanded]="mobileMenuOpen()"
+    aria-controls="mobile-navigation"
+    (click)="toggleMobileMenu()"
+  >
+    <mat-icon aria-hidden="true">{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
+  </button>
+</mat-toolbar>
+
+@if (mobileMenuOpen()) {
+  <nav id="mobile-navigation" class="mobile-panel" [attr.aria-label]="text().mobileMenu">
+    <app-navigation-tree
+      [nodes]="mainNavLinks()"
+      [toggleLabel]="text().toggleCategory"
+      (navigate)="closeMobileMenu()"
+    />
+  </nav>
+}

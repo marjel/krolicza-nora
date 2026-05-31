@@ -1,0 +1,39 @@
+.nav-tree {
+  background: transparent;
+  color: var(--color-text);
+}
+
+.tree-row {
+  min-height: 2.35rem;
+}
+
+.tree-row a {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.tree-row a:hover,
+.tree-row a:focus-visible {
+  color: var(--color-primary);
+}
+
+.tree-row button {
+  flex: 0 0 auto;
+}
+
+.tree-spacer {
+  display: inline-block;
+  width: 2.5rem;
+  flex: 0 0 2.5rem;
+}
+
+.tree-children {
+  margin-left: 1.25rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+.tree-invisible {
+  display: none;
+}
