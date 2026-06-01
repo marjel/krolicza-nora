@@ -5,6 +5,18 @@
 @import "material-icons/iconfont/material-icons.css";
 
 @font-face {
+  font-family: "Krolicza Content";
+  src:
+    url("/assets/fonts/sitka.woff2") format("woff2"),
+    local("Sitka Text"),
+    local("Sitka Small"),
+    local("Sitka Heading");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400 700;
+}
+
+@font-face {
   font-family: "Krolicza UI";
   src:
     url("/assets/fonts/bahnschrift.woff2") format("woff2"),
@@ -16,8 +28,9 @@
 
 :root {
   color-scheme: light;
-  --font-sans: "Sitka Text", "Sitka Small", "Sitka Heading", Georgia, serif;
+  --font-content: "Krolicza Content", "Sitka Text", "Sitka Small", "Sitka Heading", Georgia, serif;
   --font-ui: "Krolicza UI", "Bahnschrift", "Segoe UI", Arial, sans-serif;
+  --font-sans: var(--font-content);
   --radius-sm: 0;
   --radius-md: 0;
   --radius-lg: 0;
