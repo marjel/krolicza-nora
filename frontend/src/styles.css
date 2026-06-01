@@ -186,6 +186,17 @@ textarea,
   font-family: var(--font-ui);
 }
 
+button *,
+.mat-mdc-button *,
+.mat-mdc-outlined-button *,
+.mat-mdc-unelevated-button *,
+.mat-mdc-raised-button *,
+.mat-mdc-menu-item *,
+.mat-mdc-checkbox label,
+.mat-mdc-tab .mdc-tab__text-label {
+  font-family: inherit;
+}
+
 .mat-icon {
   font-family: "Material Icons", sans-serif;
   font-weight: normal;
@@ -319,7 +330,7 @@ label {
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  font: inherit;
+  font-family: var(--font-ui);
   font-weight: 900;
   padding: 0.75rem 1rem;
   text-decoration: none;
@@ -500,7 +511,7 @@ label {
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
-  font: inherit;
+  font-family: var(--font-ui);
   font-size: 0.9rem;
   font-weight: 800;
   padding: 0.55rem 0.75rem;

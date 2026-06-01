@@ -25,6 +25,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.8rem;
+  font-family: var(--font-ui);
 }
 
 .site-footer a {
@@ -39,5 +40,6 @@
 }
 
 .site-footer .credits {
+  font-family: var(--font-ui);
   font-size: 0.9rem;
 }

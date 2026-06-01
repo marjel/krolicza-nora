@@ -182,7 +182,7 @@
   border: 0;
   background: transparent;
   color: var(--color-text);
-  font: inherit;
+  font-family: var(--font-ui);
   outline: 0;
 }
 

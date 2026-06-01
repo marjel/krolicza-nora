@@ -29,6 +29,12 @@
   box-shadow: none;
 }
 
+.accessibility-panel,
+.accessibility-panel button,
+.accessibility-tab {
+  font-family: var(--font-ui);
+}
+
 .accessibility-panel.is-open {
   display: grid;
 }
@@ -58,7 +64,7 @@
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
-  font: inherit;
+  font-family: var(--font-ui);
   font-size: 0.9rem;
   font-weight: 400;
   padding: 0.55rem 0.75rem;
