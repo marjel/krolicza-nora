@@ -127,6 +127,7 @@
           {{ activeMenu.label }}
         </a>
         <app-navigation-tree
+          class="desktop-submenu-tree"
           [nodes]="activeMenu.children ?? []"
           [toggleLabel]="text().toggleCategory"
           (navigate)="closeDesktopMenu()"

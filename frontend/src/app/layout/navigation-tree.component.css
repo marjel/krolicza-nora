@@ -42,6 +42,19 @@
   flex: 0 0 2.5rem;
 }
 
+:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > .tree-spacer {
+  display: none;
+}
+
+:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > a {
+  order: 1;
+}
+
+:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > button {
+  order: 2;
+  margin-left: auto;
+}
+
 .tree-children {
   margin-left: 1.25rem;
   padding-left: 0.85rem;
