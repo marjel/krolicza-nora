@@ -1,0 +1,15 @@
+@if (breadcrumbs().length) {
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      @for (item of breadcrumbs(); track item.label + $index) {
+        <li>
+          @if (item.path) {
+            <a [routerLink]="item.path">{{ item.label }}</a>
+          } @else {
+            <span aria-current="page">{{ item.label }}</span>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

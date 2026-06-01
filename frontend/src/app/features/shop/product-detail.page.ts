@@ -25,4 +25,8 @@ export class ProductDetailPage {
     ),
     { initialValue: fallbackProductDetail(this.route.snapshot.paramMap.get('id') ?? 'hay-1') },
   );
+
+  protected categoryPath(): string {
+    return `/sklep/kategoria/${this.product().categorySlug}`;
+  }
 }

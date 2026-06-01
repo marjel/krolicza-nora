@@ -1,4 +1,10 @@
-<section class="content-band product-detail" aria-labelledby="product-title">
+<section class="content-band product-detail-shell" aria-labelledby="product-title">
+  <a class="product-back-link" mat-stroked-button [routerLink]="categoryPath()">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    <span>Powrót do kategorii</span>
+  </a>
+
+  <div class="product-detail">
   <div class="product-gallery" aria-label="Galeria produktu">
     <img class="product-gallery-main" [src]="product().image.src" [alt]="product().image.alt" />
     <div class="product-gallery-thumbs">
@@ -29,4 +35,5 @@
       </a>
     </div>
   </article>
+  </div>
 </section>

@@ -19,6 +19,7 @@ export interface ProductSummary {
   name: string;
   description: string;
   price: number;
+  categorySlug: string;
   image: ProductImage;
   gallery: ProductImage[];
 }

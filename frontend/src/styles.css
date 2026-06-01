@@ -492,6 +492,17 @@ label {
   color: var(--color-text);
 }
 
+.product-detail-shell {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.product-back-link {
+  justify-self: start;
+  font-family: var(--font-ui);
+  font-weight: 900;
+}
+
 .product-detail {
   display: grid;
   grid-template-columns: minmax(18rem, 0.46fr) minmax(0, 1fr);
