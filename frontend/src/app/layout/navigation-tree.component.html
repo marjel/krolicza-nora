@@ -3,7 +3,9 @@
     <div class="mat-tree-node tree-row">
       <span class="tree-spacer" aria-hidden="true"></span>
       <a [routerLink]="routePath(node)" [fragment]="routeFragment(node)" (click)="activateNode(node, $event)">
-        <mat-icon class="node-icon" aria-hidden="true">{{ node.icon }}</mat-icon>
+        @if (node.path === '__search') {
+          <mat-icon class="node-icon" aria-hidden="true">search</mat-icon>
+        }
         <span>{{ node.label }}</span>
       </a>
     </div>
@@ -15,7 +17,9 @@
         <mat-icon aria-hidden="true">{{ tree.isExpanded(node) ? 'expand_more' : 'chevron_right' }}</mat-icon>
       </button>
       <a [routerLink]="routePath(node)" [fragment]="routeFragment(node)" (click)="activateNode(node, $event)">
-        <mat-icon class="node-icon" aria-hidden="true">{{ node.icon }}</mat-icon>
+        @if (node.path === '__search') {
+          <mat-icon class="node-icon" aria-hidden="true">search</mat-icon>
+        }
         <span>{{ node.label }}</span>
       </a>
     </div>
