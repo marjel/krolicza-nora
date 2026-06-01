@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -28,6 +29,7 @@ import { ShellTextService } from './shell-text.service';
   styleUrl: './site-header.component.css',
 })
 export class SiteHeaderComponent {
+  private readonly document = inject(DOCUMENT);
   private readonly contentApi = inject(ContentApiService);
   protected readonly cart = inject(CartStore);
   protected readonly language = inject(LanguageStore);
@@ -41,6 +43,12 @@ export class SiteHeaderComponent {
   protected readonly activeLanguage = computed(() =>
     this.language.languages.find((entry) => entry.code === this.language.activeLanguage()) ?? this.language.languages[0],
   );
+
+  constructor() {
+    effect(() => {
+      this.document.body.classList.toggle('mobile-menu-is-open', this.mobileMenuOpen());
+    });
+  }
 
   protected closeDesktopMenu(): void {
     this.activeDesktopMenuPath.set(null);

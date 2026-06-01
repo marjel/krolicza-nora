@@ -11,7 +11,17 @@ export class CmsService {
 
       return {
         main: [
-          { label: 'Królicza Nora', path: '/', icon: 'home' },
+          {
+            label: 'Królicza Nora',
+            path: '/',
+            icon: 'home',
+            children: [
+              { label: 'Mission', path: '/#misja', icon: 'eco' },
+              { label: 'Foster animals', path: '/#tymczasy', icon: 'pets' },
+              { label: 'Social media', path: '/#media-spolecznosciowe', icon: 'share' },
+              { label: 'Video', path: '/#wideo', icon: 'smart_display' },
+            ],
+          },
           {
             label: 'In The Rabbit Burrow',
             path: '/sklep',
@@ -20,7 +30,16 @@ export class CmsService {
             children: this.categoriesToNavLinks(localizedCategories),
           },
           { label: 'Blog', path: '/blog', icon: 'article' },
-          { label: 'Foundation', path: '/fundacja', icon: 'volunteer_activism' },
+          {
+            label: 'Foundation',
+            path: '/fundacja',
+            icon: 'volunteer_activism',
+            children: [
+              { label: 'Maczek Rabbit Burrow Foundation', path: '/fundacja#fundacja-kroliczej-nory', icon: 'volunteer_activism' },
+              { label: 'Statute', path: '/fundacja#statut', icon: 'gavel' },
+              { label: 'Rabbits for adoption', path: '/fundacja#adopcje', icon: 'pets' },
+            ],
+          },
           { label: 'Contact', path: '/kontakt', icon: 'mail' },
         ],
         utility: [
@@ -129,16 +148,7 @@ export class CmsService {
       label: category.label,
       path: `/sklep/kategoria/${category.slug}`,
       icon: category.status === 'future' ? 'schedule' : 'chevron_right',
-      children: category.children?.map((child) => ({
-        label: child.label,
-        path: `/sklep/kategoria/${child.slug}`,
-        icon: 'subdirectory_arrow_right',
-        children: child.children?.map((subChild) => ({
-          label: subChild.label,
-          path: `/sklep/kategoria/${subChild.slug}`,
-          icon: 'keyboard_arrow_right',
-        })),
-      })),
+      children: category.children ? this.categoriesToNavLinks(category.children) : undefined,
     }));
   }
 

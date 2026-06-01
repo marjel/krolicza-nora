@@ -67,32 +67,45 @@ export const shopCategories: CategoryNode[] = [
   },
 ];
 
+const categoryToNavLinks = (categories: CategoryNode[]): NavigationContent['main'] =>
+  categories.map((category) => ({
+    label: category.label,
+    path: `/sklep/kategoria/${category.slug}`,
+    icon: category.status === 'future' ? 'schedule' : 'chevron_right',
+    children: category.children ? categoryToNavLinks(category.children) : undefined,
+  }));
+
 export const fallbackNavigation: NavigationContent = {
   main: [
-    { label: 'Królicza Nora', path: '/', icon: 'home' },
+    {
+      label: 'Królicza Nora',
+      path: '/',
+      icon: 'home',
+      children: [
+        { label: 'Misja', path: '/#misja', icon: 'eco' },
+        { label: 'Zwierzaki na tymczasie', path: '/#tymczasy', icon: 'pets' },
+        { label: 'Media społecznościowe', path: '/#media-spolecznosciowe', icon: 'share' },
+        { label: 'Wideo', path: '/#wideo', icon: 'smart_display' },
+      ],
+    },
     {
       label: 'W Króliczej Norze',
       path: '/sklep',
       icon: 'storefront',
       featured: true,
-      children: shopCategories.map((category) => ({
-        label: category.label,
-        path: `/sklep/kategoria/${category.slug}`,
-        icon: category.status === 'future' ? 'schedule' : 'chevron_right',
-        children: category.children?.map((child) => ({
-          label: child.label,
-          path: `/sklep/kategoria/${child.slug}`,
-          icon: 'subdirectory_arrow_right',
-          children: child.children?.map((subChild) => ({
-            label: subChild.label,
-            path: `/sklep/kategoria/${subChild.slug}`,
-            icon: 'keyboard_arrow_right',
-          })),
-        })),
-      })),
+      children: categoryToNavLinks(shopCategories),
     },
     { label: 'Blog', path: '/blog', icon: 'article' },
-    { label: 'Fundacja', path: '/fundacja', icon: 'volunteer_activism' },
+    {
+      label: 'Fundacja',
+      path: '/fundacja',
+      icon: 'volunteer_activism',
+      children: [
+        { label: 'Fundacja Króliczej Nory im. Maczka', path: '/fundacja#fundacja-kroliczej-nory', icon: 'volunteer_activism' },
+        { label: 'Statut', path: '/fundacja#statut', icon: 'gavel' },
+        { label: 'Króliczki do adopcji', path: '/fundacja#adopcje', icon: 'pets' },
+      ],
+    },
     { label: 'Kontakt', path: '/kontakt', icon: 'mail' },
   ],
   utility: [

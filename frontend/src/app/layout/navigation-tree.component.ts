@@ -19,4 +19,12 @@ export class NavigationTreeComponent {
 
   protected readonly childrenAccessor = (node: NavLink) => node.children ?? [];
   protected readonly hasChild = (_: number, node: NavLink) => Boolean(node.children?.length);
+
+  protected routePath(node: NavLink): string {
+    return node.path.split('#')[0] || '/';
+  }
+
+  protected routeFragment(node: NavLink): string | undefined {
+    return node.path.includes('#') ? node.path.split('#')[1] : undefined;
+  }
 }

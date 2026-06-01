@@ -4,13 +4,14 @@
   z-index: 40;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 2rem;
+  gap: clamp(0.85rem, 2vw, 1.5rem);
   align-items: center;
-  min-height: 5.25rem;
+  height: auto;
+  min-height: var(--header-height, 6.25rem);
   border-bottom: 1px solid var(--color-border);
-  padding: 0.75rem clamp(1rem, 4vw, 4rem);
+  padding: 0.65rem clamp(1rem, 4vw, 4rem);
   background: var(--color-header);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 0.65rem 1.5rem rgb(28 42 31 / 0.08);
 }
 
 .brand-mark {
@@ -21,8 +22,10 @@
 
 .brand-mark img {
   display: block;
-  width: clamp(12rem, 18vw, 18rem);
-  height: auto;
+  width: clamp(10rem, 16vw, 14.5rem);
+  max-height: 4.7rem;
+  height: 100%;
+  object-fit: contain;
 }
 
 .site-nav,
@@ -33,7 +36,9 @@
 
 .site-nav {
   justify-content: flex-start;
-  gap: 0.3rem;
+  gap: 0.15rem;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .site-actions {
@@ -42,7 +47,7 @@
 }
 
 .nav-item {
-  position: relative;
+  position: static;
 }
 
 .site-nav a,
@@ -91,16 +96,18 @@
 
 .desktop-submenu {
   position: fixed;
-  left: clamp(1rem, 4vw, 4rem);
-  top: 5.25rem;
+  left: 0;
+  top: var(--header-height, 6.25rem);
+  z-index: 34;
   display: none;
   width: min(25rem, calc(100vw - 2rem));
-  max-height: calc(100vh - 6rem);
+  max-height: calc(100vh - var(--header-height, 6.25rem));
   overflow: auto;
   border: 1px solid var(--color-border);
+  border-left: 0;
   background: var(--color-card);
-  padding: 0.75rem;
-  box-shadow: var(--shadow-soft);
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+  box-shadow: none;
 }
 
 .desktop-submenu.is-open {
@@ -136,23 +143,23 @@
 }
 
 .mobile-panel {
-  position: sticky;
-  top: 5.25rem;
+  position: fixed;
+  inset: var(--header-height-mobile, 5.5rem) 0 0;
   z-index: 35;
   display: grid;
   width: 100%;
-  max-height: calc(100vh - 5.25rem);
+  height: calc(100vh - var(--header-height-mobile, 5.5rem));
   overflow: auto;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-card);
   padding: 1rem clamp(1rem, 4vw, 4rem);
-  box-shadow: var(--shadow-soft);
+  box-shadow: none;
 }
 
 @media (max-width: 1180px) {
   .site-header {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    min-height: 5.5rem;
+    min-height: var(--header-height-mobile, 5.5rem);
   }
 
   .brand-mark {
@@ -182,8 +189,8 @@
   }
 
   .mobile-panel {
-    top: 5.5rem;
-    max-height: calc(100vh - 5.5rem);
+    inset: var(--header-height-mobile, 5.5rem) 0 0;
+    height: calc(100vh - var(--header-height-mobile, 5.5rem));
   }
 }
 

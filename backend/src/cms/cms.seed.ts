@@ -75,7 +75,17 @@ export const products: ProductSummary[] = [
 
 export const navigation: { main: NavLink[]; utility: NavLink[] } = {
   main: [
-    { label: 'Królicza Nora', path: '/', icon: 'home' },
+    {
+      label: 'Królicza Nora',
+      path: '/',
+      icon: 'home',
+      children: [
+        { label: 'Misja', path: '/#misja', icon: 'eco' },
+        { label: 'Zwierzaki na tymczasie', path: '/#tymczasy', icon: 'pets' },
+        { label: 'Media społecznościowe', path: '/#media-spolecznosciowe', icon: 'share' },
+        { label: 'Wideo', path: '/#wideo', icon: 'smart_display' },
+      ],
+    },
     {
       label: 'W Króliczej Norze',
       path: '/sklep',
@@ -98,7 +108,16 @@ export const navigation: { main: NavLink[]; utility: NavLink[] } = {
       })),
     },
     { label: 'Blog', path: '/blog', icon: 'article' },
-    { label: 'Fundacja', path: '/fundacja', icon: 'volunteer_activism' },
+    {
+      label: 'Fundacja',
+      path: '/fundacja',
+      icon: 'volunteer_activism',
+      children: [
+        { label: 'Fundacja Króliczej Nory im. Maczka', path: '/fundacja#fundacja-kroliczej-nory', icon: 'volunteer_activism' },
+        { label: 'Statut', path: '/fundacja#statut', icon: 'gavel' },
+        { label: 'Króliczki do adopcji', path: '/fundacja#adopcje', icon: 'pets' },
+      ],
+    },
     { label: 'Kontakt', path: '/kontakt', icon: 'mail' },
   ],
   utility: [

@@ -2,7 +2,7 @@
   <mat-nested-tree-node *matTreeNodeDef="let node">
     <div class="mat-tree-node tree-row">
       <span class="tree-spacer" aria-hidden="true"></span>
-      <a [routerLink]="node.path" (click)="navigate.emit()">{{ node.label }}</a>
+      <a [routerLink]="routePath(node)" [fragment]="routeFragment(node)" (click)="navigate.emit()">{{ node.label }}</a>
     </div>
   </mat-nested-tree-node>
 
@@ -11,7 +11,7 @@
       <button mat-icon-button matTreeNodeToggle type="button" [attr.aria-label]="toggleLabel">
         <mat-icon aria-hidden="true">{{ tree.isExpanded(node) ? 'expand_more' : 'chevron_right' }}</mat-icon>
       </button>
-      <a [routerLink]="node.path" (click)="navigate.emit()">{{ node.label }}</a>
+      <a [routerLink]="routePath(node)" [fragment]="routeFragment(node)" (click)="navigate.emit()">{{ node.label }}</a>
     </div>
     <div class="tree-children" [class.tree-invisible]="!tree.isExpanded(node)" role="group">
       <ng-container matTreeNodeOutlet />

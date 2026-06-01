@@ -1,14 +1,24 @@
 .accessibility-tab {
   position: fixed;
-  right: 1rem;
-  top: 9rem;
+  right: 0.75rem;
+  top: auto;
+  bottom: 1rem;
   z-index: 50;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  background: var(--color-accent);
+  color: var(--color-primary);
+  box-shadow: none;
+}
+
+.accessibility-tab mat-icon {
+  color: var(--color-primary);
 }
 
 .accessibility-panel {
   position: fixed;
-  right: 1rem;
-  top: 13rem;
+  right: 0.75rem;
+  top: auto;
+  bottom: 5.25rem;
   z-index: 50;
   display: none;
   width: min(22rem, calc(100vw - 2rem));
@@ -16,7 +26,7 @@
   border: 1px solid var(--color-border);
   background: var(--color-card);
   padding: 1rem;
-  box-shadow: var(--shadow-soft);
+  box-shadow: none;
 }
 
 .accessibility-panel.is-open {
@@ -60,15 +70,7 @@
 }
 
 @media (max-width: 720px) {
-  .accessibility-tab {
-    right: 0.75rem;
-    top: auto;
-    bottom: 1rem;
-  }
-
   .accessibility-panel {
-    right: 0.75rem;
-    top: auto;
     bottom: 5.25rem;
   }
 }
