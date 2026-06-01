@@ -1,4 +1,7 @@
-Place a licensed Bahnschrift WOFF2 file here as `bahnschrift.woff2`.
+Place licensed WOFF2 font files here:
 
-The application already declares `@font-face` for `Krolicza UI` and falls back
-to a locally installed Bahnschrift until the licensed webfont asset is added.
+- `sitka.woff2` for content text and headings (`Krolicza Content`)
+- `bahnschrift.woff2` for menus, buttons and controls (`Krolicza UI`)
+
+The application already declares `@font-face` for both families and falls back
+to locally installed Sitka/Bahnschrift until licensed webfont assets are added.

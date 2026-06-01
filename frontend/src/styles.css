@@ -5,6 +5,18 @@
 @import "material-icons/iconfont/material-icons.css";
 
 @font-face {
+  font-family: "Krolicza Content";
+  src:
+    url("/assets/fonts/sitka.woff2") format("woff2"),
+    local("Sitka Text"),
+    local("Sitka Small"),
+    local("Sitka Heading");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400 700;
+}
+
+@font-face {
   font-family: "Krolicza UI";
   src:
     url("/assets/fonts/bahnschrift.woff2") format("woff2"),
@@ -16,8 +28,14 @@
 
 :root {
   color-scheme: light;
-  --font-sans: "Sitka Text", "Sitka Small", "Sitka Heading", Georgia, serif;
+  --font-content: "Krolicza Content", "Sitka Text", "Sitka Small", "Sitka Heading", Georgia, serif;
   --font-ui: "Krolicza UI", "Bahnschrift", "Segoe UI", Arial, sans-serif;
+  --font-sans: var(--font-content);
+  --mat-sys-brand-font-family: var(--font-ui);
+  --mat-sys-plain-font-family: var(--font-ui);
+  --mat-sys-label-large-font: var(--font-ui);
+  --mat-sys-label-medium-font: var(--font-ui);
+  --mat-sys-label-small-font: var(--font-ui);
   --radius-sm: 0;
   --radius-md: 0;
   --radius-lg: 0;
@@ -108,7 +126,7 @@ body {
   margin: 0;
   background: var(--color-surface);
   color: var(--color-text);
-  font-family: var(--font-sans);
+  font-family: var(--font-content);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -148,19 +166,36 @@ button,
 input,
 select,
 textarea,
+label,
+summary,
+[role='button'],
+[role='menuitem'],
+[role='tab'],
+[role='treeitem'],
 .mat-mdc-button,
 .mat-mdc-outlined-button,
 .mat-mdc-unelevated-button,
 .mat-mdc-raised-button,
 .mat-mdc-icon-button,
+.mat-mdc-fab,
+.mat-mdc-mini-fab,
 .mat-mdc-menu-item,
 .mat-mdc-form-field,
+.mat-mdc-form-field label,
+.mat-mdc-input-element,
 .mat-mdc-checkbox,
 .mat-mdc-slide-toggle,
 .mat-mdc-tab,
 .mat-mdc-option,
 .mat-mdc-select,
+.mat-mdc-select-value,
+.mat-mdc-select-placeholder,
+.mat-mdc-tooltip,
+.mat-tree,
+.mat-tree-node,
 .mdc-button__label,
+.mdc-label,
+.mdc-list-item__primary-text,
 .mat-mdc-menu-item-text,
 .mat-mdc-checkbox label,
 .mat-mdc-tab .mdc-tab__text-label,
