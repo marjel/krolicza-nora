@@ -7,7 +7,19 @@
   <nav id="main-navigation" class="site-nav" [attr.aria-label]="text().mainMenu">
     @for (link of mainNavLinks(); track link.path) {
       <div class="nav-item" [class.has-children]="link.children?.length">
-        @if (link.children?.length) {
+        @if (link.path === '__search') {
+          <button
+            mat-button
+            type="button"
+            class="nav-search-button"
+            [attr.aria-expanded]="desktopPanelMode() === 'search' && !desktopPanelCollapsed()"
+            aria-controls="desktop-side-panel"
+            (click)="toggleSearchPanel()"
+          >
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <span>{{ link.label }}</span>
+          </button>
+        } @else if (link.children?.length) {
           <button
             mat-button
             type="button"
@@ -39,17 +51,6 @@
   <span class="header-separator actions-separator" aria-hidden="true"></span>
 
   <section class="site-actions" [attr.aria-label]="text().quickActions">
-    <button
-      mat-icon-button
-      type="button"
-      class="search-button"
-      [attr.aria-label]="text().search"
-      [attr.aria-expanded]="desktopPanelMode() === 'search' && !desktopPanelCollapsed()"
-      aria-controls="desktop-side-panel"
-      (click)="toggleSearchPanel()"
-    >
-      <mat-icon aria-hidden="true">search</mat-icon>
-    </button>
     @if (accountLink(); as account) {
       <a mat-icon-button [routerLink]="account.path" routerLinkActive="is-active" [attr.aria-label]="account.label" [title]="account.label">
         <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
@@ -60,14 +61,12 @@
       <strong>{{ cart.itemCount() }}</strong>
     </a>
     <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="language-menu-button" [attr.aria-label]="text().language">
-      <span class="language-flag" aria-hidden="true">{{ languageFlag(activeLanguage().code) }}</span>
       <span>{{ activeLanguage().label }}</span>
       <mat-icon aria-hidden="true">expand_more</mat-icon>
     </button>
     <mat-menu #languageMenu="matMenu" class="language-menu-panel">
       @for (entry of language.languages; track entry.code) {
         <button mat-menu-item type="button" (click)="language.setLanguage(entry.code)">
-          <span class="language-flag" aria-hidden="true">{{ languageFlag(entry.code) }}</span>
           <span>{{ entry.label }}</span>
         </button>
       }
@@ -125,10 +124,11 @@
         </form>
       } @else if (activeDesktopMenu(); as activeMenu) {
         <h2>{{ activeMenu.label }}</h2>
-        <app-navigation-tree
+      <app-navigation-tree
           [nodes]="activeMenu.children ?? []"
           [toggleLabel]="text().toggleCategory"
           (navigate)="closeDesktopMenu()"
+          (action)="handleTreeAction($event)"
         />
       }
     </div>
@@ -141,6 +141,7 @@
       [nodes]="mainNavLinks()"
       [toggleLabel]="text().toggleCategory"
       (navigate)="closeMobileMenu()"
+      (action)="handleTreeAction($event)"
     />
   </nav>
 }

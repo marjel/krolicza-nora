@@ -41,9 +41,13 @@ export class SiteHeaderComponent {
   protected readonly desktopPanelCollapsed = signal(false);
   protected readonly searchQuery = signal('');
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
-  protected readonly mainNavLinks = computed(() => this.navigation().main);
+  protected readonly contentNavLinks = computed(() => this.navigation().main);
+  protected readonly mainNavLinks = computed(() => [
+    { label: this.text().search, path: '__search', icon: 'search' },
+    ...this.contentNavLinks(),
+  ]);
   protected readonly activeDesktopMenu = computed(() =>
-    this.mainNavLinks().find((link) => link.path === this.activeDesktopMenuPath()),
+    this.contentNavLinks().find((link) => link.path === this.activeDesktopMenuPath()),
   );
   protected readonly accountLink = computed(() => this.navigation().utility.find((link) => link.path === '/konto'));
   protected readonly activeLanguage = computed(() =>
@@ -97,7 +101,9 @@ export class SiteHeaderComponent {
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
 
-  protected languageFlag(code: string): string {
-    return code === 'en' ? '🇬🇧' : '🇵🇱';
+  protected handleTreeAction(path: string): void {
+    if (path === '__search') {
+      this.toggleSearchPanel();
+    }
   }
 }

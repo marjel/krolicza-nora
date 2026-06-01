@@ -4,9 +4,20 @@
 
 @import "material-icons/iconfont/material-icons.css";
 
+@font-face {
+  font-family: "Krolicza UI";
+  src:
+    url("/assets/fonts/bahnschrift.woff2") format("woff2"),
+    local("Bahnschrift");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 300 700;
+}
+
 :root {
   color-scheme: light;
   --font-sans: "Sitka Text", "Sitka Small", "Sitka Heading", Georgia, serif;
+  --font-ui: "Krolicza UI", "Bahnschrift", "Segoe UI", Arial, sans-serif;
   --radius-sm: 0;
   --radius-md: 0;
   --radius-lg: 0;
@@ -130,7 +141,25 @@ body.mobile-menu-is-open {
 .language-menu-panel .mat-mdc-menu-item {
   min-height: 2.35rem;
   color: var(--color-text);
-  font-family: var(--font-sans);
+  font-family: var(--font-ui);
+}
+
+button,
+input,
+select,
+textarea,
+.mat-mdc-button,
+.mat-mdc-icon-button,
+.mat-mdc-menu-item,
+.mat-mdc-checkbox,
+.mat-mdc-tab,
+.primary-action,
+.secondary-action,
+.settings-list,
+.theme-switcher,
+.category-heading span,
+.checkout-steps {
+  font-family: var(--font-ui);
 }
 
 .mat-icon {

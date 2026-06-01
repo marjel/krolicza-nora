@@ -1,6 +1,7 @@
 .nav-tree {
   background: transparent;
   color: var(--color-text);
+  font-family: var(--font-ui);
 }
 
 .tree-row {
@@ -8,6 +9,9 @@
 }
 
 .tree-row a {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
   color: var(--color-text-muted);
   font-weight: 400;
   text-decoration: none;
@@ -20,6 +24,14 @@
 
 .tree-row button {
   flex: 0 0 auto;
+  font-family: var(--font-ui);
+}
+
+.node-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: color-mix(in srgb, var(--color-text-muted) 68%, transparent);
+  font-size: 1.15rem;
 }
 
 .tree-spacer {
