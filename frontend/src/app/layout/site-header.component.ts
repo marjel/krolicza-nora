@@ -36,9 +36,15 @@ export class SiteHeaderComponent {
   protected readonly text = inject(ShellTextService).text;
 
   protected readonly mobileMenuOpen = signal(false);
+  protected readonly desktopPanelMode = signal<'menu' | 'search' | null>(null);
   protected readonly activeDesktopMenuPath = signal<string | null>(null);
+  protected readonly desktopPanelCollapsed = signal(false);
+  protected readonly searchQuery = signal('');
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
   protected readonly mainNavLinks = computed(() => this.navigation().main);
+  protected readonly activeDesktopMenu = computed(() =>
+    this.mainNavLinks().find((link) => link.path === this.activeDesktopMenuPath()),
+  );
   protected readonly accountLink = computed(() => this.navigation().utility.find((link) => link.path === '/konto'));
   protected readonly activeLanguage = computed(() =>
     this.language.languages.find((entry) => entry.code === this.language.activeLanguage()) ?? this.language.languages[0],
@@ -52,6 +58,8 @@ export class SiteHeaderComponent {
 
   protected closeDesktopMenu(): void {
     this.activeDesktopMenuPath.set(null);
+    this.desktopPanelMode.set(null);
+    this.desktopPanelCollapsed.set(false);
   }
 
   protected closeMobileMenu(): void {
@@ -59,10 +67,37 @@ export class SiteHeaderComponent {
   }
 
   protected toggleDesktopMenu(path: string): void {
-    this.activeDesktopMenuPath.update((activePath) => (activePath === path ? null : path));
+    if (this.activeDesktopMenuPath() === path && this.desktopPanelMode() === 'menu' && !this.desktopPanelCollapsed()) {
+      this.desktopPanelCollapsed.set(true);
+      return;
+    }
+
+    this.activeDesktopMenuPath.set(path);
+    this.desktopPanelMode.set('menu');
+    this.desktopPanelCollapsed.set(false);
+  }
+
+  protected toggleDesktopPanel(): void {
+    this.desktopPanelCollapsed.update((isCollapsed) => !isCollapsed);
+  }
+
+  protected toggleSearchPanel(): void {
+    const isOpenSearch = this.desktopPanelMode() === 'search' && !this.desktopPanelCollapsed();
+    this.mobileMenuOpen.set(false);
+    this.activeDesktopMenuPath.set(null);
+    this.desktopPanelMode.set('search');
+    this.desktopPanelCollapsed.set(isOpenSearch);
   }
 
   protected toggleMobileMenu(): void {
     this.mobileMenuOpen.update((isOpen) => !isOpen);
+  }
+
+  protected updateSearchQuery(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  protected languageFlag(code: string): string {
+    return code === 'en' ? '🇬🇧' : '🇵🇱';
   }
 }

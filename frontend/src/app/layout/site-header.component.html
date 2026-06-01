@@ -2,6 +2,7 @@
   <a class="brand-mark" routerLink="/sklep" [attr.aria-label]="text().shopAria" (click)="closeMobileMenu(); closeDesktopMenu()">
     <img src="assets/brand/w-kroliczej-norze-gray.svg" alt="W Króliczej Norze" />
   </a>
+  <span class="header-separator brand-separator" aria-hidden="true"></span>
 
   <nav id="main-navigation" class="site-nav" [attr.aria-label]="text().mainMenu">
     @for (link of mainNavLinks(); track link.path) {
@@ -11,24 +12,15 @@
             mat-button
             type="button"
             [class.is-featured]="link.featured"
-            [attr.aria-expanded]="activeDesktopMenuPath() === link.path"
-            [attr.aria-controls]="'submenu-' + link.path.replace('/', 'root')"
+            [attr.aria-expanded]="activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed()"
+            aria-controls="desktop-side-panel"
             (click)="toggleDesktopMenu(link.path)"
           >
             <span>{{ link.label }}</span>
-            <mat-icon aria-hidden="true">{{ activeDesktopMenuPath() === link.path ? 'expand_less' : 'expand_more' }}</mat-icon>
+            <mat-icon aria-hidden="true">
+              {{ activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed() ? 'expand_less' : 'expand_more' }}
+            </mat-icon>
           </button>
-          <section
-            class="desktop-submenu"
-            [class.is-open]="activeDesktopMenuPath() === link.path"
-            [id]="'submenu-' + link.path.replace('/', 'root')"
-          >
-            <app-navigation-tree
-              [nodes]="link.children ?? []"
-              [toggleLabel]="text().toggleCategory"
-              (navigate)="closeDesktopMenu()"
-            />
-          </section>
         } @else {
           <a
             mat-button
@@ -44,8 +36,20 @@
       </div>
     }
   </nav>
+  <span class="header-separator actions-separator" aria-hidden="true"></span>
 
   <section class="site-actions" [attr.aria-label]="text().quickActions">
+    <button
+      mat-icon-button
+      type="button"
+      class="search-button"
+      [attr.aria-label]="text().search"
+      [attr.aria-expanded]="desktopPanelMode() === 'search' && !desktopPanelCollapsed()"
+      aria-controls="desktop-side-panel"
+      (click)="toggleSearchPanel()"
+    >
+      <mat-icon aria-hidden="true">search</mat-icon>
+    </button>
     @if (accountLink(); as account) {
       <a mat-icon-button [routerLink]="account.path" routerLinkActive="is-active" [attr.aria-label]="account.label" [title]="account.label">
         <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
@@ -56,13 +60,14 @@
       <strong>{{ cart.itemCount() }}</strong>
     </a>
     <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="language-menu-button" [attr.aria-label]="text().language">
+      <span class="language-flag" aria-hidden="true">{{ languageFlag(activeLanguage().code) }}</span>
       <span>{{ activeLanguage().label }}</span>
       <mat-icon aria-hidden="true">expand_more</mat-icon>
     </button>
-    <mat-menu #languageMenu="matMenu">
+    <mat-menu #languageMenu="matMenu" class="language-menu-panel">
       @for (entry of language.languages; track entry.code) {
         <button mat-menu-item type="button" (click)="language.setLanguage(entry.code)">
-          <mat-icon aria-hidden="true">{{ language.activeLanguage() === entry.code ? 'check' : 'language' }}</mat-icon>
+          <span class="language-flag" aria-hidden="true">{{ languageFlag(entry.code) }}</span>
           <span>{{ entry.label }}</span>
         </button>
       }
@@ -81,6 +86,54 @@
     <mat-icon aria-hidden="true">{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
   </button>
 </mat-toolbar>
+
+@if (desktopPanelMode()) {
+  <aside
+    id="desktop-side-panel"
+    class="desktop-side-panel"
+    [class.is-menu-panel]="desktopPanelMode() === 'menu'"
+    [class.is-search-panel]="desktopPanelMode() === 'search'"
+    [class.is-collapsed]="desktopPanelCollapsed()"
+    [attr.aria-label]="desktopPanelMode() === 'search' ? text().searchPanel : text().submenuPanel"
+  >
+    <button
+      mat-button
+      type="button"
+      class="panel-toggle"
+      [attr.aria-label]="desktopPanelCollapsed() ? text().showPanel : text().hidePanel"
+      (click)="toggleDesktopPanel()"
+    >
+      <mat-icon aria-hidden="true">{{ desktopPanelCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+      <span>{{ desktopPanelCollapsed() ? text().showPanel : text().hidePanel }}</span>
+    </button>
+
+    <div class="panel-content">
+      @if (desktopPanelMode() === 'search') {
+        <form class="product-search" role="search">
+          <label for="product-search-input">{{ text().searchProducts }}</label>
+          <div class="search-field">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              id="product-search-input"
+              type="search"
+              [value]="searchQuery()"
+              [placeholder]="text().searchPlaceholder"
+              (input)="updateSearchQuery($event)"
+            />
+          </div>
+          <p>{{ text().searchHint }}</p>
+        </form>
+      } @else if (activeDesktopMenu(); as activeMenu) {
+        <h2>{{ activeMenu.label }}</h2>
+        <app-navigation-tree
+          [nodes]="activeMenu.children ?? []"
+          [toggleLabel]="text().toggleCategory"
+          (navigate)="closeDesktopMenu()"
+        />
+      }
+    </div>
+  </aside>
+}
 
 @if (mobileMenuOpen()) {
   <nav id="mobile-navigation" class="mobile-panel" [attr.aria-label]="text().mobileMenu">
