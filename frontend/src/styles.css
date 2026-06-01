@@ -18,6 +18,9 @@
   color-scheme: light;
   --font-ui: "Krolicza UI", "Bahnschrift", "Segoe UI", Arial, sans-serif;
   --font-sans: var(--font-ui);
+  --mat-menu-item-label-text-font: var(--font-ui);
+  --mat-option-label-text-font: var(--font-ui);
+  --mat-tree-node-text-font: var(--font-ui);
   --radius-sm: 0;
   --radius-md: 0;
   --radius-lg: 0;
@@ -141,6 +144,18 @@ body.mobile-menu-is-open {
 .language-menu-panel .mat-mdc-menu-item {
   min-height: 2.35rem;
   color: var(--color-text);
+  font-family: var(--font-ui);
+}
+
+.cdk-overlay-container,
+.cdk-overlay-pane,
+.mat-mdc-menu-panel,
+.mat-mdc-menu-content,
+.mat-mdc-menu-item,
+.mat-mdc-menu-item .mat-mdc-menu-item-text,
+.mat-tree,
+.mat-tree-node,
+.mat-nested-tree-node {
   font-family: var(--font-ui);
 }
 
