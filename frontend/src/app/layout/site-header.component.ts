@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { CartStore } from '../core/cart.store';
 import { ContentApiService } from '../core/content-api.service';
@@ -31,6 +31,7 @@ import { ShellTextService } from './shell-text.service';
 export class SiteHeaderComponent {
   private readonly document = inject(DOCUMENT);
   private readonly contentApi = inject(ContentApiService);
+  private readonly router = inject(Router);
   protected readonly cart = inject(CartStore);
   protected readonly language = inject(LanguageStore);
   protected readonly text = inject(ShellTextService).text;
@@ -109,9 +110,40 @@ export class SiteHeaderComponent {
     return path.includes('#') ? path.split('#')[1] : undefined;
   }
 
+  protected isNavActive(link: { path: string }): boolean {
+    if (this.desktopPanelMode() === 'search' && !this.desktopPanelCollapsed()) {
+      return link.path === '__search';
+    }
+
+    if (this.desktopPanelMode() === 'menu' && !this.desktopPanelCollapsed() && this.activeDesktopMenuPath()) {
+      return link.path === this.activeDesktopMenuPath();
+    }
+
+    return this.isRouteActive(link.path);
+  }
+
   protected handleTreeAction(path: string): void {
     if (path === '__search') {
       this.toggleSearchPanel();
     }
+  }
+
+  private isRouteActive(path: string): boolean {
+    if (path.startsWith('__')) {
+      return false;
+    }
+
+    const linkPath = this.routePath(path);
+    const currentPath = this.router.url.split('?')[0].split('#')[0] || '/';
+
+    if (linkPath === '/') {
+      return currentPath === '/';
+    }
+
+    if (linkPath === '/sklep') {
+      return currentPath === '/sklep' || currentPath.startsWith('/sklep/');
+    }
+
+    return currentPath === linkPath;
   }
 }

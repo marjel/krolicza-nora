@@ -12,6 +12,7 @@
             mat-button
             type="button"
             class="nav-search-button"
+            [class.is-active]="isNavActive(link)"
             [attr.aria-expanded]="desktopPanelMode() === 'search' && !desktopPanelCollapsed()"
             aria-controls="desktop-side-panel"
             (click)="toggleSearchPanel()"
@@ -24,6 +25,7 @@
             mat-button
             type="button"
             [class.is-featured]="link.featured"
+            [class.is-active]="isNavActive(link)"
             [attr.aria-expanded]="activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed()"
             aria-controls="desktop-side-panel"
             (click)="toggleDesktopMenu(link.path)"
@@ -37,9 +39,8 @@
           <a
             mat-button
             [routerLink]="link.path"
-            routerLinkActive="is-active"
-            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
             [class.is-featured]="link.featured"
+            [class.is-active]="isNavActive(link)"
             (click)="closeDesktopMenu()"
           >
             <span>{{ link.label }}</span>

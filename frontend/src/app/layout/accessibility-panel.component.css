@@ -4,10 +4,15 @@
   top: auto;
   bottom: 1rem;
   z-index: 50;
+  width: 3.5rem;
+  height: 3.5rem;
   border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  border-radius: 50% !important;
   background: var(--color-accent);
   color: var(--color-primary);
-  box-shadow: none;
+  box-shadow:
+    0 0 0.7rem color-mix(in srgb, var(--color-accent) 55%, transparent),
+    0 0 1.45rem color-mix(in srgb, var(--color-primary) 24%, transparent) !important;
 }
 
 .accessibility-tab mat-icon {
