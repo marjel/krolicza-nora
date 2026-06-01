@@ -101,6 +101,14 @@ export class SiteHeaderComponent {
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
 
+  protected routePath(path: string): string {
+    return path.split('#')[0] || '/';
+  }
+
+  protected routeFragment(path: string): string | undefined {
+    return path.includes('#') ? path.split('#')[1] : undefined;
+  }
+
   protected handleTreeAction(path: string): void {
     if (path === '__search') {
       this.toggleSearchPanel();

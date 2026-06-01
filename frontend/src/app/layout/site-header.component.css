@@ -165,7 +165,22 @@
   padding: 1rem clamp(1rem, 3vw, 2rem);
 }
 
-.panel-content h2,
+.panel-title {
+  display: block;
+  min-height: 2.35rem;
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 2.35rem;
+  text-decoration: none;
+}
+
+.panel-title:hover,
+.panel-title:focus-visible {
+  color: var(--color-primary);
+}
+
 .product-search label {
   display: block;
   margin: 0 0 1rem;
