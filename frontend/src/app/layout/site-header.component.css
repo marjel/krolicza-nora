@@ -308,7 +308,8 @@
   }
 
   .desktop-side-panel.is-search-panel.is-collapsed {
-    transform: translateY(calc(-100% + 2.65rem));
+    transform: translateY(-100%);
+    pointer-events: none;
   }
 
   .desktop-side-panel.is-search-panel .panel-toggle {
