@@ -1,0 +1,28 @@
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map, switchMap } from 'rxjs';
+
+import { CartStore } from '../../core/cart.store';
+import { fallbackProductDetail } from '../../core/cms-fallback.data';
+import { ContentApiService } from '../../core/content-api.service';
+
+@Component({
+  selector: 'app-product-detail-page',
+  imports: [MatButtonModule, MatIconModule, RouterLink],
+  templateUrl: './product-detail.page.html',
+})
+export class ProductDetailPage {
+  private readonly route = inject(ActivatedRoute);
+  private readonly contentApi = inject(ContentApiService);
+  protected readonly cart = inject(CartStore);
+  protected readonly product = toSignal(
+    this.route.paramMap.pipe(
+      map((params) => params.get('id') ?? 'hay-1'),
+      switchMap((id) => this.contentApi.getProduct(id)),
+    ),
+    { initialValue: fallbackProductDetail(this.route.snapshot.paramMap.get('id') ?? 'hay-1') },
+  );
+}

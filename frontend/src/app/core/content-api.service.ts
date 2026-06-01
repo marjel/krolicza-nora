@@ -2,12 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, catchError, of } from 'rxjs';
 
-import { CategoryContent, CheckoutContent, HomeContent, NavigationContent, ShopContent } from './cms-content';
+import { CategoryContent, CheckoutContent, HomeContent, NavigationContent, ProductDetail, ShopContent } from './cms-content';
 import {
   fallbackCategoryContent,
   fallbackCheckoutContent,
   fallbackHomeContent,
   fallbackNavigation,
+  fallbackProductDetail,
   fallbackShopContent,
 } from './cms-fallback.data';
 import { LanguageStore } from './language.store';
@@ -36,6 +37,10 @@ export class ContentApiService {
 
   getCategory(slug: string): Observable<CategoryContent> {
     return this.getWithFallback<CategoryContent>(`shop/categories/${slug}`, fallbackCategoryContent(slug));
+  }
+
+  getProduct(id: string): Observable<ProductDetail> {
+    return this.getWithFallback<ProductDetail>(`shop/products/${id}`, fallbackProductDetail(id));
   }
 
   getCheckout(): Observable<CheckoutContent> {

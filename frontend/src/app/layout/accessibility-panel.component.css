@@ -6,10 +6,14 @@
   z-index: 50;
   width: 3.5rem;
   height: 3.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  border: 0;
   border-radius: 50% !important;
   background: var(--color-accent);
   color: var(--color-primary);
+  overflow: hidden;
+  --mat-fab-hover-state-layer-opacity: 0;
+  --mat-fab-focus-state-layer-opacity: 0;
+  --mat-fab-pressed-state-layer-opacity: 0;
   box-shadow:
     0 0 0.7rem color-mix(in srgb, var(--color-accent) 55%, transparent),
     0 0 1.45rem color-mix(in srgb, var(--color-primary) 24%, transparent) !important;
@@ -17,6 +21,50 @@
 
 .accessibility-tab mat-icon {
   color: var(--color-primary);
+}
+
+.accessibility-tab::before,
+.accessibility-tab::after,
+.accessibility-tab .mat-mdc-button-ripple,
+.accessibility-tab .mat-mdc-button-persistent-ripple,
+.accessibility-tab .mat-mdc-button-persistent-ripple::before,
+.accessibility-tab .mat-mdc-focus-indicator,
+.accessibility-tab .mat-mdc-button-touch-target,
+.accessibility-tab .mdc-fab__ripple,
+.accessibility-tab .mdc-fab__ripple::before,
+.accessibility-tab .mdc-fab__ripple::after,
+.accessibility-tab .mat-ripple-element {
+  border-radius: 50% !important;
+}
+
+.accessibility-tab .mat-mdc-button-ripple,
+.accessibility-tab .mat-mdc-button-persistent-ripple,
+.accessibility-tab .mat-mdc-focus-indicator,
+.accessibility-tab .mdc-fab__ripple {
+  inset: 0;
+  overflow: hidden;
+}
+
+.accessibility-tab .mat-mdc-button-touch-target {
+  height: 100%;
+  width: 100%;
+}
+
+.accessibility-tab:hover,
+.accessibility-tab:focus,
+.accessibility-tab:focus-visible {
+  outline: 0;
+}
+
+.accessibility-tab .mat-mdc-button-persistent-ripple::before,
+.accessibility-tab:hover .mat-mdc-button-persistent-ripple::before,
+.accessibility-tab:hover .mdc-fab__ripple::before,
+.accessibility-tab:hover .mdc-fab__ripple::after,
+.accessibility-tab:focus .mat-mdc-button-persistent-ripple::before,
+.accessibility-tab:focus .mdc-fab__ripple::before,
+.accessibility-tab:focus .mdc-fab__ripple::after {
+  background: transparent !important;
+  opacity: 0 !important;
 }
 
 .accessibility-panel {

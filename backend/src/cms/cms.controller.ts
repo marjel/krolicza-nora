@@ -26,6 +26,11 @@ export class CmsController {
     return this.cmsService.getCategory(slug, language);
   }
 
+  @Get('shop/products/:id')
+  getProduct(@Param('id') id: string, @Query('lang') language = 'pl') {
+    return this.cmsService.getProduct(id, language);
+  }
+
   @Get('checkout')
   getCheckout(@Query('lang') language = 'pl') {
     return this.cmsService.getCheckout(language);

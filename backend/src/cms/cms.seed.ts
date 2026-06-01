@@ -68,9 +68,42 @@ export const shopCategories: CategoryNode[] = [
 ];
 
 export const products: ProductSummary[] = [
-  { id: 'hay-1', name: 'Siano łąkowe', description: 'Przykładowy produkt do sprawdzenia ścieżki koszyka.', price: 24.99 },
-  { id: 'branches-1', name: 'Gałązki jabłoni', description: 'Miejsce na opis, warianty i informacje żywieniowe.', price: 18.5 },
-  { id: 'herbs-1', name: 'Mieszanka ziół', description: 'Docelowo produkt będzie miał tłumaczenia i tagi.', price: 31.0 },
+  {
+    id: 'hay-1',
+    name: 'Siano łąkowe',
+    description: 'Przykładowy produkt do sprawdzenia ścieżki koszyka.',
+    price: 24.99,
+    image: { src: 'assets/products/hay.png', alt: 'Paczka siana łąkowego' },
+    gallery: [
+      { src: 'assets/products/hay.png', alt: 'Paczka siana łąkowego' },
+      { src: 'assets/products/hay-detail.png', alt: 'Zbliżenie na siano łąkowe' },
+      { src: 'assets/products/hay-pack.png', alt: 'Opakowanie siana łąkowego' },
+    ],
+  },
+  {
+    id: 'branches-1',
+    name: 'Gałązki jabłoni',
+    description: 'Miejsce na opis, warianty i informacje żywieniowe.',
+    price: 18.5,
+    image: { src: 'assets/products/branches.png', alt: 'Pęczek gałązek jabłoni' },
+    gallery: [
+      { src: 'assets/products/branches.png', alt: 'Pęczek gałązek jabłoni' },
+      { src: 'assets/products/branches-detail.png', alt: 'Zbliżenie na gałązki jabłoni' },
+      { src: 'assets/products/branches-pack.png', alt: 'Opakowanie gałązek jabłoni' },
+    ],
+  },
+  {
+    id: 'herbs-1',
+    name: 'Mieszanka ziół',
+    description: 'Docelowo produkt będzie miał tłumaczenia i tagi.',
+    price: 31.0,
+    image: { src: 'assets/products/herbs.png', alt: 'Mieszanka ziół dla królików' },
+    gallery: [
+      { src: 'assets/products/herbs.png', alt: 'Mieszanka ziół dla królików' },
+      { src: 'assets/products/herbs-detail.png', alt: 'Zbliżenie na mieszankę ziół' },
+      { src: 'assets/products/herbs-pack.png', alt: 'Opakowanie mieszanki ziół' },
+    ],
+  },
 ];
 
 export const navigation: { main: NavLink[]; utility: NavLink[] } = {

@@ -14,14 +14,23 @@
   <div class="product-grid">
     @for (product of content().products; track product.id) {
       <article>
+        <img class="product-card-image" [src]="productImage(product).src" [alt]="productImage(product).alt" />
         <p class="eyebrow">Produkt testowy</p>
         <h2>{{ product.name }}</h2>
         <p>{{ product.description }}</p>
-        <strong>{{ product.price }} zł</strong>
-        <button mat-flat-button type="button" (click)="cart.addItem(product)">
-          <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
-          <span>Dodaj do koszyka</span>
-        </button>
+        <div class="product-card-footer">
+          <strong>{{ product.price }} zł</strong>
+          <div class="product-card-actions">
+            <a mat-stroked-button [routerLink]="['/sklep/produkt', product.id]">
+              <mat-icon aria-hidden="true">visibility</mat-icon>
+              <span>Szczegóły</span>
+            </a>
+            <button mat-flat-button type="button" (click)="cart.addItem(product)">
+              <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+              <span>Dodaj do koszyka</span>
+            </button>
+          </div>
+        </div>
       </article>
     }
   </div>

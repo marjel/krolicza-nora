@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { navigation, products, shopCategories } from './cms.seed';
-import { CategoryNode, NavLink } from './cms.types';
+import { CategoryNode, NavLink, ProductDetail } from './cms.types';
 
 @Injectable()
 export class CmsService {
@@ -121,6 +121,20 @@ export class CmsService {
       body: 'Listing produktów jest zasilany z CMS i backendu. Na razie pokazujemy miejsce pod filtr, sortowanie i produkty.',
       filters: ['Dostępne od ręki', 'Polecane dla królików', 'Wspiera fundację'],
       products,
+    };
+  }
+
+  getProduct(id: string, language: string): ProductDetail {
+    const product = products.find((entry) => entry.id === id) ?? products[0];
+
+    return {
+      ...product,
+      longDescription: this.isEnglish(language)
+        ? 'Detailed product content will be managed in the CMS. This view reserves space for gallery, parameters, variants, recommendations and legal information.'
+        : 'Szczegółowy opis produktu będzie zarządzany w CMS. Ten widok rezerwuje miejsce na galerię, parametry, warianty, zalecenia i informacje prawne.',
+      properties: this.isEnglish(language)
+        ? ['Test product', 'CMS-powered data', 'Ready for variants and media']
+        : ['Produkt testowy', 'Dane z CMS', 'Gotowe pod warianty i media'],
     };
   }
 

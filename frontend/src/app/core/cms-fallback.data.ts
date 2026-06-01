@@ -1,4 +1,4 @@
-import { CategoryContent, CategoryNode, CheckoutContent, HomeContent, NavigationContent, ProductSummary, ShopContent } from './cms-content';
+import { CategoryContent, CategoryNode, CheckoutContent, HomeContent, NavigationContent, ProductDetail, ProductSummary, ShopContent } from './cms-content';
 
 export const shopCategories: CategoryNode[] = [
   { label: 'Siano', slug: 'siano', description: 'Siana bazowe i specjalistyczne.' },
@@ -138,10 +138,53 @@ export const fallbackShopContent: ShopContent = {
 };
 
 export const fallbackProducts: ProductSummary[] = [
-  { id: 'hay-1', name: 'Siano łąkowe', description: 'Przykładowy produkt do sprawdzenia ścieżki koszyka.', price: 24.99 },
-  { id: 'branches-1', name: 'Gałązki jabłoni', description: 'Miejsce na opis, warianty i informacje żywieniowe.', price: 18.5 },
-  { id: 'herbs-1', name: 'Mieszanka ziół', description: 'Docelowo produkt będzie miał tłumaczenia i tagi.', price: 31.0 },
+  {
+    id: 'hay-1',
+    name: 'Siano łąkowe',
+    description: 'Przykładowy produkt do sprawdzenia ścieżki koszyka.',
+    price: 24.99,
+    image: { src: 'assets/products/hay.png', alt: 'Paczka siana łąkowego' },
+    gallery: [
+      { src: 'assets/products/hay.png', alt: 'Paczka siana łąkowego' },
+      { src: 'assets/products/hay-detail.png', alt: 'Zbliżenie na siano łąkowe' },
+      { src: 'assets/products/hay-pack.png', alt: 'Opakowanie siana łąkowego' },
+    ],
+  },
+  {
+    id: 'branches-1',
+    name: 'Gałązki jabłoni',
+    description: 'Miejsce na opis, warianty i informacje żywieniowe.',
+    price: 18.5,
+    image: { src: 'assets/products/branches.png', alt: 'Pęczek gałązek jabłoni' },
+    gallery: [
+      { src: 'assets/products/branches.png', alt: 'Pęczek gałązek jabłoni' },
+      { src: 'assets/products/branches-detail.png', alt: 'Zbliżenie na gałązki jabłoni' },
+      { src: 'assets/products/branches-pack.png', alt: 'Opakowanie gałązek jabłoni' },
+    ],
+  },
+  {
+    id: 'herbs-1',
+    name: 'Mieszanka ziół',
+    description: 'Docelowo produkt będzie miał tłumaczenia i tagi.',
+    price: 31.0,
+    image: { src: 'assets/products/herbs.png', alt: 'Mieszanka ziół dla królików' },
+    gallery: [
+      { src: 'assets/products/herbs.png', alt: 'Mieszanka ziół dla królików' },
+      { src: 'assets/products/herbs-detail.png', alt: 'Zbliżenie na mieszankę ziół' },
+      { src: 'assets/products/herbs-pack.png', alt: 'Opakowanie mieszanki ziół' },
+    ],
+  },
 ];
+
+export const fallbackProductDetail = (id: string): ProductDetail => {
+  const product = fallbackProducts.find((entry) => entry.id === id) ?? fallbackProducts[0];
+
+  return {
+    ...product,
+    longDescription: 'Szczegółowy opis produktu będzie zarządzany w CMS. Ten widok rezerwuje miejsce na galerię, parametry, warianty, zalecenia i informacje prawne.',
+    properties: ['Produkt testowy', 'Dane z CMS', 'Gotowe pod warianty i media'],
+  };
+};
 
 export const fallbackCategoryContent = (slug: string): CategoryContent => ({
   title: slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' '),

@@ -23,11 +23,13 @@
   --mat-button-protected-label-text-font: var(--font-ui);
   --mat-button-text-label-text-font: var(--font-ui);
   --mat-button-tonal-label-text-font: var(--font-ui);
+  --mat-checkbox-label-text-font: var(--font-ui);
   --mat-menu-item-label-text-font: var(--font-ui);
   --mat-option-label-text-font: var(--font-ui);
   --mat-toolbar-title-text-font: var(--font-ui);
   --mat-tree-node-text-font: var(--font-ui);
   --mdc-filled-button-label-text-font: var(--font-ui);
+  --mdc-form-field-label-text-font: var(--font-ui);
   --mdc-outlined-button-label-text-font: var(--font-ui);
   --mdc-protected-button-label-text-font: var(--font-ui);
   --mdc-text-button-label-text-font: var(--font-ui);
@@ -182,6 +184,8 @@ textarea,
 .mat-mdc-menu-item,
 .mat-mdc-form-field,
 .mat-mdc-checkbox,
+.mat-mdc-checkbox .mdc-form-field,
+.mat-mdc-checkbox .mdc-label,
 .mat-mdc-slide-toggle,
 .mat-mdc-tab,
 .mat-mdc-option,
@@ -206,6 +210,8 @@ button *,
 .mat-mdc-raised-button *,
 .mat-mdc-menu-item *,
 .mat-mdc-checkbox label,
+.mat-mdc-checkbox .mdc-label,
+.mdc-form-field > label,
 .mat-mdc-tab .mdc-tab__text-label {
   font-family: inherit;
 }
@@ -438,6 +444,100 @@ label {
   margin-top: 0;
 }
 
+.product-grid article {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+}
+
+.product-card-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  object-fit: cover;
+}
+
+.product-card-footer {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.35rem;
+}
+
+.product-card-footer strong,
+.product-detail-actions strong {
+  color: var(--color-text);
+  font-size: 1.1rem;
+}
+
+.product-card-actions,
+.product-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.product-card-actions a,
+.product-card-actions button,
+.product-detail-actions a,
+.product-detail-actions button {
+  min-height: 2.75rem;
+  font-family: var(--font-ui);
+  font-weight: 900;
+}
+
+.product-card-actions a {
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.product-detail {
+  display: grid;
+  grid-template-columns: minmax(18rem, 0.46fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.product-gallery {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.product-gallery-main {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  object-fit: cover;
+}
+
+.product-gallery-thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.product-gallery-thumbs img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  object-fit: cover;
+}
+
+.product-detail-copy {
+  display: grid;
+  gap: 1rem;
+}
+
+.product-properties {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
 .filter-panel {
   display: grid;
   gap: 0.8rem;
@@ -558,6 +658,7 @@ label {
 
 @media (max-width: 820px) {
   .hero-page,
+  .product-detail,
   .split-layout,
   .checkout-shell,
   .three-columns {

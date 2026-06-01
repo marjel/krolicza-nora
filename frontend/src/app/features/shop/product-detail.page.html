@@ -1,0 +1,32 @@
+<section class="content-band product-detail" aria-labelledby="product-title">
+  <div class="product-gallery" aria-label="Galeria produktu">
+    <img class="product-gallery-main" [src]="product().image.src" [alt]="product().image.alt" />
+    <div class="product-gallery-thumbs">
+      @for (image of product().gallery; track image.src) {
+        <img [src]="image.src" [alt]="image.alt" />
+      }
+    </div>
+  </div>
+
+  <article class="product-detail-copy">
+    <p class="eyebrow">Produkt testowy</p>
+    <h1 id="product-title">{{ product().name }}</h1>
+    <p>{{ product().longDescription }}</p>
+    <ul class="product-properties">
+      @for (property of product().properties; track property) {
+        <li>{{ property }}</li>
+      }
+    </ul>
+    <div class="product-detail-actions">
+      <strong>{{ product().price }} zł</strong>
+      <button mat-flat-button type="button" (click)="cart.addItem(product())">
+        <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+        <span>Dodaj do koszyka</span>
+      </button>
+      <a mat-stroked-button routerLink="/koszyk">
+        <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+        <span>Przejdź do koszyka</span>
+      </a>
+    </div>
+  </article>
+</section>

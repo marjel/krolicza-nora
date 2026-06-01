@@ -19,4 +19,16 @@ export interface ProductSummary {
   name: string;
   description: string;
   price: number;
+  image: ProductImage;
+  gallery: ProductImage[];
+}
+
+export interface ProductImage {
+  src: string;
+  alt: string;
+}
+
+export interface ProductDetail extends ProductSummary {
+  longDescription: string;
+  properties: string[];
 }
