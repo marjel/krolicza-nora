@@ -6,11 +6,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
-import { CartStore } from '../../core/cart.store';
-import { ProductImage, ProductSummary } from '../../core/cms-content';
-import { fallbackCategoryContent } from '../../core/cms-fallback.data';
-import { ContentApiService } from '../../core/content-api.service';
-import { PricePipe } from '../../core/price.pipe';
+import { CartStore } from '../../../core/cart.store';
+import { ProductImage, ProductSummary } from '../../../core/cms-content';
+import { fallbackCategoryContent } from '../../../core/cms-fallback.data';
+import { ContentApiService } from '../../../core/content-api.service';
+import { PricePipe } from '../../../core/price.pipe';
 
 @Component({
   selector: 'app-category-page',

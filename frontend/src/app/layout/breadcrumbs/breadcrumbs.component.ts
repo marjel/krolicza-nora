@@ -3,8 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { Observable, filter, map, of, startWith, switchMap } from 'rxjs';
 
-import { NavLink, NavigationContent } from '../core/cms-content';
-import { ContentApiService } from '../core/content-api.service';
+import { NavLink, NavigationContent } from '../../core/cms-content';
+import { ContentApiService } from '../../core/content-api.service';
 
 interface BreadcrumbItem {
   label: string;

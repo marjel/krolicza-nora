@@ -7,12 +7,12 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-import { CartStore } from '../core/cart.store';
-import { ContentApiService } from '../core/content-api.service';
-import { fallbackNavigation } from '../core/cms-fallback.data';
-import { LanguageStore } from '../core/language.store';
-import { NavigationTreeComponent } from './navigation-tree.component';
-import { ShellTextService } from './shell-text.service';
+import { CartStore } from '../../core/cart.store';
+import { ContentApiService } from '../../core/content-api.service';
+import { fallbackNavigation } from '../../core/cms-fallback.data';
+import { LanguageStore } from '../../core/language.store';
+import { NavigationTreeComponent } from '../navigation-tree/navigation-tree.component';
+import { ShellTextService } from '../shell-text.service';
 
 @Component({
   selector: 'app-site-header',

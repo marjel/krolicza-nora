@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTreeModule } from '@angular/material/tree';
 import { RouterLink } from '@angular/router';
 
-import { NavLink } from '../core/cms-content';
+import { NavLink } from '../../core/cms-content';
 
 @Component({
   selector: 'app-navigation-tree',

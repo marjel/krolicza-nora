@@ -3,8 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
-import { ContentApiService } from '../../core/content-api.service';
-import { fallbackShopContent } from '../../core/cms-fallback.data';
+import { ContentApiService } from '../../../core/content-api.service';
+import { fallbackShopContent } from '../../../core/cms-fallback.data';
 
 @Component({
   selector: 'app-shop-page',

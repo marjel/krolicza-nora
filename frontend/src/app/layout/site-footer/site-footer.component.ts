@@ -2,9 +2,9 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
-import { ContentApiService } from '../core/content-api.service';
-import { fallbackNavigation } from '../core/cms-fallback.data';
-import { ShellTextService } from './shell-text.service';
+import { ContentApiService } from '../../core/content-api.service';
+import { fallbackNavigation } from '../../core/cms-fallback.data';
+import { ShellTextService } from '../shell-text.service';
 
 @Component({
   selector: 'app-site-footer',

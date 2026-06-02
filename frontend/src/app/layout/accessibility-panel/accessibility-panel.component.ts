@@ -2,8 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
-import { UiPreferencesStore } from '../core/ui-preferences.store';
-import { ShellTextService } from './shell-text.service';
+import { UiPreferencesStore } from '../../core/ui-preferences.store';
+import { ShellTextService } from '../shell-text.service';
 
 @Component({
   selector: 'app-accessibility-panel',
