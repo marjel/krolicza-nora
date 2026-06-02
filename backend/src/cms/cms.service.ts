@@ -158,6 +158,240 @@ export class CmsService {
     };
   }
 
+  async getAdminSnapshot() {
+    return this.withFallback(async () => {
+      const [pages, categories, products] = await Promise.all([
+        this.prisma.cmsPage.findMany({
+          include: {
+            translations: true,
+            sections: { include: { translations: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }] },
+          },
+          orderBy: { slug: 'asc' },
+        }),
+        this.prisma.productCategory.findMany({
+          include: { translations: true },
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        }),
+        this.prisma.product.findMany({
+          include: {
+            category: true,
+            media: { orderBy: { position: 'asc' } },
+            translations: true,
+          },
+          orderBy: { sku: 'asc' },
+        }),
+      ]);
+
+      return {
+        dbConfigured: Boolean(process.env.DATABASE_URL),
+        pages: pages.map((page) => ({
+          slug: page.slug,
+          template: page.template,
+          isPublished: page.isPublished,
+          translations: this.translationMap(page.translations),
+          sections: page.sections.map((section) => ({
+            key: section.sectionKey,
+            icon: section.icon,
+            position: section.position,
+            translations: this.translationMap(section.translations),
+          })),
+        })),
+        categories: categories.map((category) => ({
+          slug: category.slug,
+          parentId: category.parentId,
+          label: category.label,
+          description: category.description,
+          status: category.status,
+          position: category.position,
+          isVisible: category.isVisible,
+          translations: this.translationMap(category.translations),
+        })),
+        products: products.map((product) => ({
+          sku: product.sku,
+          slug: product.slug,
+          categorySlug: product.category?.slug,
+          name: product.name,
+          description: product.description,
+          priceCents: product.priceCents,
+          stock: product.stock,
+          isActive: product.isActive,
+          translations: this.translationMap(product.translations),
+          media: product.media.map((media) => ({
+            src: media.src,
+            alt: media.alt,
+            kind: media.kind,
+            position: media.position,
+          })),
+        })),
+      };
+    }, () => ({
+      dbConfigured: Boolean(process.env.DATABASE_URL),
+      pages: [],
+      categories: [],
+      products: [],
+      error: 'CMS database is not available. Configure DATABASE_URL, run migrations and seed.',
+    }));
+  }
+
+  async updatePage(slug: string, body: unknown) {
+    const data = body as any;
+    const page = await this.prisma.cmsPage.upsert({
+      where: { slug },
+      update: {
+        template: data.template ?? slug,
+        isPublished: data.isPublished ?? true,
+      },
+      create: {
+        slug,
+        template: data.template ?? slug,
+        isPublished: data.isPublished ?? true,
+      },
+    });
+
+    for (const language of ['pl', 'en']) {
+      const translation = data.translations?.[language];
+
+      if (translation?.title) {
+        await this.prisma.cmsPageTranslation.upsert({
+          where: { pageId_language: { pageId: page.id, language } },
+          update: {
+            eyebrow: translation.eyebrow ?? null,
+            title: translation.title,
+            body: translation.body ?? null,
+          },
+          create: {
+            pageId: page.id,
+            language,
+            eyebrow: translation.eyebrow ?? null,
+            title: translation.title,
+            body: translation.body ?? null,
+          },
+        });
+      }
+    }
+
+    for (const section of data.sections ?? []) {
+      const savedSection = await this.prisma.cmsSection.upsert({
+        where: { pageId_sectionKey: { pageId: page.id, sectionKey: section.key } },
+        update: { icon: section.icon ?? null, position: section.position ?? 0 },
+        create: { pageId: page.id, sectionKey: section.key, icon: section.icon ?? null, position: section.position ?? 0 },
+      });
+
+      for (const language of ['pl', 'en']) {
+        const translation = section.translations?.[language];
+
+        if (translation?.title) {
+          await this.prisma.cmsSectionTranslation.upsert({
+            where: { sectionId_language: { sectionId: savedSection.id, language } },
+            update: { title: translation.title, body: translation.body ?? null },
+            create: { sectionId: savedSection.id, language, title: translation.title, body: translation.body ?? null },
+          });
+        }
+      }
+    }
+
+    return { ok: true, slug };
+  }
+
+  async updateCategory(slug: string, body: unknown) {
+    const data = body as any;
+    const category = await this.prisma.productCategory.findUnique({ where: { slug } });
+
+    if (!category) {
+      throw new Error(`Category ${slug} not found`);
+    }
+
+    await this.prisma.productCategory.update({
+      where: { slug },
+      data: {
+        label: data.label,
+        description: data.description ?? null,
+        status: data.status ?? 'ACTIVE',
+        position: data.position ?? category.position,
+        isVisible: data.isVisible ?? true,
+      },
+    });
+
+    for (const language of ['pl', 'en']) {
+      const translation = data.translations?.[language];
+
+      if (translation?.label) {
+        await this.prisma.productCategoryTranslation.upsert({
+          where: { categoryId_language: { categoryId: category.id, language } },
+          update: { label: translation.label, description: translation.description ?? null },
+          create: { categoryId: category.id, language, label: translation.label, description: translation.description ?? null },
+        });
+      }
+    }
+
+    return { ok: true, slug };
+  }
+
+  async updateProduct(sku: string, body: unknown) {
+    const data = body as any;
+    const product = await this.prisma.product.findUnique({ where: { sku } });
+
+    if (!product) {
+      throw new Error(`Product ${sku} not found`);
+    }
+
+    const category = data.categorySlug
+      ? await this.prisma.productCategory.findUnique({ where: { slug: data.categorySlug } })
+      : null;
+
+    await this.prisma.product.update({
+      where: { sku },
+      data: {
+        name: data.name,
+        description: data.description ?? null,
+        priceCents: Number(data.priceCents ?? product.priceCents),
+        stock: Number(data.stock ?? product.stock),
+        isActive: data.isActive ?? true,
+        categoryId: category?.id ?? product.categoryId,
+      },
+    });
+
+    for (const language of ['pl', 'en']) {
+      const translation = data.translations?.[language];
+
+      if (translation?.name) {
+        await this.prisma.productTranslation.upsert({
+          where: { productId_language: { productId: product.id, language } },
+          update: {
+            name: translation.name,
+            description: translation.description ?? null,
+            longDescription: translation.longDescription ?? null,
+            properties: translation.properties ?? undefined,
+          },
+          create: {
+            productId: product.id,
+            language,
+            name: translation.name,
+            description: translation.description ?? null,
+            longDescription: translation.longDescription ?? null,
+            properties: translation.properties ?? undefined,
+          },
+        });
+      }
+    }
+
+    if (Array.isArray(data.media)) {
+      await this.prisma.productMedia.deleteMany({ where: { productId: product.id } });
+      await this.prisma.productMedia.createMany({
+        data: data.media
+          .filter((media) => media.src)
+          .map((media, position) => ({
+            productId: product.id,
+            src: media.src,
+            alt: media.alt ?? data.name,
+            position,
+          })),
+      });
+    }
+
+    return { ok: true, sku };
+  }
+
   private async getCategoryTree(language: string): Promise<CategoryNode[]> {
     const categories = await this.prisma.productCategory.findMany({
       where: { isVisible: true },
@@ -276,6 +510,13 @@ export class CmsService {
     const value = translation?.[key];
 
     return typeof value === 'string' ? value : undefined;
+  }
+
+  private translationMap(translations: Translation[]) {
+    return translations.reduce<Record<string, Translation>>((map, translation) => {
+      map[translation.language] = translation;
+      return map;
+    }, {});
   }
 
   private async withFallback<T>(factory: () => Promise<T>, fallback: () => T): Promise<T> {

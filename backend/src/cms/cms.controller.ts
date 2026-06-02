@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Put, Query } from '@nestjs/common';
 
 import { CmsService } from './cms.service';
 
@@ -34,5 +34,25 @@ export class CmsController {
   @Get('checkout')
   getCheckout(@Query('lang') language = 'pl') {
     return this.cmsService.getCheckout(language);
+  }
+
+  @Get('admin/snapshot')
+  getAdminSnapshot() {
+    return this.cmsService.getAdminSnapshot();
+  }
+
+  @Put('admin/pages/:slug')
+  updatePage(@Param('slug') slug: string, @Body() body: unknown) {
+    return this.cmsService.updatePage(slug, body);
+  }
+
+  @Put('admin/categories/:slug')
+  updateCategory(@Param('slug') slug: string, @Body() body: unknown) {
+    return this.cmsService.updateCategory(slug, body);
+  }
+
+  @Put('admin/products/:sku')
+  updateProduct(@Param('sku') sku: string, @Body() body: unknown) {
+    return this.cmsService.updateProduct(sku, body);
   }
 }
