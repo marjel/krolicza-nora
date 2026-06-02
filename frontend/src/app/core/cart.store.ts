@@ -1,4 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
+import { toPriceCents } from './price.pipe';
 
 export interface CartItem {
   id: string;
@@ -6,6 +7,11 @@ export interface CartItem {
   quantity: number;
   priceCents: number;
 }
+
+type CartInput = Omit<CartItem, 'quantity' | 'priceCents'> & {
+  price?: number;
+  priceCents?: number;
+};
 
 @Injectable({ providedIn: 'root' })
 export class CartStore {
@@ -17,16 +23,18 @@ export class CartStore {
   readonly itemCount = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
   readonly totalCents = computed(() => this.items().reduce((sum, item) => sum + item.quantity * item.priceCents, 0));
 
-  addItem(item: Omit<CartItem, 'quantity'>, quantity = 1): void {
+  addItem(item: CartInput, quantity = 1): void {
+    const cartItem = { ...item, priceCents: toPriceCents(item) };
+
     this.itemsState.update((items) => {
-      const existing = items.find((entry) => entry.id === item.id);
+      const existing = items.find((entry) => entry.id === cartItem.id);
 
       if (!existing) {
-        return [...items, { ...item, quantity }];
+        return [...items, { ...cartItem, quantity }];
       }
 
       return items.map((entry) =>
-        entry.id === item.id ? { ...entry, quantity: entry.quantity + quantity } : entry,
+        entry.id === cartItem.id ? { ...entry, quantity: entry.quantity + quantity } : entry,
       );
     });
   }

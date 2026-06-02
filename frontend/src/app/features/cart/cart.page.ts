@@ -3,17 +3,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { CartStore } from '../../core/cart.store';
-import { formatPrice } from '../../core/price-format';
+import { PricePipe } from '../../core/price.pipe';
 
 @Component({
   selector: 'app-cart-page',
-  imports: [MatButtonModule, MatIconModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, PricePipe, RouterLink],
   templateUrl: './cart.page.html',
 })
 export class CartPage {
   protected readonly cart = inject(CartStore);
-
-  protected priceLabel(priceCents: number): string {
-    return formatPrice(priceCents);
-  }
 }

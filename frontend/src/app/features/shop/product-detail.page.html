@@ -24,7 +24,7 @@
       }
     </ul>
     <div class="product-detail-actions">
-      <strong>{{ priceLabel(product().priceCents) }}</strong>
+      <strong>{{ product() | price }}</strong>
       <button mat-flat-button type="button" (click)="cart.addItem(product())">
         <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
         <span>Dodaj do koszyka</span>

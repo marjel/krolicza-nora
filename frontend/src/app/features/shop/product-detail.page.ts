@@ -8,11 +8,11 @@ import { map, switchMap } from 'rxjs';
 import { CartStore } from '../../core/cart.store';
 import { fallbackProductDetail } from '../../core/cms-fallback.data';
 import { ContentApiService } from '../../core/content-api.service';
-import { formatPrice } from '../../core/price-format';
+import { PricePipe } from '../../core/price.pipe';
 
 @Component({
   selector: 'app-product-detail-page',
-  imports: [MatButtonModule, MatIconModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, PricePipe, RouterLink],
   templateUrl: './product-detail.page.html',
 })
 export class ProductDetailPage {
@@ -29,9 +29,5 @@ export class ProductDetailPage {
 
   protected categoryPath(): string {
     return `/sklep/kategoria/${this.product().categorySlug}`;
-  }
-
-  protected priceLabel(priceCents: number): string {
-    return formatPrice(priceCents);
   }
 }

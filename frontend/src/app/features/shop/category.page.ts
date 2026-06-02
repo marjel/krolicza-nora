@@ -10,11 +10,11 @@ import { CartStore } from '../../core/cart.store';
 import { ProductImage, ProductSummary } from '../../core/cms-content';
 import { fallbackCategoryContent } from '../../core/cms-fallback.data';
 import { ContentApiService } from '../../core/content-api.service';
-import { formatPrice } from '../../core/price-format';
+import { PricePipe } from '../../core/price.pipe';
 
 @Component({
   selector: 'app-category-page',
-  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, RouterLink],
+  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, RouterLink],
   templateUrl: './category.page.html',
 })
 export class CategoryPage {
@@ -31,9 +31,5 @@ export class CategoryPage {
 
   protected productImage(product: ProductSummary): ProductImage {
     return product.image || { src: 'assets/products/hay.png', alt: product.name };
-  }
-
-  protected priceLabel(priceCents: number): string {
-    return formatPrice(priceCents);
   }
 }
