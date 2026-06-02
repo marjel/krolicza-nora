@@ -4,18 +4,18 @@ export interface CartItem {
   id: string;
   name: string;
   quantity: number;
-  price: number;
+  priceCents: number;
 }
 
 @Injectable({ providedIn: 'root' })
 export class CartStore {
   private readonly itemsState = signal<CartItem[]>([
-    { id: 'starter-hay', name: 'Siano demonstracyjne', quantity: 1, price: 24.99 },
+    { id: 'starter-hay', name: 'Siano demonstracyjne', quantity: 1, priceCents: 2499 },
   ]);
 
   readonly items = this.itemsState.asReadonly();
   readonly itemCount = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
-  readonly total = computed(() => this.items().reduce((sum, item) => sum + item.quantity * item.price, 0));
+  readonly totalCents = computed(() => this.items().reduce((sum, item) => sum + item.quantity * item.priceCents, 0));
 
   addItem(item: Omit<CartItem, 'quantity'>, quantity = 1): void {
     this.itemsState.update((items) => {

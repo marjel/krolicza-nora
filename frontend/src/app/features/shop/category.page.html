@@ -19,7 +19,7 @@
         <h2>{{ product.name }}</h2>
         <p>{{ product.description }}</p>
         <div class="product-card-footer">
-          <strong>{{ product.price }} zł</strong>
+          <strong>{{ priceLabel(product.priceCents) }}</strong>
           <div class="product-card-actions">
             <a mat-stroked-button [routerLink]="['/sklep/produkt', product.id]">
               <mat-icon aria-hidden="true">visibility</mat-icon>

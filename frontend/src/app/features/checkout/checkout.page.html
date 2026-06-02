@@ -12,7 +12,7 @@
   </ol>
   <div class="checkout-panel">
     <h2>Aktualny koszyk</h2>
-    <p>{{ cart.itemCount() }} produktów, {{ cart.total().toFixed(2) }} zł.</p>
+    <p>{{ cart.itemCount() }} produktów, {{ priceLabel(cart.totalCents()) }}.</p>
     <p>Tu dojdą walidacje, dostawy, płatności, dokumenty prawne i potwierdzenie na trwałym nośniku.</p>
     <a class="secondary-action" routerLink="/koszyk">
       <mat-icon aria-hidden="true">arrow_back</mat-icon>

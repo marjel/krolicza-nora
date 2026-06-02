@@ -142,7 +142,7 @@ export const fallbackProducts: ProductSummary[] = [
     id: 'hay-1',
     name: 'Siano łąkowe',
     description: 'Przykładowy produkt do sprawdzenia ścieżki koszyka.',
-    price: 24.99,
+    priceCents: 2499,
     categorySlug: 'siano',
     image: { src: 'assets/products/hay.png', alt: 'Paczka siana łąkowego' },
     gallery: [
@@ -155,7 +155,7 @@ export const fallbackProducts: ProductSummary[] = [
     id: 'branches-1',
     name: 'Gałązki jabłoni',
     description: 'Miejsce na opis, warianty i informacje żywieniowe.',
-    price: 18.5,
+    priceCents: 1850,
     categorySlug: 'galazki',
     image: { src: 'assets/products/branches.png', alt: 'Pęczek gałązek jabłoni' },
     gallery: [
@@ -168,7 +168,7 @@ export const fallbackProducts: ProductSummary[] = [
     id: 'herbs-1',
     name: 'Mieszanka ziół',
     description: 'Docelowo produkt będzie miał tłumaczenia i tagi.',
-    price: 31.0,
+    priceCents: 3100,
     categorySlug: 'ziola',
     image: { src: 'assets/products/herbs.png', alt: 'Mieszanka ziół dla królików' },
     gallery: [

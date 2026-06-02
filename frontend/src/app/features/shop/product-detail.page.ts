@@ -8,6 +8,7 @@ import { map, switchMap } from 'rxjs';
 import { CartStore } from '../../core/cart.store';
 import { fallbackProductDetail } from '../../core/cms-fallback.data';
 import { ContentApiService } from '../../core/content-api.service';
+import { formatPrice } from '../../core/price-format';
 
 @Component({
   selector: 'app-product-detail-page',
@@ -28,5 +29,9 @@ export class ProductDetailPage {
 
   protected categoryPath(): string {
     return `/sklep/kategoria/${this.product().categorySlug}`;
+  }
+
+  protected priceLabel(priceCents: number): string {
+    return formatPrice(priceCents);
   }
 }

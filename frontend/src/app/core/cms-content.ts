@@ -45,7 +45,7 @@ export interface ProductSummary {
   id: string;
   name: string;
   description: string;
-  price: number;
+  priceCents: number;
   categorySlug: string;
   image: ProductImage;
   gallery: ProductImage[];

@@ -71,7 +71,14 @@
 .site-nav a.is-featured,
 .site-nav button.is-featured {
   background: var(--color-primary);
-  color: var(--color-on-primary);
+  color: var(--color-on-primary) !important;
+}
+
+.site-nav a.is-featured .mdc-button__label,
+.site-nav button.is-featured .mdc-button__label,
+.site-nav a.is-featured span,
+.site-nav button.is-featured span {
+  color: var(--color-on-primary) !important;
 }
 
 .site-nav .mdc-button__label,
