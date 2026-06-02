@@ -1,141 +1,153 @@
 import { Injectable } from '@nestjs/common';
 
+import { PrismaService } from '../prisma/prisma.service';
 import { navigation, products, shopCategories } from './cms.seed';
-import { CategoryNode, NavLink, ProductDetail } from './cms.types';
+import { CategoryNode, NavLink, ProductDetail, ProductSummary } from './cms.types';
+
+type Translation = {
+  language: string;
+  label?: string | null;
+  title?: string | null;
+  body?: string | null;
+  eyebrow?: string | null;
+  description?: string | null;
+  name?: string | null;
+  longDescription?: string | null;
+  properties?: unknown;
+};
+type DbCategory = {
+  id: number;
+  parentId: number | null;
+  slug: string;
+  label: string;
+  description: string | null;
+  status: 'ACTIVE' | 'FUTURE';
+  position: number;
+  translations: Translation[];
+};
+type DbMenuItem = {
+  id: number;
+  parentId: number | null;
+  area: 'MAIN' | 'UTILITY';
+  label: string;
+  path: string;
+  icon: string;
+  featured: boolean;
+  position: number;
+  translations: Translation[];
+};
 
 @Injectable()
 export class CmsService {
-  getNavigation(language: string) {
-    if (this.isEnglish(language)) {
-      const localizedCategories = this.localizeCategories(shopCategories);
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getNavigation(language: string) {
+    return this.withFallback(async () => {
+      const items = await this.prisma.cmsMenuItem.findMany({
+        where: { isVisible: true },
+        include: { translations: true },
+        orderBy: [{ position: 'asc' }, { id: 'asc' }],
+      });
+
+      if (!items.length) {
+        throw new Error('CMS navigation is empty');
+      }
 
       return {
-        main: [
-          {
-            label: 'Królicza Nora',
-            path: '/',
-            icon: 'home',
-            children: [
-              { label: 'Mission', path: '/#misja', icon: 'eco' },
-              { label: 'Foster animals', path: '/#tymczasy', icon: 'pets' },
-              { label: 'Social media', path: '/#media-spolecznosciowe', icon: 'share' },
-              { label: 'Video', path: '/#wideo', icon: 'smart_display' },
-            ],
-          },
-          {
-            label: 'In The Rabbit Burrow',
-            path: '/sklep',
-            icon: 'storefront',
-            featured: true,
-            children: this.categoriesToNavLinks(localizedCategories),
-          },
-          { label: 'Blog', path: '/blog', icon: 'article' },
-          {
-            label: 'Foundation',
-            path: '/fundacja',
-            icon: 'volunteer_activism',
-            children: [
-              { label: 'Maczek Rabbit Burrow Foundation', path: '/fundacja#fundacja-kroliczej-nory', icon: 'volunteer_activism' },
-              { label: 'Statute', path: '/fundacja#statut', icon: 'gavel' },
-              { label: 'Rabbits for adoption', path: '/fundacja#adopcje', icon: 'pets' },
-            ],
-          },
-          { label: 'Contact', path: '/kontakt', icon: 'mail' },
-        ],
-        utility: [
-          { label: 'Account', path: '/konto', icon: 'account_circle' },
-          { label: 'Accessibility', path: '/dostepnosc', icon: 'accessibility_new' },
-        ],
+        main: this.buildMenuTree(items.filter((item) => item.area === 'MAIN'), language),
+        utility: this.buildMenuTree(items.filter((item) => item.area === 'UTILITY'), language),
       };
-    }
-
-    return navigation;
+    }, () => this.fallbackNavigation(language));
   }
 
-  getHomePage(language: string) {
-    if (this.isEnglish(language)) {
+  async getHomePage(language: string) {
+    return this.withFallback(async () => {
+      const page = await this.findPage('home', language);
+      const sections = page.sections.map((section) => this.localizeSection(section, language));
+      const mission = sections.find((section) => section.key === 'mission');
+
       return {
-        eyebrow: 'Królicza Nora',
-        title: 'The main site and gateway to the shop.',
-        body: 'This is where we will tell the story of the mission, foster care, adoptions and everyday work. The shop will be the main buying path, while the whole service supports mindful animal care.',
-        missionTitle: 'Mission',
-        missionBody: 'We do not promote cages or pens. The shop and content will support welfare, movement, diet and thoughtful care.',
-        sections: [
-          { title: 'Mission', body: 'Values, sales rules and educational content aligned with animal welfare.', icon: 'eco' },
-          { title: 'Foster animals', body: 'Profiles, needs and current status for animals in temporary care.', icon: 'pets' },
-          { title: 'Social media', body: 'A CMS-managed place for channels and social activity.', icon: 'share' },
-          { title: 'Video', body: 'Selected YouTube videos managed from the admin panel.', icon: 'smart_display' },
-        ],
+        eyebrow: page.translation.eyebrow ?? '',
+        title: page.translation.title,
+        body: page.translation.body ?? '',
+        missionTitle: mission?.title ?? '',
+        missionBody: mission?.body ?? '',
+        sections: sections.map(({ title, body, icon }) => ({ title, body, icon: icon ?? 'article' })),
       };
-    }
-
-    return {
-      eyebrow: 'Królicza Nora',
-      title: 'Strona główna serwisu i wejście do sklepu.',
-      body: 'Tu opowiemy o misji, tymczasach, adopcjach i codziennej pracy. Sklep W Króliczej Norze będzie najważniejszym miejscem zakupowym, ale cały serwis ma prowadzić do świadomej opieki nad zwierzętami.',
-      missionTitle: 'Misja',
-      missionBody: 'Nie promujemy klatek ani kojców. Sklep i treści będą wspierały dobrostan, ruch, dietę i mądrą opiekę.',
-      sections: [
-        { title: 'Misja', body: 'Wartości, zasady sprzedaży i treści edukacyjne zgodne z dobrostanem zwierząt.', icon: 'eco' },
-        { title: 'Zwierzaki na tymczasie', body: 'Miejsce na profile zwierząt, opisy potrzeb i aktualny status.', icon: 'pets' },
-        { title: 'Media społecznościowe', body: 'Agregacja aktywności i kanałów, które później podepniemy przez CMS.', icon: 'share' },
-        { title: 'Wideo', body: 'Wybrane filmy z YouTube, zarządzane z panelu administratora.', icon: 'smart_display' },
-      ],
-    };
+    }, () => this.fallbackHomePage(language));
   }
 
-  getShop(language: string) {
-    if (this.isEnglish(language)) {
+  async getShop(language: string) {
+    return this.withFallback(async () => {
+      const page = await this.findPage('shop', language);
+      const callout = page.sections.map((section) => this.localizeSection(section, language)).find((section) => section.key === 'callout');
+
       return {
-        eyebrow: 'In The Rabbit Burrow',
-        title: 'The shop should be fast, clear and strongly exposed.',
-        body: 'Categories are prepared as a CMS tree. Shared sections can appear in several menu places without duplicating product data.',
-        calloutTitle: 'Backend-managed categories',
-        calloutBody: 'The administrator will change order, names, statuses and visibility without a frontend deployment.',
-        categories: this.localizeCategories(shopCategories),
+        eyebrow: page.translation.eyebrow ?? '',
+        title: page.translation.title,
+        body: page.translation.body ?? '',
+        calloutTitle: callout?.title ?? '',
+        calloutBody: callout?.body ?? '',
+        categories: await this.getCategoryTree(language),
       };
-    }
-
-    return {
-      eyebrow: 'W Króliczej Norze',
-      title: 'Sklep ma być szybki, czytelny i mocno wyeksponowany.',
-      body: 'Kategorie są przygotowane jako drzewo CMS. Te same działy, na przykład siano i gałązki, mogą być widoczne w kilku miejscach menu bez duplikowania danych produktowych.',
-      calloutTitle: 'Kategorie zarządzane z backendu',
-      calloutBody: 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
-      categories: shopCategories,
-    };
+    }, () => this.fallbackShop(language));
   }
 
-  getCategory(slug: string, language: string) {
-    if (this.isEnglish(language)) {
+  async getCategory(slug: string, language: string) {
+    return this.withFallback(async () => {
+      const category = await this.prisma.productCategory.findUnique({
+        where: { slug },
+        include: { translations: true },
+      });
+
+      if (!category) {
+        throw new Error(`Category ${slug} not found`);
+      }
+
+      const products = await this.prisma.product.findMany({
+        where: { isActive: true, category: { slug } },
+        include: {
+          category: true,
+          media: { orderBy: { position: 'asc' } },
+          translations: true,
+        },
+        orderBy: { id: 'asc' },
+      });
+
       return {
-        title: this.humanize(slug),
-        body: 'Product listings are powered by the CMS and backend. This view already reserves space for filters, sorting and products.',
-        filters: ['Available now', 'Recommended for rabbits', 'Supports the foundation'],
-        products,
+        title: this.localized(category.translations, language, 'label') ?? category.label,
+        body: this.localized(category.translations, language, 'description') ?? category.description ?? this.categoryBody(language),
+        filters: this.filters(language),
+        products: products.map((product) => this.mapProduct(product, language)),
       };
-    }
-
-    return {
-      title: this.humanize(slug),
-      body: 'Listing produktów jest zasilany z CMS i backendu. Na razie pokazujemy miejsce pod filtr, sortowanie i produkty.',
-      filters: ['Dostępne od ręki', 'Polecane dla królików', 'Wspiera fundację'],
-      products,
-    };
+    }, () => this.fallbackCategory(slug, language));
   }
 
-  getProduct(id: string, language: string): ProductDetail {
-    const product = products.find((entry) => entry.id === id) ?? products[0];
+  async getProduct(id: string, language: string): Promise<ProductDetail> {
+    return this.withFallback(async () => {
+      const product = await this.prisma.product.findFirst({
+        where: { OR: [{ sku: id }, { slug: id }] },
+        include: {
+          category: true,
+          media: { orderBy: { position: 'asc' } },
+          translations: true,
+          tags: { include: { tag: { include: { translations: true } } } },
+        },
+      });
 
-    return {
-      ...product,
-      longDescription: this.isEnglish(language)
-        ? 'Detailed product content will be managed in the CMS. This view reserves space for gallery, parameters, variants, recommendations and legal information.'
-        : 'Szczegółowy opis produktu będzie zarządzany w CMS. Ten widok rezerwuje miejsce na galerię, parametry, warianty, zalecenia i informacje prawne.',
-      properties: this.isEnglish(language)
-        ? ['Test product', 'CMS-powered data', 'Ready for variants and media']
-        : ['Produkt testowy', 'Dane z CMS', 'Gotowe pod warianty i media'],
-    };
+      if (!product) {
+        throw new Error(`Product ${id} not found`);
+      }
+
+      const summary = this.mapProduct(product, language);
+      const translation = this.pickTranslation(product.translations, language);
+
+      return {
+        ...summary,
+        longDescription: translation?.longDescription ?? summary.description,
+        properties: this.productProperties(product, language),
+      };
+    }, () => this.fallbackProduct(id, language));
   }
 
   getCheckout(language: string) {
@@ -146,15 +158,243 @@ export class CmsService {
     };
   }
 
-  private humanize(slug: string): string {
-    return slug
-      .split('-')
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(' ');
+  private async getCategoryTree(language: string): Promise<CategoryNode[]> {
+    const categories = await this.prisma.productCategory.findMany({
+      where: { isVisible: true },
+      include: { translations: true },
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+    });
+
+    if (!categories.length) {
+      throw new Error('CMS categories are empty');
+    }
+
+    return this.buildCategoryTree(categories, language);
+  }
+
+  private async findPage(slug: string, language: string) {
+    const page = await this.prisma.cmsPage.findUnique({
+      where: { slug },
+      include: {
+        translations: true,
+        sections: {
+          include: { translations: true },
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        },
+      },
+    });
+
+    const translation = page ? this.pickTranslation(page.translations, language) : undefined;
+
+    if (!page || !translation) {
+      throw new Error(`CMS page ${slug} not found`);
+    }
+
+    return { ...page, translation };
+  }
+
+  private mapProduct(product: any, language: string): ProductSummary {
+    const translation = this.pickTranslation<Translation>(product.translations ?? [], language);
+    const media = product.media ?? [];
+    const image = media[0] ?? { src: 'assets/products/hay.png', alt: translation?.name ?? product.name };
+
+    return {
+      id: product.sku,
+      name: translation?.name ?? product.name,
+      description: translation?.description ?? product.description ?? '',
+      priceCents: product.priceCents,
+      categorySlug: product.category?.slug ?? 'siano',
+      image: { src: image.src, alt: image.alt },
+      gallery: media.length ? media.map((entry) => ({ src: entry.src, alt: entry.alt })) : [{ src: image.src, alt: image.alt }],
+    };
+  }
+
+  private productProperties(product: any, language: string): string[] {
+    const translation = this.pickTranslation<Translation>(product.translations ?? [], language);
+
+    if (Array.isArray(translation?.properties)) {
+      return translation.properties.map(String);
+    }
+
+    const tags = product.tags ?? [];
+    const tagLabels = tags.map((entry) => this.localized(entry.tag.translations, language, 'label') ?? entry.tag.label);
+
+    return tagLabels.length ? tagLabels : this.isEnglish(language)
+      ? ['Test product', 'CMS-powered data', 'Ready for variants and media']
+      : ['Produkt testowy', 'Dane z CMS', 'Gotowe pod warianty i media'];
+  }
+
+  private buildMenuTree(items: DbMenuItem[], language: string, parentId: number | null = null): NavLink[] {
+    return items
+      .filter((item) => item.parentId === parentId)
+      .sort((first, second) => first.position - second.position || first.id - second.id)
+      .map((item) => ({
+        label: this.localized(item.translations, language, 'label') ?? item.label,
+        path: item.path,
+        icon: item.icon,
+        featured: item.featured || undefined,
+        children: this.buildMenuTree(items, language, item.id),
+      }))
+      .map((item) => (item.children?.length ? item : { ...item, children: undefined }));
+  }
+
+  private buildCategoryTree(categories: DbCategory[], language: string, parentId: number | null = null): CategoryNode[] {
+    return categories
+      .filter((category) => category.parentId === parentId)
+      .sort((first, second) => first.position - second.position || first.id - second.id)
+      .map((category) => ({
+        label: this.localized(category.translations, language, 'label') ?? category.label,
+        slug: category.slug,
+        description: this.localized(category.translations, language, 'description') ?? category.description ?? undefined,
+        status: (category.status === 'FUTURE' ? 'future' : 'active') as CategoryNode['status'],
+        children: this.buildCategoryTree(categories, language, category.id),
+      }))
+      .map((category) => (category.children?.length ? category : { ...category, children: undefined }));
+  }
+
+  private localizeSection(section: any, language: string) {
+    const translation = this.pickTranslation<Translation>(section.translations, language);
+
+    return {
+      key: section.sectionKey,
+      icon: section.icon,
+      title: translation?.title ?? '',
+      body: translation?.body ?? '',
+    };
+  }
+
+  private pickTranslation<T extends { language: string }>(translations: T[], language: string): T | undefined {
+    const normalized = this.isEnglish(language) ? 'en' : 'pl';
+
+    return translations.find((translation) => translation.language === normalized)
+      ?? translations.find((translation) => translation.language === 'pl')
+      ?? translations[0];
+  }
+
+  private localized(translations: Translation[], language: string, key: keyof Translation): string | undefined {
+    const translation = this.pickTranslation(translations, language);
+    const value = translation?.[key];
+
+    return typeof value === 'string' ? value : undefined;
+  }
+
+  private async withFallback<T>(factory: () => Promise<T>, fallback: () => T): Promise<T> {
+    try {
+      return await factory();
+    } catch {
+      return fallback();
+    }
+  }
+
+  private filters(language: string): string[] {
+    return this.isEnglish(language)
+      ? ['Available now', 'Recommended for rabbits', 'Supports the foundation']
+      : ['Dostępne od ręki', 'Polecane dla królików', 'Wspiera fundację'];
+  }
+
+  private categoryBody(language: string): string {
+    return this.isEnglish(language)
+      ? 'Product listings are powered by the CMS and backend. This view already reserves space for filters, sorting and products.'
+      : 'Listing produktów jest zasilany z CMS i backendu. Na razie pokazujemy miejsce pod filtr, sortowanie i produkty.';
   }
 
   private isEnglish(language: string): boolean {
     return language.toLowerCase().startsWith('en');
+  }
+
+  private fallbackNavigation(language: string) {
+    if (!this.isEnglish(language)) {
+      return navigation;
+    }
+
+    return {
+      main: [
+        {
+          label: 'Królicza Nora',
+          path: '/',
+          icon: 'home',
+          children: [
+            { label: 'Mission', path: '/#misja', icon: 'eco' },
+            { label: 'Foster animals', path: '/#tymczasy', icon: 'pets' },
+            { label: 'Social media', path: '/#media-spolecznosciowe', icon: 'share' },
+            { label: 'Video', path: '/#wideo', icon: 'smart_display' },
+          ],
+        },
+        { label: 'In The Rabbit Burrow', path: '/sklep', icon: 'storefront', featured: true, children: this.categoriesToNavLinks(shopCategories) },
+        { label: 'Blog', path: '/blog', icon: 'article' },
+        {
+          label: 'Foundation',
+          path: '/fundacja',
+          icon: 'volunteer_activism',
+          children: [
+            { label: 'Maczek Rabbit Burrow Foundation', path: '/fundacja#fundacja-kroliczej-nory', icon: 'volunteer_activism' },
+            { label: 'Statute', path: '/fundacja#statut', icon: 'gavel' },
+            { label: 'Rabbits for adoption', path: '/fundacja#adopcje', icon: 'pets' },
+          ],
+        },
+        { label: 'Contact', path: '/kontakt', icon: 'mail' },
+      ],
+      utility: [
+        { label: 'Account', path: '/konto', icon: 'account_circle' },
+        { label: 'Accessibility', path: '/dostepnosc', icon: 'accessibility_new' },
+      ],
+    };
+  }
+
+  private fallbackHomePage(language: string) {
+    return this.isEnglish(language)
+      ? {
+          eyebrow: 'Królicza Nora',
+          title: 'The main site and gateway to the shop.',
+          body: 'This is where we will tell the story of the mission, foster care, adoptions and everyday work.',
+          missionTitle: 'Mission',
+          missionBody: 'We do not promote cages or pens.',
+          sections: [],
+        }
+      : {
+          eyebrow: 'Królicza Nora',
+          title: 'Strona główna serwisu i wejście do sklepu.',
+          body: 'Tu opowiemy o misji, tymczasach, adopcjach i codziennej pracy.',
+          missionTitle: 'Misja',
+          missionBody: 'Nie promujemy klatek ani kojców.',
+          sections: [],
+        };
+  }
+
+  private fallbackShop(language: string) {
+    return {
+      eyebrow: this.isEnglish(language) ? 'In The Rabbit Burrow' : 'W Króliczej Norze',
+      title: this.isEnglish(language) ? 'The shop should be fast, clear and strongly exposed.' : 'Sklep ma być szybki, czytelny i mocno wyeksponowany.',
+      body: this.isEnglish(language) ? 'Categories are prepared as a CMS tree.' : 'Kategorie są przygotowane jako drzewo CMS.',
+      calloutTitle: this.isEnglish(language) ? 'Backend-managed categories' : 'Kategorie zarządzane z backendu',
+      calloutBody: this.isEnglish(language)
+        ? 'The administrator will change order, names, statuses and visibility without a frontend deployment.'
+        : 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
+      categories: shopCategories,
+    };
+  }
+
+  private fallbackCategory(slug: string, language: string) {
+    return {
+      title: slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' '),
+      body: this.categoryBody(language),
+      filters: this.filters(language),
+      products,
+    };
+  }
+
+  private fallbackProduct(id: string, language: string): ProductDetail {
+    const product = products.find((entry) => entry.id === id) ?? products[0];
+
+    return {
+      ...product,
+      longDescription: this.isEnglish(language)
+        ? 'Detailed product content will be managed in the CMS.'
+        : 'Szczegółowy opis produktu będzie zarządzany w CMS.',
+      properties: this.isEnglish(language)
+        ? ['Test product', 'CMS-powered data', 'Ready for variants and media']
+        : ['Produkt testowy', 'Dane z CMS', 'Gotowe pod warianty i media'],
+    };
   }
 
   private categoriesToNavLinks(categories: CategoryNode[]): NavLink[] {
@@ -163,72 +403,6 @@ export class CmsService {
       path: `/sklep/kategoria/${category.slug}`,
       icon: category.status === 'future' ? 'schedule' : 'chevron_right',
       children: category.children ? this.categoriesToNavLinks(category.children) : undefined,
-    }));
-  }
-
-  private localizeCategories(categories: CategoryNode[]): CategoryNode[] {
-    const labels: Record<string, string> = {
-      akcesoria: 'Accessories',
-      bawelna: 'Cotton bedding',
-      celuloza: 'Cellulose bedding',
-      domki: 'Houses',
-      figurki: 'Figurines',
-      galazki: 'Branches',
-      granulaty: 'Pellets',
-      higiena: 'Hygiene',
-      'karma-ratunkowa': 'Recovery food',
-      'kawie-domowe': 'Guinea pigs',
-      korzenie: 'Roots',
-      ksiazka: 'Book',
-      kroliki: 'Rabbits',
-      'kroliki-galazki': 'Branches',
-      'kroliki-siano': 'Hay',
-      kuwety: 'Litter boxes',
-      kwiaty: 'Flowers',
-      lampki: 'Lamps',
-      'lozeczka-i-dywaniki': 'Beds and rugs',
-      malpy: 'Humans',
-      maty: 'Mats',
-      miarki: 'Measuring cups',
-      miski: 'Bowls',
-      mieszanki: 'Mixes',
-      naczynia: 'Tableware',
-      nasiona: 'Seeds',
-      owoce: 'Fruit',
-      papugi: 'Parrots',
-      parownice: 'Steam cleaners',
-      'pasniki-i-kuwetopasniki': 'Hay racks and litter-rack boxes',
-      pellet: 'Pellet litter',
-      'plyn-na-odklaczanie': 'Hairball support liquid',
-      podklady: 'Pads',
-      poduszki: 'Pillows',
-      probiotyki: 'Probiotics',
-      przysmaki: 'Treats',
-      siano: 'Hay',
-      'srodki-do-czyszczenia': 'Cleaning products',
-      'srodki-do-dezynfekcji': 'Disinfectants',
-      strzykawki: 'Syringes',
-      suplementy: 'Supplements',
-      szynszyle: 'Chinchillas',
-      tunele: 'Tunnels',
-      witaminy: 'Vitamins',
-      zabawki: 'Toys',
-      ziola: 'Herbs',
-      'ziola-jednorodne': 'Single herbs',
-    };
-
-    const descriptions: Record<string, string> = {
-      galazki: 'Safe branches and natural chews.',
-      kroliki: 'Complete product catalogue for rabbits.',
-      malpy: 'Products for humans that support the shop and foundation mission.',
-      siano: 'Base and specialist hay.',
-    };
-
-    return categories.map((category) => ({
-      ...category,
-      label: labels[category.slug] ?? category.label,
-      description: descriptions[category.slug] ?? category.description,
-      children: category.children ? this.localizeCategories(category.children) : undefined,
     }));
   }
 }
