@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 
 import { CmsService } from './cms.service';
 
@@ -46,13 +46,48 @@ export class CmsController {
     return this.cmsService.updatePage(slug, body);
   }
 
+  @Post('admin/pages')
+  createPage(@Body() body: unknown) {
+    return this.cmsService.createPage(body);
+  }
+
+  @Post('admin/articles')
+  createArticle(@Body() body: unknown) {
+    return this.cmsService.createPage({ ...(body as object), template: 'article' });
+  }
+
   @Put('admin/categories/:slug')
   updateCategory(@Param('slug') slug: string, @Body() body: unknown) {
     return this.cmsService.updateCategory(slug, body);
   }
 
+  @Post('admin/categories')
+  createCategory(@Body() body: unknown) {
+    return this.cmsService.createCategory(body);
+  }
+
   @Put('admin/products/:sku')
   updateProduct(@Param('sku') sku: string, @Body() body: unknown) {
     return this.cmsService.updateProduct(sku, body);
+  }
+
+  @Post('admin/products')
+  createProduct(@Body() body: unknown) {
+    return this.cmsService.createProduct(body);
+  }
+
+  @Post('admin/assets')
+  createAsset(@Body() body: unknown) {
+    return this.cmsService.createAsset(body);
+  }
+
+  @Put('admin/assets/:id')
+  updateAsset(@Param('id') id: string, @Body() body: unknown) {
+    return this.cmsService.updateAsset(Number(id), body);
+  }
+
+  @Post('admin/asset-folders')
+  createAssetFolder(@Body() body: unknown) {
+    return this.cmsService.createAssetFolder(body);
   }
 }

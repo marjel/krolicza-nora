@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+﻿import { PrismaClient } from '@prisma/client';
 
 import { navigation, products, shopCategories } from '../src/cms/cms.seed';
 import { CategoryNode, NavLink } from '../src/cms/cms.types';
@@ -134,12 +134,154 @@ const pageContent = [
       },
     ],
   },
+  {
+    slug: 'blog',
+    template: 'blog',
+    translations: {
+      pl: {
+        eyebrow: 'Blog',
+        title: 'Artykuły o dobrostanie, diecie i świadomej opiece.',
+        body: 'Lista artykułów będzie zarządzana z CMS. Administrator będzie mógł dodawać tagi, oceny i komentarze w kolejnych etapach.',
+      },
+      en: {
+        eyebrow: 'Blog',
+        title: 'Articles about welfare, diet and thoughtful care.',
+        body: 'The article list will be managed from the CMS. Tags, ratings and comments will be added in later stages.',
+      },
+    },
+    sections: [],
+  },
+  {
+    slug: 'fundacja',
+    template: 'foundation',
+    translations: {
+      pl: {
+        eyebrow: 'Fundacja',
+        title: 'Fundacja Króliczej Nory im. Maczka.',
+        body: 'Miejsce na podstawowe informacje, statut oraz króliki do adopcji. Osobna strona fundacji będzie rozwijana równolegle.',
+      },
+      en: {
+        eyebrow: 'Foundation',
+        title: 'Maczek Rabbit Burrow Foundation.',
+        body: 'A place for basic information, statute and rabbits available for adoption. A separate foundation website will be developed in parallel.',
+      },
+    },
+    sections: [
+      {
+        key: 'statute',
+        icon: 'description',
+        pl: { title: 'Statut', body: 'Dokumenty i podstawy działania fundacji.' },
+        en: { title: 'Statute', body: 'Documents and operating principles of the foundation.' },
+      },
+      {
+        key: 'adoptions',
+        icon: 'favorite',
+        pl: { title: 'Króliczki do adopcji', body: 'Profile królików do adopcji będą zarządzane z CMS.' },
+        en: { title: 'Rabbits for adoption', body: 'Adoption profiles will be managed from the CMS.' },
+      },
+    ],
+  },
+  {
+    slug: 'kontakt',
+    template: 'contact',
+    translations: {
+      pl: {
+        eyebrow: 'Kontakt',
+        title: 'Dane sklepu, dane fundacji, formularz i czat AI.',
+        body: 'Tu trafią dane kontaktowe, formularze oraz przyszła obsługa rozmów z użytkownikiem.',
+      },
+      en: {
+        eyebrow: 'Contact',
+        title: 'Shop details, foundation details, form and AI chat.',
+        body: 'Contact details, forms and future user conversation support will live here.',
+      },
+    },
+    sections: [],
+  },
+  {
+    slug: 'konto',
+    template: 'account',
+    translations: {
+      pl: {
+        eyebrow: 'Konto',
+        title: 'Logowanie, dane konta i historia zamówień.',
+        body: 'Panel konta będzie połączony z użytkownikami, zamówieniami i zgodami.',
+      },
+      en: {
+        eyebrow: 'Account',
+        title: 'Login, account details and order history.',
+        body: 'The account panel will connect users, orders and consents.',
+      },
+    },
+    sections: [],
+  },
+  {
+    slug: 'dostepnosc',
+    template: 'accessibility',
+    translations: {
+      pl: {
+        eyebrow: 'Dostępność',
+        title: 'Ustawienia dostępności serwisu.',
+        body: 'Miejsce na ustawienia większego tekstu, ograniczenia animacji, kontrastu i deklarację dostępności.',
+      },
+      en: {
+        eyebrow: 'Accessibility',
+        title: 'Service accessibility settings.',
+        body: 'A place for larger text, reduced motion, contrast settings and the accessibility statement.',
+      },
+    },
+    sections: [],
+  },
+  {
+    slug: 'koszyk',
+    template: 'cart',
+    translations: {
+      pl: {
+        eyebrow: 'Koszyk',
+        title: 'Koszyk i początek kreatora zamówienia.',
+        body: 'Koszyk będzie połączony z najmocniejszym elementem sklepu: wygodnym kreatorem zamówienia.',
+      },
+      en: {
+        eyebrow: 'Cart',
+        title: 'Cart and order creator start.',
+        body: 'The cart will connect to the strongest part of the shop: an ergonomic order creator.',
+      },
+    },
+    sections: [],
+  },
+  {
+    slug: 'dobrostan-krolika-bez-klatki',
+    template: 'article',
+    translations: {
+      pl: {
+        eyebrow: 'Dobrostan',
+        title: 'Królik bez klatki: podstawy bezpiecznej przestrzeni.',
+        body: 'Roboczy artykuł startowy. Docelowo artykuły będą miały tagi, komentarze, oceny i pełne zarządzanie publikacją.',
+      },
+      en: {
+        eyebrow: 'Welfare',
+        title: 'A rabbit without a cage: basics of a safe space.',
+        body: 'A starter article draft. Articles will later support tags, comments, ratings and full publishing workflow.',
+      },
+    },
+    sections: [],
+  },
 ];
 
 const checkoutSteps = {
   pl: ['Koszyk', 'Dane', 'Dostawa', 'Płatność', 'Podsumowanie'],
   en: ['Cart', 'Details', 'Delivery', 'Payment', 'Summary'],
 };
+
+const assetFolders = [
+  { slug: 'produkty', name: 'Produkty', position: 0 },
+  { slug: 'content', name: 'Content', position: 1 },
+  { slug: 'blog', name: 'Blog', position: 2 },
+];
+
+function assetFolderSlugFor(src: string): string {
+  return src.includes('/products/') ? 'produkty' : 'content';
+}
 
 async function seedCategory(category: CategoryNode, position: number, parentId?: number): Promise<void> {
   const saved = await prisma.productCategory.upsert({
@@ -236,7 +378,21 @@ function translateMenuLabel(label: string): string {
 }
 
 async function main(): Promise<void> {
+  await prisma.user.upsert({
+    where: { email: 'user' },
+    update: { password: 'user', role: 'CUSTOMER' },
+    create: { email: 'user', password: 'user', role: 'CUSTOMER' },
+  });
+  await prisma.user.upsert({
+    where: { email: 'admin' },
+    update: { password: 'admin', role: 'ADMIN' },
+    create: { email: 'admin', password: 'admin', role: 'ADMIN' },
+  });
+
   await prisma.productTag.deleteMany();
+  await prisma.cmsSectionMedia.deleteMany();
+  await prisma.cmsAsset.deleteMany();
+  await prisma.cmsAssetFolder.deleteMany();
   await prisma.tagTranslation.deleteMany();
   await prisma.tag.deleteMany();
   await prisma.productMedia.deleteMany();
@@ -258,6 +414,13 @@ async function main(): Promise<void> {
 
   for (const [position, link] of navigation.utility.entries()) {
     await createMenuItem(link, 'UTILITY', position);
+  }
+
+  const savedAssetFolders = new Map<string, number>();
+
+  for (const folder of assetFolders) {
+    const savedFolder = await prisma.cmsAssetFolder.create({ data: folder });
+    savedAssetFolders.set(folder.slug, savedFolder.id);
   }
 
   const tags = await Promise.all(
@@ -350,9 +513,20 @@ async function main(): Promise<void> {
         productId: savedProduct.id,
         src: image.src,
         alt: image.alt,
+        usage: position === 0 ? 'BOTH' : 'LONG',
         position,
       })),
     });
+
+    for (const image of product.gallery) {
+      const folderId = savedAssetFolders.get(assetFolderSlugFor(image.src));
+
+      await prisma.cmsAsset.upsert({
+        where: { src: image.src },
+        update: { folderId, name: image.alt, alt: image.alt, kind: 'IMAGE' },
+        create: { folderId, name: image.alt, src: image.src, alt: image.alt, kind: 'IMAGE' },
+      });
+    }
 
     for (const tag of tags) {
       await prisma.productTag.upsert({
@@ -400,6 +574,38 @@ async function main(): Promise<void> {
     where: { slug: 'checkout' },
     update: { template: 'checkout' },
     create: { slug: 'checkout', template: 'checkout' },
+  });
+
+  await prisma.cmsPageTranslation.upsert({
+    where: { pageId_language: { pageId: checkoutPage.id, language: 'pl' } },
+    update: {
+      eyebrow: 'Zamówienie',
+      title: 'Kreator zamówienia',
+      body: 'Kolejne kroki koszyka, danych, dostawy, płatności i podsumowania będą zarządzane przez backend.',
+    },
+    create: {
+      pageId: checkoutPage.id,
+      language: 'pl',
+      eyebrow: 'Zamówienie',
+      title: 'Kreator zamówienia',
+      body: 'Kolejne kroki koszyka, danych, dostawy, płatności i podsumowania będą zarządzane przez backend.',
+    },
+  });
+
+  await prisma.cmsPageTranslation.upsert({
+    where: { pageId_language: { pageId: checkoutPage.id, language: 'en' } },
+    update: {
+      eyebrow: 'Order',
+      title: 'Order creator',
+      body: 'Cart, details, delivery, payment and summary steps will be managed by the backend.',
+    },
+    create: {
+      pageId: checkoutPage.id,
+      language: 'en',
+      eyebrow: 'Order',
+      title: 'Order creator',
+      body: 'Cart, details, delivery, payment and summary steps will be managed by the backend.',
+    },
   });
 
   for (const language of ['pl', 'en'] as const) {

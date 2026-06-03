@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -28,6 +28,7 @@ export class CategoryPage {
     ),
     { initialValue: fallbackCategoryContent(this.route.snapshot.paramMap.get('slug') ?? 'kategoria') },
   );
+  protected readonly products = computed(() => this.content().products ?? []);
 
   protected productImage(product: ProductSummary): ProductImage {
     return product.image || { src: 'assets/products/hay.png', alt: product.name };

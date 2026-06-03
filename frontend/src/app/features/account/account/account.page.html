@@ -1,5 +1,34 @@
-<section class="content-band page-intro" aria-labelledby="account-title">
+<section class="content-band page-intro account-page" aria-labelledby="account-title">
   <p class="eyebrow">Konto</p>
   <h1 id="account-title">Logowanie, dane konta i historia zamówień.</h1>
-  <p>Moduł konta będzie poza głównym menu, ale zawsze dostępny z nagłówka.</p>
+
+  @if (auth.user(); as user) {
+    <div class="account-panel">
+      <p>Zalogowano jako <strong>{{ user.username }}</strong>.</p>
+      <p>Rola: <strong>{{ user.role }}</strong></p>
+      <button mat-stroked-button type="button" (click)="auth.logout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        <span>Wyloguj</span>
+      </button>
+    </div>
+  } @else {
+    <form class="account-panel login-form" (ngSubmit)="login()">
+      <mat-form-field>
+        <mat-label>Nazwa użytkownika</mat-label>
+        <input matInput name="username" autocomplete="username" [ngModel]="username()" (ngModelChange)="username.set($event)" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Hasło</mat-label>
+        <input matInput type="password" name="password" autocomplete="current-password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+      </mat-form-field>
+
+      <button mat-flat-button type="submit">
+        <mat-icon aria-hidden="true">login</mat-icon>
+        <span>Zaloguj</span>
+      </button>
+
+      <p class="admin-status">{{ status() || 'Konta testowe: user / user oraz admin / admin.' }}</p>
+    </form>
+  }
 </section>

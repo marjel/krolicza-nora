@@ -12,7 +12,7 @@
     }
   </aside>
   <div class="product-grid">
-    @for (product of content().products; track product.id) {
+    @for (product of products(); track product.id) {
       <article>
         <img class="product-card-image" [src]="productImage(product).src" [alt]="productImage(product).alt" />
         <p class="eyebrow">Produkt testowy</p>
@@ -32,6 +32,11 @@
           </div>
         </div>
       </article>
+    } @empty {
+      <div class="product-empty-state">
+        <h2>Brak produktów w tej kategorii</h2>
+        <p>Dodaj produkt w CMS albo przypisz istniejący produkt do tej kategorii.</p>
+      </div>
     }
   </div>
 </section>

@@ -63,6 +63,7 @@ model ProductMedia {
   kind      MediaKind @default(IMAGE)
   src       String
   alt       String
+  usage     String    @default("BOTH")
   position  Int       @default(0)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -70,6 +71,40 @@ model ProductMedia {
   product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId])
+}
+
+model CmsAsset {
+  id        Int      @id @default(autoincrement())
+  folderId  Int?
+  name      String
+  src       String   @unique
+  alt       String?
+  kind      MediaKind @default(IMAGE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  folder    CmsAssetFolder? @relation(fields: [folderId], references: [id])
+  sectionMedia CmsSectionMedia[]
+
+  @@index([folderId])
+}
+
+model CmsAssetFolder {
+  id        Int      @id @default(autoincrement())
+  parentId  Int?
+  slug      String
+  name      String
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent    CmsAssetFolder? @relation("CmsAssetFolderTree", fields: [parentId], references: [id])
+  children  CmsAssetFolder[] @relation("CmsAssetFolderTree")
+  assets    CmsAsset[]
+
+  @@unique([parentId, slug])
+  @@index([parentId])
+  @@index([position])
 }
 
 model ProductCategory {
@@ -218,9 +253,27 @@ model CmsSection {
 
   page         CmsPage  @relation(fields: [pageId], references: [id], onDelete: Cascade)
   translations CmsSectionTranslation[]
+  media        CmsSectionMedia[]
 
   @@unique([pageId, sectionKey])
   @@index([pageId, position])
+}
+
+model CmsSectionMedia {
+  id        Int      @id @default(autoincrement())
+  sectionId Int
+  assetId   Int
+  usage     String   @default("BOTH")
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  section   CmsSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  asset     CmsAsset   @relation(fields: [assetId], references: [id])
+
+  @@index([sectionId])
+  @@index([assetId])
+  @@index([position])
 }
 
 model CmsSectionTranslation {

@@ -1,4 +1,4 @@
-import { CategoryNode, NavLink, ProductSummary } from './cms.types';
+﻿import { CategoryNode, NavLink, ProductSummary } from './cms.types';
 
 export const shopCategories: CategoryNode[] = [
   { label: 'Siano', slug: 'siano', description: 'Siana bazowe i specjalistyczne.' },
@@ -71,44 +71,73 @@ export const products: ProductSummary[] = [
   {
     id: 'hay-1',
     name: 'Siano łąkowe',
-    description: 'Przykładowy produkt do sprawdzenia ścieżki koszyka.',
+    description: 'Aromatyczne siano łąkowe jako baza codziennej diety królików.',
     priceCents: 2499,
     categorySlug: 'siano',
-    image: { src: 'assets/products/hay.png', alt: 'Paczka siana łąkowego' },
+    image: { src: 'assets/products/realistic/meadow-hay.png', alt: 'Naturalne siano łąkowe dla królików' },
     gallery: [
-      { src: 'assets/products/hay.png', alt: 'Paczka siana łąkowego' },
+      { src: 'assets/products/realistic/meadow-hay.png', alt: 'Naturalne siano łąkowe dla królików' },
       { src: 'assets/products/hay-detail.png', alt: 'Zbliżenie na siano łąkowe' },
-      { src: 'assets/products/hay-pack.png', alt: 'Opakowanie siana łąkowego' },
     ],
   },
   {
     id: 'branches-1',
     name: 'Gałązki jabłoni',
-    description: 'Miejsce na opis, warianty i informacje żywieniowe.',
+    description: 'Naturalne gałązki jabłoni do ścierania zębów i wzbogacenia środowiska.',
     priceCents: 1850,
     categorySlug: 'galazki',
-    image: { src: 'assets/products/branches.png', alt: 'Pęczek gałązek jabłoni' },
+    image: { src: 'assets/products/realistic/apple-branches.png', alt: 'Pęczek gałązek jabłoni dla królików' },
     gallery: [
-      { src: 'assets/products/branches.png', alt: 'Pęczek gałązek jabłoni' },
+      { src: 'assets/products/realistic/apple-branches.png', alt: 'Pęczek gałązek jabłoni dla królików' },
       { src: 'assets/products/branches-detail.png', alt: 'Zbliżenie na gałązki jabłoni' },
-      { src: 'assets/products/branches-pack.png', alt: 'Opakowanie gałązek jabłoni' },
     ],
   },
   {
     id: 'herbs-1',
     name: 'Mieszanka ziół',
-    description: 'Docelowo produkt będzie miał tłumaczenia i tagi.',
+    description: 'Suszone liście i kwiaty jako urozmaicenie diety.',
     priceCents: 3100,
     categorySlug: 'ziola',
-    image: { src: 'assets/products/herbs.png', alt: 'Mieszanka ziół dla królików' },
+    image: { src: 'assets/products/realistic/rabbit-herbs.png', alt: 'Mieszanka suszonych ziół dla królików' },
     gallery: [
-      { src: 'assets/products/herbs.png', alt: 'Mieszanka ziół dla królików' },
+      { src: 'assets/products/realistic/rabbit-herbs.png', alt: 'Mieszanka suszonych ziół dla królików' },
       { src: 'assets/products/herbs-detail.png', alt: 'Zbliżenie na mieszankę ziół' },
-      { src: 'assets/products/herbs-pack.png', alt: 'Opakowanie mieszanki ziół' },
+    ],
+  },
+  {
+    id: 'pellets-1',
+    name: 'Granulat wysokowłóknisty',
+    description: 'Uzupełniający granulat z wysoką zawartością włókna.',
+    priceCents: 3990,
+    categorySlug: 'granulaty',
+    image: { src: 'assets/products/realistic/rabbit-pellets.png', alt: 'Granulat wysokowłóknisty dla królików' },
+    gallery: [
+      { src: 'assets/products/realistic/rabbit-pellets.png', alt: 'Granulat wysokowłóknisty dla królików' },
+    ],
+  },
+  {
+    id: 'probiotic-1',
+    name: 'Probiotyk dla królików',
+    description: 'Preparat wspierający florę jelitową w okresach zwiększonego ryzyka.',
+    priceCents: 4590,
+    categorySlug: 'probiotyki',
+    image: { src: 'assets/products/realistic/rabbit-probiotic.png', alt: 'Probiotyk dla królików w butelce z aplikatorem' },
+    gallery: [
+      { src: 'assets/products/realistic/rabbit-probiotic.png', alt: 'Probiotyk dla królików w butelce z aplikatorem' },
+    ],
+  },
+  {
+    id: 'pellet-litter-1',
+    name: 'Pellet higieniczny',
+    description: 'Naturalny pellet drzewny do kuwet i higieny codziennej.',
+    priceCents: 2990,
+    categorySlug: 'pellet',
+    image: { src: 'assets/products/realistic/wood-pellet-litter.png', alt: 'Naturalny pellet higieniczny do kuwety' },
+    gallery: [
+      { src: 'assets/products/realistic/wood-pellet-litter.png', alt: 'Naturalny pellet higieniczny do kuwety' },
     ],
   },
 ];
-
 export const navigation: { main: NavLink[]; utility: NavLink[] } = {
   main: [
     {
@@ -161,3 +190,4 @@ export const navigation: { main: NavLink[]; utility: NavLink[] } = {
     { label: 'Dostępność', path: '/dostepnosc', icon: 'accessibility_new' },
   ],
 };
+

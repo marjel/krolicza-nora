@@ -19,6 +19,7 @@ export interface AdminPageSection {
   icon?: string | null;
   position: number;
   translations: Record<string, AdminTranslation>;
+  media: AdminMedia[];
 }
 
 export interface AdminPage {
@@ -30,7 +31,10 @@ export interface AdminPage {
 }
 
 export interface AdminCategory {
+  id: number;
   slug: string;
+  parentId?: number | null;
+  parentSlug?: string | null;
   label: string;
   description?: string | null;
   status: 'ACTIVE' | 'FUTURE';
@@ -49,7 +53,38 @@ export interface AdminProduct {
   stock: number;
   isActive: boolean;
   translations: Record<string, AdminTranslation>;
-  media: Array<{ src: string; alt: string; kind?: string; position?: number }>;
+  media: AdminMedia[];
+}
+
+export interface AdminAsset {
+  id: number;
+  folderId?: number | null;
+  folderSlug?: string | null;
+  name: string;
+  src: string;
+  alt?: string | null;
+  kind?: string;
+}
+
+export interface AdminAssetFolder {
+  id: number;
+  parentId?: number | null;
+  parentSlug?: string | null;
+  slug: string;
+  name: string;
+  position: number;
+}
+
+export interface AdminMedia {
+  assetId?: number;
+  folderId?: number | null;
+  folderSlug?: string | null;
+  name?: string;
+  src: string;
+  alt: string;
+  kind?: string;
+  usage?: 'SHORT' | 'LONG' | 'BOTH';
+  position?: number;
 }
 
 export interface AdminSnapshot {
@@ -58,6 +93,8 @@ export interface AdminSnapshot {
   pages: AdminPage[];
   categories: AdminCategory[];
   products: AdminProduct[];
+  assets: AdminAsset[];
+  assetFolders: AdminAssetFolder[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -73,11 +110,39 @@ export class AdminApiService {
     return this.http.put(`${this.baseUrl}/admin/pages/${page.slug}`, page);
   }
 
+  createPage(page: Partial<AdminPage> & { slug: string; template: string }) {
+    return this.http.post(`${this.baseUrl}/admin/pages`, page);
+  }
+
+  createArticle(article: Partial<AdminPage> & { slug: string }) {
+    return this.http.post(`${this.baseUrl}/admin/articles`, article);
+  }
+
   saveCategory(category: AdminCategory) {
     return this.http.put(`${this.baseUrl}/admin/categories/${category.slug}`, category);
   }
 
+  createCategory(category: Partial<AdminCategory> & { slug: string }) {
+    return this.http.post(`${this.baseUrl}/admin/categories`, category);
+  }
+
   saveProduct(product: AdminProduct) {
     return this.http.put(`${this.baseUrl}/admin/products/${product.sku}`, product);
+  }
+
+  createProduct(product: Partial<AdminProduct> & { sku: string }) {
+    return this.http.post(`${this.baseUrl}/admin/products`, product);
+  }
+
+  createAsset(asset: { name: string; src: string; alt?: string | null; kind?: string; folderId?: number | null; folderSlug?: string | null }) {
+    return this.http.post(`${this.baseUrl}/admin/assets`, asset);
+  }
+
+  saveAsset(asset: AdminAsset) {
+    return this.http.put(`${this.baseUrl}/admin/assets/${asset.id}`, asset);
+  }
+
+  createAssetFolder(folder: { slug: string; name: string; parentSlug?: string | null; position?: number }) {
+    return this.http.post(`${this.baseUrl}/admin/asset-folders`, folder);
   }
 }

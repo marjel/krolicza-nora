@@ -52,6 +52,11 @@
   <span class="header-separator actions-separator" aria-hidden="true"></span>
 
   <section class="site-actions" [attr.aria-label]="text().quickActions">
+    @if (auth.isAdmin()) {
+      <a mat-icon-button routerLink="/admin" routerLinkActive="is-active" aria-label="Panel CMS" title="Panel CMS">
+        <mat-icon aria-hidden="true">settings</mat-icon>
+      </a>
+    }
     @if (accountLink(); as account) {
       <a mat-icon-button [routerLink]="account.path" routerLinkActive="is-active" [attr.aria-label]="account.label" [title]="account.label">
         <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>

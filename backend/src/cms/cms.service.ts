@@ -4,6 +4,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { navigation, products, shopCategories } from './cms.seed';
 import { CategoryNode, NavLink, ProductDetail, ProductSummary } from './cms.types';
 
+const NON_EDITABLE_PAGE_SLUGS = new Set(['dostepnosc', 'koszyk', 'konto', 'checkout']);
+
 type Translation = {
   language: string;
   label?: string | null;
@@ -35,6 +37,15 @@ type DbMenuItem = {
   featured: boolean;
   position: number;
   translations: Translation[];
+};
+type AssetInput = {
+  id?: number;
+  folderId?: number | null;
+  folderSlug?: string | null;
+  name?: string;
+  src?: string;
+  alt?: string | null;
+  kind?: 'IMAGE' | 'VIDEO';
 };
 
 @Injectable()
@@ -160,11 +171,20 @@ export class CmsService {
 
   async getAdminSnapshot() {
     return this.withFallback(async () => {
-      const [pages, categories, products] = await Promise.all([
+      const [pages, categories, products, assets, assetFolders] = await Promise.all([
         this.prisma.cmsPage.findMany({
           include: {
             translations: true,
-            sections: { include: { translations: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }] },
+            sections: {
+              include: {
+                translations: true,
+                media: {
+                  include: { asset: true },
+                  orderBy: [{ position: 'asc' }, { id: 'asc' }],
+                },
+              },
+              orderBy: [{ position: 'asc' }, { id: 'asc' }],
+            },
           },
           orderBy: { slug: 'asc' },
         }),
@@ -180,11 +200,20 @@ export class CmsService {
           },
           orderBy: { sku: 'asc' },
         }),
+        this.prisma.cmsAsset.findMany({
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        }),
+        this.prisma.cmsAssetFolder.findMany({
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        }),
       ]);
+
+      const parentSlugByCategoryId = new Map(categories.map((category) => [category.id, categories.find((parent) => parent.id === category.parentId)?.slug ?? null]));
+      const folderSlugById = new Map(assetFolders.map((folder) => [folder.id, folder.slug]));
 
       return {
         dbConfigured: Boolean(process.env.DATABASE_URL),
-        pages: pages.map((page) => ({
+        pages: pages.filter((page) => !NON_EDITABLE_PAGE_SLUGS.has(page.slug)).map((page) => ({
           slug: page.slug,
           template: page.template,
           isPublished: page.isPublished,
@@ -194,11 +223,22 @@ export class CmsService {
             icon: section.icon,
             position: section.position,
             translations: this.translationMap(section.translations),
+            media: section.media.map((entry) => ({
+              assetId: entry.assetId,
+              src: entry.asset.src,
+              alt: entry.asset.alt,
+              name: entry.asset.name,
+              kind: entry.asset.kind,
+              usage: entry.usage,
+              position: entry.position,
+            })),
           })),
         })),
         categories: categories.map((category) => ({
+          id: category.id,
           slug: category.slug,
           parentId: category.parentId,
+          parentSlug: parentSlugByCategoryId.get(category.id),
           label: category.label,
           description: category.description,
           status: category.status,
@@ -220,8 +260,26 @@ export class CmsService {
             src: media.src,
             alt: media.alt,
             kind: media.kind,
+            usage: media.usage,
             position: media.position,
           })),
+        })),
+        assets: assets.map((asset) => ({
+          id: asset.id,
+          folderId: asset.folderId,
+          folderSlug: asset.folderId ? folderSlugById.get(asset.folderId) ?? null : null,
+          name: asset.name,
+          src: asset.src,
+          alt: asset.alt,
+          kind: asset.kind,
+        })),
+        assetFolders: assetFolders.map((folder) => ({
+          id: folder.id,
+          parentId: folder.parentId,
+          parentSlug: folder.parentId ? folderSlugById.get(folder.parentId) ?? null : null,
+          slug: folder.slug,
+          name: folder.name,
+          position: folder.position,
         })),
       };
     }, () => ({
@@ -229,6 +287,8 @@ export class CmsService {
       pages: [],
       categories: [],
       products: [],
+      assets: [],
+      assetFolders: [],
       error: 'CMS database is not available. Configure DATABASE_URL, run migrations and seed.',
     }));
   }
@@ -288,9 +348,53 @@ export class CmsService {
           });
         }
       }
+
+      if (Array.isArray(section.media)) {
+        await this.prisma.cmsSectionMedia.deleteMany({ where: { sectionId: savedSection.id } });
+
+        for (const [position, media] of section.media.filter((entry) => entry.src || entry.assetId).entries()) {
+          const asset = await this.ensureAsset({
+            id: media.assetId,
+            name: media.name ?? media.alt ?? media.src,
+            src: media.src,
+            alt: media.alt ?? media.name ?? null,
+            kind: media.kind ?? 'IMAGE',
+            folderId: media.folderId ?? null,
+            folderSlug: media.folderSlug ?? null,
+          });
+
+          await this.prisma.cmsSectionMedia.create({
+            data: {
+              sectionId: savedSection.id,
+              assetId: asset.id,
+              usage: media.usage ?? 'BOTH',
+              position,
+            },
+          });
+        }
+      }
     }
 
     return { ok: true, slug };
+  }
+
+  async createPage(body: unknown) {
+    const data = body as any;
+    const slug = String(data.slug ?? '').trim();
+    const template = String(data.template ?? 'page').trim();
+
+    if (!slug) {
+      throw new Error('Page slug is required');
+    }
+
+    return this.updatePage(slug, {
+      ...data,
+      slug,
+      template,
+      isPublished: data.isPublished ?? true,
+      translations: data.translations ?? this.defaultPageTranslations(slug),
+      sections: data.sections ?? [],
+    });
   }
 
   async updateCategory(slug: string, body: unknown) {
@@ -301,6 +405,8 @@ export class CmsService {
       throw new Error(`Category ${slug} not found`);
     }
 
+    const parent = data.parentSlug ? await this.prisma.productCategory.findUnique({ where: { slug: data.parentSlug } }) : null;
+
     await this.prisma.productCategory.update({
       where: { slug },
       data: {
@@ -308,6 +414,7 @@ export class CmsService {
         description: data.description ?? null,
         status: data.status ?? 'ACTIVE',
         position: data.position ?? category.position,
+        parentId: data.parentSlug ? parent?.id ?? category.parentId : null,
         isVisible: data.isVisible ?? true,
       },
     });
@@ -327,6 +434,39 @@ export class CmsService {
     return { ok: true, slug };
   }
 
+  async createCategory(body: unknown) {
+    const data = body as any;
+    const slug = String(data.slug ?? '').trim();
+
+    if (!slug) {
+      throw new Error('Category slug is required');
+    }
+
+    const parent = data.parentSlug ? await this.prisma.productCategory.findUnique({ where: { slug: data.parentSlug } }) : null;
+    const category = await this.prisma.productCategory.create({
+      data: {
+        slug,
+        label: data.label ?? slug,
+        description: data.description ?? null,
+        status: data.status ?? 'ACTIVE',
+        position: Number(data.position ?? 0),
+        parentId: parent?.id ?? null,
+        isVisible: data.isVisible ?? true,
+      },
+    });
+
+    for (const language of ['pl', 'en']) {
+      const translation = data.translations?.[language] ?? { label: data.label ?? slug, description: data.description ?? null };
+      await this.prisma.productCategoryTranslation.upsert({
+        where: { categoryId_language: { categoryId: category.id, language } },
+        update: { label: translation.label ?? data.label ?? slug, description: translation.description ?? null },
+        create: { categoryId: category.id, language, label: translation.label ?? data.label ?? slug, description: translation.description ?? null },
+      });
+    }
+
+    return { ok: true, slug };
+  }
+
   async updateProduct(sku: string, body: unknown) {
     const data = body as any;
     const product = await this.prisma.product.findUnique({ where: { sku } });
@@ -338,6 +478,7 @@ export class CmsService {
     const category = data.categorySlug
       ? await this.prisma.productCategory.findUnique({ where: { slug: data.categorySlug } })
       : null;
+    const categoryId = data.categorySlug === '' ? null : category?.id ?? product.categoryId;
 
     await this.prisma.product.update({
       where: { sku },
@@ -347,7 +488,7 @@ export class CmsService {
         priceCents: Number(data.priceCents ?? product.priceCents),
         stock: Number(data.stock ?? product.stock),
         isActive: data.isActive ?? true,
-        categoryId: category?.id ?? product.categoryId,
+        categoryId,
       },
     });
 
@@ -377,19 +518,186 @@ export class CmsService {
 
     if (Array.isArray(data.media)) {
       await this.prisma.productMedia.deleteMany({ where: { productId: product.id } });
-      await this.prisma.productMedia.createMany({
-        data: data.media
-          .filter((media) => media.src)
-          .map((media, position) => ({
+
+      for (const [position, media] of data.media.filter((entry) => entry.src).entries()) {
+        await this.ensureAsset({
+          name: media.name ?? media.alt ?? media.src,
+          src: media.src,
+          alt: media.alt ?? data.name,
+          kind: media.kind ?? 'IMAGE',
+          folderId: media.folderId ?? null,
+          folderSlug: media.folderSlug ?? null,
+        });
+
+        await this.prisma.productMedia.create({
+          data: {
             productId: product.id,
             src: media.src,
             alt: media.alt ?? data.name,
+            usage: media.usage ?? 'BOTH',
             position,
-          })),
-      });
+          },
+        });
+      }
     }
 
     return { ok: true, sku };
+  }
+
+  async createProduct(body: unknown) {
+    const data = body as any;
+    const sku = String(data.sku ?? '').trim();
+    const slug = String(data.slug ?? sku).trim();
+
+    if (!sku) {
+      throw new Error('Product SKU is required');
+    }
+
+    const category = data.categorySlug
+      ? await this.prisma.productCategory.findUnique({ where: { slug: data.categorySlug } })
+      : null;
+
+    const product = await this.prisma.product.create({
+      data: {
+        sku,
+        slug,
+        name: data.name ?? sku,
+        description: data.description ?? null,
+        priceCents: Number(data.priceCents ?? 0),
+        stock: Number(data.stock ?? 0),
+        isActive: data.isActive ?? true,
+        categoryId: category?.id ?? null,
+      },
+    });
+
+    for (const language of ['pl', 'en']) {
+      const translation = data.translations?.[language] ?? {};
+      await this.prisma.productTranslation.create({
+        data: {
+          productId: product.id,
+          language,
+          name: translation.name ?? data.name ?? sku,
+          description: translation.description ?? data.description ?? null,
+          longDescription: translation.longDescription ?? null,
+          properties: translation.properties ?? undefined,
+        },
+      });
+    }
+
+    if (Array.isArray(data.media)) {
+      for (const [position, media] of data.media.filter((entry) => entry.src).entries()) {
+        await this.ensureAsset({
+          name: media.name ?? media.alt ?? media.src,
+          src: media.src,
+          alt: media.alt ?? data.name,
+          kind: media.kind ?? 'IMAGE',
+          folderId: media.folderId ?? null,
+          folderSlug: media.folderSlug ?? null,
+        });
+
+        await this.prisma.productMedia.create({
+          data: {
+            productId: product.id,
+            src: media.src,
+            alt: media.alt ?? data.name,
+            usage: media.usage ?? 'BOTH',
+            position,
+          },
+        });
+      }
+    }
+
+    return { ok: true, sku };
+  }
+
+  async createAsset(body: unknown) {
+    const data = body as any;
+    const asset = await this.ensureAsset(data);
+
+    return { ok: true, asset };
+  }
+
+  async updateAsset(id: number, body: unknown) {
+    const data = body as any;
+    const folderId = await this.resolveFolderId(data.folderId ?? null, data.folderSlug ?? null);
+
+    const asset = await this.prisma.cmsAsset.update({
+      where: { id },
+      data: {
+        folderId,
+        name: data.name,
+        src: data.src,
+        alt: data.alt ?? null,
+        kind: data.kind ?? 'IMAGE',
+      },
+    });
+
+    return { ok: true, asset };
+  }
+
+  async createAssetFolder(body: unknown) {
+    const data = body as any;
+    const slug = String(data.slug ?? '').trim();
+
+    if (!slug) {
+      throw new Error('Asset folder slug is required');
+    }
+
+    const parentId = await this.resolveFolderId(data.parentId ?? null, data.parentSlug ?? null);
+    const folder = await this.prisma.cmsAssetFolder.create({
+      data: {
+        parentId,
+        slug,
+        name: data.name ?? slug,
+        position: Number(data.position ?? 0),
+      },
+    });
+
+    return { ok: true, folder };
+  }
+
+  private async ensureAsset(input: AssetInput) {
+    if (input.id) {
+      return this.prisma.cmsAsset.findUniqueOrThrow({ where: { id: input.id } });
+    }
+
+    const src = String(input.src ?? '').trim();
+
+    if (!src) {
+      throw new Error('Asset src is required');
+    }
+
+    const folderId = await this.resolveFolderId(input.folderId ?? null, input.folderSlug ?? null);
+
+    return this.prisma.cmsAsset.upsert({
+      where: { src },
+      update: {
+        folderId,
+        name: input.name ?? src,
+        alt: input.alt ?? null,
+        kind: input.kind ?? 'IMAGE',
+      },
+      create: {
+        folderId,
+        name: input.name ?? src,
+        src,
+        alt: input.alt ?? null,
+        kind: input.kind ?? 'IMAGE',
+      },
+    });
+  }
+
+  private async resolveFolderId(folderId?: number | null, folderSlug?: string | null): Promise<number | null> {
+    if (typeof folderId === 'number') {
+      return folderId;
+    }
+
+    if (!folderSlug) {
+      return null;
+    }
+
+    const folder = await this.prisma.cmsAssetFolder.findFirst({ where: { slug: folderSlug } });
+    return folder?.id ?? null;
   }
 
   private async getCategoryTree(language: string): Promise<CategoryNode[]> {
@@ -404,6 +712,21 @@ export class CmsService {
     }
 
     return this.buildCategoryTree(categories, language);
+  }
+
+  private defaultPageTranslations(slug: string) {
+    return {
+      pl: {
+        eyebrow: '',
+        title: slug,
+        body: '',
+      },
+      en: {
+        eyebrow: '',
+        title: slug,
+        body: '',
+      },
+    };
   }
 
   private async findPage(slug: string, language: string) {
@@ -430,7 +753,10 @@ export class CmsService {
   private mapProduct(product: any, language: string): ProductSummary {
     const translation = this.pickTranslation<Translation>(product.translations ?? [], language);
     const media = product.media ?? [];
-    const image = media[0] ?? { src: 'assets/products/hay.png', alt: translation?.name ?? product.name };
+    const shortMedia = media.filter((entry) => entry.usage === 'SHORT' || entry.usage === 'BOTH');
+    const longMedia = media.filter((entry) => entry.usage === 'LONG' || entry.usage === 'BOTH');
+    const image = shortMedia[0] ?? media[0] ?? { src: 'assets/products/hay.png', alt: translation?.name ?? product.name };
+    const gallery = longMedia.length ? longMedia : shortMedia.length ? shortMedia : media;
 
     return {
       id: product.sku,
@@ -439,7 +765,7 @@ export class CmsService {
       priceCents: product.priceCents,
       categorySlug: product.category?.slug ?? 'siano',
       image: { src: image.src, alt: image.alt },
-      gallery: media.length ? media.map((entry) => ({ src: entry.src, alt: entry.alt })) : [{ src: image.src, alt: image.alt }],
+      gallery: gallery.length ? gallery.map((entry) => ({ src: entry.src, alt: entry.alt })) : [{ src: image.src, alt: image.alt }],
     };
   }
 

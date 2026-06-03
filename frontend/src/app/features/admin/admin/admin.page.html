@@ -1,158 +1,409 @@
-<section class="content-band admin-page" aria-labelledby="admin-title">
+﻿<section class="content-band admin-page" aria-labelledby="admin-title">
   <div class="page-intro">
     <p class="eyebrow">CMS</p>
     <h1 id="admin-title">Panel administracyjny</h1>
-    <p>Roboczy panel do edycji treści z bazy: stron, kategorii i produktów.</p>
     <p class="admin-status">{{ status() }}</p>
   </div>
 
   @if (snapshot(); as data) {
     <mat-tab-group>
-      <mat-tab label="Strony">
-        <div class="admin-shell">
-          <nav class="admin-list" aria-label="Strony CMS">
-            @for (page of data.pages; track page.slug) {
-              <button type="button" [class.is-active]="selectedPage()?.slug === page.slug" (click)="selectedPageSlug.set(page.slug)">
-                {{ page.slug }}
-              </button>
-            }
-          </nav>
+      <mat-tab label="Content">
+        <div class="admin-domain">
+          <form class="admin-create-row" (ngSubmit)="createContentPage()">
+            <mat-form-field><mat-label>Slug nowej strony</mat-label><input matInput name="new-content-slug" [ngModel]="newContentSlug()" (ngModelChange)="newContentSlug.set($event)" /></mat-form-field>
+            <mat-form-field>
+              <mat-label>Typ contentu</mat-label>
+              <mat-select name="new-content-template" [ngModel]="newContentTemplate()" (ngModelChange)="newContentTemplate.set($event)">
+                <mat-option value="page">Strona</mat-option>
+                <mat-option value="home">Królicza Nora</mat-option>
+                <mat-option value="foundation">Fundacja</mat-option>
+                <mat-option value="contact">Kontakt</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <button mat-flat-button type="submit">Dodaj stronę</button>
+          </form>
 
-          @if (selectedPage(); as page) {
-            <form class="admin-form" (ngSubmit)="savePage(page)">
-              <h2>{{ page.slug }}</h2>
-              <mat-form-field>
-                <mat-label>Template</mat-label>
-                <input matInput name="page-template" [(ngModel)]="page.template" />
-              </mat-form-field>
-              <mat-checkbox name="page-published" [(ngModel)]="page.isPublished">Opublikowana</mat-checkbox>
-
-              <div class="admin-columns">
-                <section>
-                  <h3>PL</h3>
-                  <mat-form-field><mat-label>Eyebrow</mat-label><input matInput name="page-pl-eyebrow" [(ngModel)]="page.translations['pl'].eyebrow" /></mat-form-field>
-                  <mat-form-field><mat-label>Tytuł</mat-label><input matInput name="page-pl-title" [(ngModel)]="page.translations['pl'].title" /></mat-form-field>
-                  <mat-form-field><mat-label>Treść</mat-label><textarea matInput rows="5" name="page-pl-body" [(ngModel)]="page.translations['pl'].body"></textarea></mat-form-field>
-                </section>
-                <section>
-                  <h3>EN</h3>
-                  <mat-form-field><mat-label>Eyebrow</mat-label><input matInput name="page-en-eyebrow" [(ngModel)]="page.translations['en'].eyebrow" /></mat-form-field>
-                  <mat-form-field><mat-label>Title</mat-label><input matInput name="page-en-title" [(ngModel)]="page.translations['en'].title" /></mat-form-field>
-                  <mat-form-field><mat-label>Body</mat-label><textarea matInput rows="5" name="page-en-body" [(ngModel)]="page.translations['en'].body"></textarea></mat-form-field>
-                </section>
-              </div>
-
-              <h3>Sekcje</h3>
-              @for (section of page.sections; track section.key) {
-                <div class="admin-nested">
-                  <strong>{{ section.key }}</strong>
-                  <mat-form-field><mat-label>Ikona</mat-label><input matInput [name]="'section-icon-' + section.key" [(ngModel)]="section.icon" /></mat-form-field>
-                  <div class="admin-columns">
-                    <mat-form-field><mat-label>Tytuł PL</mat-label><input matInput [name]="'section-pl-title-' + section.key" [(ngModel)]="section.translations['pl'].title" /></mat-form-field>
-                    <mat-form-field><mat-label>Title EN</mat-label><input matInput [name]="'section-en-title-' + section.key" [(ngModel)]="section.translations['en'].title" /></mat-form-field>
-                  </div>
-                  <div class="admin-columns">
-                    <mat-form-field><mat-label>Treść PL</mat-label><textarea matInput rows="3" [name]="'section-pl-body-' + section.key" [(ngModel)]="section.translations['pl'].body"></textarea></mat-form-field>
-                    <mat-form-field><mat-label>Body EN</mat-label><textarea matInput rows="3" [name]="'section-en-body-' + section.key" [(ngModel)]="section.translations['en'].body"></textarea></mat-form-field>
-                  </div>
-                </div>
+          <div class="admin-shell">
+            <nav class="admin-list" aria-label="Treści CMS">
+              @for (page of contentPages(); track page.slug) {
+                <button type="button" [class.is-active]="selectedPageSlug() === page.slug" (click)="selectedPageSlug.set(page.slug)">
+                  {{ page.slug }}
+                </button>
               }
+            </nav>
 
-              <button mat-flat-button type="submit">Zapisz stronę</button>
-            </form>
-          }
-        </div>
-      </mat-tab>
-
-      <mat-tab label="Kategorie">
-        <div class="admin-shell">
-          <nav class="admin-list" aria-label="Kategorie CMS">
-            @for (category of data.categories; track category.slug) {
-              <button type="button" [class.is-active]="selectedCategory()?.slug === category.slug" (click)="selectedCategorySlug.set(category.slug)">
-                {{ category.slug }}
-              </button>
-            }
-          </nav>
-
-          @if (selectedCategory(); as category) {
-            <form class="admin-form" (ngSubmit)="saveCategory(category)">
-              <h2>{{ category.slug }}</h2>
-              <div class="admin-columns">
-                <mat-form-field><mat-label>Label bazowy</mat-label><input matInput name="category-label" [(ngModel)]="category.label" /></mat-form-field>
+            @if (selectedPage(); as page) {
+              <form class="admin-form" (ngSubmit)="savePage(page)">
+                <h2>{{ page.slug }}</h2>
                 <mat-form-field>
-                  <mat-label>Status</mat-label>
-                  <mat-select name="category-status" [(ngModel)]="category.status">
-                    <mat-option value="ACTIVE">Aktywna</mat-option>
-                    <mat-option value="FUTURE">Przyszłościowa</mat-option>
-                  </mat-select>
+                  <mat-label>Template</mat-label>
+                  <input matInput name="page-template" [(ngModel)]="page.template" />
                 </mat-form-field>
-              </div>
-              <mat-checkbox name="category-visible" [(ngModel)]="category.isVisible">Widoczna</mat-checkbox>
-              <mat-form-field><mat-label>Opis bazowy</mat-label><textarea matInput rows="3" name="category-description" [(ngModel)]="category.description"></textarea></mat-form-field>
-              <div class="admin-columns">
-                <mat-form-field><mat-label>Label PL</mat-label><input matInput name="category-pl-label" [(ngModel)]="category.translations['pl'].label" /></mat-form-field>
-                <mat-form-field><mat-label>Label EN</mat-label><input matInput name="category-en-label" [(ngModel)]="category.translations['en'].label" /></mat-form-field>
-              </div>
-              <div class="admin-columns">
-                <mat-form-field><mat-label>Opis PL</mat-label><textarea matInput rows="3" name="category-pl-description" [(ngModel)]="category.translations['pl'].description"></textarea></mat-form-field>
-                <mat-form-field><mat-label>Description EN</mat-label><textarea matInput rows="3" name="category-en-description" [(ngModel)]="category.translations['en'].description"></textarea></mat-form-field>
-              </div>
-              <button mat-flat-button type="submit">Zapisz kategorię</button>
-            </form>
-          }
+                <mat-checkbox name="page-published" [(ngModel)]="page.isPublished">Opublikowana</mat-checkbox>
+
+                <mat-tab-group>
+                  @for (language of languages; track language) {
+                    <mat-tab [label]="language.toUpperCase()">
+                      <div class="admin-language-panel">
+                        <mat-form-field><mat-label>Eyebrow</mat-label><input matInput [name]="'page-eyebrow-' + language" [(ngModel)]="page.translations[language].eyebrow" /></mat-form-field>
+                        <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'page-title-' + language" [(ngModel)]="page.translations[language].title" /></mat-form-field>
+                        <mat-form-field><mat-label>Treść</mat-label><textarea matInput rows="5" [name]="'page-body-' + language" [(ngModel)]="page.translations[language].body"></textarea></mat-form-field>
+                      </div>
+                    </mat-tab>
+                  }
+                </mat-tab-group>
+
+                <h3>Podkategorie / sekcje</h3>
+                <button mat-stroked-button type="button" (click)="addSection(page)">Dodaj sekcje</button>
+                @for (section of page.sections; track section.key) {
+                  <div class="admin-nested">
+                    <strong>{{ section.key }}</strong>
+                    <mat-form-field><mat-label>Ikona</mat-label><input matInput [name]="'section-icon-' + section.key" [(ngModel)]="section.icon" /></mat-form-field>
+                    <mat-tab-group>
+                      @for (language of languages; track language) {
+                        <mat-tab [label]="language.toUpperCase()">
+                          <div class="admin-language-panel">
+                            <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'section-title-' + section.key + language" [(ngModel)]="section.translations[language].title" /></mat-form-field>
+                            <mat-form-field><mat-label>Treść</mat-label><textarea matInput rows="3" [name]="'section-body-' + section.key + language" [(ngModel)]="section.translations[language].body"></textarea></mat-form-field>
+                          </div>
+                        </mat-tab>
+                      }
+                    </mat-tab-group>
+                    <h4>Obrazki sekcji</h4>
+                    @for (media of section.media; track $index) {
+                      <div class="admin-media-row">
+                        <mat-form-field><mat-label>URL</mat-label><input matInput [name]="'section-media-src-' + section.key + $index" [(ngModel)]="media.src" /></mat-form-field>
+                        <mat-form-field><mat-label>Alt</mat-label><input matInput [name]="'section-media-alt-' + section.key + $index" [(ngModel)]="media.alt" /></mat-form-field>
+                        <mat-form-field>
+                          <mat-label>Folder biblioteki</mat-label>
+                          <mat-select [name]="'section-media-folder-' + section.key + $index" [(ngModel)]="media.folderSlug">
+                            <mat-option [value]="null">Brak</mat-option>
+                            @for (option of folderOptions(); track option.slug) {
+                              <mat-option [value]="option.slug">{{ folderOptionLabel(option) }}</mat-option>
+                            }
+                          </mat-select>
+                        </mat-form-field>
+                        <button mat-stroked-button type="button" (click)="removeSectionMedia(section, $index)">Usun</button>
+                      </div>
+                    }
+                    <button mat-stroked-button type="button" (click)="addSectionMedia(section)">Dodaj obrazek recznie</button>
+                    @if (data.assets.length) {
+                      <div class="asset-picker">
+                        @for (asset of data.assets; track asset.src) {
+                          <figure>
+                            <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
+                            <figcaption>{{ asset.name }}</figcaption>
+                            <button mat-stroked-button type="button" (click)="addSectionMediaFromAsset(section, asset)">Dodaj do sekcji</button>
+                          </figure>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+
+                <button mat-flat-button type="submit">Zapisz content</button>
+              </form>
+            }
+          </div>
         </div>
       </mat-tab>
 
-      <mat-tab label="Produkty">
-        <div class="admin-shell">
-          <nav class="admin-list" aria-label="Produkty CMS">
-            @for (product of data.products; track product.sku) {
-              <button type="button" [class.is-active]="selectedProduct()?.sku === product.sku" (click)="selectedProductSku.set(product.sku)">
-                {{ product.sku }}
-              </button>
-            }
-          </nav>
-
-          @if (selectedProduct(); as product) {
-            <form class="admin-form" (ngSubmit)="saveProduct(product)">
-              <h2>{{ product.sku }}</h2>
-              <div class="admin-columns">
-                <mat-form-field><mat-label>Nazwa bazowa</mat-label><input matInput name="product-name" [(ngModel)]="product.name" /></mat-form-field>
-                <mat-form-field><mat-label>Kategoria slug</mat-label><input matInput name="product-category" [(ngModel)]="product.categorySlug" /></mat-form-field>
-              </div>
-              <div class="admin-columns">
-                <mat-form-field><mat-label>Cena w groszach</mat-label><input matInput type="number" name="product-price" [(ngModel)]="product.priceCents" /></mat-form-field>
-                <mat-form-field><mat-label>Stan</mat-label><input matInput type="number" name="product-stock" [(ngModel)]="product.stock" /></mat-form-field>
-              </div>
-              <mat-checkbox name="product-active" [(ngModel)]="product.isActive">Aktywny</mat-checkbox>
-              <mat-form-field><mat-label>Opis bazowy</mat-label><textarea matInput rows="3" name="product-description" [(ngModel)]="product.description"></textarea></mat-form-field>
-              <div class="admin-columns">
-                <section>
-                  <h3>PL</h3>
-                  <mat-form-field><mat-label>Nazwa</mat-label><input matInput name="product-pl-name" [(ngModel)]="product.translations['pl'].name" /></mat-form-field>
-                  <mat-form-field><mat-label>Opis</mat-label><textarea matInput rows="3" name="product-pl-description" [(ngModel)]="product.translations['pl'].description"></textarea></mat-form-field>
-                  <mat-form-field><mat-label>Długi opis</mat-label><textarea matInput rows="5" name="product-pl-long" [(ngModel)]="product.translations['pl'].longDescription"></textarea></mat-form-field>
-                </section>
-                <section>
-                  <h3>EN</h3>
-                  <mat-form-field><mat-label>Name</mat-label><input matInput name="product-en-name" [(ngModel)]="product.translations['en'].name" /></mat-form-field>
-                  <mat-form-field><mat-label>Description</mat-label><textarea matInput rows="3" name="product-en-description" [(ngModel)]="product.translations['en'].description"></textarea></mat-form-field>
-                  <mat-form-field><mat-label>Long description</mat-label><textarea matInput rows="5" name="product-en-long" [(ngModel)]="product.translations['en'].longDescription"></textarea></mat-form-field>
-                </section>
-              </div>
-
-              <h3>Media</h3>
-              @for (media of product.media; track $index) {
-                <div class="admin-media-row">
-                  <mat-form-field><mat-label>URL</mat-label><input matInput [name]="'media-src-' + $index" [(ngModel)]="media.src" /></mat-form-field>
-                  <mat-form-field><mat-label>Alt</mat-label><input matInput [name]="'media-alt-' + $index" [(ngModel)]="media.alt" /></mat-form-field>
-                  <button mat-stroked-button type="button" (click)="removeProductMedia(product, $index)">Usuń</button>
+      <mat-tab label="Shop">
+        <div class="admin-domain">
+          <section class="admin-form">
+            <h2>Biblioteka obrazkow</h2>
+            <form class="admin-create-row" (ngSubmit)="createFolder()">
+              <mat-form-field><mat-label>Slug folderu</mat-label><input matInput name="folder-slug" [ngModel]="newFolderSlug()" (ngModelChange)="newFolderSlug.set($event)" /></mat-form-field>
+              <mat-form-field><mat-label>Nazwa folderu</mat-label><input matInput name="folder-name" [ngModel]="newFolderName()" (ngModelChange)="newFolderName.set($event)" /></mat-form-field>
+              <mat-form-field>
+                <mat-label>Folder nadrzedny</mat-label>
+                <mat-select name="folder-parent" [ngModel]="newFolderParentSlug()" (ngModelChange)="newFolderParentSlug.set($event)">
+                  <mat-option [value]="null">Brak - poziom glowny</mat-option>
+                  @for (option of folderOptions(); track option.slug) {
+                    <mat-option [value]="option.slug">{{ folderOptionLabel(option) }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-flat-button type="submit">Dodaj folder</button>
+            </form>
+            <form class="admin-create-row" (ngSubmit)="createAsset()">
+              <mat-form-field><mat-label>Nazwa</mat-label><input matInput name="asset-name" [ngModel]="newAssetName()" (ngModelChange)="newAssetName.set($event)" /></mat-form-field>
+              <mat-form-field><mat-label>URL / sciezka</mat-label><input matInput name="asset-src" [ngModel]="newAssetSrc()" (ngModelChange)="newAssetSrc.set($event)" /></mat-form-field>
+              <mat-form-field><mat-label>Alt</mat-label><input matInput name="asset-alt" [ngModel]="newAssetAlt()" (ngModelChange)="newAssetAlt.set($event)" /></mat-form-field>
+              <mat-form-field>
+                <mat-label>Folder</mat-label>
+                <mat-select name="asset-folder" [ngModel]="newAssetFolderSlug()" (ngModelChange)="newAssetFolderSlug.set($event)">
+                  <mat-option [value]="null">Brak</mat-option>
+                  @for (option of folderOptions(); track option.slug) {
+                    <mat-option [value]="option.slug">{{ folderOptionLabel(option) }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-flat-button type="submit">Dodaj obrazek</button>
+            </form>
+            @for (group of assetsByFolder(); track group.folder.id) {
+              <section class="asset-folder-group">
+                <h3>{{ group.folder.name }}</h3>
+                <div class="asset-library">
+                  @for (asset of group.assets; track asset.src) {
+                    <figure>
+                      <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
+                      <mat-form-field><mat-label>Nazwa</mat-label><input matInput [name]="'asset-name-' + asset.id" [(ngModel)]="asset.name" /></mat-form-field>
+                      <mat-form-field><mat-label>Alt</mat-label><input matInput [name]="'asset-alt-' + asset.id" [(ngModel)]="asset.alt" /></mat-form-field>
+                      <mat-form-field>
+                        <mat-label>Folder</mat-label>
+                        <mat-select [name]="'asset-folder-' + asset.id" [(ngModel)]="asset.folderSlug">
+                          <mat-option [value]="null">Brak</mat-option>
+                          @for (option of folderOptions(); track option.slug) {
+                            <mat-option [value]="option.slug">{{ folderOptionLabel(option) }}</mat-option>
+                          }
+                        </mat-select>
+                      </mat-form-field>
+                      <button mat-stroked-button type="button" (click)="saveAsset(asset)">Zapisz obrazek</button>
+                    </figure>
+                  }
                 </div>
+              </section>
+            }
+            @if (rootAssets().length) {
+              <section class="asset-folder-group">
+                <h3>Bez folderu</h3>
+                <div class="asset-library">
+                  @for (asset of rootAssets(); track asset.src) {
+                    <figure>
+                      <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
+                      <figcaption>{{ asset.name }}</figcaption>
+                      <button mat-stroked-button type="button" (click)="saveAsset(asset)">Zapisz obrazek</button>
+                    </figure>
+                  }
+                </div>
+              </section>
+            }
+          </section>
+
+          <form class="admin-create-row" (ngSubmit)="createCategory()">
+            <mat-form-field><mat-label>Slug nowej kategorii</mat-label><input matInput name="new-category-slug" [ngModel]="newCategorySlug()" (ngModelChange)="newCategorySlug.set($event)" /></mat-form-field>
+            <mat-form-field>
+              <mat-label>Kategoria nadrzędna</mat-label>
+              <mat-select name="new-category-parent" [ngModel]="newCategoryParentSlug()" (ngModelChange)="newCategoryParentSlug.set($event)">
+                <mat-option [value]="null">Brak - poziom główny</mat-option>
+                @for (option of categoryOptions(); track option.slug) {
+                  <mat-option [value]="option.slug">{{ optionLabel(option) }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <button mat-flat-button type="submit">Dodaj kategorię</button>
+          </form>
+
+          <div class="admin-shell">
+            <nav class="admin-list" aria-label="Kategorie sklepu CMS">
+              @for (option of categoryOptions(); track option.slug) {
+                <button type="button" [class.is-active]="selectedCategorySlug() === option.slug" (click)="selectedCategorySlug.set(option.slug)">
+                  {{ optionLabel(option) }}
+                </button>
               }
-              <button mat-stroked-button type="button" (click)="addProductMedia(product)">Dodaj medium</button>
-              <button mat-flat-button type="submit">Zapisz produkt</button>
+            </nav>
+
+            @if (selectedCategory(); as category) {
+              <form class="admin-form" (ngSubmit)="saveCategory(category)">
+                <h2>Kategoria: {{ category.slug }}</h2>
+                <div class="admin-columns">
+                  <mat-form-field><mat-label>Label bazowy</mat-label><input matInput name="category-label" [(ngModel)]="category.label" /></mat-form-field>
+                  <mat-form-field>
+                    <mat-label>Kategoria nadrzędna</mat-label>
+                    <mat-select name="category-parent" [(ngModel)]="category.parentSlug">
+                      <mat-option [value]="null">Brak - poziom główny</mat-option>
+                      @for (option of categoryOptions(); track option.slug) {
+                        <mat-option [value]="option.slug" [disabled]="isInvalidParent(category, option)">{{ optionLabel(option) }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+                <div class="admin-columns">
+                  <mat-form-field>
+                    <mat-label>Status</mat-label>
+                    <mat-select name="category-status" [(ngModel)]="category.status">
+                      <mat-option value="ACTIVE">Aktywna</mat-option>
+                      <mat-option value="FUTURE">Przyszłościowa</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field><mat-label>Pozycja</mat-label><input matInput type="number" name="category-position" [(ngModel)]="category.position" /></mat-form-field>
+                </div>
+                <mat-checkbox name="category-visible" [(ngModel)]="category.isVisible">Widoczna</mat-checkbox>
+                <mat-form-field><mat-label>Opis bazowy</mat-label><textarea matInput rows="3" name="category-description" [(ngModel)]="category.description"></textarea></mat-form-field>
+                <mat-tab-group>
+                  @for (language of languages; track language) {
+                    <mat-tab [label]="language.toUpperCase()">
+                      <div class="admin-language-panel">
+                        <mat-form-field><mat-label>Label</mat-label><input matInput [name]="'category-label-' + language" [(ngModel)]="category.translations[language].label" /></mat-form-field>
+                        <mat-form-field><mat-label>Opis</mat-label><textarea matInput rows="3" [name]="'category-description-' + language" [(ngModel)]="category.translations[language].description"></textarea></mat-form-field>
+                      </div>
+                    </mat-tab>
+                  }
+                </mat-tab-group>
+                <button mat-flat-button type="submit">Zapisz kategorię</button>
+              </form>
+            }
+          </div>
+
+          <form class="admin-create-row" (ngSubmit)="createProduct()">
+            <mat-form-field><mat-label>SKU nowego produktu</mat-label><input matInput name="new-product-sku" [ngModel]="newProductSku()" (ngModelChange)="newProductSku.set($event)" /></mat-form-field>
+            <mat-form-field>
+              <mat-label>Kategoria produktu</mat-label>
+              <mat-select name="new-product-category" [ngModel]="newProductCategorySlug()" (ngModelChange)="newProductCategorySlug.set($event)">
+                <mat-option [value]="null">Brak kategorii</mat-option>
+                @for (option of categoryOptions(); track option.slug) {
+                  <mat-option [value]="option.slug">{{ optionLabel(option) }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <button mat-flat-button type="submit">Dodaj produkt</button>
+          </form>
+
+          <div class="admin-shell">
+            <nav class="admin-list" aria-label="Produkty CMS">
+              @for (product of data.products; track product.sku) {
+                <button type="button" [class.is-active]="selectedProductSku() === product.sku" (click)="selectedProductSku.set(product.sku)">
+                  {{ product.sku }}
+                </button>
+              }
+            </nav>
+
+            @if (selectedProduct(); as product) {
+              <form class="admin-form" (ngSubmit)="saveProduct(product)">
+                <h2>Produkt: {{ product.sku }}</h2>
+                <div class="admin-columns">
+                  <mat-form-field><mat-label>Nazwa bazowa</mat-label><input matInput name="product-name" [(ngModel)]="product.name" /></mat-form-field>
+                  <mat-form-field>
+                    <mat-label>Kategoria</mat-label>
+                    <mat-select name="product-category" [(ngModel)]="product.categorySlug">
+                      <mat-option value="">Brak kategorii</mat-option>
+                      @for (option of categoryOptions(); track option.slug) {
+                        <mat-option [value]="option.slug">{{ optionLabel(option) }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+                <div class="admin-columns">
+                  <mat-form-field><mat-label>Cena w groszach</mat-label><input matInput type="number" name="product-price" [(ngModel)]="product.priceCents" /></mat-form-field>
+                  <mat-form-field><mat-label>Stan</mat-label><input matInput type="number" name="product-stock" [(ngModel)]="product.stock" /></mat-form-field>
+                </div>
+                <mat-checkbox name="product-active" [(ngModel)]="product.isActive">Aktywny</mat-checkbox>
+                <mat-form-field><mat-label>Opis bazowy</mat-label><textarea matInput rows="3" name="product-description" [(ngModel)]="product.description"></textarea></mat-form-field>
+
+                <mat-tab-group>
+                  @for (language of languages; track language) {
+                    <mat-tab [label]="language.toUpperCase()">
+                      <div class="admin-language-panel">
+                        <mat-form-field><mat-label>Nazwa</mat-label><input matInput [name]="'product-name-' + language" [(ngModel)]="product.translations[language].name" /></mat-form-field>
+                        <mat-form-field><mat-label>Short - skrócony opis</mat-label><textarea matInput rows="3" [name]="'product-short-' + language" [(ngModel)]="product.translations[language].description"></textarea></mat-form-field>
+                        <mat-form-field><mat-label>Long - pełen opis</mat-label><textarea matInput rows="6" [name]="'product-long-' + language" [(ngModel)]="product.translations[language].longDescription"></textarea></mat-form-field>
+                      </div>
+                    </mat-tab>
+                  }
+                </mat-tab-group>
+
+                <h3>Media produktu</h3>
+                @for (media of product.media; track $index) {
+                  <div class="admin-media-row">
+                    <mat-form-field><mat-label>URL</mat-label><input matInput [name]="'media-src-' + $index" [(ngModel)]="media.src" /></mat-form-field>
+                    <mat-form-field><mat-label>Alt</mat-label><input matInput [name]="'media-alt-' + $index" [(ngModel)]="media.alt" /></mat-form-field>
+                    <mat-form-field>
+                      <mat-label>Widok</mat-label>
+                      <mat-select [name]="'media-usage-' + $index" [(ngModel)]="media.usage">
+                        <mat-option value="BOTH">Short i long</mat-option>
+                        <mat-option value="SHORT">Tylko short</mat-option>
+                        <mat-option value="LONG">Tylko long</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field>
+                      <mat-label>Folder biblioteki</mat-label>
+                      <mat-select [name]="'media-folder-' + $index" [(ngModel)]="media.folderSlug">
+                        <mat-option [value]="null">Brak</mat-option>
+                        @for (option of folderOptions(); track option.slug) {
+                          <mat-option [value]="option.slug">{{ folderOptionLabel(option) }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                    <button mat-stroked-button type="button" (click)="removeProductMedia(product, $index)">Usuń</button>
+                  </div>
+                }
+                <button mat-stroked-button type="button" (click)="addProductMedia(product)">Dodaj pusty obrazek</button>
+
+                @if (data.assets.length) {
+                  <div class="asset-picker">
+                    @for (asset of data.assets; track asset.src) {
+                      <figure>
+                        <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
+                        <figcaption>{{ asset.name }}</figcaption>
+                        <button mat-stroked-button type="button" (click)="addProductMediaFromAsset(product, asset, 'SHORT')">Short</button>
+                        <button mat-stroked-button type="button" (click)="addProductMediaFromAsset(product, asset, 'LONG')">Long</button>
+                        <button mat-stroked-button type="button" (click)="addProductMediaFromAsset(product, asset, 'BOTH')">Oba</button>
+                      </figure>
+                    }
+                  </div>
+                }
+
+                <button mat-flat-button type="submit">Zapisz produkt</button>
+              </form>
+            }
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Blog">
+        <div class="admin-domain">
+          <form class="admin-create-row" (ngSubmit)="createArticle()">
+            <mat-form-field><mat-label>Slug nowego artykułu</mat-label><input matInput name="new-article-slug" [ngModel]="newArticleSlug()" (ngModelChange)="newArticleSlug.set($event)" /></mat-form-field>
+            <button mat-flat-button type="submit">Dodaj artykuł</button>
+          </form>
+
+          @if (blogPage(); as blog) {
+            <form class="admin-form" (ngSubmit)="savePage(blog)">
+              <h2>Strona bloga</h2>
+              <mat-tab-group>
+                @for (language of languages; track language) {
+                  <mat-tab [label]="language.toUpperCase()">
+                    <div class="admin-language-panel">
+                      <mat-form-field><mat-label>Eyebrow</mat-label><input matInput [name]="'blog-eyebrow-' + language" [(ngModel)]="blog.translations[language].eyebrow" /></mat-form-field>
+                      <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'blog-title-' + language" [(ngModel)]="blog.translations[language].title" /></mat-form-field>
+                      <mat-form-field><mat-label>Treść</mat-label><textarea matInput rows="4" [name]="'blog-body-' + language" [(ngModel)]="blog.translations[language].body"></textarea></mat-form-field>
+                    </div>
+                  </mat-tab>
+                }
+              </mat-tab-group>
+              <button mat-flat-button type="submit">Zapisz stronę bloga</button>
             </form>
           }
+
+          <div class="admin-shell">
+            <nav class="admin-list" aria-label="Artykuły CMS">
+              @for (article of articlePages(); track article.slug) {
+                <button type="button" [class.is-active]="selectedArticleSlug() === article.slug" (click)="selectedArticleSlug.set(article.slug)">
+                  {{ article.slug }}
+                </button>
+              }
+            </nav>
+
+            @if (selectedArticle(); as article) {
+              <form class="admin-form" (ngSubmit)="savePage(article)">
+                <h2>Artykuł: {{ article.slug }}</h2>
+                <mat-checkbox name="article-published" [(ngModel)]="article.isPublished">Opublikowany</mat-checkbox>
+                <mat-tab-group>
+                  @for (language of languages; track language) {
+                    <mat-tab [label]="language.toUpperCase()">
+                      <div class="admin-language-panel">
+                        <mat-form-field><mat-label>Kategoria / eyebrow</mat-label><input matInput [name]="'article-eyebrow-' + language" [(ngModel)]="article.translations[language].eyebrow" /></mat-form-field>
+                        <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'article-title-' + language" [(ngModel)]="article.translations[language].title" /></mat-form-field>
+                        <mat-form-field><mat-label>Treść</mat-label><textarea matInput rows="9" [name]="'article-body-' + language" [(ngModel)]="article.translations[language].body"></textarea></mat-form-field>
+                      </div>
+                    </mat-tab>
+                  }
+                </mat-tab-group>
+                <button mat-flat-button type="submit">Zapisz artykuł</button>
+              </form>
+            }
+          </div>
         </div>
       </mat-tab>
     </mat-tab-group>
