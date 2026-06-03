@@ -129,14 +129,14 @@
           <p>{{ text().searchHint }}</p>
         </form>
       } @else if (activeDesktopMenu(); as activeMenu) {
-        <a class="panel-title" [routerLink]="routePath(activeMenu.path)" [fragment]="routeFragment(activeMenu.path)" (click)="closeDesktopMenu()">
+        <a class="panel-title" [routerLink]="routePath(activeMenu.path)" [fragment]="routeFragment(activeMenu.path)" (click)="collapseDesktopPanel()">
           {{ activeMenu.label }}
         </a>
         <app-navigation-tree
           class="desktop-submenu-tree"
           [nodes]="activeMenu.children ?? []"
           [toggleLabel]="text().toggleCategory"
-          (navigate)="closeDesktopMenu()"
+          (navigate)="collapseDesktopPanel()"
           (action)="handleTreeAction($event)"
         />
       }

@@ -144,7 +144,6 @@
   border: 1px solid var(--color-border);
   border-left: 0;
   background: var(--color-card);
-  box-shadow: none;
   transition: transform 180ms ease;
   font-family: var(--font-ui);
 }
@@ -178,6 +177,8 @@
   overflow: auto;
   padding: 1rem clamp(1rem, 3vw, 2rem);
 }
+
+.is-collapsed .panel-content { display: none; }
 
 .panel-title {
   display: block;

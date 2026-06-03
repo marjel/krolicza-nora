@@ -69,6 +69,12 @@ export class SiteHeaderComponent {
     this.desktopPanelCollapsed.set(false);
   }
 
+  protected collapseDesktopPanel(): void {
+    if (this.desktopPanelMode()) {
+      this.desktopPanelCollapsed.set(true);
+    }
+  }
+
   protected closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
   }

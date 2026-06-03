@@ -106,17 +106,19 @@ export class CmsService {
 
   async getCategory(slug: string, language: string) {
     return this.withFallback(async () => {
-      const category = await this.prisma.productCategory.findUnique({
-        where: { slug },
+      const categories = await this.prisma.productCategory.findMany({
         include: { translations: true },
       });
+      const category = categories.find((entry) => entry.slug === slug);
 
       if (!category) {
         throw new Error(`Category ${slug} not found`);
       }
 
+      const categorySlugs = this.categorySlugsForProductListing(categories, category);
+
       const products = await this.prisma.product.findMany({
-        where: { isActive: true, category: { slug } },
+        where: { isActive: true, category: { slug: { in: categorySlugs } } },
         include: {
           category: true,
           media: { orderBy: { position: 'asc' } },
@@ -810,6 +812,29 @@ export class CmsService {
         children: this.buildCategoryTree(categories, language, category.id),
       }))
       .map((category) => (category.children?.length ? category : { ...category, children: undefined }));
+  }
+
+  private categorySlugsForProductListing(categories: DbCategory[], category: DbCategory): string[] {
+    const slugs = new Set<string>();
+    const visit = (parent: DbCategory): void => {
+      slugs.add(parent.slug);
+      categories
+        .filter((candidate) => candidate.parentId === parent.id)
+        .forEach((child) => visit(child));
+    };
+
+    visit(category);
+
+    const aliases: Record<string, string[]> = {
+      'kroliki-siano': ['siano'],
+      'kroliki-galazki': ['galazki'],
+    };
+
+    for (const slug of [...slugs]) {
+      aliases[slug]?.forEach((alias) => slugs.add(alias));
+    }
+
+    return [...slugs];
   }
 
   private localizeSection(section: any, language: string) {
