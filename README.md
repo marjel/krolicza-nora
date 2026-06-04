@@ -27,12 +27,140 @@ Pierwszy ekran uzywa na razie wariantu `krolicza-nora-white.svg`. Drugi zostaje 
 
 ## Start lokalny
 
+### Wymagania
+
+Przed uruchomieniem aplikacji zainstaluj:
+
+- Docker Desktop
+- Node.js oraz npm
+- Git
+
+Poniższe polecenia zakładają, że repozytorium znajduje się w `C:\ws\krolicza-nora`.
+
+### 1. Pobranie zmian
+
 ```powershell
-cd C:\ws\krolicza-nora\frontend
-npm start
+cd C:\ws\krolicza-nora
+git checkout main
+git pull origin main
 ```
+
+### 2. Uruchomienie Dockera i MySQL
+
+Uruchom Docker Desktop, a następnie:
+
+```powershell
+cd C:\ws\krolicza-nora
+docker compose -f infra/docker-compose.yml up -d
+```
+
+Sprawdź stan kontenerów:
+
+```powershell
+docker compose -f infra/docker-compose.yml ps
+```
+
+Lokalne usługi:
+
+- MySQL: `localhost:3306`
+- Adminer: `http://localhost:8080`
+
+Dane logowania do Adminera:
+
+- System: `MySQL`
+- Serwer: `mysql`
+- Użytkownik: `appuser`
+- Hasło: `apppassword`
+- Baza: `krolicza_nora`
+
+### 3. Konfiguracja backendu
+
+```powershell
+cd C:\ws\krolicza-nora\backend
+npm ci
+```
+
+Utwórz plik `backend\.env` z zawartością:
+
+```env
+DATABASE_URL="mysql://appuser:apppassword@localhost:3306/krolicza_nora"
+```
+
+Wygeneruj klienta Prisma i uruchom migracje:
+
+```powershell
+npx prisma generate
+npx prisma migrate deploy
+```
+
+### 4. Pierwsze uzupełnienie bazy
+
+Przy pierwszym uruchomieniu uzupełnij bazę danymi startowymi:
+
+```powershell
+npm run db:seed
+```
+
+> [!WARNING]
+> Seed usuwa i ponownie tworzy część danych CMS, produktów oraz menu. Nie uruchamiaj go po każdej zmianie treści w CMS.
+
+Seed tworzy konta testowe:
+
+- administrator: `admin` / `admin`
+- użytkownik: `user` / `user`
+
+### 5. Uruchomienie backendu
+
+W osobnym terminalu:
 
 ```powershell
 cd C:\ws\krolicza-nora\backend
 npm run start:dev
+```
+
+Backend będzie dostępny pod adresem `http://localhost:3000`.
+
+### 6. Uruchomienie frontendu
+
+W kolejnym terminalu:
+
+```powershell
+cd C:\ws\krolicza-nora\frontend
+npm ci
+npm start -- --port 4300
+```
+
+Frontend będzie dostępny pod adresami:
+
+- aplikacja: `http://localhost:4300`
+- panel CMS: `http://localhost:4300/admin`
+
+### Kolejne uruchomienia
+
+Po wykonaniu pierwszej konfiguracji zwykle wystarczą trzy terminale.
+
+Docker i baza:
+
+```powershell
+docker compose -f C:\ws\krolicza-nora\infra\docker-compose.yml up -d
+```
+
+Backend:
+
+```powershell
+cd C:\ws\krolicza-nora\backend
+npm run start:dev
+```
+
+Frontend:
+
+```powershell
+cd C:\ws\krolicza-nora\frontend
+npm start -- --port 4300
+```
+
+Zatrzymanie lokalnej infrastruktury:
+
+```powershell
+docker compose -f C:\ws\krolicza-nora\infra\docker-compose.yml down
 ```
