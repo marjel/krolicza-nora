@@ -7,6 +7,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 
+import { ConfirmationService } from '../../../core/confirmation.service';
+import { CmsRefreshService } from '../../../core/cms-refresh.service';
+import { NotificationService } from '../../../core/notification.service';
 import {
   AdminApiService,
   AdminAsset,
@@ -21,7 +24,7 @@ import {
 } from './admin-api.service';
 
 const LANGUAGES = ['pl', 'en'] as const;
-const CONTENT_PAGE_TEMPLATES = new Set(['home', 'foundation', 'contact']);
+const CONTENT_PAGE_TEMPLATES = new Set(['home', 'foundation', 'contact', 'page']);
 
 interface CategoryOption {
   depth: number;
@@ -33,6 +36,12 @@ interface FolderOption {
   depth: number;
   name: string;
   slug: string;
+}
+
+interface ContentPageOption {
+  depth: number;
+  label: string;
+  page: AdminPage;
 }
 
 function emptyTranslation(): AdminTranslation {
@@ -55,6 +64,9 @@ function emptyTranslation(): AdminTranslation {
 })
 export class AdminPageComponent {
   private readonly adminApi = inject(AdminApiService);
+  private readonly cmsRefresh = inject(CmsRefreshService);
+  private readonly confirmation = inject(ConfirmationService);
+  private readonly notifications = inject(NotificationService);
 
   protected readonly snapshot = signal<AdminSnapshot | null>(null);
   protected readonly selectedPageSlug = signal<string | null>(null);
@@ -79,6 +91,7 @@ export class AdminPageComponent {
   protected readonly newAssetFolderSlug = signal<string | null>('produkty');
 
   protected readonly contentPages = computed(() => this.snapshot()?.pages.filter((page) => CONTENT_PAGE_TEMPLATES.has(page.template)) ?? []);
+  protected readonly contentPageOptions = computed(() => this.buildContentPageOptions(this.contentPages()));
   protected readonly articlePages = computed(() => this.snapshot()?.pages.filter((page) => page.template === 'article') ?? []);
   protected readonly shopPage = computed(() => this.snapshot()?.pages.find((page) => page.template === 'shop'));
   protected readonly blogPage = computed(() => this.snapshot()?.pages.find((page) => page.template === 'blog'));
@@ -132,26 +145,48 @@ export class AdminPageComponent {
   }
 
   protected savePage(page: AdminPage): void {
-    this.status.set(`Zapis strony ${page.slug}...`);
-    this.adminApi.savePage(page).subscribe({
-      next: () => this.status.set(`Zapisano strone ${page.slug}.`),
-      error: () => this.status.set(`Nie udalo sie zapisac strony ${page.slug}.`),
+    const kind = page.template === 'article' ? 'artykuł' : 'stronę';
+    this.confirmation.confirm({
+      title: `Zapisać ${kind}?`,
+      message: `Czy chcesz zapisać zmiany w ${kind === 'artykuł' ? 'artykule' : 'stronie'} „${page.translations['pl']?.title || page.slug}”?`,
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.status.set(`Zapis strony ${page.slug}...`);
+      this.adminApi.savePage(page).subscribe({
+        next: () => {
+          this.cmsRefresh.notifyContentChanged();
+          this.reportSuccess(`Zapisano ${kind} „${page.translations['pl']?.title || page.slug}”.`);
+        },
+        error: () => this.reportError(`Nie udało się zapisać ${kind === 'artykuł' ? 'artykułu' : 'strony'} „${page.slug}”.`),
+      });
     });
   }
 
   protected saveCategory(category: AdminCategory): void {
-    this.status.set(`Zapis kategorii ${category.slug}...`);
-    this.adminApi.saveCategory(category).subscribe({
-      next: () => this.status.set(`Zapisano kategorie ${category.slug}.`),
-      error: () => this.status.set(`Nie udalo sie zapisac kategorii ${category.slug}.`),
+    this.confirmation.confirm({
+      title: 'Zapisać kategorię?',
+      message: `Czy chcesz zapisać zmiany w kategorii „${category.translations['pl']?.label || category.label}”?`,
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.status.set(`Zapis kategorii ${category.slug}...`);
+      this.adminApi.saveCategory(category).subscribe({
+        next: () => this.reportSuccess(`Zapisano kategorię „${category.translations['pl']?.label || category.label}”.`),
+        error: () => this.reportError(`Nie udało się zapisać kategorii „${category.slug}”.`),
+      });
     });
   }
 
   protected saveProduct(product: AdminProduct): void {
-    this.status.set(`Zapis produktu ${product.sku}...`);
-    this.adminApi.saveProduct(product).subscribe({
-      next: () => this.status.set(`Zapisano produkt ${product.sku}.`),
-      error: () => this.status.set(`Nie udalo sie zapisac produktu ${product.sku}.`),
+    this.confirmation.confirm({
+      title: 'Zapisać produkt?',
+      message: `Czy chcesz zapisać zmiany w produkcie „${product.translations['pl']?.name || product.name}”?`,
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.status.set(`Zapis produktu ${product.sku}...`);
+      this.adminApi.saveProduct(product).subscribe({
+        next: () => this.reportSuccess(`Zapisano produkt „${product.translations['pl']?.name || product.name}”.`),
+        error: () => this.reportError(`Nie udało się zapisać produktu „${product.sku}”.`),
+      });
     });
   }
 
@@ -184,7 +219,7 @@ export class AdminPageComponent {
     const template = this.newContentTemplate().trim() || 'page';
 
     if (!slug) {
-      this.status.set('Podaj slug nowej strony.');
+      this.reportWarning('Podaj slug nowej strony.');
       return;
     }
 
@@ -199,9 +234,9 @@ export class AdminPageComponent {
         this.newContentSlug.set('');
         this.reload();
         this.selectedPageSlug.set(slug);
-        this.status.set(`Utworzono strone ${slug}.`);
+        this.reportSuccess(`Utworzono stronę „${slug}”.`);
       },
-      error: () => this.status.set(`Nie udalo sie utworzyc strony ${slug}.`),
+      error: () => this.reportError(`Nie udało się utworzyć strony „${slug}”.`),
     });
   }
 
@@ -209,7 +244,7 @@ export class AdminPageComponent {
     const slug = this.newArticleSlug().trim();
 
     if (!slug) {
-      this.status.set('Podaj slug nowego artykulu.');
+      this.reportWarning('Podaj slug nowego artykułu.');
       return;
     }
 
@@ -223,9 +258,9 @@ export class AdminPageComponent {
         this.newArticleSlug.set('');
         this.reload();
         this.selectedArticleSlug.set(slug);
-        this.status.set(`Utworzono artykul ${slug}.`);
+        this.reportSuccess(`Utworzono artykuł „${slug}”.`);
       },
-      error: () => this.status.set(`Nie udalo sie utworzyc artykulu ${slug}.`),
+      error: () => this.reportError(`Nie udało się utworzyć artykułu „${slug}”.`),
     });
   }
 
@@ -233,7 +268,7 @@ export class AdminPageComponent {
     const slug = this.newCategorySlug().trim();
 
     if (!slug) {
-      this.status.set('Podaj slug nowej kategorii.');
+      this.reportWarning('Podaj slug nowej kategorii.');
       return;
     }
 
@@ -254,9 +289,9 @@ export class AdminPageComponent {
         this.newCategoryParentSlug.set(null);
         this.reload();
         this.selectedCategorySlug.set(slug);
-        this.status.set(`Utworzono kategorie ${slug}.`);
+        this.reportSuccess(`Utworzono kategorię „${slug}”.`);
       },
-      error: () => this.status.set(`Nie udalo sie utworzyc kategorii ${slug}.`),
+      error: () => this.reportError(`Nie udało się utworzyć kategorii „${slug}”.`),
     });
   }
 
@@ -264,7 +299,7 @@ export class AdminPageComponent {
     const sku = this.newProductSku().trim();
 
     if (!sku) {
-      this.status.set('Podaj SKU nowego produktu.');
+      this.reportWarning('Podaj SKU nowego produktu.');
       return;
     }
 
@@ -289,9 +324,9 @@ export class AdminPageComponent {
         this.newProductCategorySlug.set(null);
         this.reload();
         this.selectedProductSku.set(sku);
-        this.status.set(`Utworzono produkt ${sku}.`);
+        this.reportSuccess(`Utworzono produkt „${sku}”.`);
       },
-      error: () => this.status.set(`Nie udalo sie utworzyc produktu ${sku}.`),
+      error: () => this.reportError(`Nie udało się utworzyć produktu „${sku}”.`),
     });
   }
 
@@ -299,7 +334,7 @@ export class AdminPageComponent {
     const slug = this.newFolderSlug().trim();
 
     if (!slug) {
-      this.status.set('Podaj slug folderu.');
+      this.reportWarning('Podaj slug folderu.');
       return;
     }
 
@@ -314,9 +349,9 @@ export class AdminPageComponent {
         this.newFolderName.set('');
         this.newFolderParentSlug.set(null);
         this.reload();
-        this.status.set(`Utworzono folder ${slug}.`);
+        this.reportSuccess(`Utworzono folder „${slug}”.`);
       },
-      error: () => this.status.set(`Nie udalo sie utworzyc folderu ${slug}.`),
+      error: () => this.reportError(`Nie udało się utworzyć folderu „${slug}”.`),
     });
   }
 
@@ -324,7 +359,7 @@ export class AdminPageComponent {
     const src = this.newAssetSrc().trim();
 
     if (!src) {
-      this.status.set('Podaj URL albo sciezke obrazka.');
+      this.reportWarning('Podaj URL albo ścieżkę obrazka.');
       return;
     }
 
@@ -341,17 +376,23 @@ export class AdminPageComponent {
         this.newAssetSrc.set('');
         this.newAssetAlt.set('');
         this.reload();
-        this.status.set('Dodano obrazek do biblioteki.');
+        this.reportSuccess('Dodano obrazek do biblioteki.');
       },
-      error: () => this.status.set('Nie udalo sie dodac obrazka.'),
+      error: () => this.reportError('Nie udało się dodać obrazka.'),
     });
   }
 
   protected saveAsset(asset: AdminAsset): void {
-    this.status.set(`Zapis obrazka ${asset.name}...`);
-    this.adminApi.saveAsset(asset).subscribe({
-      next: () => this.status.set(`Zapisano obrazek ${asset.name}.`),
-      error: () => this.status.set(`Nie udalo sie zapisac obrazka ${asset.name}.`),
+    this.confirmation.confirm({
+      title: 'Zapisać obrazek?',
+      message: `Czy chcesz zapisać metadane obrazka „${asset.name}”?`,
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.status.set(`Zapis obrazka ${asset.name}...`);
+      this.adminApi.saveAsset(asset).subscribe({
+        next: () => this.reportSuccess(`Zapisano obrazek „${asset.name}”.`),
+        error: () => this.reportError(`Nie udało się zapisać obrazka „${asset.name}”.`),
+      });
     });
   }
 
@@ -447,6 +488,40 @@ export class AdminPageComponent {
     return appendChildren(null, 0);
   }
 
+  private buildContentPageOptions(pages: AdminPage[]): ContentPageOption[] {
+    const pageBySlug = new Map(pages.map((page) => [page.slug, page]));
+    const options: ContentPageOption[] = [];
+    const added = new Set<string>();
+    const groups = [
+      { root: 'home', children: ['misja', 'zwierzaki-na-tymczasie', 'media-spolecznosciowe', 'wideo'] },
+      { root: 'fundacja', children: ['o-fundacji', 'statut', 'adopcje'] },
+    ];
+
+    const append = (slug: string, depth: number) => {
+      const page = pageBySlug.get(slug);
+      if (!page || added.has(slug)) return;
+
+      options.push({
+        depth,
+        label: page.translations['pl']?.title || page.slug,
+        page,
+      });
+      added.add(slug);
+    };
+
+    for (const group of groups) {
+      append(group.root, 0);
+      group.children.forEach((slug) => append(slug, 1));
+    }
+
+    pages
+      .filter((page) => !added.has(page.slug))
+      .sort((first, second) => first.slug.localeCompare(second.slug))
+      .forEach((page) => append(page.slug, 0));
+
+    return options;
+  }
+
   private buildFolderOptions(folders: AdminAssetFolder[]): FolderOption[] {
     const sortedFolders = [...folders].sort((first, second) => first.position - second.position || first.slug.localeCompare(second.slug));
     const byParent = new Map<number | null, AdminAssetFolder[]>();
@@ -498,5 +573,20 @@ export class AdminPageComponent {
 
     const parent = categories.find((category) => category.id === candidate.parentId);
     return parent?.slug === parentSlug || Boolean(parent && this.isDescendant(parent.slug, parentSlug));
+  }
+
+  private reportSuccess(message: string): void {
+    this.status.set(message);
+    this.notifications.success(message);
+  }
+
+  private reportError(message: string): void {
+    this.status.set(message);
+    this.notifications.error(message);
+  }
+
+  private reportWarning(message: string): void {
+    this.status.set(message);
+    this.notifications.warning(message);
   }
 }

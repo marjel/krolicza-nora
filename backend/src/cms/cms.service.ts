@@ -88,6 +88,100 @@ export class CmsService {
     }, () => this.fallbackHomePage(language));
   }
 
+  async getPublicPage(slug: string, language: string) {
+    return this.withFallback(async () => {
+      const page = await this.findPage(slug, language);
+
+      if (!page.isPublished) {
+        throw new Error(`CMS page ${slug} is not published`);
+      }
+
+      return {
+        slug: page.slug,
+        eyebrow: page.translation.eyebrow ?? '',
+        title: page.translation.title,
+        body: page.translation.body ?? '',
+        sections: page.sections.map((section) => this.localizeSection(section, language)),
+      };
+    }, () => ({
+      slug,
+      eyebrow: '',
+      title: slug,
+      body: '',
+      sections: [],
+    }));
+  }
+
+  async getBlog(language: string) {
+    return this.withFallback(async () => {
+      const [blog, articles] = await Promise.all([
+        this.findPage('blog', language),
+        this.prisma.cmsPage.findMany({
+          where: { template: 'article', isPublished: true },
+          include: { translations: true },
+          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        }),
+      ]);
+
+      return {
+        eyebrow: blog.translation.eyebrow ?? 'Blog',
+        title: blog.translation.title,
+        body: blog.translation.body ?? '',
+        articles: articles.map((article) => {
+          const translation = this.pickTranslation(article.translations, language);
+          return {
+            slug: article.slug,
+            eyebrow: translation?.eyebrow ?? '',
+            title: translation?.title ?? article.slug,
+            excerpt: translation?.body ?? '',
+            updatedAt: article.updatedAt,
+          };
+        }),
+      };
+    }, () => ({
+      eyebrow: 'Blog',
+      title: this.isEnglish(language) ? 'Articles' : 'Artykuły',
+      body: '',
+      articles: [],
+    }));
+  }
+
+  async getArticle(slug: string, language: string) {
+    return this.withFallback(async () => {
+      const article = await this.prisma.cmsPage.findFirst({
+        where: { slug, template: 'article', isPublished: true },
+        include: {
+          translations: true,
+          sections: {
+            include: { translations: true },
+            orderBy: [{ position: 'asc' }, { id: 'asc' }],
+          },
+        },
+      });
+
+      if (!article) {
+        throw new Error(`Published article ${slug} not found`);
+      }
+
+      const translation = this.pickTranslation(article.translations, language);
+      return {
+        slug: article.slug,
+        eyebrow: translation?.eyebrow ?? '',
+        title: translation?.title ?? article.slug,
+        body: translation?.body ?? '',
+        updatedAt: article.updatedAt,
+        sections: article.sections.map((section) => this.localizeSection(section, language)),
+      };
+    }, () => ({
+      slug,
+      eyebrow: 'Blog',
+      title: this.isEnglish(language) ? 'Article unavailable' : 'Artykuł niedostępny',
+      body: '',
+      updatedAt: new Date(0),
+      sections: [],
+    }));
+  }
+
   async getShop(language: string) {
     return this.withFallback(async () => {
       const page = await this.findPage('shop', language);
@@ -906,10 +1000,10 @@ export class CmsService {
           path: '/',
           icon: 'home',
           children: [
-            { label: 'Mission', path: '/#misja', icon: 'eco' },
-            { label: 'Foster animals', path: '/#tymczasy', icon: 'pets' },
-            { label: 'Social media', path: '/#media-spolecznosciowe', icon: 'share' },
-            { label: 'Video', path: '/#wideo', icon: 'smart_display' },
+            { label: 'Mission', path: '/misja', icon: 'eco' },
+            { label: 'Foster animals', path: '/zwierzaki-na-tymczasie', icon: 'pets' },
+            { label: 'Social media', path: '/media-spolecznosciowe', icon: 'share' },
+            { label: 'Video', path: '/wideo', icon: 'smart_display' },
           ],
         },
         { label: 'In The Rabbit Burrow', path: '/sklep', icon: 'storefront', featured: true, children: this.categoriesToNavLinks(shopCategories) },
@@ -919,9 +1013,9 @@ export class CmsService {
           path: '/fundacja',
           icon: 'volunteer_activism',
           children: [
-            { label: 'Maczek Rabbit Burrow Foundation', path: '/fundacja#fundacja-kroliczej-nory', icon: 'volunteer_activism' },
-            { label: 'Statute', path: '/fundacja#statut', icon: 'gavel' },
-            { label: 'Rabbits for adoption', path: '/fundacja#adopcje', icon: 'pets' },
+            { label: 'Maczek Rabbit Burrow Foundation', path: '/fundacja/o-fundacji', icon: 'volunteer_activism' },
+            { label: 'Statute', path: '/fundacja/statut', icon: 'gavel' },
+            { label: 'Rabbits for adoption', path: '/fundacja/adopcje', icon: 'pets' },
           ],
         },
         { label: 'Contact', path: '/kontakt', icon: 'mail' },

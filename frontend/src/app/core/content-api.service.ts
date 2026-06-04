@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, catchError, of } from 'rxjs';
 
-import { CategoryContent, CheckoutContent, HomeContent, NavigationContent, ProductDetail, ShopContent } from './cms-content';
+import { BlogArticleContent, BlogContent, CategoryContent, CheckoutContent, CmsPageContent, HomeContent, NavigationContent, ProductDetail, ShopContent } from './cms-content';
 import {
   fallbackCategoryContent,
   fallbackCheckoutContent,
@@ -31,8 +31,27 @@ export class ContentApiService {
     return this.getWithFallback<HomeContent>('pages/home', fallbackHomeContent);
   }
 
+  getPage(slug: string): Observable<CmsPageContent> {
+    return this.getWithFallback<CmsPageContent>(`pages/${slug}`, { slug, eyebrow: '', title: slug, body: '', sections: [] });
+  }
+
   getShop(): Observable<ShopContent> {
     return this.getWithFallback<ShopContent>('shop', fallbackShopContent);
+  }
+
+  getBlog(): Observable<BlogContent> {
+    return this.getWithFallback<BlogContent>('blog', { eyebrow: 'Blog', title: 'Artykuły', body: '', articles: [] });
+  }
+
+  getArticle(slug: string): Observable<BlogArticleContent> {
+    return this.getWithFallback<BlogArticleContent>(`blog/articles/${slug}`, {
+      slug,
+      eyebrow: 'Blog',
+      title: 'Artykuł niedostępny',
+      body: '',
+      updatedAt: null,
+      sections: [],
+    });
   }
 
   getCategory(slug: string): Observable<CategoryContent> {
@@ -49,7 +68,12 @@ export class ContentApiService {
 
   private getWithFallback<T>(path: string, fallback: T): Observable<T> {
     return this.http
-      .get<T>(`${this.baseUrl}/${path}`, { params: { lang: this.language.activeLanguage() } })
+      .get<T>(`${this.baseUrl}/${path}`, {
+        params: {
+          lang: this.language.activeLanguage(),
+          revision: String(Date.now()),
+        },
+      })
       .pipe(catchError(() => of(fallback)));
   }
 }

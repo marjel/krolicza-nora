@@ -1,0 +1,15 @@
+<article class="content-band article-page">
+  <a class="text-link" routerLink="/blog">Powrót do bloga</a>
+  <header class="page-intro">
+    <p class="eyebrow">{{ article().eyebrow }}</p>
+    <h1>{{ article().title }}</h1>
+    <p>{{ article().body }}</p>
+  </header>
+
+  @for (section of article().sections; track section.key) {
+    <section>
+      <h2>{{ section.title }}</h2>
+      <p>{{ section.body }}</p>
+    </section>
+  }
+</article>

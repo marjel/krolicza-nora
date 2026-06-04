@@ -32,6 +32,14 @@ export interface HomeContent {
   }>;
 }
 
+export interface CmsPageContent {
+  slug: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  sections: Array<{ key: string; title: string; body: string; icon?: string | null }>;
+}
+
 export interface ShopContent {
   eyebrow: string;
   title: string;
@@ -70,4 +78,28 @@ export interface CategoryContent {
 
 export interface CheckoutContent {
   steps: string[];
+}
+
+export interface BlogArticleSummary {
+  slug: string;
+  eyebrow: string;
+  title: string;
+  excerpt: string;
+  updatedAt: string;
+}
+
+export interface BlogContent {
+  eyebrow: string;
+  title: string;
+  body: string;
+  articles: BlogArticleSummary[];
+}
+
+export interface BlogArticleContent {
+  slug: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  updatedAt: string | null;
+  sections: Array<{ key: string; title: string; body: string; icon?: string | null }>;
 }

@@ -25,9 +25,15 @@
 
           <div class="admin-shell">
             <nav class="admin-list" aria-label="Treści CMS">
-              @for (page of contentPages(); track page.slug) {
-                <button type="button" [class.is-active]="selectedPageSlug() === page.slug" (click)="selectedPageSlug.set(page.slug)">
-                  {{ page.slug }}
+              @for (option of contentPageOptions(); track option.page.slug) {
+                <button
+                  type="button"
+                  [class.is-active]="selectedPageSlug() === option.page.slug"
+                  [class.is-root]="option.depth === 0"
+                  [style.--admin-depth]="option.depth"
+                  (click)="selectedPageSlug.set(option.page.slug)"
+                >
+                  {{ option.label }}
                 </button>
               }
             </nav>
@@ -198,8 +204,14 @@
           <div class="admin-shell">
             <nav class="admin-list" aria-label="Kategorie sklepu CMS">
               @for (option of categoryOptions(); track option.slug) {
-                <button type="button" [class.is-active]="selectedCategorySlug() === option.slug" (click)="selectedCategorySlug.set(option.slug)">
-                  {{ optionLabel(option) }}
+                <button
+                  type="button"
+                  [class.is-active]="selectedCategorySlug() === option.slug"
+                  [class.is-root]="option.depth === 0"
+                  [style.--admin-depth]="option.depth"
+                  (click)="selectedCategorySlug.set(option.slug)"
+                >
+                  {{ option.label }}
                 </button>
               }
             </nav>

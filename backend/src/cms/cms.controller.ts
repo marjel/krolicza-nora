@@ -16,6 +16,21 @@ export class CmsController {
     return this.cmsService.getHomePage(language);
   }
 
+  @Get('pages/:slug')
+  getPage(@Param('slug') slug: string, @Query('lang') language = 'pl') {
+    return this.cmsService.getPublicPage(slug, language);
+  }
+
+  @Get('blog')
+  getBlog(@Query('lang') language = 'pl') {
+    return this.cmsService.getBlog(language);
+  }
+
+  @Get('blog/articles/:slug')
+  getArticle(@Param('slug') slug: string, @Query('lang') language = 'pl') {
+    return this.cmsService.getArticle(slug, language);
+  }
+
   @Get('shop')
   getShop(@Query('lang') language = 'pl') {
     return this.cmsService.getShop(language);

@@ -1,0 +1,7 @@
+<div class="app-notification" [class]="'app-notification is-' + data.type">
+  <mat-icon aria-hidden="true">{{ icon() }}</mat-icon>
+  <span>{{ data.message }}</span>
+  <button mat-icon-button type="button" aria-label="Zamknij powiadomienie" (click)="close()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
