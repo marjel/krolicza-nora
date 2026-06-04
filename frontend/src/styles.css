@@ -845,14 +845,19 @@ label {
 }
 
 .admin-list button {
+  --admin-depth: 0;
   border: 0;
   border-bottom: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
   font-family: var(--font-ui);
-  padding: 0.8rem 1rem;
+  padding: 0.8rem 1rem 0.8rem calc(1rem + var(--admin-depth) * 1.25rem);
   text-align: left;
+}
+
+.admin-list button.is-root {
+  font-weight: 700;
 }
 
 .admin-list button.is-active {
@@ -967,6 +972,121 @@ label {
   padding: 1rem;
 }
 
+.blog-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.blog-card,
+.article-page section {
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  padding: 1rem;
+}
+
+.blog-card h2 {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.blog-card h2 a,
+.text-link {
+  color: var(--color-primary);
+}
+
+.article-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.cdk-overlay-container .mat-mdc-dialog-container,
+.cdk-overlay-container .mat-mdc-dialog-container *:not(mat-icon),
+.cdk-overlay-container .mat-mdc-snack-bar-container,
+.cdk-overlay-container .mat-mdc-snack-bar-container *:not(mat-icon) {
+  font-family: var(--font-ui) !important;
+}
+
+.cdk-overlay-container mat-icon.mat-icon {
+  font-family: 'Material Icons' !important;
+  font-feature-settings: 'liga';
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  --mdc-dialog-supporting-text-font: var(--font-ui);
+  --mdc-dialog-subhead-font: var(--font-ui);
+  --mdc-filled-button-container-color: var(--color-primary);
+  --mdc-filled-button-label-text-color: var(--color-on-primary);
+  --mdc-text-button-label-text-color: var(--color-primary);
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-title,
+.mat-mdc-dialog-container .mat-mdc-dialog-content {
+  color: var(--color-text);
+}
+
+.confirm-dialog-title {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.confirm-dialog-title mat-icon {
+  color: var(--color-primary);
+}
+
+.app-notification-panel {
+  --notification-color: var(--color-primary);
+  --notification-text: #ffffff;
+  max-width: min(34rem, calc(100vw - 2rem));
+}
+
+.app-notification-panel.is-info {
+  --notification-color: #24753b;
+}
+
+.app-notification-panel.is-success {
+  --notification-color: #24753b;
+}
+
+.app-notification-panel.is-warning {
+  --notification-color: #f2c94c;
+  --notification-text: #211a00;
+}
+
+.app-notification-panel.is-error {
+  --notification-color: #b3261e;
+}
+
+.app-notification-panel .mdc-snackbar__surface {
+  border: 1px solid color-mix(in srgb, var(--notification-text) 35%, transparent);
+  border-radius: 0;
+  background: var(--notification-color) !important;
+  box-shadow: none;
+}
+
+.app-notification {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  color: var(--notification-text);
+  font-family: var(--font-ui);
+}
+
+.app-notification > mat-icon {
+  color: var(--notification-text);
+}
+
+.app-notification button {
+  --mdc-icon-button-icon-color: var(--notification-text);
+  --mat-icon-button-state-layer-color: var(--notification-text);
+  color: var(--notification-text) !important;
+}
+
 .login-form button {
   justify-self: start;
 }
@@ -987,7 +1107,8 @@ label {
 @media (max-width: 1100px) {
   .four-columns,
   .category-tree,
-  .product-grid {
+  .product-grid,
+  .blog-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1015,6 +1136,7 @@ label {
   .four-columns,
   .category-tree,
   .product-grid,
+  .blog-list,
   .asset-library,
   .asset-picker {
     grid-template-columns: 1fr;

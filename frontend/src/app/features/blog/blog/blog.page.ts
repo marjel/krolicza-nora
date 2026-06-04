@@ -1,7 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+
+import { ContentApiService } from '../../../core/content-api.service';
 
 @Component({
   selector: 'app-blog-page',
+  imports: [RouterLink],
   templateUrl: './blog.page.html',
 })
-export class BlogPage {}
+export class BlogPage {
+  private readonly contentApi = inject(ContentApiService);
+  protected readonly content = toSignal(this.contentApi.getBlog(), {
+    initialValue: { eyebrow: 'Blog', title: 'Artykuły', body: '', articles: [] },
+  });
+}

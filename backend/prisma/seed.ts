@@ -268,6 +268,72 @@ const pageContent = [
   },
 ];
 
+pageContent.push(
+  {
+    slug: 'misja',
+    template: 'page',
+    translations: {
+      pl: { eyebrow: 'Królicza Nora', title: 'Misja', body: 'Nie sprzedajemy klatek ani kojców. Promujemy świadomą opiekę, dobrostan i bezpieczną przestrzeń dla zwierząt.' },
+      en: { eyebrow: 'Rabbit Burrow', title: 'Mission', body: 'We do not sell cages or pens. We promote thoughtful care, welfare and safe spaces for animals.' },
+    },
+    sections: [],
+  },
+  {
+    slug: 'zwierzaki-na-tymczasie',
+    template: 'page',
+    translations: {
+      pl: { eyebrow: 'Królicza Nora', title: 'Zwierzaki na tymczasie', body: 'Profile zwierząt przebywających pod tymczasową opieką oraz informacje o ich aktualnych potrzebach.' },
+      en: { eyebrow: 'Rabbit Burrow', title: 'Foster animals', body: 'Profiles of animals in temporary care and information about their current needs.' },
+    },
+    sections: [],
+  },
+  {
+    slug: 'media-spolecznosciowe',
+    template: 'page',
+    translations: {
+      pl: { eyebrow: 'Królicza Nora', title: 'Media społecznościowe', body: 'Aktualności oraz odnośniki do kanałów społecznościowych Króliczej Nory.' },
+      en: { eyebrow: 'Rabbit Burrow', title: 'Social media', body: 'Updates and links to Rabbit Burrow social media channels.' },
+    },
+    sections: [],
+  },
+  {
+    slug: 'wideo',
+    template: 'page',
+    translations: {
+      pl: { eyebrow: 'Królicza Nora', title: 'Wideo', body: 'Wybrane materiały wideo z naszego kanału YouTube.' },
+      en: { eyebrow: 'Rabbit Burrow', title: 'Video', body: 'Selected videos from our YouTube channel.' },
+    },
+    sections: [],
+  },
+  {
+    slug: 'o-fundacji',
+    template: 'page',
+    translations: {
+      pl: { eyebrow: 'Fundacja', title: 'Fundacja Króliczej Nory im. Maczka', body: 'Podstawowe informacje o fundacji, jej misji i prowadzonych działaniach.' },
+      en: { eyebrow: 'Foundation', title: 'Maczek Rabbit Burrow Foundation', body: 'Basic information about the foundation, its mission and activities.' },
+    },
+    sections: [],
+  },
+  {
+    slug: 'statut',
+    template: 'page',
+    translations: {
+      pl: { eyebrow: 'Fundacja', title: 'Statut', body: 'Statut oraz dokumenty określające zasady działania fundacji.' },
+      en: { eyebrow: 'Foundation', title: 'Statute', body: 'The statute and documents defining how the foundation operates.' },
+    },
+    sections: [],
+  },
+  {
+    slug: 'adopcje',
+    template: 'page',
+    translations: {
+      pl: { eyebrow: 'Fundacja', title: 'Króliczki do adopcji', body: 'Profile królików poszukujących odpowiedzialnych domów.' },
+      en: { eyebrow: 'Foundation', title: 'Rabbits for adoption', body: 'Profiles of rabbits looking for responsible homes.' },
+    },
+    sections: [],
+  },
+);
+
 const checkoutSteps = {
   pl: ['Koszyk', 'Dane', 'Dostawa', 'Płatność', 'Podsumowanie'],
   en: ['Cart', 'Details', 'Delivery', 'Payment', 'Summary'],
