@@ -257,11 +257,15 @@ const pageContent = [
         eyebrow: 'Dobrostan',
         title: 'Królik bez klatki: podstawy bezpiecznej przestrzeni.',
         body: 'Roboczy artykuł startowy. Docelowo artykuły będą miały tagi, komentarze, oceny i pełne zarządzanie publikacją.',
+        shortBody: 'Jak przygotować królikowi bezpieczną przestrzeń bez klatki i wspierać jego naturalne zachowania.',
+        longBody: '<p>Królik nie potrzebuje klatki jako domu. Potrzebuje bezpiecznej, dobrze przygotowanej przestrzeni, w której może swobodnie się poruszać, odpoczywać i realizować naturalne zachowania.</p><h2>Bezpieczna przestrzeń</h2><p>Zabezpiecz przewody, usuń trujące rośliny i zapewnij królikowi kryjówki, tunele oraz stabilną kuwetę.</p>',
       },
       en: {
         eyebrow: 'Welfare',
         title: 'A rabbit without a cage: basics of a safe space.',
         body: 'A starter article draft. Articles will later support tags, comments, ratings and full publishing workflow.',
+        shortBody: 'How to prepare a safe cage-free space that supports a rabbit’s natural behaviours.',
+        longBody: '<p>A rabbit does not need a cage as a home. It needs a safe, well-prepared space where it can move freely, rest and express natural behaviours.</p>',
       },
     },
     sections: [],
@@ -606,8 +610,24 @@ async function main(): Promise<void> {
   for (const page of pageContent) {
     const savedPage = await prisma.cmsPage.upsert({
       where: { slug: page.slug },
-      update: { template: page.template, isPublished: true },
-      create: { slug: page.slug, template: page.template },
+      update: {
+        template: page.template,
+        isPublished: true,
+        ...(page.template === 'article' ? {
+          shortImageSrc: 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=1200&q=80',
+          shortImageAlt: 'Królik odpoczywający w bezpiecznej przestrzeni',
+          shortImagePosition: 'TOP' as const,
+        } : {}),
+      },
+      create: {
+        slug: page.slug,
+        template: page.template,
+        ...(page.template === 'article' ? {
+          shortImageSrc: 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=1200&q=80',
+          shortImageAlt: 'Królik odpoczywający w bezpiecznej przestrzeni',
+          shortImagePosition: 'TOP' as const,
+        } : {}),
+      },
     });
 
     for (const language of ['pl', 'en'] as const) {

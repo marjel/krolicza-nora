@@ -401,19 +401,63 @@
               <form class="admin-form" (ngSubmit)="savePage(article)">
                 <h2>Artykuł: {{ article.slug }}</h2>
                 <mat-checkbox name="article-published" [(ngModel)]="article.isPublished">Opublikowany</mat-checkbox>
+                <div class="admin-columns">
+                  <mat-form-field>
+                    <mat-label>Pozycja obrazka short</mat-label>
+                    <mat-select name="article-image-position" [(ngModel)]="article.shortImagePosition">
+                      <mat-option value="TOP">Góra</mat-option>
+                      <mat-option value="BOTTOM">Dół</mat-option>
+                      <mat-option value="LEFT">Lewa strona</mat-option>
+                      <mat-option value="RIGHT">Prawa strona</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field><mat-label>URL obrazka short</mat-label><input matInput name="article-short-image" [(ngModel)]="article.shortImageSrc" /></mat-form-field>
+                </div>
+                <mat-form-field><mat-label>Alt obrazka short</mat-label><input matInput name="article-short-image-alt" [(ngModel)]="article.shortImageAlt" /></mat-form-field>
+                <button mat-stroked-button type="button" (click)="openArticleShortImageLibrary(article)">
+                  Wybierz obraz short z biblioteki
+                </button>
+                @if (article.shortImageSrc) {
+                  <img class="article-short-preview" [src]="article.shortImageSrc" [alt]="article.shortImageAlt ?? ''" />
+                }
                 <mat-tab-group>
                   @for (language of languages; track language) {
                     <mat-tab [label]="language.toUpperCase()">
                       <div class="admin-language-panel">
                         <mat-form-field><mat-label>Kategoria / eyebrow</mat-label><input matInput [name]="'article-eyebrow-' + language" [(ngModel)]="article.translations[language].eyebrow" /></mat-form-field>
                         <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'article-title-' + language" [(ngModel)]="article.translations[language].title" /></mat-form-field>
-                        <mat-form-field><mat-label>Treść</mat-label><textarea matInput rows="9" [name]="'article-body-' + language" [(ngModel)]="article.translations[language].body"></textarea></mat-form-field>
+                        <mat-form-field><mat-label>Short - skrócona treść kafelka</mat-label><textarea matInput rows="4" [name]="'article-short-' + language" [(ngModel)]="article.translations[language].shortBody"></textarea></mat-form-field>
+                        <h3>Full / long - pełna treść artykułu</h3>
+                        <app-rich-text-editor
+                          [value]="article.translations[language].longBody ?? article.translations[language].body ?? ''"
+                          (valueChange)="article.translations[language].longBody = $event"
+                        />
+                        <button mat-stroked-button type="button" (click)="openArticleLongImageLibrary(article, language)">
+                          Dodaj obraz z biblioteki do full
+                        </button>
                       </div>
                     </mat-tab>
                   }
                 </mat-tab-group>
                 <button mat-flat-button type="submit">Zapisz artykuł</button>
               </form>
+
+              <section class="admin-form">
+                <h2>Moderacja komentarzy</h2>
+                @for (comment of selectedArticleComments(); track comment.id) {
+                  <article class="comment-moderation">
+                    <strong>{{ comment.author }} · {{ comment.status }}</strong>
+                    <p>{{ comment.body }}</p>
+                    <div>
+                      <button mat-stroked-button type="button" (click)="moderateComment(comment, 'APPROVED')">Zatwierdź</button>
+                      <button mat-stroked-button type="button" (click)="moderateComment(comment, 'REJECTED')">Odrzuć</button>
+                      <button mat-stroked-button type="button" (click)="moderateComment(comment, 'PENDING')">Oczekujący</button>
+                    </div>
+                  </article>
+                } @empty {
+                  <p>Brak komentarzy do moderacji.</p>
+                }
+              </section>
             }
           </div>
         </div>

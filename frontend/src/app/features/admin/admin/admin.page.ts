@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -14,6 +15,7 @@ import {
   AdminApiService,
   AdminAsset,
   AdminAssetFolder,
+  AdminArticleComment,
   AdminCategory,
   AdminMedia,
   AdminPage,
@@ -22,6 +24,11 @@ import {
   AdminSnapshot,
   AdminTranslation,
 } from './admin-api.service';
+import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
+import {
+  ImageLibraryDialogComponent,
+  ImageLibraryDialogData,
+} from '../../../shared/image-library-dialog/image-library-dialog.component';
 
 const LANGUAGES = ['pl', 'en'] as const;
 const CONTENT_PAGE_TEMPLATES = new Set(['home', 'foundation', 'contact', 'page']);
@@ -51,6 +58,8 @@ function emptyTranslation(): AdminTranslation {
     eyebrow: '',
     label: '',
     longDescription: '',
+    shortBody: '',
+    longBody: '',
     name: '',
     properties: [],
     title: '',
@@ -59,13 +68,14 @@ function emptyTranslation(): AdminTranslation {
 
 @Component({
   selector: 'app-admin-page',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent],
   templateUrl: './admin.page.html',
 })
 export class AdminPageComponent {
   private readonly adminApi = inject(AdminApiService);
   private readonly cmsRefresh = inject(CmsRefreshService);
   private readonly confirmation = inject(ConfirmationService);
+  private readonly dialog = inject(MatDialog);
   private readonly notifications = inject(NotificationService);
 
   protected readonly snapshot = signal<AdminSnapshot | null>(null);
@@ -107,6 +117,9 @@ export class AdminPageComponent {
     }));
   });
   protected readonly rootAssets = computed(() => (this.snapshot()?.assets ?? []).filter((asset) => !asset.folderId));
+  protected readonly selectedArticleComments = computed(() =>
+    (this.snapshot()?.articleComments ?? []).filter((comment) => comment.articleSlug === this.selectedArticle()?.slug),
+  );
 
   protected readonly selectedPage = computed(() =>
     this.contentPages().find((page) => page.slug === this.selectedPageSlug()) ?? this.contentPages()[0],
@@ -261,6 +274,36 @@ export class AdminPageComponent {
         this.reportSuccess(`Utworzono artykuł „${slug}”.`);
       },
       error: () => this.reportError(`Nie udało się utworzyć artykułu „${slug}”.`),
+    });
+  }
+
+  protected useArticleShortImage(article: AdminPage, asset: AdminAsset): void {
+    article.shortImageSrc = asset.src;
+    article.shortImageAlt = asset.alt ?? asset.name;
+  }
+
+  protected openArticleShortImageLibrary(article: AdminPage): void {
+    this.openImageLibrary('Wybierz obraz kafelka artykułu', (asset) => this.useArticleShortImage(article, asset));
+  }
+
+  protected openArticleLongImageLibrary(article: AdminPage, language: string): void {
+    this.openImageLibrary('Dodaj obraz do pełnej treści artykułu', (asset) => this.addAssetToArticleLong(article, language, asset));
+  }
+
+  protected addAssetToArticleLong(article: AdminPage, language: string, asset: AdminAsset): void {
+    const translation = article.translations[language];
+    const imageHtml = `<figure class="image"><img src="${asset.src}" alt="${asset.alt ?? asset.name}"></figure>`;
+    translation.longBody = `${translation.longBody ?? ''}${imageHtml}`;
+  }
+
+  protected moderateComment(comment: AdminArticleComment, status: AdminArticleComment['status']): void {
+    this.adminApi.moderateArticleComment(comment.id, status).subscribe({
+      next: () => {
+        comment.status = status;
+        this.cmsRefresh.notifyContentChanged();
+        this.reportSuccess(`Zmieniono status komentarza na ${status}.`);
+      },
+      error: () => this.reportError('Nie udało się zmienić statusu komentarza.'),
     });
   }
 
@@ -424,6 +467,9 @@ export class AdminPageComponent {
       ...snapshot,
       pages: snapshot.pages.map((page) => ({
         ...page,
+        shortImageSrc: page.shortImageSrc ?? null,
+        shortImageAlt: page.shortImageAlt ?? null,
+        shortImagePosition: page.shortImagePosition ?? 'TOP',
         translations: this.normalizeTranslations(page.translations),
         sections: page.sections.map((section) => ({
           ...section,
@@ -445,6 +491,7 @@ export class AdminPageComponent {
       })),
       assets: snapshot.assets ?? [],
       assetFolders: snapshot.assetFolders ?? [],
+      articleComments: snapshot.articleComments ?? [],
     };
   }
 
@@ -588,5 +635,24 @@ export class AdminPageComponent {
   private reportWarning(message: string): void {
     this.status.set(message);
     this.notifications.warning(message);
+  }
+
+  private openImageLibrary(title: string, onSelected: (asset: AdminAsset) => void): void {
+    const assets = this.snapshot()?.assets ?? [];
+
+    if (!assets.length) {
+      this.reportWarning('Biblioteka obrazków jest pusta.');
+      return;
+    }
+
+    this.dialog.open<ImageLibraryDialogComponent, ImageLibraryDialogData, AdminAsset>(ImageLibraryDialogComponent, {
+      data: { title, assets },
+      width: 'min(70rem, calc(100vw - 2rem))',
+      maxHeight: 'calc(100vh - 2rem)',
+      autoFocus: 'first-tabbable',
+      restoreFocus: true,
+    }).afterClosed().subscribe((asset) => {
+      if (asset) onSelected(asset);
+    });
   }
 }

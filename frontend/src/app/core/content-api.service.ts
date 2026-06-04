@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, catchError, of } from 'rxjs';
 
+import { AuthStore } from './auth.store';
 import { BlogArticleContent, BlogContent, CategoryContent, CheckoutContent, CmsPageContent, HomeContent, NavigationContent, ProductDetail, ShopContent } from './cms-content';
 import {
   fallbackCategoryContent,
@@ -20,6 +21,7 @@ export const CMS_API_BASE_URL = new InjectionToken<string>('CMS_API_BASE_URL', {
 @Injectable({ providedIn: 'root' })
 export class ContentApiService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthStore);
   private readonly language = inject(LanguageStore);
   private readonly baseUrl = inject(CMS_API_BASE_URL);
 
@@ -44,13 +46,35 @@ export class ContentApiService {
   }
 
   getArticle(slug: string): Observable<BlogArticleContent> {
-    return this.getWithFallback<BlogArticleContent>(`blog/articles/${slug}`, {
+    return this.http.get<BlogArticleContent>(`${this.baseUrl}/blog/articles/${slug}`, {
+      params: {
+        lang: this.language.activeLanguage(),
+        username: this.auth.user()?.username ?? '',
+        revision: String(Date.now()),
+      },
+    }).pipe(catchError(() => of({
       slug,
       eyebrow: 'Blog',
       title: 'Artykuł niedostępny',
       body: '',
       updatedAt: null,
       sections: [],
+      comments: [],
+      rating: { average: 0, count: 0, userValue: null },
+    })));
+  }
+
+  addArticleComment(slug: string, body: string) {
+    return this.http.post(`${this.baseUrl}/blog/articles/${slug}/comments`, {
+      username: this.auth.user()?.username ?? '',
+      body,
+    });
+  }
+
+  rateArticle(slug: string, value: number) {
+    return this.http.put(`${this.baseUrl}/blog/articles/${slug}/rating`, {
+      username: this.auth.user()?.username ?? '',
+      value,
     });
   }
 

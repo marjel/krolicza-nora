@@ -11,6 +11,8 @@ export interface AdminTranslation {
   description?: string | null;
   name?: string | null;
   longDescription?: string | null;
+  shortBody?: string | null;
+  longBody?: string | null;
   properties?: string[] | null;
 }
 
@@ -26,8 +28,20 @@ export interface AdminPage {
   slug: string;
   template: string;
   isPublished: boolean;
+  shortImageSrc?: string | null;
+  shortImageAlt?: string | null;
+  shortImagePosition?: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
   translations: Record<string, AdminTranslation>;
   sections: AdminPageSection[];
+}
+
+export interface AdminArticleComment {
+  id: number;
+  articleSlug: string;
+  author: string;
+  body: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  createdAt: string;
 }
 
 export interface AdminCategory {
@@ -95,6 +109,7 @@ export interface AdminSnapshot {
   products: AdminProduct[];
   assets: AdminAsset[];
   assetFolders: AdminAssetFolder[];
+  articleComments: AdminArticleComment[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -116,6 +131,10 @@ export class AdminApiService {
 
   createArticle(article: Partial<AdminPage> & { slug: string }) {
     return this.http.post(`${this.baseUrl}/admin/articles`, article);
+  }
+
+  moderateArticleComment(id: number, status: AdminArticleComment['status']) {
+    return this.http.put(`${this.baseUrl}/admin/article-comments/${id}/status`, { status });
   }
 
   saveCategory(category: AdminCategory) {

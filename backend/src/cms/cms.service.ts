@@ -11,6 +11,8 @@ type Translation = {
   label?: string | null;
   title?: string | null;
   body?: string | null;
+  shortBody?: string | null;
+  longBody?: string | null;
   eyebrow?: string | null;
   description?: string | null;
   name?: string | null;
@@ -133,7 +135,9 @@ export class CmsService {
             slug: article.slug,
             eyebrow: translation?.eyebrow ?? '',
             title: translation?.title ?? article.slug,
-            excerpt: translation?.body ?? '',
+            excerpt: translation?.shortBody ?? translation?.body ?? '',
+            image: article.shortImageSrc ? { src: article.shortImageSrc, alt: article.shortImageAlt ?? translation?.title ?? article.slug } : null,
+            imagePosition: article.shortImagePosition.toLowerCase(),
             updatedAt: article.updatedAt,
           };
         }),
@@ -146,7 +150,7 @@ export class CmsService {
     }));
   }
 
-  async getArticle(slug: string, language: string) {
+  async getArticle(slug: string, language: string, username = '') {
     return this.withFallback(async () => {
       const article = await this.prisma.cmsPage.findFirst({
         where: { slug, template: 'article', isPublished: true },
@@ -156,6 +160,14 @@ export class CmsService {
             include: { translations: true },
             orderBy: [{ position: 'asc' }, { id: 'asc' }],
           },
+          comments: {
+            where: { status: 'APPROVED' },
+            include: { user: true },
+            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          },
+          ratings: {
+            include: { user: true },
+          },
         },
       });
 
@@ -164,13 +176,26 @@ export class CmsService {
       }
 
       const translation = this.pickTranslation(article.translations, language);
+      const ratingValues = article.ratings.map((rating) => rating.value);
+      const userRating = article.ratings.find((rating) => rating.user.email === username)?.value ?? null;
       return {
         slug: article.slug,
         eyebrow: translation?.eyebrow ?? '',
         title: translation?.title ?? article.slug,
-        body: translation?.body ?? '',
+        body: translation?.longBody ?? translation?.body ?? '',
         updatedAt: article.updatedAt,
         sections: article.sections.map((section) => this.localizeSection(section, language)),
+        comments: article.comments.map((comment) => ({
+          id: comment.id,
+          author: comment.user.email,
+          body: comment.body,
+          createdAt: comment.createdAt,
+        })),
+        rating: {
+          average: ratingValues.length ? ratingValues.reduce((sum, value) => sum + value, 0) / ratingValues.length : 0,
+          count: ratingValues.length,
+          userValue: userRating,
+        },
       };
     }, () => ({
       slug,
@@ -179,7 +204,49 @@ export class CmsService {
       body: '',
       updatedAt: new Date(0),
       sections: [],
+      comments: [],
+      rating: { average: 0, count: 0, userValue: null },
     }));
+  }
+
+  async createArticleComment(slug: string, body: unknown) {
+    const data = body as any;
+    const user = await this.requireUser(String(data.username ?? ''));
+    const article = await this.requireArticle(slug);
+    const commentBody = String(data.body ?? '').trim();
+
+    if (!commentBody) {
+      throw new Error('Comment body is required');
+    }
+
+    if (commentBody.length > 2000) {
+      throw new Error('Comment body is too long');
+    }
+
+    const comment = await this.prisma.articleComment.create({
+      data: { articleId: article.id, userId: user.id, body: commentBody },
+    });
+
+    return { ok: true, id: comment.id, status: comment.status };
+  }
+
+  async rateArticle(slug: string, body: unknown) {
+    const data = body as any;
+    const user = await this.requireUser(String(data.username ?? ''));
+    const article = await this.requireArticle(slug);
+    const value = Number(data.value);
+
+    if (!Number.isInteger(value) || value < 1 || value > 5) {
+      throw new Error('Rating must be an integer from 1 to 5');
+    }
+
+    await this.prisma.articleRating.upsert({
+      where: { articleId_userId: { articleId: article.id, userId: user.id } },
+      update: { value },
+      create: { articleId: article.id, userId: user.id, value },
+    });
+
+    return { ok: true, value };
   }
 
   async getShop(language: string) {
@@ -267,7 +334,7 @@ export class CmsService {
 
   async getAdminSnapshot() {
     return this.withFallback(async () => {
-      const [pages, categories, products, assets, assetFolders] = await Promise.all([
+      const [pages, categories, products, assets, assetFolders, articleComments] = await Promise.all([
         this.prisma.cmsPage.findMany({
           include: {
             translations: true,
@@ -302,6 +369,10 @@ export class CmsService {
         this.prisma.cmsAssetFolder.findMany({
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
         }),
+        this.prisma.articleComment.findMany({
+          include: { article: true, user: true },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        }),
       ]);
 
       const parentSlugByCategoryId = new Map(categories.map((category) => [category.id, categories.find((parent) => parent.id === category.parentId)?.slug ?? null]));
@@ -313,6 +384,9 @@ export class CmsService {
           slug: page.slug,
           template: page.template,
           isPublished: page.isPublished,
+          shortImageSrc: page.shortImageSrc,
+          shortImageAlt: page.shortImageAlt,
+          shortImagePosition: page.shortImagePosition,
           translations: this.translationMap(page.translations),
           sections: page.sections.map((section) => ({
             key: section.sectionKey,
@@ -377,6 +451,14 @@ export class CmsService {
           name: folder.name,
           position: folder.position,
         })),
+        articleComments: articleComments.map((comment) => ({
+          id: comment.id,
+          articleSlug: comment.article.slug,
+          author: comment.user.email,
+          body: comment.body,
+          status: comment.status,
+          createdAt: comment.createdAt,
+        })),
       };
     }, () => ({
       dbConfigured: Boolean(process.env.DATABASE_URL),
@@ -385,6 +467,7 @@ export class CmsService {
       products: [],
       assets: [],
       assetFolders: [],
+      articleComments: [],
       error: 'CMS database is not available. Configure DATABASE_URL, run migrations and seed.',
     }));
   }
@@ -396,11 +479,17 @@ export class CmsService {
       update: {
         template: data.template ?? slug,
         isPublished: data.isPublished ?? true,
+        shortImageSrc: data.shortImageSrc ?? null,
+        shortImageAlt: data.shortImageAlt ?? null,
+        shortImagePosition: data.shortImagePosition ?? 'TOP',
       },
       create: {
         slug,
         template: data.template ?? slug,
         isPublished: data.isPublished ?? true,
+        shortImageSrc: data.shortImageSrc ?? null,
+        shortImageAlt: data.shortImageAlt ?? null,
+        shortImagePosition: data.shortImagePosition ?? 'TOP',
       },
     });
 
@@ -414,6 +503,8 @@ export class CmsService {
             eyebrow: translation.eyebrow ?? null,
             title: translation.title,
             body: translation.body ?? null,
+            shortBody: translation.shortBody ?? null,
+            longBody: translation.longBody ?? null,
           },
           create: {
             pageId: page.id,
@@ -421,6 +512,8 @@ export class CmsService {
             eyebrow: translation.eyebrow ?? null,
             title: translation.title,
             body: translation.body ?? null,
+            shortBody: translation.shortBody ?? null,
+            longBody: translation.longBody ?? null,
           },
         });
       }
@@ -472,6 +565,21 @@ export class CmsService {
     }
 
     return { ok: true, slug };
+  }
+
+  async moderateArticleComment(id: number, body: unknown) {
+    const status = String((body as any).status ?? '');
+
+    if (!['PENDING', 'APPROVED', 'REJECTED'].includes(status)) {
+      throw new Error('Invalid comment status');
+    }
+
+    await this.prisma.articleComment.update({
+      where: { id },
+      data: { status: status as 'PENDING' | 'APPROVED' | 'REJECTED' },
+    });
+
+    return { ok: true, id, status };
   }
 
   async createPage(body: unknown) {
@@ -844,6 +952,18 @@ export class CmsService {
     }
 
     return { ...page, translation };
+  }
+
+  private async requireArticle(slug: string) {
+    const article = await this.prisma.cmsPage.findFirst({ where: { slug, template: 'article', isPublished: true } });
+    if (!article) throw new Error(`Published article ${slug} not found`);
+    return article;
+  }
+
+  private async requireUser(username: string) {
+    const user = await this.prisma.user.findUnique({ where: { email: username } });
+    if (!user) throw new Error('Logged-in user is required');
+    return user;
   }
 
   private mapProduct(product: any, language: string): ProductSummary {

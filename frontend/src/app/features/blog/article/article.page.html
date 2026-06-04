@@ -3,7 +3,7 @@
   <header class="page-intro">
     <p class="eyebrow">{{ article().eyebrow }}</p>
     <h1>{{ article().title }}</h1>
-    <p>{{ article().body }}</p>
+    <div class="rich-content" [innerHTML]="article().body"></div>
   </header>
 
   @for (section of article().sections; track section.key) {
@@ -12,4 +12,42 @@
       <p>{{ section.body }}</p>
     </section>
   }
+
+  <section class="article-rating" aria-labelledby="article-rating-title">
+    <h2 id="article-rating-title">Ocena artykułu</h2>
+    <p>Średnia: {{ article().rating.average.toFixed(1) }} / 5 ({{ article().rating.count }})</p>
+    @if (user()) {
+      <div class="star-rating" aria-label="Twoja ocena">
+        @for (star of [1, 2, 3, 4, 5]; track star) {
+          <button mat-icon-button type="button" [attr.aria-label]="'Oceń na ' + star" (click)="rate(star)">
+            <mat-icon aria-hidden="true">{{ (article().rating.userValue ?? 0) >= star ? 'star' : 'star_border' }}</mat-icon>
+          </button>
+        }
+      </div>
+    } @else {
+      <p><a class="text-link" routerLink="/konto">Zaloguj się, aby ocenić artykuł.</a></p>
+    }
+  </section>
+
+  <section class="article-comments" aria-labelledby="article-comments-title">
+    <h2 id="article-comments-title">Komentarze</h2>
+    @for (comment of article().comments; track comment.id) {
+      <article class="article-comment">
+        <strong>{{ comment.author }}</strong>
+        <p>{{ comment.body }}</p>
+      </article>
+    } @empty {
+      <p>Brak zatwierdzonych komentarzy.</p>
+    }
+
+    @if (user()) {
+      <form class="comment-form" (ngSubmit)="submitComment()">
+        <label for="comment-body">Dodaj komentarz</label>
+        <textarea id="comment-body" name="comment-body" rows="5" [ngModel]="commentBody()" (ngModelChange)="commentBody.set($event)"></textarea>
+        <button mat-flat-button type="submit">Wyślij do moderacji</button>
+      </form>
+    } @else {
+      <p><a class="text-link" routerLink="/konto">Zaloguj się, aby dodać komentarz.</a></p>
+    }
+  </section>
 </article>

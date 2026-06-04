@@ -85,6 +85,8 @@ export interface BlogArticleSummary {
   eyebrow: string;
   title: string;
   excerpt: string;
+  image: ProductImage | null;
+  imagePosition: 'left' | 'right' | 'top' | 'bottom';
   updatedAt: string;
 }
 
@@ -102,4 +104,6 @@ export interface BlogArticleContent {
   body: string;
   updatedAt: string | null;
   sections: Array<{ key: string; title: string; body: string; icon?: string | null }>;
+  comments: Array<{ id: number; author: string; body: string; createdAt: string }>;
+  rating: { average: number; count: number; userValue: number | null };
 }

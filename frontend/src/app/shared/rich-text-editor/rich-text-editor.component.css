@@ -1,0 +1,10 @@
+@import "ckeditor5/ckeditor5.css";
+
+.ck.ck-editor {
+  color: #1b211c;
+  font-family: var(--font-ui);
+}
+
+.ck.ck-editor__editable_inline {
+  min-height: 22rem;
+}

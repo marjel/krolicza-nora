@@ -27,8 +27,18 @@ export class CmsController {
   }
 
   @Get('blog/articles/:slug')
-  getArticle(@Param('slug') slug: string, @Query('lang') language = 'pl') {
-    return this.cmsService.getArticle(slug, language);
+  getArticle(@Param('slug') slug: string, @Query('lang') language = 'pl', @Query('username') username = '') {
+    return this.cmsService.getArticle(slug, language, username);
+  }
+
+  @Post('blog/articles/:slug/comments')
+  createArticleComment(@Param('slug') slug: string, @Body() body: unknown) {
+    return this.cmsService.createArticleComment(slug, body);
+  }
+
+  @Put('blog/articles/:slug/rating')
+  rateArticle(@Param('slug') slug: string, @Body() body: unknown) {
+    return this.cmsService.rateArticle(slug, body);
   }
 
   @Get('shop')
@@ -69,6 +79,11 @@ export class CmsController {
   @Post('admin/articles')
   createArticle(@Body() body: unknown) {
     return this.cmsService.createPage({ ...(body as object), template: 'article' });
+  }
+
+  @Put('admin/article-comments/:id/status')
+  moderateArticleComment(@Param('id') id: string, @Body() body: unknown) {
+    return this.cmsService.moderateArticleComment(Number(id), body);
   }
 
   @Put('admin/categories/:slug')
