@@ -16,6 +16,8 @@ model User {
   updatedAt DateTime @updatedAt
 
   orders    Order[]
+  articleComments ArticleComment[]
+  articleRatings  ArticleRating[]
 }
 
 model Product {
@@ -219,11 +221,16 @@ model CmsPage {
   slug         String   @unique
   template     String
   isPublished  Boolean  @default(true)
+  shortImageSrc String?
+  shortImageAlt String?
+  shortImagePosition ArticleImagePosition @default(TOP)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   translations CmsPageTranslation[]
   sections     CmsSection[]
+  comments     ArticleComment[]
+  ratings      ArticleRating[]
 }
 
 model CmsPageTranslation {
@@ -233,6 +240,8 @@ model CmsPageTranslation {
   eyebrow   String?
   title     String
   body      String?  @db.Text
+  shortBody String?  @db.Text
+  longBody  String?  @db.LongText
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -240,6 +249,38 @@ model CmsPageTranslation {
 
   @@unique([pageId, language])
   @@index([language])
+}
+
+model ArticleComment {
+  id        Int           @id @default(autoincrement())
+  articleId Int
+  userId    Int
+  body      String        @db.Text
+  status    CommentStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  article   CmsPage       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([articleId, status, createdAt])
+  @@index([userId])
+}
+
+model ArticleRating {
+  id        Int      @id @default(autoincrement())
+  articleId Int
+  userId    Int
+  value     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  article   CmsPage  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, userId])
+  @@index([articleId])
+  @@index([userId])
 }
 
 model CmsSection {
@@ -367,4 +408,17 @@ enum MediaKind {
 enum MenuArea {
   MAIN
   UTILITY
+}
+
+enum ArticleImagePosition {
+  LEFT
+  RIGHT
+  TOP
+  BOTTOM
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }

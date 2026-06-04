@@ -1,0 +1,20 @@
+<div class="image-library-dialog-title">
+  <h2 mat-dialog-title>{{ data.title }}</h2>
+  <button mat-icon-button type="button" mat-dialog-close aria-label="Zamknij bibliotekę obrazków">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content>
+  <div class="image-library-dialog-grid">
+    @for (asset of data.assets; track asset.id) {
+      <button class="image-library-dialog-item" type="button" [mat-dialog-close]="asset">
+        <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
+        <strong>{{ asset.name }}</strong>
+        @if (asset.folderSlug) {
+          <span>{{ asset.folderSlug }}</span>
+        }
+      </button>
+    }
+  </div>
+</mat-dialog-content>

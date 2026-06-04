@@ -6,11 +6,18 @@
 
 <section class="content-band blog-list" aria-label="Artykuły">
   @for (article of content().articles; track article.slug) {
-    <article class="blog-card">
-      <p class="eyebrow">{{ article.eyebrow }}</p>
-      <h2><a [routerLink]="['/blog', article.slug]">{{ article.title }}</a></h2>
-      <p>{{ article.excerpt }}</p>
-      <a class="text-link" [routerLink]="['/blog', article.slug]">Czytaj artykuł</a>
+    <article class="blog-card" [class]="'blog-card image-' + article.imagePosition">
+      @if (article.image) {
+        <a class="blog-card-image" [routerLink]="['/blog', article.slug]" tabindex="-1">
+          <img [src]="article.image.src" [alt]="article.image.alt" />
+        </a>
+      }
+      <div class="blog-card-content">
+        <p class="eyebrow">{{ article.eyebrow }}</p>
+        <h2><a [routerLink]="['/blog', article.slug]">{{ article.title }}</a></h2>
+        <p>{{ article.excerpt }}</p>
+        <a class="text-link" [routerLink]="['/blog', article.slug]">Czytaj artykuł</a>
+      </div>
     </article>
   } @empty {
     <p>Brak opublikowanych artykułów.</p>
