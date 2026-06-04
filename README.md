@@ -37,6 +37,9 @@ Przed uruchomieniem aplikacji zainstaluj:
 
 Poniższe polecenia zakładają, że repozytorium znajduje się w `C:\ws\krolicza-nora`.
 
+> [!IMPORTANT]
+> W PowerShell używamy poleceń `npm.cmd` oraz `npx.cmd`. Pozwala to uniknąć błędu `PSSecurityException`, gdy system blokuje uruchamianie skryptu `npm.ps1`.
+
 ### 1. Pobranie zmian
 
 ```powershell
@@ -77,7 +80,7 @@ Dane logowania do Adminera:
 
 ```powershell
 cd C:\ws\krolicza-nora\backend
-npm ci
+npm.cmd ci
 ```
 
 Utwórz plik `backend\.env` z zawartością:
@@ -89,8 +92,8 @@ DATABASE_URL="mysql://appuser:apppassword@localhost:3306/krolicza_nora"
 Wygeneruj klienta Prisma i uruchom migracje:
 
 ```powershell
-npx prisma generate
-npx prisma migrate deploy
+npx.cmd prisma generate
+npx.cmd prisma migrate deploy
 ```
 
 ### 4. Pierwsze uzupełnienie bazy
@@ -98,7 +101,7 @@ npx prisma migrate deploy
 Przy pierwszym uruchomieniu uzupełnij bazę danymi startowymi:
 
 ```powershell
-npm run db:seed
+npm.cmd run db:seed
 ```
 
 > [!WARNING]
@@ -115,7 +118,7 @@ W osobnym terminalu:
 
 ```powershell
 cd C:\ws\krolicza-nora\backend
-npm run start:dev
+npm.cmd run start:dev
 ```
 
 Backend będzie dostępny pod adresem `http://localhost:3000`.
@@ -126,8 +129,8 @@ W kolejnym terminalu:
 
 ```powershell
 cd C:\ws\krolicza-nora\frontend
-npm ci
-npm start -- --port 4300
+npm.cmd ci
+npm.cmd start -- --port 4300
 ```
 
 Frontend będzie dostępny pod adresami:
@@ -149,18 +152,49 @@ Backend:
 
 ```powershell
 cd C:\ws\krolicza-nora\backend
-npm run start:dev
+npm.cmd run start:dev
 ```
 
 Frontend:
 
 ```powershell
 cd C:\ws\krolicza-nora\frontend
-npm start -- --port 4300
+npm.cmd start -- --port 4300
 ```
 
 Zatrzymanie lokalnej infrastruktury:
 
 ```powershell
 docker compose -f C:\ws\krolicza-nora\infra\docker-compose.yml down
+```
+
+### Rozwiązywanie problemów
+
+Jeśli PowerShell wyświetla błąd podobny do:
+
+```text
+npm.ps1 cannot be loaded because running scripts is disabled on this system
+```
+
+użyj `npm.cmd` zamiast `npm`:
+
+```powershell
+npm.cmd run start:dev
+```
+
+Pamiętaj również o uruchamianiu poleceń w odpowiednich katalogach:
+
+- backend: `C:\ws\krolicza-nora\backend`
+- frontend: `C:\ws\krolicza-nora\frontend`
+
+Backend uruchamiamy poleceniem:
+
+```powershell
+npm.cmd run start:dev
+```
+
+Frontend uruchamiamy poleceniem:
+
+```powershell
+npm.cmd start -- --port 4300
 ```
