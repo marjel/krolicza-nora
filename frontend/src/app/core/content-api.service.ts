@@ -15,7 +15,7 @@ import {
 import { LanguageStore } from './language.store';
 
 export const CMS_API_BASE_URL = new InjectionToken<string>('CMS_API_BASE_URL', {
-  factory: () => 'http://localhost:3000/api/cms',
+  factory: () => '/api/cms',
 });
 
 @Injectable({ providedIn: 'root' })

@@ -21,7 +21,7 @@ export class AuthStore {
   readonly isAdmin = computed(() => this.session()?.role === 'admin');
 
   login(username: string, password: string) {
-    return this.http.post<SessionUser>('http://localhost:3000/api/auth/login', { username, password }).pipe(
+    return this.http.post<SessionUser>('/api/auth/login', { username, password }).pipe(
       tap((user) => {
         this.session.set(user);
         this.storage?.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
