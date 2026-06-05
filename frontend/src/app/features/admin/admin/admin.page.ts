@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, TemplateRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -10,6 +10,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 
 import { ConfirmationService } from '../../../core/confirmation.service';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
+import { LanguageStore } from '../../../core/language.store';
 import { NotificationService } from '../../../core/notification.service';
 import {
   AdminApiService,
@@ -32,6 +33,18 @@ import {
 
 const LANGUAGES = ['pl', 'en'] as const;
 const CONTENT_PAGE_TEMPLATES = new Set(['home', 'foundation', 'contact', 'page']);
+const ADMIN_LABELS = {
+  pl: {
+    pages: 'Strony',
+    shop: 'Sklep',
+    blog: 'Blog',
+  },
+  en: {
+    pages: 'Pages',
+    shop: 'Shop',
+    blog: 'Blog',
+  },
+} as const;
 
 interface CategoryOption {
   depth: number;
@@ -76,6 +89,7 @@ export class AdminPageComponent {
   private readonly cmsRefresh = inject(CmsRefreshService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly dialog = inject(MatDialog);
+  private readonly language = inject(LanguageStore);
   private readonly notifications = inject(NotificationService);
 
   protected readonly snapshot = signal<AdminSnapshot | null>(null);
@@ -83,7 +97,7 @@ export class AdminPageComponent {
   protected readonly selectedArticleSlug = signal<string | null>(null);
   protected readonly selectedCategorySlug = signal<string | null>(null);
   protected readonly selectedProductSku = signal<string | null>(null);
-  protected readonly status = signal('Ladowanie danych CMS...');
+  protected readonly status = signal('');
   protected readonly languages = LANGUAGES;
   protected readonly newContentSlug = signal('');
   protected readonly newContentTemplate = signal('page');
@@ -133,13 +147,14 @@ export class AdminPageComponent {
   protected readonly selectedProduct = computed(() =>
     this.snapshot()?.products.find((product) => product.sku === this.selectedProductSku()) ?? this.snapshot()?.products[0],
   );
+  protected readonly adminLabels = computed(() => ADMIN_LABELS[this.language.activeLanguage()]);
 
   constructor() {
     this.reload();
   }
 
   protected reload(): void {
-    this.status.set('Ladowanie danych CMS...');
+    this.status.set('');
     this.adminApi.getSnapshot().subscribe({
       next: (snapshot) => {
         const normalizedSnapshot = this.normalizeSnapshot(snapshot);
@@ -151,7 +166,7 @@ export class AdminPageComponent {
         this.selectedArticleSlug.set(articles[0]?.slug ?? null);
         this.selectedCategorySlug.set(normalizedSnapshot.categories[0]?.slug ?? null);
         this.selectedProductSku.set(normalizedSnapshot.products[0]?.sku ?? null);
-        this.status.set(normalizedSnapshot.error ?? 'Dane CMS gotowe do edycji.');
+        this.status.set(normalizedSnapshot.error ?? '');
       },
       error: () => this.status.set('Nie udalo sie pobrac danych CMS. Sprawdz backend i DATABASE_URL.'),
     });
@@ -209,6 +224,20 @@ export class AdminPageComponent {
 
   protected addProductMediaFromAsset(product: AdminProduct, asset: AdminAsset, usage: 'SHORT' | 'LONG' | 'BOTH'): void {
     product.media.push(this.mediaFromAsset(asset, usage));
+  }
+
+  protected openProductImageLibrary(product: AdminProduct, usage: 'SHORT' | 'LONG' | 'BOTH'): void {
+    const usageLabel = usage === 'BOTH' ? 'short i long' : usage.toLowerCase();
+    this.openImageLibrary(`Dodaj obraz produktu (${usageLabel})`, (asset) => this.addProductMediaFromAsset(product, asset, usage));
+  }
+
+  protected openAssetLibrary(template: TemplateRef<unknown>): void {
+    this.dialog.open(template, {
+      width: 'min(88rem, calc(100vw - 2rem))',
+      maxHeight: 'calc(100vh - 2rem)',
+      autoFocus: 'first-tabbable',
+      restoreFocus: true,
+    });
   }
 
   protected removeProductMedia(product: AdminProduct, index: number): void {
@@ -456,6 +485,10 @@ export class AdminPageComponent {
 
   protected addSectionMediaFromAsset(section: AdminPageSection, asset: AdminAsset): void {
     section.media.push(this.mediaFromAsset(asset, 'BOTH'));
+  }
+
+  protected openSectionImageLibrary(section: AdminPageSection): void {
+    this.openImageLibrary('Dodaj obraz do sekcji', (asset) => this.addSectionMediaFromAsset(section, asset));
   }
 
   protected removeSectionMedia(section: AdminPageSection, index: number): void {
