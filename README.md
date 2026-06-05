@@ -138,6 +138,10 @@ Frontend będzie dostępny pod adresami:
 - aplikacja: `http://localhost:4300`
 - panel CMS: `http://localhost:4300/admin`
 
+Frontend używa względnych adresów API, np. `/api/cms` oraz `/api/auth/login`.
+Lokalnie `npm.cmd start` uruchamia Angular proxy z pliku `frontend\proxy.conf.json`, które przekazuje `/api` do backendu `http://localhost:3000`.
+Na VPS tę samą rolę musi pełnić Caddy/Nginx, przekazując `/api/...` do kontenera backendu.
+
 ### Kolejne uruchomienia
 
 Po wykonaniu pierwszej konfiguracji zwykle wystarczą trzy terminale.
