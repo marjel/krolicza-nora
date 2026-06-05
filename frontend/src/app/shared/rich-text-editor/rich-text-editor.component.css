@@ -1,10 +1,31 @@
 @import "ckeditor5/ckeditor5.css";
 
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
 .ck.ck-editor {
   color: #1b211c;
   font-family: var(--font-ui);
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ck.ck-toolbar,
+.ck.ck-toolbar > .ck-toolbar__items {
+  flex-wrap: wrap;
+}
+
+.ck.ck-editor__main,
+.ck.ck-editor__editable_inline {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .ck.ck-editor__editable_inline {
   min-height: 22rem;
+  overflow-wrap: anywhere;
 }

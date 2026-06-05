@@ -800,6 +800,19 @@ label {
 .admin-page {
   display: grid;
   gap: 1.5rem;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.admin-root-tabs,
+.admin-root-tabs .mat-mdc-tab-body-wrapper,
+.admin-root-tabs .mat-mdc-tab-body-content,
+.admin-domain,
+.admin-shell,
+.admin-form,
+.admin-nested,
+.admin-language-panel {
+  min-width: 0;
 }
 
 .admin-status {
@@ -876,6 +889,60 @@ label {
 
 .admin-form {
   align-content: start;
+}
+
+.admin-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.asset-library-dialog-panel {
+  border: 0;
+  max-width: 100%;
+  max-height: calc(100vh - 6rem);
+  overflow: auto;
+}
+
+.rich-editor-panel {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.html-editor-fallback {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  padding: 0.75rem;
+}
+
+.html-editor-fallback summary {
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.html-editor-fallback mat-form-field {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 .admin-columns {

@@ -1,13 +1,8 @@
 ﻿<section class="content-band admin-page" aria-labelledby="admin-title">
-  <div class="page-intro">
-    <p class="eyebrow">CMS</p>
-    <h1 id="admin-title">Panel administracyjny</h1>
-    <p class="admin-status">{{ status() }}</p>
-  </div>
-
   @if (snapshot(); as data) {
-    <mat-tab-group>
-      <mat-tab label="Content">
+    <h1 id="admin-title" class="visually-hidden">Panel administracyjny CMS</h1>
+    <mat-tab-group class="admin-root-tabs">
+      <mat-tab [label]="adminLabels().pages">
         <div class="admin-domain">
           <form class="admin-create-row" (ngSubmit)="createContentPage()">
             <mat-form-field><mat-label>Slug nowej strony</mat-label><input matInput name="new-content-slug" [ngModel]="newContentSlug()" (ngModelChange)="newContentSlug.set($event)" /></mat-form-field>
@@ -92,32 +87,29 @@
                         <button mat-stroked-button type="button" (click)="removeSectionMedia(section, $index)">Usun</button>
                       </div>
                     }
-                    <button mat-stroked-button type="button" (click)="addSectionMedia(section)">Dodaj obrazek recznie</button>
-                    @if (data.assets.length) {
-                      <div class="asset-picker">
-                        @for (asset of data.assets; track asset.src) {
-                          <figure>
-                            <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
-                            <figcaption>{{ asset.name }}</figcaption>
-                            <button mat-stroked-button type="button" (click)="addSectionMediaFromAsset(section, asset)">Dodaj do sekcji</button>
-                          </figure>
-                        }
-                      </div>
-                    }
+                    <div class="admin-action-row">
+                      <button mat-stroked-button type="button" (click)="addSectionMedia(section)">Dodaj obrazek ręcznie</button>
+                      <button mat-stroked-button type="button" (click)="openSectionImageLibrary(section)">Dodaj obrazek z biblioteki</button>
+                    </div>
                   </div>
                 }
 
-                <button mat-flat-button type="submit">Zapisz content</button>
+                <button mat-flat-button type="submit">Zapisz stronę</button>
               </form>
             }
           </div>
         </div>
       </mat-tab>
 
-      <mat-tab label="Shop">
+      <mat-tab [label]="adminLabels().shop">
         <div class="admin-domain">
-          <section class="admin-form">
-            <h2>Biblioteka obrazkow</h2>
+          <div class="admin-toolbar">
+            <button mat-flat-button type="button" (click)="openAssetLibrary(assetLibraryDialog)">Biblioteka obrazków</button>
+          </div>
+
+          <ng-template #assetLibraryDialog>
+          <section class="admin-form asset-library-dialog-panel">
+            <h2>Biblioteka obrazków</h2>
             <form class="admin-create-row" (ngSubmit)="createFolder()">
               <mat-form-field><mat-label>Slug folderu</mat-label><input matInput name="folder-slug" [ngModel]="newFolderSlug()" (ngModelChange)="newFolderSlug.set($event)" /></mat-form-field>
               <mat-form-field><mat-label>Nazwa folderu</mat-label><input matInput name="folder-name" [ngModel]="newFolderName()" (ngModelChange)="newFolderName.set($event)" /></mat-form-field>
@@ -186,6 +178,7 @@
               </section>
             }
           </section>
+          </ng-template>
 
           <form class="admin-create-row" (ngSubmit)="createCategory()">
             <mat-form-field><mat-label>Slug nowej kategorii</mat-label><input matInput name="new-category-slug" [ngModel]="newCategorySlug()" (ngModelChange)="newCategorySlug.set($event)" /></mat-form-field>
@@ -342,19 +335,11 @@
                 }
                 <button mat-stroked-button type="button" (click)="addProductMedia(product)">Dodaj pusty obrazek</button>
 
-                @if (data.assets.length) {
-                  <div class="asset-picker">
-                    @for (asset of data.assets; track asset.src) {
-                      <figure>
-                        <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
-                        <figcaption>{{ asset.name }}</figcaption>
-                        <button mat-stroked-button type="button" (click)="addProductMediaFromAsset(product, asset, 'SHORT')">Short</button>
-                        <button mat-stroked-button type="button" (click)="addProductMediaFromAsset(product, asset, 'LONG')">Long</button>
-                        <button mat-stroked-button type="button" (click)="addProductMediaFromAsset(product, asset, 'BOTH')">Oba</button>
-                      </figure>
-                    }
-                  </div>
-                }
+                <div class="admin-action-row">
+                  <button mat-stroked-button type="button" (click)="openProductImageLibrary(product, 'SHORT')">Dodaj short z biblioteki</button>
+                  <button mat-stroked-button type="button" (click)="openProductImageLibrary(product, 'LONG')">Dodaj long z biblioteki</button>
+                  <button mat-stroked-button type="button" (click)="openProductImageLibrary(product, 'BOTH')">Dodaj short i long z biblioteki</button>
+                </div>
 
                 <button mat-flat-button type="submit">Zapisz produkt</button>
               </form>
@@ -363,7 +348,7 @@
         </div>
       </mat-tab>
 
-      <mat-tab label="Blog">
+      <mat-tab [label]="adminLabels().blog">
         <div class="admin-domain">
           <form class="admin-create-row" (ngSubmit)="createArticle()">
             <mat-form-field><mat-label>Slug nowego artykułu</mat-label><input matInput name="new-article-slug" [ngModel]="newArticleSlug()" (ngModelChange)="newArticleSlug.set($event)" /></mat-form-field>
@@ -428,10 +413,19 @@
                         <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'article-title-' + language" [(ngModel)]="article.translations[language].title" /></mat-form-field>
                         <mat-form-field><mat-label>Short - skrócona treść kafelka</mat-label><textarea matInput rows="4" [name]="'article-short-' + language" [(ngModel)]="article.translations[language].shortBody"></textarea></mat-form-field>
                         <h3>Full / long - pełna treść artykułu</h3>
-                        <app-rich-text-editor
-                          [value]="article.translations[language].longBody ?? article.translations[language].body ?? ''"
-                          (valueChange)="article.translations[language].longBody = $event"
-                        />
+                        <div class="rich-editor-panel">
+                          <app-rich-text-editor
+                            [value]="article.translations[language].longBody ?? article.translations[language].body ?? ''"
+                            (valueChange)="article.translations[language].longBody = $event"
+                          />
+                          <details class="html-editor-fallback">
+                            <summary>Edytuj HTML ręcznie</summary>
+                            <mat-form-field>
+                              <mat-label>Full / long HTML</mat-label>
+                              <textarea matInput rows="10" [name]="'article-long-html-' + language" [(ngModel)]="article.translations[language].longBody"></textarea>
+                            </mat-form-field>
+                          </details>
+                        </div>
                         <button mat-stroked-button type="button" (click)="openArticleLongImageLibrary(article, language)">
                           Dodaj obraz z biblioteki do full
                         </button>
