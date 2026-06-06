@@ -89,7 +89,7 @@ export const fallbackNavigation: NavigationContent = {
       ],
     },
     {
-      label: 'W Króliczej Norze',
+      label: 'Sklep W Króliczej Norze',
       path: '/sklep',
       icon: 'storefront',
       featured: true,
@@ -129,7 +129,7 @@ export const fallbackHomeContent: HomeContent = {
 };
 
 export const fallbackShopContent: ShopContent = {
-  eyebrow: 'W Króliczej Norze',
+  eyebrow: 'Sklep W Króliczej Norze',
   title: 'Sklep ma być szybki, czytelny i mocno wyeksponowany.',
   body: 'Kategorie są przygotowane jako drzewo CMS. Te same działy, na przykład siano i gałązki, mogą być widoczne w kilku miejscach menu bez duplikowania danych produktowych.',
   calloutTitle: 'Kategorie zarządzane z backendu',

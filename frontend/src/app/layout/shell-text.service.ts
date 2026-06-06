@@ -38,7 +38,7 @@ export class ShellTextService {
       searchPlaceholder: english ? 'Product name, category or tag' : 'Nazwa produktu, kategoria albo tag',
       searchProducts: english ? 'Search products' : 'Wyszukaj produkty',
       showPanel: english ? 'Show' : 'Pokaż',
-      shopAria: english ? 'In The Rabbit Burrow - shop' : 'W Króliczej Norze - sklep',
+      shopAria: english ? 'The Rabbit Burrow Shop' : 'Sklep W Króliczej Norze',
       skip: english ? 'Skip to content' : 'Przejdź do treści',
       submenuPanel: english ? 'Subcategory panel' : 'Panel podkategorii',
       textSize: english ? 'Larger text' : 'Większy tekst',

@@ -1126,7 +1126,7 @@ export class CmsService {
             { label: 'Video', path: '/wideo', icon: 'smart_display' },
           ],
         },
-        { label: 'In The Rabbit Burrow', path: '/sklep', icon: 'storefront', featured: true, children: this.categoriesToNavLinks(shopCategories) },
+        { label: 'The Rabbit Burrow Shop', path: '/sklep', icon: 'storefront', featured: true, children: this.categoriesToNavLinks(shopCategories) },
         { label: 'Blog', path: '/blog', icon: 'article' },
         {
           label: 'Foundation',
@@ -1169,7 +1169,7 @@ export class CmsService {
 
   private fallbackShop(language: string) {
     return {
-      eyebrow: this.isEnglish(language) ? 'In The Rabbit Burrow' : 'W Króliczej Norze',
+      eyebrow: this.isEnglish(language) ? 'The Rabbit Burrow Shop' : 'Sklep W Króliczej Norze',
       title: this.isEnglish(language) ? 'The shop should be fast, clear and strongly exposed.' : 'Sklep ma być szybki, czytelny i mocno wyeksponowany.',
       body: this.isEnglish(language) ? 'Categories are prepared as a CMS tree.' : 'Kategorie są przygotowane jako drzewo CMS.',
       calloutTitle: this.isEnglish(language) ? 'Backend-managed categories' : 'Kategorie zarządzane z backendu',

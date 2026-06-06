@@ -7,7 +7,7 @@ export const routes: Routes = [
   { path: 'zwierzaki-na-tymczasie', title: 'Zwierzaki na tymczasie', data: { cmsSlug: 'zwierzaki-na-tymczasie' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'media-spolecznosciowe', title: 'Media społecznościowe', data: { cmsSlug: 'media-spolecznosciowe' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'wideo', title: 'Wideo', data: { cmsSlug: 'wideo' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
-  { path: 'sklep', title: 'W Króliczej Norze - sklep', loadComponent: () => import('./features/shop/shop/shop.page').then((m) => m.ShopPage) },
+  { path: 'sklep', title: 'Sklep W Króliczej Norze', loadComponent: () => import('./features/shop/shop/shop.page').then((m) => m.ShopPage) },
   { path: 'sklep/kategoria/:slug', title: 'Kategoria sklepu', loadComponent: () => import('./features/shop/category/category.page').then((m) => m.CategoryPage) },
   { path: 'sklep/produkt/:id', title: 'Produkt', loadComponent: () => import('./features/shop/product-detail/product-detail.page').then((m) => m.ProductDetailPage) },
   { path: 'koszyk', title: 'Koszyk', loadComponent: () => import('./features/cart/cart/cart.page').then((m) => m.CartPage) },
