@@ -95,13 +95,13 @@
   --color-eyebrow: #f2a33d;
   --color-focus: #ffd166;
   --color-focus-text: #171d13;
-  --line-major-color: color-mix(in srgb, var(--color-text-muted) 58%, transparent);
-  --line-subtle-color: color-mix(in srgb, var(--color-text-muted) 42%, transparent);
-  --line-card-color: color-mix(in srgb, var(--color-text-muted) 52%, transparent);
+  --line-major-color: color-mix(in srgb, var(--color-text-muted) 42%, transparent);
+  --line-subtle-color: color-mix(in srgb, var(--color-text-muted) 34%, transparent);
+  --line-card-color: color-mix(in srgb, var(--color-text-muted) 38%, transparent);
   --line-major-pattern: repeating-linear-gradient(
     to right,
-    var(--line-major-color) 0 0.75rem,
-    transparent 0.75rem 1.25rem
+    var(--line-major-color) 0 4px,
+    transparent 4px 7px
   );
   --line-major: 1px dashed var(--line-major-color);
   --line-subtle: 1px dotted var(--line-subtle-color);
@@ -154,9 +154,9 @@
   --color-eyebrow: #ffcf33;
   --color-focus: #ffffff;
   --color-focus-text: #000000;
-  --line-major-color: color-mix(in srgb, var(--color-text) 88%, transparent);
-  --line-subtle-color: color-mix(in srgb, var(--color-text) 78%, transparent);
-  --line-card-color: color-mix(in srgb, var(--color-text) 84%, transparent);
+  --line-major-color: color-mix(in srgb, var(--color-text) 76%, transparent);
+  --line-subtle-color: color-mix(in srgb, var(--color-text) 68%, transparent);
+  --line-card-color: color-mix(in srgb, var(--color-text) 72%, transparent);
 }
 
 * {
@@ -628,6 +628,8 @@ label {
   display: grid;
   align-content: start;
   gap: 0.9rem;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .product-empty-state {
@@ -643,7 +645,9 @@ label {
 }
 
 .product-card-image {
+  display: block;
   width: 100%;
+  max-width: 100%;
   aspect-ratio: 4 / 3;
   border: var(--line-card);
   background: var(--color-surface-muted);
