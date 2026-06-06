@@ -10,6 +10,16 @@
     @for (filter of content().filters; track filter) {
       <mat-checkbox>{{ filter }}</mat-checkbox>
     }
+    @if (categoryFilterNodes().length) {
+      <div class="filter-panel-separator" aria-hidden="true"></div>
+      <section class="category-filter-section" aria-labelledby="category-filter-title">
+        <h3 id="category-filter-title">Kategorie produktów</h3>
+        <app-product-category-filter-tree
+          [nodes]="categoryFilterNodes()"
+          (selectionChange)="updateCategorySelection($event)"
+        />
+      </section>
+    }
   </app-surface-card>
   <div class="product-grid">
     @for (product of products(); track product.id) {

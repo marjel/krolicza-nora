@@ -1,0 +1,28 @@
+<mat-tree [dataSource]="nodes" [childrenAccessor]="childrenAccessor" class="filter-category-tree">
+  <mat-nested-tree-node *matTreeNodeDef="let node">
+    <div class="mat-tree-node filter-tree-row">
+      <mat-checkbox
+        [checked]="isChecked(node)"
+        [indeterminate]="isIndeterminate(node)"
+        (change)="toggleNode(node, $event.checked)"
+      >
+        {{ node.label }}
+      </mat-checkbox>
+    </div>
+  </mat-nested-tree-node>
+
+  <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild">
+    <div class="mat-tree-node filter-tree-row">
+      <mat-checkbox
+        [checked]="isChecked(node)"
+        [indeterminate]="isIndeterminate(node)"
+        (change)="toggleNode(node, $event.checked)"
+      >
+        {{ node.label }}
+      </mat-checkbox>
+    </div>
+    <div class="filter-tree-children" role="group">
+      <ng-container matTreeNodeOutlet />
+    </div>
+  </mat-nested-tree-node>
+</mat-tree>

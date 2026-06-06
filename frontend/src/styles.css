@@ -763,6 +763,24 @@ label {
   gap: 0.8rem;
 }
 
+.filter-panel-separator {
+  width: 100%;
+  margin-block: 0.5rem;
+  border-top: var(--line-major);
+}
+
+.category-filter-section {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.category-filter-section h3 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+}
+
 .cart-lines {
   display: grid;
   gap: 0.8rem;

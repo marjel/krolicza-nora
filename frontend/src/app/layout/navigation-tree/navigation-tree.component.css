@@ -5,6 +5,7 @@
 }
 
 .tree-row {
+  position: relative;
   min-height: 2.35rem;
   font-family: var(--font-ui);
 }
@@ -58,7 +59,16 @@
 .tree-children {
   margin-left: 1.25rem;
   padding-left: 0.85rem;
-  border-left: 2px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+  border-left: var(--line-subtle);
+}
+
+.tree-children > mat-nested-tree-node > .tree-row::before {
+  position: absolute;
+  left: -0.85rem;
+  top: 50%;
+  width: 0.65rem;
+  border-top: var(--line-subtle);
+  content: '';
 }
 
 .tree-invisible {

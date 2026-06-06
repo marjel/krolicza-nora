@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -7,31 +7,69 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
 import { CartStore } from '../../../core/cart.store';
-import { ProductImage, ProductSummary } from '../../../core/cms-content';
-import { fallbackCategoryContent } from '../../../core/cms-fallback.data';
+import { CategoryNode, ProductImage, ProductSummary } from '../../../core/cms-content';
+import { fallbackCategoryContent, fallbackShopContent } from '../../../core/cms-fallback.data';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PricePipe } from '../../../core/price.pipe';
+import { ProductCategoryFilterTreeComponent } from '../../../shared/product-category-filter-tree/product-category-filter-tree.component';
 import { SurfaceCardComponent } from '../../../shared/surface-card/surface-card.component';
 
 @Component({
   selector: 'app-category-page',
-  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, RouterLink, SurfaceCardComponent],
+  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, ProductCategoryFilterTreeComponent, RouterLink, SurfaceCardComponent],
   templateUrl: './category.page.html',
 })
 export class CategoryPage {
   private readonly route = inject(ActivatedRoute);
   private readonly contentApi = inject(ContentApiService);
   protected readonly cart = inject(CartStore);
+  protected readonly selectedCategorySlugs = signal<Set<string> | null>(null);
+  protected readonly currentSlug = toSignal(
+    this.route.paramMap.pipe(map((params) => params.get('slug') ?? 'kategoria')),
+    { initialValue: this.route.snapshot.paramMap.get('slug') ?? 'kategoria' },
+  );
   protected readonly content = toSignal(
-    this.route.paramMap.pipe(
-      map((params) => params.get('slug') ?? 'kategoria'),
-      switchMap((slug) => this.contentApi.getCategory(slug)),
-    ),
+    this.route.paramMap.pipe(map((params) => params.get('slug') ?? 'kategoria'), switchMap((slug) => this.contentApi.getCategory(slug))),
     { initialValue: fallbackCategoryContent(this.route.snapshot.paramMap.get('slug') ?? 'kategoria') },
   );
-  protected readonly products = computed(() => this.content().products ?? []);
+  protected readonly shop = toSignal(this.contentApi.getShop(), { initialValue: fallbackShopContent });
+  protected readonly categoryFilterNodes = computed(() => {
+    const category = this.findCategory(this.shop().categories, this.currentSlug());
+    return category?.children?.length ? category.children : category ? [category] : [];
+  });
+  protected readonly products = computed(() => {
+    const products = this.content().products ?? [];
+    const selectedSlugs = this.selectedCategorySlugs();
+    return selectedSlugs === null ? products : products.filter((product) => selectedSlugs.has(product.categorySlug));
+  });
+
+  constructor() {
+    effect(() => {
+      this.currentSlug();
+      this.selectedCategorySlugs.set(null);
+    });
+  }
+
+  protected updateCategorySelection(slugs: string[]): void {
+    this.selectedCategorySlugs.set(new Set(slugs));
+  }
 
   protected productImage(product: ProductSummary): ProductImage {
     return product.image || { src: 'assets/products/hay.png', alt: product.name };
+  }
+
+  private findCategory(nodes: CategoryNode[], slug: string): CategoryNode | undefined {
+    for (const node of nodes) {
+      if (node.slug === slug) {
+        return node;
+      }
+
+      const nested = node.children ? this.findCategory(node.children, slug) : undefined;
+      if (nested) {
+        return nested;
+      }
+    }
+
+    return undefined;
   }
 }
