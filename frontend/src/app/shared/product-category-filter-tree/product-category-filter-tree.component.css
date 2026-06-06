@@ -15,6 +15,17 @@
   font-family: var(--font-ui);
 }
 
+.filter-tree-row button,
+.filter-tree-spacer {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  flex: 0 0 2.5rem;
+}
+
+.filter-tree-row button {
+  color: var(--color-text-muted);
+}
+
 .filter-tree-children {
   margin-left: 0.7rem;
   padding-left: 0.9rem;
@@ -28,4 +39,8 @@
   width: 0.7rem;
   border-top: var(--line-subtle);
   content: '';
+}
+
+.filter-tree-invisible {
+  display: none;
 }
