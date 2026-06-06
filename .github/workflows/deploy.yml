@@ -7,27 +7,21 @@ on:
 
 jobs:
   deploy:
-    name: Check SSH connection
+    name: Deploy application
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check SSH connection
-        env:
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-        run: |
-          set -e
-
-          echo "Checking SSH key..."
-          test -n "$VPS_SSH_KEY"
-
-          mkdir -p ~/.ssh
-
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-
-          echo "Public key fingerprint from GitHub secret:"
-          ssh-keygen -y -f ~/.ssh/deploy_key > ~/.ssh/deploy_key.pub
-          ssh-keygen -lf ~/.ssh/deploy_key.pub
-
-          echo "Testing SSH connection with fixed data..."
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/deploy_key -p 22 root@31.70.94.25 "whoami && hostname && pwd"
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            set -e
+            cd /opt/krolicza-nora
+            git pull origin main
+            docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod up -d --build
+            docker image prune -f
+            docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod ps
