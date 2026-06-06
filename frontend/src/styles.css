@@ -644,14 +644,23 @@ label {
   color: var(--color-text-muted);
 }
 
-.product-card-image {
-  display: block;
+.product-card-image-frame {
   width: 100%;
   max-width: 100%;
   aspect-ratio: 4 / 3;
+  min-width: 0;
+  overflow: hidden;
   border: var(--line-card);
   background: var(--color-surface-muted);
+}
+
+.product-card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
 .product-card-footer {

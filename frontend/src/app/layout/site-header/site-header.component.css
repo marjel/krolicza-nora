@@ -15,7 +15,7 @@
   background-position: bottom;
   background-repeat: repeat-x;
   background-size: auto 1px;
-  box-shadow: 0 0.65rem 1.5rem rgb(28 42 31 / 0.08);
+  box-shadow: none;
   font-family: var(--font-ui);
 }
 

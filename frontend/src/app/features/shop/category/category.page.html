@@ -14,7 +14,9 @@
   <div class="product-grid">
     @for (product of products(); track product.id) {
       <app-surface-card class="product-card">
-        <img class="product-card-image" [src]="productImage(product).src" [alt]="productImage(product).alt" />
+        <div class="product-card-image-frame">
+          <img class="product-card-image" [src]="productImage(product).src" [alt]="productImage(product).alt" />
+        </div>
         <p class="eyebrow">Produkt testowy</p>
         <h2>{{ product.name }}</h2>
         <p>{{ product.description }}</p>

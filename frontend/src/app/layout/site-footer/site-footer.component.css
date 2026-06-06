@@ -33,7 +33,7 @@
 }
 
 .footer-description-separator {
-  width: min(34rem, 80vw);
+  width: 100%;
   border-top: var(--line-subtle);
 }
 
