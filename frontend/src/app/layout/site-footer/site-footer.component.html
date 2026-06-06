@@ -3,6 +3,7 @@
     <img src="assets/brand/krolicza-nora-gray.svg" alt="Królicza Nora" />
   </a>
   <p>{{ text().footerDescription }}</p>
+  <span class="footer-description-separator" aria-hidden="true"></span>
   <nav [attr.aria-label]="text().footerLabel">
     @for (link of mainNavLinks(); track link.path) {
       <a [routerLink]="link.path">{{ link.label }}</a>
@@ -11,6 +12,7 @@
       <a [routerLink]="link.path">{{ link.label }}</a>
     }
     <a routerLink="/koszyk">{{ text().cart }}</a>
+    <button type="button" (click)="openPrivacyPolicy()">{{ text().privacy }}</button>
   </nav>
   <p class="credits">{{ text().credits }}</p>
 </footer>

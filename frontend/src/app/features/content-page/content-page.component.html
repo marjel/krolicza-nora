@@ -7,13 +7,13 @@
 @if (content().sections.length) {
   <section class="content-band feature-grid three-columns">
     @for (section of content().sections; track section.key) {
-      <article>
+      <app-surface-card>
         @if (section.icon) {
           <mat-icon aria-hidden="true">{{ section.icon }}</mat-icon>
         }
         <h2>{{ section.title }}</h2>
         <p>{{ section.body }}</p>
-      </article>
+      </app-surface-card>
     }
   </section>
 }

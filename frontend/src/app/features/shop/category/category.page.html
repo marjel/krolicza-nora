@@ -5,15 +5,15 @@
 </section>
 
 <section class="content-band split-layout" aria-label="Lista produktów">
-  <aside class="filter-panel">
+  <app-surface-card class="filter-panel">
     <h2>Filtry</h2>
     @for (filter of content().filters; track filter) {
       <mat-checkbox>{{ filter }}</mat-checkbox>
     }
-  </aside>
+  </app-surface-card>
   <div class="product-grid">
     @for (product of products(); track product.id) {
-      <article>
+      <app-surface-card class="product-card">
         <img class="product-card-image" [src]="productImage(product).src" [alt]="productImage(product).alt" />
         <p class="eyebrow">Produkt testowy</p>
         <h2>{{ product.name }}</h2>
@@ -31,7 +31,7 @@
             </button>
           </div>
         </div>
-      </article>
+      </app-surface-card>
     } @empty {
       <div class="product-empty-state">
         <h2>Brak produktów w tej kategorii</h2>

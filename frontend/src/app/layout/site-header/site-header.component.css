@@ -8,7 +8,7 @@
   align-items: center;
   height: auto;
   min-height: var(--header-height, 6.25rem);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--line-major);
   padding: 0.65rem clamp(1rem, 4vw, 4rem);
   background: var(--color-header);
   box-shadow: 0 0.65rem 1.5rem rgb(28 42 31 / 0.08);
@@ -33,7 +33,7 @@
   display: block;
   width: 1px;
   min-height: 2.7rem;
-  background: color-mix(in srgb, var(--color-text-muted) 22%, transparent);
+  border-left: var(--line-subtle);
 }
 
 .site-nav,
@@ -141,7 +141,7 @@
   bottom: 0;
   z-index: 34;
   width: min(25rem, calc(100vw - 3.5rem));
-  border: 1px solid var(--color-border);
+  border: var(--line-card);
   border-left: 0;
   background: var(--color-card);
   transition: transform 180ms ease;
@@ -159,7 +159,7 @@
   width: 2.65rem;
   min-width: 2.65rem;
   height: 8rem;
-  border: 1px solid var(--color-border);
+  border: var(--line-card);
   border-left: 0;
   background: var(--color-card);
   color: var(--color-text-muted);
@@ -271,7 +271,7 @@
   width: 100%;
   height: calc(100vh - var(--header-height-mobile, 5.5rem));
   overflow: auto;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--line-major);
   background: var(--color-card);
   padding: 1rem clamp(1rem, 4vw, 4rem);
   box-shadow: none;
@@ -333,7 +333,7 @@
     bottom: auto;
     width: 7rem;
     height: 2.65rem;
-    border: 1px solid var(--color-border);
+    border: var(--line-card);
     writing-mode: horizontal-tb;
   }
 

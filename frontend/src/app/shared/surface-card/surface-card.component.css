@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.mat-mdc-card {
+  height: 100%;
+  border: var(--line-card);
+  background: var(--color-card);
+  color: var(--color-text);
+  padding: 1.25rem;
+}

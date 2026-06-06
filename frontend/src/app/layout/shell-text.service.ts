@@ -14,11 +14,15 @@ export class ShellTextService {
       account: english ? 'Account' : 'Konto',
       cart: english ? 'Cart' : 'Koszyk',
       close: english ? 'Close' : 'Zamknij',
-      credits: 'designed and developed by KróliczaNora',
+      credits: '©2026 designed and developed by KróliczaNora',
       footerDescription: english
         ? 'Shop, foundation and animal welfare knowledge in one ecosystem.'
         : 'Sklep, fundacja i wiedza o dobrostanie zwierząt w jednym ekosystemie.',
       footerLabel: english ? 'Footer' : 'Stopka',
+      privacy: english ? 'Privacy policy' : 'Polityka prywatności',
+      privacyContent: english
+        ? 'This privacy policy will be completed before the service is launched. It will describe data processing, cookies, user rights and contact details of the data controller.'
+        : 'Polityka prywatności zostanie uzupełniona przed uruchomieniem serwisu. Będzie opisywać przetwarzanie danych, pliki cookies, prawa użytkowników oraz dane kontaktowe administratora danych.',
       headerLabel: english ? 'Site header' : 'Nagłówek serwisu',
       language: english ? 'Language' : 'Wersja językowa',
       hidePanel: english ? 'Hide' : 'Ukryj',

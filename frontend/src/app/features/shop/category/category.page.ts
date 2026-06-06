@@ -11,10 +11,11 @@ import { ProductImage, ProductSummary } from '../../../core/cms-content';
 import { fallbackCategoryContent } from '../../../core/cms-fallback.data';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PricePipe } from '../../../core/price.pipe';
+import { SurfaceCardComponent } from '../../../shared/surface-card/surface-card.component';
 
 @Component({
   selector: 'app-category-page',
-  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, RouterLink],
+  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, RouterLink, SurfaceCardComponent],
   templateUrl: './category.page.html',
 })
 export class CategoryPage {
