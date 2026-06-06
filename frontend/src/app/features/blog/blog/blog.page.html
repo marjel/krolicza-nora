@@ -6,7 +6,13 @@
 
 <section class="content-band blog-list" aria-label="Artykuły">
   @for (article of content().articles; track article.slug) {
-    <article class="blog-card" [class]="'blog-card image-' + article.imagePosition">
+    <app-surface-card
+      class="blog-card"
+      [class.image-left]="article.imagePosition === 'left'"
+      [class.image-right]="article.imagePosition === 'right'"
+      [class.image-top]="article.imagePosition === 'top'"
+      [class.image-bottom]="article.imagePosition === 'bottom'"
+    >
       @if (article.image) {
         <a class="blog-card-image" [routerLink]="['/blog', article.slug]" tabindex="-1">
           <img [src]="article.image.src" [alt]="article.image.alt" />
@@ -18,7 +24,7 @@
         <p>{{ article.excerpt }}</p>
         <a class="text-link" [routerLink]="['/blog', article.slug]">Czytaj artykuł</a>
       </div>
-    </article>
+    </app-surface-card>
   } @empty {
     <p>Brak opublikowanych artykułów.</p>
   }

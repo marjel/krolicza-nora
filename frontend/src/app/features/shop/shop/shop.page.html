@@ -27,7 +27,7 @@
   </div>
   <div class="category-tree">
     @for (category of content().categories; track category.slug) {
-      <article>
+      <app-surface-card>
         <div class="category-heading">
           <h3>{{ category.label }}</h3>
           @if (category.status === 'future') {
@@ -54,7 +54,7 @@
             }
           </ul>
         }
-      </article>
+      </app-surface-card>
     }
   </div>
 </section>

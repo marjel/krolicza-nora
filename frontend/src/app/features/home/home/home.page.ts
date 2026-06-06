@@ -5,10 +5,11 @@ import { RouterLink } from '@angular/router';
 
 import { ContentApiService } from '../../../core/content-api.service';
 import { fallbackHomeContent } from '../../../core/cms-fallback.data';
+import { SurfaceCardComponent } from '../../../shared/surface-card/surface-card.component';
 
 @Component({
   selector: 'app-home-page',
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule, RouterLink, SurfaceCardComponent],
   templateUrl: './home.page.html',
 })
 export class HomePage {

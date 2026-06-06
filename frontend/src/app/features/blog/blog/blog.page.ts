@@ -3,10 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ContentApiService } from '../../../core/content-api.service';
+import { SurfaceCardComponent } from '../../../shared/surface-card/surface-card.component';
 
 @Component({
   selector: 'app-blog-page',
-  imports: [RouterLink],
+  imports: [RouterLink, SurfaceCardComponent],
   templateUrl: './blog.page.html',
 })
 export class BlogPage {

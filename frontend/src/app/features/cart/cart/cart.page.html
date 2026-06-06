@@ -7,7 +7,7 @@
 <section class="content-band checkout-shell" aria-label="Zawartość koszyka">
   <div class="cart-lines">
     @for (item of cart.items(); track item.id) {
-      <article>
+      <app-surface-card class="cart-line">
         <div>
           <h2>{{ item.name }}</h2>
           <p>{{ item | price }} x {{ item.quantity }}</p>
@@ -21,10 +21,10 @@
             <mat-icon aria-hidden="true">add</mat-icon>
           </button>
         </div>
-      </article>
+      </app-surface-card>
     }
   </div>
-  <aside class="order-summary">
+  <app-surface-card class="order-summary">
     <h2>Podsumowanie</h2>
     <p>Liczba produktów: {{ cart.itemCount() }}</p>
     <strong>Razem: {{ cart.totalCents() | price }}</strong>
@@ -32,5 +32,5 @@
       <mat-icon aria-hidden="true">fact_check</mat-icon>
       <span>Przejdź do zamówienia</span>
     </a>
-  </aside>
+  </app-surface-card>
 </section>

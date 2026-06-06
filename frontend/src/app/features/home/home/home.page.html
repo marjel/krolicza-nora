@@ -27,11 +27,11 @@
   </div>
   <div class="feature-grid four-columns">
     @for (section of content().sections; track section.title) {
-      <article>
+      <app-surface-card>
         <mat-icon aria-hidden="true">{{ section.icon }}</mat-icon>
         <h3>{{ section.title }}</h3>
         <p>{{ section.body }}</p>
-      </article>
+      </app-surface-card>
     }
   </div>
 </section>

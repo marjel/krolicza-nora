@@ -2,9 +2,13 @@
   display: grid;
   justify-items: center;
   gap: 1rem;
-  border-top: 1px solid var(--color-border);
+  border-top: 0;
   padding: 2rem clamp(1rem, 4vw, 4rem);
   background: var(--color-footer);
+  background-image: var(--line-major-pattern);
+  background-position: top;
+  background-repeat: repeat-x;
+  background-size: auto 1px;
   text-align: center;
 }
 
@@ -28,14 +32,28 @@
   font-family: var(--font-ui);
 }
 
-.site-footer a {
+.footer-description-separator {
+  width: 100%;
+  border-top: var(--line-subtle);
+}
+
+.site-footer a,
+.site-footer button {
+  border: 0;
+  background: transparent;
   color: var(--color-text-muted);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: inherit;
   font-weight: 400;
+  padding: 0;
   text-decoration: none;
 }
 
 .site-footer a:hover,
-.site-footer a:focus-visible {
+.site-footer a:focus-visible,
+.site-footer button:hover,
+.site-footer button:focus-visible {
   color: var(--color-primary);
 }
 
