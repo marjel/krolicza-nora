@@ -23,7 +23,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand-mark img')?.getAttribute('src')).toContain('w-kroliczej-norze-gray.svg');
+    expect(compiled.querySelector('.brand-mark img')?.getAttribute('src')).toContain('wkn.svg');
   });
 
   it('should keep utility actions outside the main and mobile navigation', async () => {
