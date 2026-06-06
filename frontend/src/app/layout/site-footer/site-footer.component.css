@@ -2,9 +2,13 @@
   display: grid;
   justify-items: center;
   gap: 1rem;
-  border-top: var(--line-major);
+  border-top: 0;
   padding: 2rem clamp(1rem, 4vw, 4rem);
   background: var(--color-footer);
+  background-image: var(--line-major-pattern);
+  background-position: top;
+  background-repeat: repeat-x;
+  background-size: auto 1px;
   text-align: center;
 }
 

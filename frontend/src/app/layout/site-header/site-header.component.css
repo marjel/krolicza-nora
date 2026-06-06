@@ -8,9 +8,13 @@
   align-items: center;
   height: auto;
   min-height: var(--header-height, 6.25rem);
-  border-bottom: var(--line-major);
+  border-bottom: 0;
   padding: 0.65rem clamp(1rem, 4vw, 4rem);
   background: var(--color-header);
+  background-image: var(--line-major-pattern);
+  background-position: bottom;
+  background-repeat: repeat-x;
+  background-size: auto 1px;
   box-shadow: 0 0.65rem 1.5rem rgb(28 42 31 / 0.08);
   font-family: var(--font-ui);
 }
@@ -143,7 +147,7 @@
   width: min(25rem, calc(100vw - 3.5rem));
   border: var(--line-card);
   border-left: 0;
-  background: var(--color-card);
+  background-color: var(--color-card);
   transition: transform 180ms ease;
   font-family: var(--font-ui);
 }
@@ -161,7 +165,7 @@
   height: 8rem;
   border: var(--line-card);
   border-left: 0;
-  background: var(--color-card);
+  background-color: var(--color-card);
   color: var(--color-text-muted);
   writing-mode: vertical-rl;
   text-orientation: mixed;
@@ -271,8 +275,12 @@
   width: 100%;
   height: calc(100vh - var(--header-height-mobile, 5.5rem));
   overflow: auto;
-  border-bottom: var(--line-major);
-  background: var(--color-card);
+  border-bottom: 0;
+  background-image: var(--line-major-pattern);
+  background-position: bottom;
+  background-repeat: repeat-x;
+  background-size: auto 1px;
+  background-color: var(--color-card);
   padding: 1rem clamp(1rem, 4vw, 4rem);
   box-shadow: none;
 }

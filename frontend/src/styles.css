@@ -95,12 +95,17 @@
   --color-eyebrow: #f2a33d;
   --color-focus: #ffd166;
   --color-focus-text: #171d13;
-  --line-major-color: color-mix(in srgb, var(--color-text-muted) 48%, transparent);
-  --line-subtle-color: color-mix(in srgb, var(--color-text-muted) 32%, transparent);
-  --line-card-color: color-mix(in srgb, var(--color-text-muted) 42%, transparent);
-  --line-major: 2px dashed var(--line-major-color);
+  --line-major-color: color-mix(in srgb, var(--color-text-muted) 58%, transparent);
+  --line-subtle-color: color-mix(in srgb, var(--color-text-muted) 42%, transparent);
+  --line-card-color: color-mix(in srgb, var(--color-text-muted) 52%, transparent);
+  --line-major-pattern: repeating-linear-gradient(
+    to right,
+    var(--line-major-color) 0 0.75rem,
+    transparent 0.75rem 1.25rem
+  );
+  --line-major: 1px dashed var(--line-major-color);
   --line-subtle: 1px dotted var(--line-subtle-color);
-  --line-card: 2px dashed var(--line-card-color);
+  --line-card: 1px dashed var(--line-card-color);
 }
 
 :root[data-theme="sunrise"] {
@@ -149,9 +154,9 @@
   --color-eyebrow: #ffcf33;
   --color-focus: #ffffff;
   --color-focus-text: #000000;
-  --line-major-color: color-mix(in srgb, var(--color-text) 82%, transparent);
-  --line-subtle-color: color-mix(in srgb, var(--color-text) 70%, transparent);
-  --line-card-color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  --line-major-color: color-mix(in srgb, var(--color-text) 88%, transparent);
+  --line-subtle-color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  --line-card-color: color-mix(in srgb, var(--color-text) 84%, transparent);
 }
 
 * {
@@ -447,12 +452,16 @@ button:focus-visible,
   gap: clamp(1.5rem, 5vw, 4rem);
   align-items: center;
   min-height: 34rem;
-  border-bottom: var(--line-major);
-  background: var(--color-surface);
+  border-bottom: 0;
+  background-image: var(--line-major-pattern);
+  background-position: bottom;
+  background-repeat: repeat-x;
+  background-size: auto 1px;
+  background-color: var(--color-surface);
 }
 
 .shop-hero {
-  background: var(--color-surface-muted);
+  background-color: var(--color-surface-muted);
 }
 
 .hero-copy {
@@ -1129,7 +1138,11 @@ label {
 
 .article-comment,
 .comment-moderation {
-  border-top: var(--line-major);
+  border-top: 0;
+  background-image: var(--line-major-pattern);
+  background-position: top;
+  background-repeat: repeat-x;
+  background-size: auto 1px;
   padding: 1rem 0;
 }
 
