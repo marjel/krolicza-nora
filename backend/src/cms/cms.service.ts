@@ -1169,7 +1169,7 @@ export class CmsService {
 
   private fallbackShop(language: string) {
     return {
-      eyebrow: this.isEnglish(language) ? 'The Rabbit Burrow Shop' : 'Sklep W Króliczej Norze',
+      eyebrow: this.isEnglish(language) ? 'The Rabbit Burrow Shop' : 'Sklep w Króliczej Norze',
       title: this.isEnglish(language) ? 'The shop should be fast, clear and strongly exposed.' : 'Sklep ma być szybki, czytelny i mocno wyeksponowany.',
       body: this.isEnglish(language) ? 'Categories are prepared as a CMS tree.' : 'Kategorie są przygotowane jako drzewo CMS.',
       calloutTitle: this.isEnglish(language) ? 'Backend-managed categories' : 'Kategorie zarządzane z backendu',

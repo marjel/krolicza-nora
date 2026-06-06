@@ -152,7 +152,7 @@ export const navigation: { main: NavLink[]; utility: NavLink[] } = {
       ],
     },
     {
-      label: 'Sklep W Króliczej Norze',
+      label: 'Sklep w Króliczej Norze',
       path: '/sklep',
       icon: 'storefront',
       featured: true,

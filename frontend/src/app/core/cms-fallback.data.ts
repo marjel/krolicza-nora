@@ -89,7 +89,7 @@ export const fallbackNavigation: NavigationContent = {
       ],
     },
     {
-      label: 'Sklep W Króliczej Norze',
+      label: 'Sklep w Króliczej Norze',
       path: '/sklep',
       icon: 'storefront',
       featured: true,
@@ -117,7 +117,7 @@ export const fallbackNavigation: NavigationContent = {
 export const fallbackHomeContent: HomeContent = {
   eyebrow: 'Królicza Nora',
   title: 'Strona główna serwisu i wejście do sklepu.',
-  body: 'Tu opowiemy o misji, tymczasach, adopcjach i codziennej pracy. Sklep W Króliczej Norze będzie najważniejszym miejscem zakupowym, ale cały serwis ma prowadzić do świadomej opieki nad zwierzętami.',
+  body: 'Tu opowiemy o misji, tymczasach, adopcjach i codziennej pracy. Sklep w Króliczej Norze będzie najważniejszym miejscem zakupowym, ale cały serwis ma prowadzić do świadomej opieki nad zwierzętami.',
   missionTitle: 'Misja',
   missionBody: 'Nie promujemy klatek ani kojców. Sklep i treści będą wspierały dobrostan, ruch, dietę i mądrą opiekę.',
   sections: [
@@ -129,7 +129,7 @@ export const fallbackHomeContent: HomeContent = {
 };
 
 export const fallbackShopContent: ShopContent = {
-  eyebrow: 'Sklep W Króliczej Norze',
+  eyebrow: 'Sklep w Króliczej Norze',
   title: 'Sklep ma być szybki, czytelny i mocno wyeksponowany.',
   body: 'Kategorie są przygotowane jako drzewo CMS. Te same działy, na przykład siano i gałązki, mogą być widoczne w kilku miejscach menu bez duplikowania danych produktowych.',
   calloutTitle: 'Kategorie zarządzane z backendu',

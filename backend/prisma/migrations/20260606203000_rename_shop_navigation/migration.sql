@@ -1,11 +1,11 @@
 UPDATE `CmsMenuItem`
-SET `label` = 'Sklep W Króliczej Norze'
+SET `label` = 'Sklep w Króliczej Norze'
 WHERE `path` = '/sklep';
 
 UPDATE `CmsMenuItemTranslation`
 SET `label` = CASE
   WHEN `language` = 'en' THEN 'The Rabbit Burrow Shop'
-  ELSE 'Sklep W Króliczej Norze'
+  ELSE 'Sklep w Króliczej Norze'
 END
 WHERE `menuItemId` IN (
   SELECT `id`
@@ -16,7 +16,7 @@ WHERE `menuItemId` IN (
 UPDATE `CmsPageTranslation`
 SET `eyebrow` = CASE
   WHEN `language` = 'en' THEN 'The Rabbit Burrow Shop'
-  ELSE 'Sklep W Króliczej Norze'
+  ELSE 'Sklep w Króliczej Norze'
 END
 WHERE `pageId` IN (
   SELECT `id`

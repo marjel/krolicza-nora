@@ -63,7 +63,7 @@ const pageContent = [
       pl: {
         eyebrow: 'Królicza Nora',
         title: 'Strona główna serwisu i wejście do sklepu.',
-        body: 'Tu opowiemy o misji, tymczasach, adopcjach i codziennej pracy. Sklep W Króliczej Norze będzie najważniejszym miejscem zakupowym, ale cały serwis ma prowadzić do świadomej opieki nad zwierzętami.',
+        body: 'Tu opowiemy o misji, tymczasach, adopcjach i codziennej pracy. Sklep w Króliczej Norze będzie najważniejszym miejscem zakupowym, ale cały serwis ma prowadzić do świadomej opieki nad zwierzętami.',
       },
       en: {
         eyebrow: 'Królicza Nora',
@@ -109,7 +109,7 @@ const pageContent = [
     template: 'shop',
     translations: {
       pl: {
-        eyebrow: 'Sklep W Króliczej Norze',
+        eyebrow: 'Sklep w Króliczej Norze',
         title: 'Sklep ma być szybki, czytelny i mocno wyeksponowany.',
         body: 'Kategorie są przygotowane jako drzewo CMS. Te same działy, na przykład siano i gałązki, mogą być widoczne w kilku miejscach menu bez duplikowania danych produktowych.',
       },
@@ -438,7 +438,7 @@ function translateMenuLabel(label: string): string {
     Misja: 'Mission',
     Statut: 'Statute',
     Wideo: 'Video',
-    'Sklep W Króliczej Norze': 'The Rabbit Burrow Shop',
+    'Sklep w Króliczej Norze': 'The Rabbit Burrow Shop',
     'Zwierzaki na tymczasie': 'Foster animals',
     'Fundacja Króliczej Nory im. Maczka': 'Maczek Rabbit Burrow Foundation',
     'Króliczki do adopcji': 'Rabbits for adoption',
