@@ -95,12 +95,12 @@
   --color-eyebrow: #f2a33d;
   --color-focus: #ffd166;
   --color-focus-text: #171d13;
-  --line-major-color: color-mix(in srgb, var(--color-text-muted) 28%, transparent);
-  --line-subtle-color: color-mix(in srgb, var(--color-text-muted) 20%, transparent);
-  --line-card-color: color-mix(in srgb, var(--color-text-muted) 24%, transparent);
-  --line-major: 1px dashed var(--line-major-color);
+  --line-major-color: color-mix(in srgb, var(--color-text-muted) 48%, transparent);
+  --line-subtle-color: color-mix(in srgb, var(--color-text-muted) 32%, transparent);
+  --line-card-color: color-mix(in srgb, var(--color-text-muted) 42%, transparent);
+  --line-major: 2px dashed var(--line-major-color);
   --line-subtle: 1px dotted var(--line-subtle-color);
-  --line-card: 1px dashed var(--line-card-color);
+  --line-card: 2px dashed var(--line-card-color);
 }
 
 :root[data-theme="sunrise"] {
@@ -149,9 +149,9 @@
   --color-eyebrow: #ffcf33;
   --color-focus: #ffffff;
   --color-focus-text: #000000;
-  --line-major-color: color-mix(in srgb, var(--color-text) 70%, transparent);
-  --line-subtle-color: color-mix(in srgb, var(--color-text) 55%, transparent);
-  --line-card-color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  --line-major-color: color-mix(in srgb, var(--color-text) 82%, transparent);
+  --line-subtle-color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  --line-card-color: color-mix(in srgb, var(--color-text) 78%, transparent);
 }
 
 * {
