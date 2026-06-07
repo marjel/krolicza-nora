@@ -37,6 +37,10 @@
   font-size: 1.15rem;
 }
 
+.adoption-node-icon {
+  color: var(--color-accent);
+}
+
 .tree-spacer {
   display: inline-block;
   width: 2.5rem;

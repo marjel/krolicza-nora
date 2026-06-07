@@ -5,7 +5,7 @@
   z-index: 50;
   width: 2.8rem;
   height: 2.8rem;
-  border: 1px dashed color-mix(in srgb, var(--color-text-muted) 72%, transparent);
+  border: 0;
   border-radius: 50% !important;
   overflow: visible;
   box-shadow: none !important;
@@ -13,11 +13,26 @@
 
 .accessibility-tab {
   bottom: 1rem;
-  background: var(--color-accent);
+  background: var(--color-card);
   color: var(--color-primary);
   --mat-fab-hover-state-layer-opacity: 0;
   --mat-fab-focus-state-layer-opacity: 0;
   --mat-fab-pressed-state-layer-opacity: 0;
+}
+
+.accessibility-tab::after {
+  position: absolute;
+  inset: -0.25rem;
+  border-radius: 50% !important;
+  content: '';
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--color-text-muted) 82%, transparent) 0 7.7deg,
+    transparent 7.7deg 12.8deg
+  );
+  pointer-events: none;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px));
 }
 
 .accessibility-tab mat-icon {

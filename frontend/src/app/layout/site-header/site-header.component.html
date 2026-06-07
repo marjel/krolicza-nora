@@ -30,10 +30,10 @@
             aria-controls="desktop-side-panel"
             (click)="toggleDesktopMenu(link.path)"
           >
-            @if (link.path === '/adopcje') {
-              <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
-            }
             <span>{{ link.label }}</span>
+            @if (link.path === '/adopcje') {
+              <mat-icon class="adoptions-icon" aria-hidden="true">{{ link.icon }}</mat-icon>
+            }
             <mat-icon aria-hidden="true">
               {{ activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed() ? 'expand_less' : 'expand_more' }}
             </mat-icon>
