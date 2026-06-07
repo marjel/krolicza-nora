@@ -7,7 +7,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-import { CartStore } from '../../core/cart.store';
 import { AuthStore } from '../../core/auth.store';
 import { ContentApiService } from '../../core/content-api.service';
 import { fallbackNavigation } from '../../core/cms-fallback.data';
@@ -34,7 +33,6 @@ export class SiteHeaderComponent {
   private readonly contentApi = inject(ContentApiService);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthStore);
-  protected readonly cart = inject(CartStore);
   protected readonly language = inject(LanguageStore);
   protected readonly text = inject(ShellTextService).text;
 

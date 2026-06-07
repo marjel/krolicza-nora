@@ -1,0 +1,25 @@
+<section class="content-band page-intro" aria-labelledby="adoption-map-title">
+  <p class="eyebrow">Adopcje</p>
+  <h1 id="adoption-map-title">Wyszukiwarka na mapie.</h1>
+  <p>Mapa pokaże króliczki, fundacje i domy tymczasowe w wybranym promieniu, bez publikowania dokładnych adresów prywatnych.</p>
+</section>
+
+<section class="content-band adoption-map-layout">
+  <aside class="adoption-map-search">
+    <h2>Szukaj w pobliżu</h2>
+    <label for="adoption-location">Miejscowość lub kod pocztowy</label>
+    <input id="adoption-location" type="search" placeholder="np. Warszawa" />
+    <label for="adoption-radius">Promień wyszukiwania</label>
+    <select id="adoption-radius">
+      <option>25 km</option>
+      <option>50 km</option>
+      <option>100 km</option>
+      <option>Cała Polska</option>
+    </select>
+  </aside>
+  <div class="adoption-map-canvas" role="img" aria-label="Miejsce na interaktywną mapę adopcji">
+    <mat-icon aria-hidden="true">map</mat-icon>
+    <strong>Mapa adopcji</strong>
+    <span>MapLibre GL + OpenStreetMap</span>
+  </div>
+</section>

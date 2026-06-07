@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
 import { CartStore } from '../../../core/cart.store';
+import { CartDialogService } from '../../../core/cart-dialog.service';
 import { fallbackProductDetail } from '../../../core/cms-fallback.data';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PricePipe } from '../../../core/price.pipe';
@@ -19,6 +20,7 @@ export class ProductDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly contentApi = inject(ContentApiService);
   protected readonly cart = inject(CartStore);
+  protected readonly cartDialog = inject(CartDialogService);
   protected readonly product = toSignal(
     this.route.paramMap.pipe(
       map((params) => params.get('id') ?? 'hay-1'),

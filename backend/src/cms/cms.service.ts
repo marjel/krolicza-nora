@@ -1129,6 +1129,16 @@ export class CmsService {
         { label: 'The Rabbit Burrow Shop', path: '/sklep', icon: 'storefront', featured: true, children: this.categoriesToNavLinks(shopCategories) },
         { label: 'Blog', path: '/blog', icon: 'article' },
         {
+          label: 'Adoptions',
+          path: '/adopcje',
+          icon: 'favorite',
+          children: [
+            { label: 'Rabbits for adoption', path: '/adopcje/kroliczki', icon: 'pets' },
+            { label: 'Map search', path: '/adopcje/mapa', icon: 'map' },
+            { label: 'Guardian creator', path: '/adopcje/kreator-opiekuna', icon: 'favorite' },
+          ],
+        },
+        {
           label: 'Foundation',
           path: '/fundacja',
           icon: 'volunteer_activism',

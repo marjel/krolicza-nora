@@ -1,7 +1,22 @@
+@if (!cartDialog.isOpen()) {
+  <button
+    mat-fab
+    type="button"
+    class="cart-tab floating-action"
+    aria-label="Otwórz koszyk"
+    (click)="cartDialog.open()"
+  >
+    <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+    @if (cart.itemCount() > 0) {
+      <strong>{{ cart.itemCount() }}</strong>
+    }
+  </button>
+}
+
 <button
   mat-fab
   type="button"
-  class="accessibility-tab"
+  class="accessibility-tab floating-action"
   [attr.aria-label]="text().accessibility"
   [attr.aria-expanded]="isOpen()"
   (click)="toggle()"

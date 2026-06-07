@@ -174,6 +174,16 @@ export const navigation: { main: NavLink[]; utility: NavLink[] } = {
     },
     { label: 'Blog', path: '/blog', icon: 'article' },
     {
+      label: 'Adopcje',
+      path: '/adopcje',
+      icon: 'favorite',
+      children: [
+        { label: 'Króliczki do adopcji', path: '/adopcje/kroliczki', icon: 'pets' },
+        { label: 'Wyszukiwarka na mapie', path: '/adopcje/mapa', icon: 'map' },
+        { label: 'Kreator opiekuna', path: '/adopcje/kreator-opiekuna', icon: 'favorite' },
+      ],
+    },
+    {
       label: 'Fundacja',
       path: '/fundacja',
       icon: 'volunteer_activism',

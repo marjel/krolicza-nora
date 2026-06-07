@@ -4,10 +4,10 @@
     <h1 id="shop-title">{{ content().title }}</h1>
     <p>{{ content().body }}</p>
     <div class="hero-actions">
-      <a class="primary-action" routerLink="/koszyk">
+      <button class="primary-action" type="button" (click)="cartDialog.open()">
         <mat-icon aria-hidden="true">shopping_cart</mat-icon>
         <span>Koszyk</span>
-      </a>
+      </button>
       <a class="secondary-action" routerLink="/zamowienie">
         <mat-icon aria-hidden="true">fact_check</mat-icon>
         <span>Kreator zamówienia</span>

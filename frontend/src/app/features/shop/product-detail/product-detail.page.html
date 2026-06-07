@@ -29,10 +29,10 @@
         <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
         <span>Dodaj do koszyka</span>
       </button>
-      <a mat-stroked-button routerLink="/koszyk">
+      <button mat-stroked-button type="button" (click)="cartDialog.open()">
         <mat-icon aria-hidden="true">shopping_cart</mat-icon>
         <span>Przejdź do koszyka</span>
-      </a>
+      </button>
     </div>
   </article>
   </div>

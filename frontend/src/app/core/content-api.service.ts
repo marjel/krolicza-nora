@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 
 import { AuthStore } from './auth.store';
 import { BlogArticleContent, BlogContent, CategoryContent, CheckoutContent, CmsPageContent, HomeContent, NavigationContent, ProductDetail, ShopContent } from './cms-content';
@@ -26,7 +26,9 @@ export class ContentApiService {
   private readonly baseUrl = inject(CMS_API_BASE_URL);
 
   getNavigation(): Observable<NavigationContent> {
-    return this.getWithFallback<NavigationContent>('navigation', fallbackNavigation);
+    return this.getWithFallback<NavigationContent>('navigation', fallbackNavigation).pipe(
+      map((navigation) => this.ensureAdoptionsNavigation(navigation)),
+    );
   }
 
   getHome(): Observable<HomeContent> {
@@ -99,5 +101,21 @@ export class ContentApiService {
         },
       })
       .pipe(catchError(() => of(fallback)));
+  }
+
+  private ensureAdoptionsNavigation(navigation: NavigationContent): NavigationContent {
+    if (navigation.main.some((link) => link.path === '/adopcje')) {
+      return navigation;
+    }
+
+    const adoptionLink = fallbackNavigation.main.find((link) => link.path === '/adopcje');
+    const contactIndex = navigation.main.findIndex((link) => link.path === '/kontakt');
+    const main = [...navigation.main];
+
+    if (adoptionLink) {
+      main.splice(contactIndex >= 0 ? contactIndex : main.length, 0, adoptionLink);
+    }
+
+    return { ...navigation, main };
   }
 }
