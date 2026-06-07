@@ -3,6 +3,7 @@
 @import "@angular/material/prebuilt-themes/azure-blue.css";
 
 @import "material-icons/iconfont/material-icons.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 @font-face {
   font-family: "Krolicza UI";
@@ -1153,26 +1154,54 @@ label {
   padding: 0.75rem;
 }
 
-.adoption-map-canvas {
-  display: grid;
-  min-height: 30rem;
-  place-items: center;
-  align-content: center;
-  gap: 0.5rem;
+.adoption-map-shell {
+  position: relative;
+  min-width: 0;
   border: var(--line-card);
-  background-color: var(--color-surface-muted);
-  background-image:
-    linear-gradient(var(--line-subtle-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-subtle-color) 1px, transparent 1px);
-  background-size: 3rem 3rem;
-  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
 }
 
-.adoption-map-canvas mat-icon {
-  width: 4rem;
-  height: 4rem;
-  color: var(--color-primary);
-  font-size: 4rem;
+.adoption-map-canvas {
+  width: 100%;
+  min-height: 30rem;
+}
+
+.adoption-map-status {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  max-width: calc(100% - 2rem);
+  border: var(--line-card);
+  background: var(--color-card);
+  color: var(--color-text);
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+}
+
+.maplibregl-map,
+.maplibregl-popup,
+.maplibregl-ctrl {
+  font-family: var(--font-ui);
+}
+
+.maplibregl-ctrl-group {
+  border: var(--line-card);
+  background: var(--color-card);
+  box-shadow: none;
+}
+
+.maplibregl-popup-content {
+  border: var(--line-card);
+  background: var(--color-card);
+  color: var(--color-text);
+  box-shadow: none;
+  padding: 0.8rem 1rem;
+}
+
+.adoption-map-popup {
+  display: grid;
+  gap: 0.2rem;
 }
 
 .guardian-creator {
