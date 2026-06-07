@@ -1121,9 +1121,20 @@ export class CmsService {
           icon: 'home',
           children: [
             { label: 'Mission', path: '/misja', icon: 'eco' },
+            {
+              label: 'Foundation',
+              path: '/fundacja',
+              icon: 'volunteer_activism',
+              children: [
+                { label: 'Maczek Rabbit Burrow Foundation', path: '/fundacja/o-fundacji', icon: 'volunteer_activism' },
+                { label: 'Statute', path: '/fundacja/statut', icon: 'gavel' },
+                { label: 'Rabbits for adoption', path: '/fundacja/adopcje', icon: 'pets' },
+              ],
+            },
             { label: 'Foster animals', path: '/zwierzaki-na-tymczasie', icon: 'pets' },
             { label: 'Social media', path: '/media-spolecznosciowe', icon: 'share' },
             { label: 'Video', path: '/wideo', icon: 'smart_display' },
+            { label: 'Contact', path: '/kontakt', icon: 'mail' },
           ],
         },
         { label: 'The Rabbit Burrow Shop', path: '/sklep', icon: 'storefront', featured: true, children: this.categoriesToNavLinks(shopCategories) },
@@ -1138,17 +1149,6 @@ export class CmsService {
             { label: 'Guardian creator', path: '/adopcje/kreator-opiekuna', icon: 'favorite' },
           ],
         },
-        {
-          label: 'Foundation',
-          path: '/fundacja',
-          icon: 'volunteer_activism',
-          children: [
-            { label: 'Maczek Rabbit Burrow Foundation', path: '/fundacja/o-fundacji', icon: 'volunteer_activism' },
-            { label: 'Statute', path: '/fundacja/statut', icon: 'gavel' },
-            { label: 'Rabbits for adoption', path: '/fundacja/adopcje', icon: 'pets' },
-          ],
-        },
-        { label: 'Contact', path: '/kontakt', icon: 'mail' },
       ],
       utility: [
         { label: 'Account', path: '/konto', icon: 'account_circle' },

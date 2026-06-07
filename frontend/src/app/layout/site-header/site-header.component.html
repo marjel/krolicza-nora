@@ -65,6 +65,14 @@
         <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
       </a>
     }
+    @if (!cartDialog.isOpen()) {
+      <button mat-icon-button type="button" class="cart-button" [attr.aria-label]="text().cart" [title]="text().cart" (click)="cartDialog.open()">
+        <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+        @if (cart.itemCount() > 0) {
+          <strong>{{ cart.itemCount() }}</strong>
+        }
+      </button>
+    }
     <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="language-menu-button" [attr.aria-label]="text().language">
       <span>{{ activeLanguage().label }}</span>
       <mat-icon aria-hidden="true">expand_more</mat-icon>

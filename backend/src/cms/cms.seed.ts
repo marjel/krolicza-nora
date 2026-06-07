@@ -146,9 +146,20 @@ export const navigation: { main: NavLink[]; utility: NavLink[] } = {
       icon: 'home',
       children: [
         { label: 'Misja', path: '/misja', icon: 'eco' },
+        {
+          label: 'Fundacja',
+          path: '/fundacja',
+          icon: 'volunteer_activism',
+          children: [
+            { label: 'Fundacja Króliczej Nory im. Maczka', path: '/fundacja/o-fundacji', icon: 'volunteer_activism' },
+            { label: 'Statut', path: '/fundacja/statut', icon: 'gavel' },
+            { label: 'Króliczki do adopcji', path: '/fundacja/adopcje', icon: 'pets' },
+          ],
+        },
         { label: 'Zwierzaki na tymczasie', path: '/zwierzaki-na-tymczasie', icon: 'pets' },
         { label: 'Media społecznościowe', path: '/media-spolecznosciowe', icon: 'share' },
         { label: 'Wideo', path: '/wideo', icon: 'smart_display' },
+        { label: 'Kontakt', path: '/kontakt', icon: 'mail' },
       ],
     },
     {
@@ -183,17 +194,6 @@ export const navigation: { main: NavLink[]; utility: NavLink[] } = {
         { label: 'Kreator opiekuna', path: '/adopcje/kreator-opiekuna', icon: 'favorite' },
       ],
     },
-    {
-      label: 'Fundacja',
-      path: '/fundacja',
-      icon: 'volunteer_activism',
-      children: [
-        { label: 'Fundacja Króliczej Nory im. Maczka', path: '/fundacja/o-fundacji', icon: 'volunteer_activism' },
-        { label: 'Statut', path: '/fundacja/statut', icon: 'gavel' },
-        { label: 'Króliczki do adopcji', path: '/fundacja/adopcje', icon: 'pets' },
-      ],
-    },
-    { label: 'Kontakt', path: '/kontakt', icon: 'mail' },
   ],
   utility: [
     { label: 'Konto', path: '/konto', icon: 'account_circle' },

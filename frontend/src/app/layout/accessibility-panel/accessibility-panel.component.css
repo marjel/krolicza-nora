@@ -3,9 +3,9 @@
   right: 0.75rem;
   top: auto;
   z-index: 50;
-  width: 3.5rem;
-  height: 3.5rem;
-  border: var(--line-major);
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 1px dashed color-mix(in srgb, var(--color-text-muted) 72%, transparent);
   border-radius: 50% !important;
   overflow: visible;
   box-shadow: none !important;
@@ -20,37 +20,11 @@
   --mat-fab-pressed-state-layer-opacity: 0;
 }
 
-.cart-tab {
-  bottom: 5.25rem;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  --mat-fab-hover-state-layer-opacity: 0;
-  --mat-fab-focus-state-layer-opacity: 0;
-  --mat-fab-pressed-state-layer-opacity: 0;
-}
-
-.cart-tab mat-icon {
-  color: var(--color-on-primary);
-}
-
-.cart-tab strong {
-  position: absolute;
-  right: -0.35rem;
-  top: -0.35rem;
-  display: grid;
-  min-width: 1.45rem;
-  height: 1.45rem;
-  place-items: center;
-  border: 1px solid var(--color-primary);
-  border-radius: 50% !important;
-  background: #ffffff;
-  color: var(--color-primary);
-  font-size: 0.75rem;
-  line-height: 1;
-}
-
 .accessibility-tab mat-icon {
+  width: 1.3rem;
+  height: 1.3rem;
   color: var(--color-primary);
+  font-size: 1.3rem;
 }
 
 .accessibility-tab::before,
@@ -126,7 +100,7 @@
   position: fixed;
   right: 0.75rem;
   top: auto;
-  bottom: 5.25rem;
+  bottom: 4.5rem;
   z-index: 50;
   display: none;
   width: min(22rem, calc(100vw - 2rem));
