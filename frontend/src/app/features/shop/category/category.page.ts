@@ -24,6 +24,7 @@ export class CategoryPage {
   private readonly contentApi = inject(ContentApiService);
   protected readonly cart = inject(CartStore);
   protected readonly selectedCategorySlugs = signal<Set<string> | null>(null);
+  protected readonly activeFilters = signal(new Set<string>());
   protected readonly currentSlug = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('slug') ?? 'kategoria')),
     { initialValue: this.route.snapshot.paramMap.get('slug') ?? 'kategoria' },
@@ -40,14 +41,38 @@ export class CategoryPage {
   protected readonly products = computed(() => {
     const products = this.content().products ?? [];
     const selectedSlugs = this.selectedCategorySlugs();
-    return selectedSlugs === null ? products : products.filter((product) => selectedSlugs.has(product.categorySlug));
+    const activeFilters = this.activeFilters();
+
+    return products.filter((product) => {
+      const matchesCategory = selectedSlugs === null || selectedSlugs.has(product.categorySlug);
+      const matchesAvailability = !activeFilters.has('available') || (product.stock ?? 1) > 0;
+      const matchesRecommended = !activeFilters.has('recommended') || (product.tags ?? ['polecane-dla-krolikow']).includes('polecane-dla-krolikow');
+      const matchesFoundation = !activeFilters.has('foundation') || (product.tags ?? []).includes('wspiera-fundacje');
+      return matchesCategory && matchesAvailability && matchesRecommended && matchesFoundation;
+    });
   });
 
   constructor() {
     effect(() => {
       this.currentSlug();
       this.selectedCategorySlugs.set(null);
+      this.activeFilters.set(new Set());
     });
+  }
+
+  protected filterKey(index: number): string {
+    return ['available', 'recommended', 'foundation'][index] ?? `filter-${index}`;
+  }
+
+  protected isFilterActive(index: number): boolean {
+    return this.activeFilters().has(this.filterKey(index));
+  }
+
+  protected updateFilter(index: number, checked: boolean): void {
+    const next = new Set(this.activeFilters());
+    const key = this.filterKey(index);
+    checked ? next.add(key) : next.delete(key);
+    this.activeFilters.set(next);
   }
 
   protected updateCategorySelection(slugs: string[]): void {

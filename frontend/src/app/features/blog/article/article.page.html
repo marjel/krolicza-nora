@@ -9,7 +9,7 @@
   @for (section of article().sections; track section.key) {
     <section>
       <h2>{{ section.title }}</h2>
-      <p>{{ section.body }}</p>
+      <div class="rich-content" [innerHTML]="section.body"></div>
     </section>
   }
 

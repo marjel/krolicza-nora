@@ -27,5 +27,20 @@
 
 .ck.ck-editor__editable_inline {
   min-height: 22rem;
+  border: 1px dashed var(--color-border) !important;
+  background: #ffffff;
   overflow-wrap: anywhere;
+}
+
+.ck.ck-editor__editable_inline.ck-focused {
+  border-color: var(--color-primary) !important;
+  border-style: solid !important;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 0%, transparent) !important;
+  animation: rich-editor-focus-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes rich-editor-focus-pulse {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 20%, transparent) !important;
+  }
 }

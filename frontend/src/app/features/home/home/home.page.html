@@ -2,7 +2,7 @@
   <div class="hero-copy">
     <p class="eyebrow">{{ content().eyebrow }}</p>
     <h1 id="home-title">{{ content().title }}</h1>
-    <p>{{ content().body }}</p>
+    <div class="rich-content" [innerHTML]="content().body"></div>
     <div class="hero-actions">
       <a class="primary-action" routerLink="/sklep">
         <mat-icon aria-hidden="true">storefront</mat-icon>
@@ -30,7 +30,7 @@
       <app-surface-card>
         <mat-icon aria-hidden="true">{{ section.icon }}</mat-icon>
         <h3>{{ section.title }}</h3>
-        <p>{{ section.body }}</p>
+        <div class="rich-content" [innerHTML]="section.body"></div>
       </app-surface-card>
     }
   </div>
