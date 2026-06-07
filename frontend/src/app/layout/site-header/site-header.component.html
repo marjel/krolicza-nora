@@ -30,13 +30,21 @@
             aria-controls="desktop-side-panel"
             (click)="toggleDesktopMenu(link.path)"
           >
-            <span>{{ link.label }}</span>
-            @if (link.path === '/adopcje') {
-              <mat-icon class="adoptions-icon" aria-hidden="true">{{ link.icon }}</mat-icon>
-            }
-            <mat-icon aria-hidden="true">
-              {{ activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed() ? 'expand_less' : 'expand_more' }}
-            </mat-icon>
+            <span class="nav-button-content" [class.is-adoptions]="link.path === '/adopcje'">
+              @if (link.path === '/adopcje') {
+                <mat-icon class="expand-icon" aria-hidden="true">
+                  {{ activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed() ? 'expand_less' : 'expand_more' }}
+                </mat-icon>
+              }
+              <span>{{ link.label }}</span>
+              @if (link.path === '/adopcje') {
+                <mat-icon class="adoptions-icon" aria-hidden="true">{{ link.icon }}</mat-icon>
+              } @else {
+                <mat-icon aria-hidden="true">
+                  {{ activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed() ? 'expand_less' : 'expand_more' }}
+                </mat-icon>
+              }
+            </span>
           </button>
         } @else {
           <a
