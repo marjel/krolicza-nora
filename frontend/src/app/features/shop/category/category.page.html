@@ -1,14 +1,17 @@
 <section class="content-band page-intro" aria-labelledby="category-title">
   <p class="eyebrow">Kategoria sklepu</p>
   <h1 id="category-title">{{ content().title }}</h1>
-  <p>{{ content().body }}</p>
+  <div class="rich-content" [innerHTML]="content().body"></div>
 </section>
 
 <section class="content-band split-layout" aria-label="Lista produktów">
   <app-surface-card class="filter-panel">
     <h2>Filtry</h2>
-    @for (filter of content().filters; track filter) {
-      <mat-checkbox>{{ filter }}</mat-checkbox>
+    @for (filter of content().filters; track filter; let index = $index) {
+      <mat-checkbox
+        [checked]="isFilterActive(index)"
+        (change)="updateFilter(index, $event.checked)"
+      >{{ filter }}</mat-checkbox>
     }
     @if (categoryFilterNodes().length) {
       <div class="filter-panel-separator" aria-hidden="true"></div>
@@ -29,7 +32,7 @@
         </div>
         <p class="eyebrow">Produkt testowy</p>
         <h2>{{ product.name }}</h2>
-        <p>{{ product.description }}</p>
+        <div class="rich-content" [innerHTML]="product.description"></div>
         <div class="product-card-footer">
           <strong>{{ product | price }}</strong>
           <div class="product-card-actions">

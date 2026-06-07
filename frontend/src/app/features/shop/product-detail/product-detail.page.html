@@ -17,7 +17,7 @@
   <article class="product-detail-copy">
     <p class="eyebrow">Produkt testowy</p>
     <h1 id="product-title">{{ product().name }}</h1>
-    <p>{{ product().longDescription }}</p>
+    <div class="rich-content" [innerHTML]="product().longDescription"></div>
     <ul class="product-properties">
       @for (property of product().properties; track property) {
         <li>{{ property }}</li>

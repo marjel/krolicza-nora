@@ -1,7 +1,7 @@
 <section class="content-band page-intro" aria-labelledby="blog-title">
   <p class="eyebrow">{{ content().eyebrow }}</p>
   <h1 id="blog-title">{{ content().title }}</h1>
-  <p>{{ content().body }}</p>
+  <div class="rich-content" [innerHTML]="content().body"></div>
 </section>
 
 <section class="content-band blog-list" aria-label="Artykuły">
@@ -21,7 +21,7 @@
       <div class="blog-card-content">
         <p class="eyebrow">{{ article.eyebrow }}</p>
         <h2><a [routerLink]="['/blog', article.slug]">{{ article.title }}</a></h2>
-        <p>{{ article.excerpt }}</p>
+        <div class="rich-content" [innerHTML]="article.excerpt"></div>
         <a class="text-link" [routerLink]="['/blog', article.slug]">Czytaj artykuł</a>
       </div>
     </app-surface-card>

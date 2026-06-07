@@ -284,6 +284,7 @@ export class CmsService {
           category: true,
           media: { orderBy: { position: 'asc' } },
           translations: true,
+          tags: { include: { tag: true } },
         },
         orderBy: { id: 'asc' },
       });
@@ -979,6 +980,8 @@ export class CmsService {
       name: translation?.name ?? product.name,
       description: translation?.description ?? product.description ?? '',
       priceCents: product.priceCents,
+      stock: product.stock ?? 0,
+      tags: (product.tags ?? []).map((entry: any) => entry.tag.slug),
       categorySlug: product.category?.slug ?? 'siano',
       image: { src: image.src, alt: image.alt },
       gallery: gallery.length ? gallery.map((entry) => ({ src: entry.src, alt: entry.alt })) : [{ src: image.src, alt: image.alt }],

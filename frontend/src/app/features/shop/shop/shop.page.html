@@ -2,7 +2,7 @@
   <div class="hero-copy">
     <p class="eyebrow">{{ content().eyebrow }}</p>
     <h1 id="shop-title">{{ content().title }}</h1>
-    <p>{{ content().body }}</p>
+    <div class="rich-content" [innerHTML]="content().body"></div>
     <div class="hero-actions">
       <button class="primary-action" type="button" (click)="cartDialog.open()">
         <mat-icon aria-hidden="true">shopping_cart</mat-icon>
@@ -35,7 +35,7 @@
           }
         </div>
         @if (category.description) {
-          <p>{{ category.description }}</p>
+          <div class="rich-content" [innerHTML]="category.description"></div>
         }
         <a [routerLink]="['/sklep/kategoria', category.slug]">Otwórz kategorię</a>
         @if (category.children?.length) {

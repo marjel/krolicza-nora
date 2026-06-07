@@ -48,7 +48,8 @@
                       <div class="admin-language-panel">
                         <mat-form-field><mat-label>Eyebrow</mat-label><input matInput [name]="'page-eyebrow-' + language" [(ngModel)]="page.translations[language].eyebrow" /></mat-form-field>
                         <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'page-title-' + language" [(ngModel)]="page.translations[language].title" /></mat-form-field>
-                        <mat-form-field><mat-label>Treść</mat-label><textarea matInput rows="5" [name]="'page-body-' + language" [(ngModel)]="page.translations[language].body"></textarea></mat-form-field>
+                        <h3>Treść</h3>
+                        <app-rich-text-editor [value]="page.translations[language].body ?? ''" (valueChange)="page.translations[language].body = $event" />
                       </div>
                     </mat-tab>
                   }
@@ -65,7 +66,8 @@
                         <mat-tab [label]="language.toUpperCase()">
                           <div class="admin-language-panel">
                             <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'section-title-' + section.key + language" [(ngModel)]="section.translations[language].title" /></mat-form-field>
-                            <mat-form-field><mat-label>Treść</mat-label><textarea matInput rows="3" [name]="'section-body-' + section.key + language" [(ngModel)]="section.translations[language].body"></textarea></mat-form-field>
+                            <h4>Treść</h4>
+                            <app-rich-text-editor [value]="section.translations[language].body ?? ''" (valueChange)="section.translations[language].body = $event" />
                           </div>
                         </mat-tab>
                       }
@@ -235,13 +237,15 @@
                   <mat-form-field><mat-label>Pozycja</mat-label><input matInput type="number" name="category-position" [(ngModel)]="category.position" /></mat-form-field>
                 </div>
                 <mat-checkbox name="category-visible" [(ngModel)]="category.isVisible">Widoczna</mat-checkbox>
-                <mat-form-field><mat-label>Opis bazowy</mat-label><textarea matInput rows="3" name="category-description" [(ngModel)]="category.description"></textarea></mat-form-field>
+                <h3>Opis bazowy</h3>
+                <app-rich-text-editor [value]="category.description ?? ''" (valueChange)="category.description = $event" />
                 <mat-tab-group>
                   @for (language of languages; track language) {
                     <mat-tab [label]="language.toUpperCase()">
                       <div class="admin-language-panel">
                         <mat-form-field><mat-label>Label</mat-label><input matInput [name]="'category-label-' + language" [(ngModel)]="category.translations[language].label" /></mat-form-field>
-                        <mat-form-field><mat-label>Opis</mat-label><textarea matInput rows="3" [name]="'category-description-' + language" [(ngModel)]="category.translations[language].description"></textarea></mat-form-field>
+                        <h3>Opis</h3>
+                        <app-rich-text-editor [value]="category.translations[language].description ?? ''" (valueChange)="category.translations[language].description = $event" />
                       </div>
                     </mat-tab>
                   }
@@ -294,15 +298,18 @@
                   <mat-form-field><mat-label>Stan</mat-label><input matInput type="number" name="product-stock" [(ngModel)]="product.stock" /></mat-form-field>
                 </div>
                 <mat-checkbox name="product-active" [(ngModel)]="product.isActive">Aktywny</mat-checkbox>
-                <mat-form-field><mat-label>Opis bazowy</mat-label><textarea matInput rows="3" name="product-description" [(ngModel)]="product.description"></textarea></mat-form-field>
+                <h3>Opis bazowy</h3>
+                <app-rich-text-editor [value]="product.description ?? ''" (valueChange)="product.description = $event" />
 
                 <mat-tab-group>
                   @for (language of languages; track language) {
                     <mat-tab [label]="language.toUpperCase()">
                       <div class="admin-language-panel">
                         <mat-form-field><mat-label>Nazwa</mat-label><input matInput [name]="'product-name-' + language" [(ngModel)]="product.translations[language].name" /></mat-form-field>
-                        <mat-form-field><mat-label>Short - skrócony opis</mat-label><textarea matInput rows="3" [name]="'product-short-' + language" [(ngModel)]="product.translations[language].description"></textarea></mat-form-field>
-                        <mat-form-field><mat-label>Long - pełen opis</mat-label><textarea matInput rows="6" [name]="'product-long-' + language" [(ngModel)]="product.translations[language].longDescription"></textarea></mat-form-field>
+                        <h3>Short - skrócony opis</h3>
+                        <app-rich-text-editor [value]="product.translations[language].description ?? ''" (valueChange)="product.translations[language].description = $event" />
+                        <h3>Long - pełen opis</h3>
+                        <app-rich-text-editor [value]="product.translations[language].longDescription ?? ''" (valueChange)="product.translations[language].longDescription = $event" />
                       </div>
                     </mat-tab>
                   }
@@ -364,7 +371,8 @@
                     <div class="admin-language-panel">
                       <mat-form-field><mat-label>Eyebrow</mat-label><input matInput [name]="'blog-eyebrow-' + language" [(ngModel)]="blog.translations[language].eyebrow" /></mat-form-field>
                       <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'blog-title-' + language" [(ngModel)]="blog.translations[language].title" /></mat-form-field>
-                      <mat-form-field><mat-label>Treść</mat-label><textarea matInput rows="4" [name]="'blog-body-' + language" [(ngModel)]="blog.translations[language].body"></textarea></mat-form-field>
+                      <h3>Treść</h3>
+                      <app-rich-text-editor [value]="blog.translations[language].body ?? ''" (valueChange)="blog.translations[language].body = $event" />
                     </div>
                   </mat-tab>
                 }
@@ -411,7 +419,8 @@
                       <div class="admin-language-panel">
                         <mat-form-field><mat-label>Kategoria / eyebrow</mat-label><input matInput [name]="'article-eyebrow-' + language" [(ngModel)]="article.translations[language].eyebrow" /></mat-form-field>
                         <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'article-title-' + language" [(ngModel)]="article.translations[language].title" /></mat-form-field>
-                        <mat-form-field><mat-label>Short - skrócona treść kafelka</mat-label><textarea matInput rows="4" [name]="'article-short-' + language" [(ngModel)]="article.translations[language].shortBody"></textarea></mat-form-field>
+                        <h3>Short - skrócona treść kafelka</h3>
+                        <app-rich-text-editor [value]="article.translations[language].shortBody ?? ''" (valueChange)="article.translations[language].shortBody = $event" />
                         <h3>Full / long - pełna treść artykułu</h3>
                         <div class="rich-editor-panel">
                           <app-rich-text-editor

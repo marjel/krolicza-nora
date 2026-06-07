@@ -501,6 +501,8 @@ async function main(): Promise<void> {
       { slug: 'testowy', pl: 'Produkt testowy', en: 'Test product' },
       { slug: 'cms', pl: 'Dane z CMS', en: 'CMS-powered data' },
       { slug: 'media', pl: 'Gotowe pod warianty i media', en: 'Ready for variants and media' },
+      { slug: 'polecane-dla-krolikow', pl: 'Polecane dla królików', en: 'Recommended for rabbits' },
+      { slug: 'wspiera-fundacje', pl: 'Wspiera fundację', en: 'Supports the foundation' },
     ].map((tag) =>
       prisma.tag.upsert({
         where: { slug: tag.slug },
@@ -601,7 +603,11 @@ async function main(): Promise<void> {
       });
     }
 
-    for (const tag of tags) {
+    const productTags = tags.filter((tag) =>
+      tag.slug !== 'wspiera-fundacje' || ['hay-1', 'herbs-1', 'probiotic-1'].includes(product.id),
+    );
+
+    for (const tag of productTags) {
       await prisma.productTag.upsert({
         where: { productId_tagId: { productId: savedProduct.id, tagId: tag.id } },
         update: {},
