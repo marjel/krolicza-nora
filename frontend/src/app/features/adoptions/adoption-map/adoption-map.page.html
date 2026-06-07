@@ -17,9 +17,10 @@
       <option>Cała Polska</option>
     </select>
   </aside>
-  <div class="adoption-map-canvas" role="img" aria-label="Miejsce na interaktywną mapę adopcji">
-    <mat-icon aria-hidden="true">map</mat-icon>
-    <strong>Mapa adopcji</strong>
-    <span>MapLibre GL + OpenStreetMap</span>
+  <div class="adoption-map-shell">
+    <div #mapContainer class="adoption-map-canvas" aria-label="Interaktywna mapa adopcji"></div>
+    @if (mapStatus()) {
+      <p class="adoption-map-status" role="status">{{ mapStatus() }}</p>
+    }
   </div>
 </section>
