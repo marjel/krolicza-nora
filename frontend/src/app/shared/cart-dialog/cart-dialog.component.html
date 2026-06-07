@@ -1,0 +1,54 @@
+<div class="cart-dialog-title">
+  <div>
+    <p class="eyebrow">Koszyk</p>
+    <h2 mat-dialog-title>Twoje zakupy</h2>
+  </div>
+  <button mat-icon-button type="button" aria-label="Zamknij koszyk" (click)="close()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content>
+  @if (cart.items().length) {
+    <div class="cart-dialog-layout">
+      <div class="cart-lines">
+        @for (item of cart.items(); track item.id) {
+          <app-surface-card class="cart-line">
+            <div>
+              <h3>{{ item.name }}</h3>
+              <p>{{ item | price }} × {{ item.quantity }}</p>
+            </div>
+            <div class="quantity-actions">
+              <button mat-icon-button type="button" aria-label="Zmniejsz ilość" (click)="cart.setQuantity(item.id, item.quantity - 1)">
+                <mat-icon aria-hidden="true">remove</mat-icon>
+              </button>
+              <span>{{ item.quantity }}</span>
+              <button mat-icon-button type="button" aria-label="Zwiększ ilość" (click)="cart.setQuantity(item.id, item.quantity + 1)">
+                <mat-icon aria-hidden="true">add</mat-icon>
+              </button>
+            </div>
+          </app-surface-card>
+        }
+      </div>
+
+      <app-surface-card class="order-summary">
+        <h3>Podsumowanie</h3>
+        <p>Liczba produktów: {{ cart.itemCount() }}</p>
+        <strong>Razem: {{ cart.totalCents() | price }}</strong>
+      </app-surface-card>
+    </div>
+  } @else {
+    <div class="cart-empty">
+      <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+      <p>Koszyk jest pusty.</p>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()">Kontynuuj zakupy</button>
+  <a mat-flat-button routerLink="/zamowienie" (click)="close()" [class.is-disabled]="!cart.items().length">
+    <mat-icon aria-hidden="true">fact_check</mat-icon>
+    <span>Przejdź do zamówienia</span>
+  </a>
+</mat-dialog-actions>

@@ -14,9 +14,9 @@
     <h2>Aktualny koszyk</h2>
     <p>{{ cart.itemCount() }} produktów, {{ cart.totalCents() | price }}.</p>
     <p>Tu dojdą walidacje, dostawy, płatności, dokumenty prawne i potwierdzenie na trwałym nośniku.</p>
-    <a class="secondary-action" routerLink="/koszyk">
+    <button class="secondary-action" type="button" (click)="cartDialog.open()">
       <mat-icon aria-hidden="true">arrow_back</mat-icon>
       <span>Wróć do koszyka</span>
-    </a>
+    </button>
   </div>
 </section>

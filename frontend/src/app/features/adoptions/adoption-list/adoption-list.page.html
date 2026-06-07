@@ -1,0 +1,37 @@
+<section class="content-band page-intro" aria-labelledby="adoption-list-title">
+  <p class="eyebrow">Adopcje</p>
+  <h1 id="adoption-list-title">Króliczki do adopcji.</h1>
+  <p>Lista będzie zasilana zweryfikowanymi profilami z backendu i moderowana przed publikacją.</p>
+</section>
+
+<section class="content-band adoption-browser">
+  <app-surface-card class="adoption-filters">
+    <h2>Filtry</h2>
+    <mat-select aria-label="Województwo" placeholder="Województwo">
+      <mat-option value="">Cała Polska</mat-option>
+      <mat-option value="mazowieckie">Mazowieckie</mat-option>
+      <mat-option value="malopolskie">Małopolskie</mat-option>
+      <mat-option value="wielkopolskie">Wielkopolskie</mat-option>
+    </mat-select>
+    <mat-select aria-label="Wiek" placeholder="Wiek">
+      <mat-option value="young">Młody</mat-option>
+      <mat-option value="adult">Dorosły</mat-option>
+      <mat-option value="senior">Senior</mat-option>
+    </mat-select>
+    <mat-checkbox>Para nierozłączna</mat-checkbox>
+    <mat-checkbox>Możliwy dom z królikiem</mat-checkbox>
+    <mat-checkbox>Specjalne potrzeby zdrowotne</mat-checkbox>
+  </app-surface-card>
+
+  <div class="adoption-grid">
+    @for (rabbit of rabbits; track rabbit.name) {
+      <app-surface-card class="adoption-card">
+        <div class="adoption-image-placeholder"><mat-icon aria-hidden="true">{{ rabbit.icon }}</mat-icon></div>
+        <p class="eyebrow">{{ rabbit.location }}</p>
+        <h2>{{ rabbit.name }}</h2>
+        <p>{{ rabbit.details }}</p>
+        <a class="text-link" href="#" aria-label="Otwórz profil: {{ rabbit.name }}">Poznaj profil</a>
+      </app-surface-card>
+    }
+  </div>
+</section>

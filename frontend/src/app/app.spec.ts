@@ -32,7 +32,8 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.site-actions a[href="/konto"]')).toBeTruthy();
     expect(compiled.querySelector('.accessibility-tab')).toBeTruthy();
-    expect(compiled.querySelector('.cart-link[href="/koszyk"]')).toBeTruthy();
+    expect(compiled.querySelector('.site-actions .cart-button')).toBeTruthy();
+    expect(compiled.querySelector('.site-actions .cart-button mat-icon')?.textContent).toContain('shopping_bag');
     expect(compiled.querySelector('.site-nav a[href="/konto"]')).toBeFalsy();
     expect(compiled.querySelector('.site-nav a[href="/dostepnosc"]')).toBeFalsy();
     expect(compiled.querySelector('.language-menu-button')?.textContent).toContain('PL');

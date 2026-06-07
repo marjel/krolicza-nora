@@ -429,6 +429,7 @@ async function createMenuItem(link: NavLink, area: 'MAIN' | 'UTILITY', position:
 function translateMenuLabel(label: string): string {
   const labels: Record<string, string> = {
     Blog: 'Blog',
+    Adopcje: 'Adoptions',
     Dostępność: 'Accessibility',
     Fundacja: 'Foundation',
     Kontakt: 'Contact',
@@ -442,6 +443,8 @@ function translateMenuLabel(label: string): string {
     'Zwierzaki na tymczasie': 'Foster animals',
     'Fundacja Króliczej Nory im. Maczka': 'Maczek Rabbit Burrow Foundation',
     'Króliczki do adopcji': 'Rabbits for adoption',
+    'Wyszukiwarka na mapie': 'Map search',
+    'Kreator opiekuna': 'Guardian creator',
   };
 
   return labels[label] ?? label;

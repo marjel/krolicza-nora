@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 
 import { AuthStore } from './auth.store';
-import { BlogArticleContent, BlogContent, CategoryContent, CheckoutContent, CmsPageContent, HomeContent, NavigationContent, ProductDetail, ShopContent } from './cms-content';
+import { BlogArticleContent, BlogContent, CategoryContent, CheckoutContent, CmsPageContent, HomeContent, NavLink, NavigationContent, ProductDetail, ShopContent } from './cms-content';
 import {
   fallbackCategoryContent,
   fallbackCheckoutContent,
@@ -26,7 +26,9 @@ export class ContentApiService {
   private readonly baseUrl = inject(CMS_API_BASE_URL);
 
   getNavigation(): Observable<NavigationContent> {
-    return this.getWithFallback<NavigationContent>('navigation', fallbackNavigation);
+    return this.getWithFallback<NavigationContent>('navigation', fallbackNavigation).pipe(
+      map((navigation) => this.normalizeNavigation(navigation)),
+    );
   }
 
   getHome(): Observable<HomeContent> {
@@ -99,5 +101,50 @@ export class ContentApiService {
         },
       })
       .pipe(catchError(() => of(fallback)));
+  }
+
+  private normalizeNavigation(navigation: NavigationContent): NavigationContent {
+    const foundation = this.findLink(navigation.main, '/fundacja') ?? this.findLink(fallbackNavigation.main, '/fundacja');
+    const contact = this.findLink(navigation.main, '/kontakt') ?? this.findLink(fallbackNavigation.main, '/kontakt');
+    const adoption = this.findLink(navigation.main, '/adopcje') ?? this.findLink(fallbackNavigation.main, '/adopcje');
+    const main = navigation.main.filter((link) => link.path !== '/fundacja' && link.path !== '/kontakt');
+    const homeIndex = main.findIndex((link) => link.path === '/');
+
+    if (homeIndex >= 0) {
+      const home = main[homeIndex];
+      const children = (home.children ?? []).filter((link) => link.path !== '/fundacja' && link.path !== '/kontakt');
+      const missionIndex = children.findIndex((link) => link.path === '/misja');
+
+      if (foundation) {
+        children.splice(missionIndex >= 0 ? missionIndex + 1 : 0, 0, foundation);
+      }
+      if (contact) {
+        children.push(contact);
+      }
+
+      main[homeIndex] = { ...home, children };
+    }
+
+    if (adoption && !main.some((link) => link.path === '/adopcje')) {
+      const blogIndex = main.findIndex((link) => link.path === '/blog');
+      main.splice(blogIndex >= 0 ? blogIndex + 1 : main.length, 0, adoption);
+    }
+
+    return { ...navigation, main };
+  }
+
+  private findLink(links: NavLink[], path: string): NavLink | undefined {
+    for (const link of links) {
+      if (link.path === path) {
+        return link;
+      }
+
+      const child = link.children ? this.findLink(link.children, path) : undefined;
+      if (child) {
+        return child;
+      }
+    }
+
+    return undefined;
   }
 }

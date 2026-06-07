@@ -30,10 +30,21 @@
             aria-controls="desktop-side-panel"
             (click)="toggleDesktopMenu(link.path)"
           >
-            <span>{{ link.label }}</span>
-            <mat-icon aria-hidden="true">
-              {{ activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed() ? 'expand_less' : 'expand_more' }}
-            </mat-icon>
+            <span class="nav-button-content" [class.is-adoptions]="link.path === '/adopcje'">
+              @if (link.path === '/adopcje') {
+                <mat-icon class="expand-icon" aria-hidden="true">
+                  {{ activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed() ? 'expand_less' : 'expand_more' }}
+                </mat-icon>
+              }
+              <span>{{ link.label }}</span>
+              @if (link.path === '/adopcje') {
+                <mat-icon class="adoptions-icon" aria-hidden="true">{{ link.icon }}</mat-icon>
+              } @else {
+                <mat-icon aria-hidden="true">
+                  {{ activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed() ? 'expand_less' : 'expand_more' }}
+                </mat-icon>
+              }
+            </span>
           </button>
         } @else {
           <a
@@ -62,10 +73,14 @@
         <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
       </a>
     }
-    <a mat-icon-button class="cart-link" routerLink="/koszyk" routerLinkActive="is-active" [attr.aria-label]="text().cart" [title]="text().cart">
-      <mat-icon aria-hidden="true">shopping_cart</mat-icon>
-      <strong>{{ cart.itemCount() }}</strong>
-    </a>
+    @if (!cartDialog.isOpen()) {
+      <button mat-icon-button type="button" class="cart-button" [attr.aria-label]="text().cart" [title]="text().cart" (click)="cartDialog.open()">
+        <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+        @if (cart.itemCount() > 0) {
+          <strong>{{ cart.itemCount() }}</strong>
+        }
+      </button>
+    }
     <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="language-menu-button" [attr.aria-label]="text().language">
       <span>{{ activeLanguage().label }}</span>
       <mat-icon aria-hidden="true">expand_more</mat-icon>

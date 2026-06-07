@@ -7,9 +7,11 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-import { CartStore } from '../../core/cart.store';
 import { AuthStore } from '../../core/auth.store';
+import { CartDialogService } from '../../core/cart-dialog.service';
+import { CartStore } from '../../core/cart.store';
 import { ContentApiService } from '../../core/content-api.service';
+import { NavLink } from '../../core/cms-content';
 import { fallbackNavigation } from '../../core/cms-fallback.data';
 import { LanguageStore } from '../../core/language.store';
 import { NavigationTreeComponent } from '../navigation-tree/navigation-tree.component';
@@ -35,6 +37,7 @@ export class SiteHeaderComponent {
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthStore);
   protected readonly cart = inject(CartStore);
+  protected readonly cartDialog = inject(CartDialogService);
   protected readonly language = inject(LanguageStore);
   protected readonly text = inject(ShellTextService).text;
 
@@ -118,7 +121,7 @@ export class SiteHeaderComponent {
     return path.includes('#') ? path.split('#')[1] : undefined;
   }
 
-  protected isNavActive(link: { path: string }): boolean {
+  protected isNavActive(link: NavLink): boolean {
     if (this.desktopPanelMode() === 'search' && !this.desktopPanelCollapsed()) {
       return link.path === '__search';
     }
@@ -127,7 +130,7 @@ export class SiteHeaderComponent {
       return link.path === this.activeDesktopMenuPath();
     }
 
-    return this.isRouteActive(link.path);
+    return this.isRouteActive(link.path) || Boolean(link.children?.some((child) => this.isNavRouteActive(child)));
   }
 
   protected handleTreeAction(path: string): void {
@@ -153,5 +156,9 @@ export class SiteHeaderComponent {
     }
 
     return currentPath === linkPath;
+  }
+
+  private isNavRouteActive(link: NavLink): boolean {
+    return this.isRouteActive(link.path) || Boolean(link.children?.some((child) => this.isNavRouteActive(child)));
   }
 }

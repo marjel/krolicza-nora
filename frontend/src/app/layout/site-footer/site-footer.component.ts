@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
 import { ContentApiService } from '../../core/content-api.service';
+import { CartDialogService } from '../../core/cart-dialog.service';
 import { fallbackNavigation } from '../../core/cms-fallback.data';
 import { PrivacyDialogComponent, PrivacyDialogData } from '../../shared/privacy-dialog/privacy-dialog.component';
 import { ShellTextService } from '../shell-text.service';
@@ -17,6 +18,7 @@ import { ShellTextService } from '../shell-text.service';
 export class SiteFooterComponent {
   private readonly contentApi = inject(ContentApiService);
   private readonly dialog = inject(MatDialog);
+  protected readonly cartDialog = inject(CartDialogService);
   protected readonly text = inject(ShellTextService).text;
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
   protected readonly mainNavLinks = computed(() => this.navigation().main);

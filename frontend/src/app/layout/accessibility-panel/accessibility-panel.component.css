@@ -1,26 +1,45 @@
-.accessibility-tab {
+.floating-action {
   position: fixed;
   right: 0.75rem;
   top: auto;
-  bottom: 1rem;
   z-index: 50;
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 2.8rem;
+  height: 2.8rem;
   border: 0;
   border-radius: 50% !important;
-  background: var(--color-accent);
+  overflow: visible;
+  box-shadow: none !important;
+}
+
+.accessibility-tab {
+  bottom: 1rem;
+  background: var(--color-card);
   color: var(--color-primary);
-  overflow: hidden;
   --mat-fab-hover-state-layer-opacity: 0;
   --mat-fab-focus-state-layer-opacity: 0;
   --mat-fab-pressed-state-layer-opacity: 0;
-  box-shadow:
-    0 0 0.7rem color-mix(in srgb, var(--color-accent) 55%, transparent),
-    0 0 1.45rem color-mix(in srgb, var(--color-primary) 24%, transparent) !important;
+}
+
+.accessibility-tab::after {
+  position: absolute;
+  inset: -0.25rem;
+  border-radius: 50% !important;
+  content: '';
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--color-text-muted) 82%, transparent) 0 7.7deg,
+    transparent 7.7deg 12.8deg
+  );
+  pointer-events: none;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px));
 }
 
 .accessibility-tab mat-icon {
+  width: 1.3rem;
+  height: 1.3rem;
   color: var(--color-primary);
+  font-size: 1.3rem;
 }
 
 .accessibility-tab::before,
@@ -34,6 +53,20 @@
 .accessibility-tab .mdc-fab__ripple::before,
 .accessibility-tab .mdc-fab__ripple::after,
 .accessibility-tab .mat-ripple-element {
+  border-radius: 50% !important;
+}
+
+.floating-action::before,
+.floating-action::after,
+.floating-action .mat-mdc-button-ripple,
+.floating-action .mat-mdc-button-persistent-ripple,
+.floating-action .mat-mdc-button-persistent-ripple::before,
+.floating-action .mat-mdc-focus-indicator,
+.floating-action .mat-mdc-button-touch-target,
+.floating-action .mdc-fab__ripple,
+.floating-action .mdc-fab__ripple::before,
+.floating-action .mdc-fab__ripple::after,
+.floating-action .mat-ripple-element {
   border-radius: 50% !important;
 }
 
@@ -67,11 +100,22 @@
   opacity: 0 !important;
 }
 
+.floating-action .mat-mdc-button-persistent-ripple::before,
+.floating-action:hover .mat-mdc-button-persistent-ripple::before,
+.floating-action:hover .mdc-fab__ripple::before,
+.floating-action:hover .mdc-fab__ripple::after,
+.floating-action:focus .mat-mdc-button-persistent-ripple::before,
+.floating-action:focus .mdc-fab__ripple::before,
+.floating-action:focus .mdc-fab__ripple::after {
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
 .accessibility-panel {
   position: fixed;
   right: 0.75rem;
   top: auto;
-  bottom: 5.25rem;
+  bottom: 4.5rem;
   z-index: 50;
   display: none;
   width: min(22rem, calc(100vw - 2rem));
