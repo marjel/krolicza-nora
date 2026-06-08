@@ -153,7 +153,7 @@ export class AdminPageComponent {
     this.reload();
   }
 
-  protected reload(): void {
+  protected reload(selection: { pageSlugToSelect?: string; articleSlugToSelect?: string; categorySlugToSelect?: string; productSkuToSelect?: string } = {}): void {
     this.status.set('');
     this.adminApi.getSnapshot().subscribe({
       next: (snapshot) => {
@@ -162,10 +162,10 @@ export class AdminPageComponent {
         const articles = normalizedSnapshot.pages.filter((page) => page.template === 'article');
 
         this.snapshot.set(normalizedSnapshot);
-        this.selectedPageSlug.set(pages[0]?.slug ?? null);
-        this.selectedArticleSlug.set(articles[0]?.slug ?? null);
-        this.selectedCategorySlug.set(normalizedSnapshot.categories[0]?.slug ?? null);
-        this.selectedProductSku.set(normalizedSnapshot.products[0]?.sku ?? null);
+        this.selectedPageSlug.set(selection.pageSlugToSelect ?? this.selectedPageSlug() ?? pages[0]?.slug ?? null);
+        this.selectedArticleSlug.set(selection.articleSlugToSelect ?? this.selectedArticleSlug() ?? articles[0]?.slug ?? null);
+        this.selectedCategorySlug.set(selection.categorySlugToSelect ?? this.selectedCategorySlug() ?? normalizedSnapshot.categories[0]?.slug ?? null);
+        this.selectedProductSku.set(selection.productSkuToSelect ?? this.selectedProductSku() ?? normalizedSnapshot.products[0]?.sku ?? null);
         this.status.set(normalizedSnapshot.error ?? '');
       },
       error: () => this.status.set('Nie udalo sie pobrac danych CMS. Sprawdz backend i DATABASE_URL.'),
@@ -274,8 +274,7 @@ export class AdminPageComponent {
     }).subscribe({
       next: () => {
         this.newContentSlug.set('');
-        this.reload();
-        this.selectedPageSlug.set(slug);
+        this.reload({ pageSlugToSelect: slug });
         this.reportSuccess(`Utworzono stronę „${slug}”.`);
       },
       error: () => this.reportError(`Nie udało się utworzyć strony „${slug}”.`),
@@ -298,12 +297,15 @@ export class AdminPageComponent {
     }).subscribe({
       next: () => {
         this.newArticleSlug.set('');
-        this.reload();
-        this.selectedArticleSlug.set(slug);
+        this.reload({ articleSlugToSelect: slug });
         this.reportSuccess(`Utworzono artykuł „${slug}”.`);
       },
       error: () => this.reportError(`Nie udało się utworzyć artykułu „${slug}”.`),
     });
+  }
+
+  protected selectArticle(slug: string): void {
+    this.selectedArticleSlug.set(slug);
   }
 
   protected useArticleShortImage(article: AdminPage, asset: AdminAsset): void {
@@ -359,8 +361,7 @@ export class AdminPageComponent {
       next: () => {
         this.newCategorySlug.set('');
         this.newCategoryParentSlug.set(null);
-        this.reload();
-        this.selectedCategorySlug.set(slug);
+        this.reload({ categorySlugToSelect: slug });
         this.reportSuccess(`Utworzono kategorię „${slug}”.`);
       },
       error: () => this.reportError(`Nie udało się utworzyć kategorii „${slug}”.`),
@@ -394,8 +395,7 @@ export class AdminPageComponent {
       next: () => {
         this.newProductSku.set('');
         this.newProductCategorySlug.set(null);
-        this.reload();
-        this.selectedProductSku.set(sku);
+        this.reload({ productSkuToSelect: sku });
         this.reportSuccess(`Utworzono produkt „${sku}”.`);
       },
       error: () => this.reportError(`Nie udało się utworzyć produktu „${sku}”.`),
@@ -537,10 +537,18 @@ export class AdminPageComponent {
 
   private normalizeTranslations(translations: Record<string, AdminTranslation> = {}): Record<string, AdminTranslation> {
     return LANGUAGES.reduce<Record<string, AdminTranslation>>(
-      (normalizedTranslations, language) => ({
-        ...normalizedTranslations,
-        [language]: { ...emptyTranslation(), ...(translations[language] ?? {}) },
-      }),
+      (normalizedTranslations, language) => {
+        const translation = { ...emptyTranslation(), ...(translations[language] ?? {}) };
+
+        if (!translation.longBody && translation.body) {
+          translation.longBody = translation.body;
+        }
+
+        return {
+          ...normalizedTranslations,
+          [language]: translation,
+        };
+      },
       { ...translations },
     );
   }
