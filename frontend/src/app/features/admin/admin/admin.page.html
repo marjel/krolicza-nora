@@ -104,6 +104,7 @@
       </mat-tab>
 
       <mat-tab [label]="adminLabels().shop">
+        <ng-template matTabContent>
         <div class="admin-domain">
           <div class="admin-toolbar">
             <button mat-flat-button type="button" (click)="openAssetLibrary(assetLibraryDialog)">Biblioteka obrazków</button>
@@ -238,15 +239,17 @@
                 </div>
                 <mat-checkbox name="category-visible" [(ngModel)]="category.isVisible">Widoczna</mat-checkbox>
                 <h3>Opis bazowy</h3>
-                <app-rich-text-editor [value]="category.description ?? ''" (valueChange)="category.description = $event" />
+                <app-rich-text-editor [value]="category.description ?? ''" (valueChange)="category.description = $event"></app-rich-text-editor>
                 <mat-tab-group>
                   @for (language of languages; track language) {
                     <mat-tab [label]="language.toUpperCase()">
-                      <div class="admin-language-panel">
-                        <mat-form-field><mat-label>Label</mat-label><input matInput [name]="'category-label-' + language" [(ngModel)]="category.translations[language].label" /></mat-form-field>
-                        <h3>Opis</h3>
-                        <app-rich-text-editor [value]="category.translations[language].description ?? ''" (valueChange)="category.translations[language].description = $event" />
-                      </div>
+                      <ng-template matTabContent>
+                        <div class="admin-language-panel">
+                          <mat-form-field><mat-label>Label</mat-label><input matInput [name]="'category-label-' + language" [(ngModel)]="category.translations[language].label" /></mat-form-field>
+                          <h3>Opis</h3>
+                          <app-rich-text-editor [value]="category.translations[language].description ?? ''" (valueChange)="category.translations[language].description = $event"></app-rich-text-editor>
+                        </div>
+                      </ng-template>
                     </mat-tab>
                   }
                 </mat-tab-group>
@@ -299,18 +302,20 @@
                 </div>
                 <mat-checkbox name="product-active" [(ngModel)]="product.isActive">Aktywny</mat-checkbox>
                 <h3>Opis bazowy</h3>
-                <app-rich-text-editor [value]="product.description ?? ''" (valueChange)="product.description = $event" />
+                <app-rich-text-editor [value]="product.description ?? ''" (valueChange)="product.description = $event"></app-rich-text-editor>
 
                 <mat-tab-group>
                   @for (language of languages; track language) {
                     <mat-tab [label]="language.toUpperCase()">
-                      <div class="admin-language-panel">
-                        <mat-form-field><mat-label>Nazwa</mat-label><input matInput [name]="'product-name-' + language" [(ngModel)]="product.translations[language].name" /></mat-form-field>
-                        <h3>Short - skrócony opis</h3>
-                        <app-rich-text-editor [value]="product.translations[language].description ?? ''" (valueChange)="product.translations[language].description = $event" />
-                        <h3>Long - pełen opis</h3>
-                        <app-rich-text-editor [value]="product.translations[language].longDescription ?? ''" (valueChange)="product.translations[language].longDescription = $event" />
-                      </div>
+                      <ng-template matTabContent>
+                        <div class="admin-language-panel">
+                          <mat-form-field><mat-label>Nazwa</mat-label><input matInput [name]="'product-name-' + language" [(ngModel)]="product.translations[language].name" /></mat-form-field>
+                          <h3>Short - skrócony opis</h3>
+                          <app-rich-text-editor [value]="product.translations[language].description ?? ''" (valueChange)="product.translations[language].description = $event"></app-rich-text-editor>
+                          <h3>Long - pełen opis</h3>
+                          <app-rich-text-editor [value]="product.translations[language].longDescription ?? ''" (valueChange)="product.translations[language].longDescription = $event"></app-rich-text-editor>
+                        </div>
+                      </ng-template>
                     </mat-tab>
                   }
                 </mat-tab-group>
@@ -353,117 +358,124 @@
             }
           </div>
         </div>
+        </ng-template>
       </mat-tab>
 
       <mat-tab [label]="adminLabels().blog">
-        <div class="admin-domain">
-          <form class="admin-create-row" (ngSubmit)="createArticle()">
-            <mat-form-field><mat-label>Slug nowego artykułu</mat-label><input matInput name="new-article-slug" [ngModel]="newArticleSlug()" (ngModelChange)="newArticleSlug.set($event)" /></mat-form-field>
-            <button mat-flat-button type="submit">Dodaj artykuł</button>
-          </form>
-
-          @if (blogPage(); as blog) {
-            <form class="admin-form" (ngSubmit)="savePage(blog)">
-              <h2>Strona bloga</h2>
-              <mat-tab-group>
-                @for (language of languages; track language) {
-                  <mat-tab [label]="language.toUpperCase()">
-                    <div class="admin-language-panel">
-                      <mat-form-field><mat-label>Eyebrow</mat-label><input matInput [name]="'blog-eyebrow-' + language" [(ngModel)]="blog.translations[language].eyebrow" /></mat-form-field>
-                      <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'blog-title-' + language" [(ngModel)]="blog.translations[language].title" /></mat-form-field>
-                      <h3>Treść</h3>
-                      <app-rich-text-editor [value]="blog.translations[language].body ?? ''" (valueChange)="blog.translations[language].body = $event" />
-                    </div>
-                  </mat-tab>
-                }
-              </mat-tab-group>
-              <button mat-flat-button type="submit">Zapisz stronę bloga</button>
+        <ng-template matTabContent>
+          <div class="admin-domain">
+            <form class="admin-create-row" (ngSubmit)="createArticle()">
+              <mat-form-field><mat-label>Slug nowego artykułu</mat-label><input matInput name="new-article-slug" [ngModel]="newArticleSlug()" (ngModelChange)="newArticleSlug.set($event)" /></mat-form-field>
+              <button mat-flat-button type="submit">Dodaj artykuł</button>
             </form>
-          }
 
-          <div class="admin-shell">
-            <nav class="admin-list" aria-label="Artykuły CMS">
-              @for (article of articlePages(); track article.slug) {
-                <button type="button" [class.is-active]="selectedArticleSlug() === article.slug" (click)="selectedArticleSlug.set(article.slug)">
-                  {{ article.slug }}
-                </button>
-              }
-            </nav>
-
-            @if (selectedArticle(); as article) {
-              <form class="admin-form" (ngSubmit)="savePage(article)">
-                <h2>Artykuł: {{ article.slug }}</h2>
-                <mat-checkbox name="article-published" [(ngModel)]="article.isPublished">Opublikowany</mat-checkbox>
-                <div class="admin-columns">
-                  <mat-form-field>
-                    <mat-label>Pozycja obrazka short</mat-label>
-                    <mat-select name="article-image-position" [(ngModel)]="article.shortImagePosition">
-                      <mat-option value="TOP">Góra</mat-option>
-                      <mat-option value="BOTTOM">Dół</mat-option>
-                      <mat-option value="LEFT">Lewa strona</mat-option>
-                      <mat-option value="RIGHT">Prawa strona</mat-option>
-                    </mat-select>
-                  </mat-form-field>
-                  <mat-form-field><mat-label>URL obrazka short</mat-label><input matInput name="article-short-image" [(ngModel)]="article.shortImageSrc" /></mat-form-field>
-                </div>
-                <mat-form-field><mat-label>Alt obrazka short</mat-label><input matInput name="article-short-image-alt" [(ngModel)]="article.shortImageAlt" /></mat-form-field>
-                <button mat-stroked-button type="button" (click)="openArticleShortImageLibrary(article)">
-                  Wybierz obraz short z biblioteki
-                </button>
-                @if (article.shortImageSrc) {
-                  <img class="article-short-preview" [src]="article.shortImageSrc" [alt]="article.shortImageAlt ?? ''" />
-                }
+            @if (blogPage(); as blog) {
+              <form class="admin-form" (ngSubmit)="savePage(blog)">
+                <h2>Strona bloga</h2>
                 <mat-tab-group>
                   @for (language of languages; track language) {
                     <mat-tab [label]="language.toUpperCase()">
-                      <div class="admin-language-panel">
-                        <mat-form-field><mat-label>Kategoria / eyebrow</mat-label><input matInput [name]="'article-eyebrow-' + language" [(ngModel)]="article.translations[language].eyebrow" /></mat-form-field>
-                        <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'article-title-' + language" [(ngModel)]="article.translations[language].title" /></mat-form-field>
-                        <h3>Short - skrócona treść kafelka</h3>
-                        <app-rich-text-editor [value]="article.translations[language].shortBody ?? ''" (valueChange)="article.translations[language].shortBody = $event" />
-                        <h3>Full / long - pełna treść artykułu</h3>
-                        <div class="rich-editor-panel">
-                          <app-rich-text-editor
-                            [value]="article.translations[language].longBody ?? article.translations[language].body ?? ''"
-                            (valueChange)="article.translations[language].longBody = $event"
-                          />
-                          <details class="html-editor-fallback">
-                            <summary>Edytuj HTML ręcznie</summary>
-                            <mat-form-field>
-                              <mat-label>Full / long HTML</mat-label>
-                              <textarea matInput rows="10" [name]="'article-long-html-' + language" [(ngModel)]="article.translations[language].longBody"></textarea>
-                            </mat-form-field>
-                          </details>
+                      <ng-template matTabContent>
+                        <div class="admin-language-panel">
+                          <mat-form-field><mat-label>Eyebrow</mat-label><input matInput [name]="'blog-eyebrow-' + language" [(ngModel)]="blog.translations[language].eyebrow" /></mat-form-field>
+                          <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'blog-title-' + language" [(ngModel)]="blog.translations[language].title" /></mat-form-field>
+                          <h3>Treść</h3>
+                          <app-rich-text-editor [value]="blog.translations[language].body ?? ''" (valueChange)="blog.translations[language].body = $event"></app-rich-text-editor>
                         </div>
-                        <button mat-stroked-button type="button" (click)="openArticleLongImageLibrary(article, language)">
-                          Dodaj obraz z biblioteki do full
-                        </button>
-                      </div>
+                      </ng-template>
                     </mat-tab>
                   }
                 </mat-tab-group>
-                <button mat-flat-button type="submit">Zapisz artykuł</button>
+                <button mat-flat-button type="submit">Zapisz stronę bloga</button>
               </form>
-
-              <section class="admin-form">
-                <h2>Moderacja komentarzy</h2>
-                @for (comment of selectedArticleComments(); track comment.id) {
-                  <article class="comment-moderation">
-                    <strong>{{ comment.author }} · {{ comment.status }}</strong>
-                    <p>{{ comment.body }}</p>
-                    <div>
-                      <button mat-stroked-button type="button" (click)="moderateComment(comment, 'APPROVED')">Zatwierdź</button>
-                      <button mat-stroked-button type="button" (click)="moderateComment(comment, 'REJECTED')">Odrzuć</button>
-                      <button mat-stroked-button type="button" (click)="moderateComment(comment, 'PENDING')">Oczekujący</button>
-                    </div>
-                  </article>
-                } @empty {
-                  <p>Brak komentarzy do moderacji.</p>
-                }
-              </section>
             }
+
+            <div class="admin-shell">
+              <nav class="admin-list" aria-label="Artykuły CMS">
+                @for (article of articlePages(); track article.slug) {
+                  <button type="button" [class.is-active]="selectedArticleSlug() === article.slug" (click)="selectArticle(article.slug)">
+                    {{ article.slug }}
+                  </button>
+                }
+              </nav>
+
+              @if (selectedArticle(); as article) {
+                <form class="admin-form" (ngSubmit)="savePage(article)">
+                  <h2>Artykuł: {{ article.slug }}</h2>
+                  <mat-checkbox name="article-published" [(ngModel)]="article.isPublished">Opublikowany</mat-checkbox>
+                  <div class="admin-columns">
+                    <mat-form-field>
+                      <mat-label>Pozycja obrazka short</mat-label>
+                      <mat-select name="article-image-position" [(ngModel)]="article.shortImagePosition">
+                        <mat-option value="TOP">Góra</mat-option>
+                        <mat-option value="BOTTOM">Dół</mat-option>
+                        <mat-option value="LEFT">Lewa strona</mat-option>
+                        <mat-option value="RIGHT">Prawa strona</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field><mat-label>URL obrazka short</mat-label><input matInput name="article-short-image" [(ngModel)]="article.shortImageSrc" /></mat-form-field>
+                  </div>
+                  <mat-form-field><mat-label>Alt obrazka short</mat-label><input matInput name="article-short-image-alt" [(ngModel)]="article.shortImageAlt" /></mat-form-field>
+                  <button mat-stroked-button type="button" (click)="openArticleShortImageLibrary(article)">
+                    Wybierz obraz short z biblioteki
+                  </button>
+                  @if (article.shortImageSrc) {
+                    <img class="article-short-preview" [src]="article.shortImageSrc" [alt]="article.shortImageAlt ?? ''" />
+                  }
+                  <mat-tab-group>
+                    @for (language of languages; track language) {
+                      <mat-tab [label]="language.toUpperCase()">
+                        <ng-template matTabContent>
+                          <div class="admin-language-panel">
+                            <mat-form-field><mat-label>Kategoria / eyebrow</mat-label><input matInput [name]="'article-eyebrow-' + language" [(ngModel)]="article.translations[language].eyebrow" /></mat-form-field>
+                            <mat-form-field><mat-label>Tytuł</mat-label><input matInput [name]="'article-title-' + language" [(ngModel)]="article.translations[language].title" /></mat-form-field>
+                            <h3>Short - skrócona treść kafelka</h3>
+                            <app-rich-text-editor [value]="article.translations[language].shortBody ?? ''" (valueChange)="article.translations[language].shortBody = $event"></app-rich-text-editor>
+                            <h3>Full / long - pełna treść artykułu</h3>
+                            <div class="rich-editor-panel">
+                              <app-rich-text-editor
+                                [value]="article.translations[language].longBody ?? ''"
+                                (valueChange)="article.translations[language].longBody = $event"
+                              ></app-rich-text-editor>
+                              <details class="html-editor-fallback">
+                                <summary>Edytuj HTML ręcznie</summary>
+                                <mat-form-field>
+                                  <mat-label>Full / long HTML</mat-label>
+                                  <textarea matInput rows="10" [name]="'article-long-html-' + language" [(ngModel)]="article.translations[language].longBody"></textarea>
+                                </mat-form-field>
+                              </details>
+                            </div>
+                            <button mat-stroked-button type="button" (click)="openArticleLongImageLibrary(article, language)">
+                              Dodaj obraz z biblioteki do full
+                            </button>
+                          </div>
+                        </ng-template>
+                      </mat-tab>
+                    }
+                  </mat-tab-group>
+                  <button mat-flat-button type="submit">Zapisz artykuł</button>
+                </form>
+
+                <section class="admin-form">
+                  <h2>Moderacja komentarzy</h2>
+                  @for (comment of selectedArticleComments(); track comment.id) {
+                    <article class="comment-moderation">
+                      <strong>{{ comment.author }} · {{ comment.status }}</strong>
+                      <p>{{ comment.body }}</p>
+                      <div>
+                        <button mat-stroked-button type="button" (click)="moderateComment(comment, 'APPROVED')">Zatwierdź</button>
+                        <button mat-stroked-button type="button" (click)="moderateComment(comment, 'REJECTED')">Odrzuć</button>
+                        <button mat-stroked-button type="button" (click)="moderateComment(comment, 'PENDING')">Oczekujący</button>
+                      </div>
+                    </article>
+                  } @empty {
+                    <p>Brak komentarzy do moderacji.</p>
+                  }
+                </section>
+              }
+            </div>
           </div>
-        </div>
+        </ng-template>
       </mat-tab>
     </mat-tab-group>
   }
