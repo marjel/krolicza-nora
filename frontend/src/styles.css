@@ -1026,6 +1026,26 @@ label {
   max-width: 100%;
 }
 
+.admin-page .mat-mdc-form-field-infix,
+.admin-page .mat-mdc-select,
+.admin-page .mat-mdc-select-trigger,
+.admin-page input,
+.admin-page textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-global-toolbar {
+  justify-content: flex-end;
+  padding-inline: clamp(0.75rem, 4vw, 3rem);
+}
+
+.admin-file-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .admin-status {
   border: var(--line-card);
   background: var(--color-surface-muted);
@@ -1722,10 +1742,15 @@ label {
 
   .admin-page {
     width: 100%;
-    padding-inline: 0.75rem;
+    min-width: 0;
+    padding-inline: 0.5rem;
+    overflow-x: clip;
   }
 
   .admin-root-tabs,
+  .admin-root-tabs .mat-mdc-tab-body-wrapper,
+  .admin-root-tabs .mat-mdc-tab-body,
+  .admin-root-tabs .mat-mdc-tab-body-content,
   .admin-domain,
   .admin-shell,
   .admin-form,
@@ -1736,10 +1761,23 @@ label {
     max-width: 100%;
   }
 
+  .admin-page .mat-mdc-tab-body-content {
+    padding-inline: 0;
+  }
+
   .admin-create-row,
   .admin-form,
   .admin-nested {
-    padding: 0.75rem;
+    padding: 0.65rem;
+  }
+
+  .admin-global-toolbar {
+    padding-inline: 0;
+  }
+
+  .admin-upload-row > button,
+  .admin-upload-row > .admin-file-name {
+    width: 100%;
   }
 
   .admin-list {

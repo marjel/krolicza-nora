@@ -1,6 +1,14 @@
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Post, Put, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname } from 'node:path';
 
 import { CmsService } from './cms.service';
+
+interface UploadedImageFile {
+  filename: string;
+  originalname: string;
+}
 
 @Controller('api/cms')
 export class CmsController {
@@ -109,6 +117,40 @@ export class CmsController {
   @Post('admin/assets')
   createAsset(@Body() body: unknown) {
     return this.cmsService.createAsset(body);
+  }
+
+  @Post('admin/assets/upload')
+  @UseInterceptors(FileInterceptor('file', {
+    storage: diskStorage({
+      destination: 'uploads',
+      filename: (_request, file, callback) => {
+        const extension = extname(file.originalname).toLowerCase();
+        const baseName = file.originalname
+          .slice(0, file.originalname.length - extension.length)
+          .normalize('NFKD')
+          .replace(/[^\w-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .toLowerCase() || 'image';
+        callback(null, `${Date.now()}-${baseName}${extension}`);
+      },
+    }),
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (_request, file, callback) => {
+      callback(file.mimetype.startsWith('image/') ? null : new BadRequestException('Dozwolone są wyłącznie pliki graficzne.'), file.mimetype.startsWith('image/'));
+    },
+  }))
+  uploadAsset(@UploadedFile() file: UploadedImageFile | undefined, @Body() body: Record<string, string>) {
+    if (!file) {
+      throw new BadRequestException('Nie wybrano pliku graficznego.');
+    }
+
+    return this.cmsService.createAsset({
+      name: body.name || file.originalname,
+      src: `/uploads/${file.filename}`,
+      alt: body.alt || body.name || file.originalname,
+      kind: 'IMAGE',
+      folderSlug: body.folderSlug || null,
+    });
   }
 
   @Put('admin/assets/:id')

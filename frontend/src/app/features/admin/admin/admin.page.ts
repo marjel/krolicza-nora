@@ -104,6 +104,7 @@ export class AdminPageComponent {
   protected readonly newAssetSrc = signal('');
   protected readonly newAssetAlt = signal('');
   protected readonly newAssetFolderSlug = signal<string | null>('produkty');
+  protected readonly newAssetFile = signal<File | null>(null);
 
   protected readonly contentPages = computed(() => this.snapshot()?.pages.filter((page) => CONTENT_PAGE_TEMPLATES.has(page.template)) ?? []);
   protected readonly contentPageOptions = computed(() => this.buildContentPageOptions(this.contentPages()));
@@ -442,6 +443,40 @@ export class AdminPageComponent {
         this.reportSuccess('Dodano obrazek do biblioteki.');
       },
       error: () => this.reportError('Nie udało się dodać obrazka.'),
+    });
+  }
+
+  protected selectAssetFile(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    this.newAssetFile.set(file);
+
+    if (file && !this.newAssetName().trim()) {
+      this.newAssetName.set(file.name.replace(/\.[^.]+$/, ''));
+    }
+  }
+
+  protected uploadAsset(): void {
+    const file = this.newAssetFile();
+
+    if (!file) {
+      this.reportWarning('Wybierz obraz z dysku.');
+      return;
+    }
+
+    this.status.set('Przesyłanie obrazka...');
+    this.adminApi.uploadAsset(file, {
+      name: this.newAssetName().trim(),
+      alt: this.newAssetAlt().trim(),
+      folderSlug: this.newAssetFolderSlug(),
+    }).subscribe({
+      next: () => {
+        this.newAssetFile.set(null);
+        this.newAssetName.set('');
+        this.newAssetAlt.set('');
+        this.reload();
+        this.reportSuccess('Dodano obraz z dysku do biblioteki.');
+      },
+      error: () => this.reportError('Nie udało się przesłać obrazka.'),
     });
   }
 

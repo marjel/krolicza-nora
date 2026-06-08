@@ -162,6 +162,21 @@
               </mat-form-field>
               <button mat-flat-button type="submit">Dodaj obrazek</button>
             </form>
+            <form class="admin-create-row admin-upload-row" (ngSubmit)="uploadAsset()">
+              <input #assetFileInput type="file" accept="image/*" hidden (change)="selectAssetFile($event)" />
+              <button mat-stroked-button type="button" (click)="assetFileInput.click()">Wybierz obraz z dysku</button>
+              <span class="admin-file-name">{{ newAssetFile()?.name || 'Nie wybrano pliku' }}</span>
+              <mat-form-field>
+                <mat-label>Folder docelowy</mat-label>
+                <mat-select name="upload-asset-folder" [ngModel]="newAssetFolderSlug()" (ngModelChange)="newAssetFolderSlug.set($event)">
+                  <mat-option [value]="null">Brak</mat-option>
+                  @for (option of folderOptions(); track option.slug) {
+                    <mat-option [value]="option.slug">{{ folderOptionLabel(option) }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-flat-button type="submit" [disabled]="!newAssetFile()">Prześlij do biblioteki</button>
+            </form>
             @for (group of assetsByFolder(); track group.folder.id) {
               <section class="asset-folder-group">
                 <h3>{{ group.folder.name }}</h3>
@@ -322,7 +337,7 @@
                 </div>
                 <mat-checkbox name="product-active" [(ngModel)]="product.isActive">Aktywny</mat-checkbox>
                 <h3>Opis bazowy</h3>
-                <app-rich-text-editor [value]="product.description ?? ''" (valueChange)="product.description = $event"></app-rich-text-editor>
+                <app-rich-text-editor variant="short" [value]="product.description ?? ''" (valueChange)="product.description = $event"></app-rich-text-editor>
 
                 <mat-tab-group>
                   @for (language of languages; track language) {
@@ -331,7 +346,7 @@
                         <div class="admin-language-panel">
                           <mat-form-field><mat-label>Nazwa</mat-label><input matInput [name]="'product-name-' + language" [(ngModel)]="product.translations[language].name" /></mat-form-field>
                           <h3>Short - skrócony opis</h3>
-                          <app-rich-text-editor [value]="product.translations[language].description ?? ''" (valueChange)="product.translations[language].description = $event"></app-rich-text-editor>
+                          <app-rich-text-editor variant="short" [value]="product.translations[language].description ?? ''" (valueChange)="product.translations[language].description = $event"></app-rich-text-editor>
                           <h3>Long - pełen opis</h3>
                           <app-rich-text-editor [value]="product.translations[language].longDescription ?? ''" (valueChange)="product.translations[language].longDescription = $event"></app-rich-text-editor>
                         </div>

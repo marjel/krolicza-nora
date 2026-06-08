@@ -157,6 +157,16 @@ export class AdminApiService {
     return this.http.post(`${this.baseUrl}/admin/assets`, asset);
   }
 
+  uploadAsset(file: File, asset: { name?: string; alt?: string; folderSlug?: string | null }) {
+    const body = new FormData();
+    body.append('file', file);
+    body.append('name', asset.name || file.name);
+    body.append('alt', asset.alt || asset.name || file.name);
+    if (asset.folderSlug) body.append('folderSlug', asset.folderSlug);
+
+    return this.http.post(`${this.baseUrl}/admin/assets/upload`, body);
+  }
+
   saveAsset(asset: AdminAsset) {
     return this.http.put(`${this.baseUrl}/admin/assets/${asset.id}`, asset);
   }
