@@ -272,26 +272,57 @@ body.mobile-menu-is-open {
 }
 
 .mat-mdc-form-field .mdc-text-field {
+  position: relative;
+  overflow: visible !important;
   background: #ffffff !important;
 }
 
-.mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
-.mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch,
-.mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: var(--color-border) !important;
-  border-style: dashed !important;
-  border-width: 1px !important;
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  overflow: visible !important;
 }
 
-.mat-mdc-form-field.mat-focused .mdc-text-field--outlined {
-  animation: form-field-focus-pulse 1.4s ease-in-out infinite;
+.mat-mdc-form-field .mdc-notched-outline {
+  pointer-events: none;
 }
 
-.mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
-.mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
-.mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: var(--color-primary) !important;
-  border-style: solid !important;
+.mat-mdc-form-field .mdc-notched-outline__leading,
+.mat-mdc-form-field .mdc-notched-outline__notch,
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border: 0 !important;
+}
+
+.mat-mdc-form-field .mdc-text-field::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background-image:
+    repeating-linear-gradient(to right, var(--color-border) 0 3px, transparent 3px 5px),
+    repeating-linear-gradient(to bottom, var(--color-border) 0 3px, transparent 3px 5px),
+    repeating-linear-gradient(to left, var(--color-border) 0 3px, transparent 3px 5px),
+    repeating-linear-gradient(to top, var(--color-border) 0 3px, transparent 3px 5px);
+  background-position: top, right, bottom, left;
+  background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
+  background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+}
+
+.mat-mdc-form-field.mat-focused .mdc-text-field::after {
+  background: none;
+  border: 3px solid var(--color-primary);
+}
+
+.mat-mdc-form-field .mat-mdc-floating-label {
+  z-index: 2;
+  width: auto !important;
+  max-width: calc(100% - 2rem);
+  color: var(--color-text-muted) !important;
+  opacity: 1 !important;
+}
+
+.mat-mdc-form-field .mdc-floating-label--float-above {
+  background: #ffffff;
+  padding-inline: 0.35rem;
 }
 
 .mat-mdc-select-arrow {
@@ -308,14 +339,74 @@ body.mobile-menu-is-open {
   transform: translateY(0.18rem) rotate(225deg);
 }
 
-@keyframes form-field-focus-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 0%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 20%, transparent);
-  }
+.mat-mdc-select-panel.mat-mdc-select-panel {
+  position: relative;
+  padding: 2px !important;
+  border: 0 !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.mat-mdc-select-panel.mat-mdc-select-panel::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background-image:
+    repeating-linear-gradient(to right, var(--color-border) 0 3px, transparent 3px 5px),
+    repeating-linear-gradient(to bottom, var(--color-border) 0 3px, transparent 3px 5px),
+    repeating-linear-gradient(to left, var(--color-border) 0 3px, transparent 3px 5px),
+    repeating-linear-gradient(to top, var(--color-border) 0 3px, transparent 3px 5px);
+  background-position: top, right, bottom, left;
+  background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
+  background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option {
+  --mat-option-label-text-color: var(--color-text) !important;
+  --mat-option-selected-state-label-text-color: var(--color-text) !important;
+  --mat-option-hover-state-layer-color: transparent !important;
+  --mat-option-focus-state-layer-color: transparent !important;
+  --mat-option-selected-state-layer-color: transparent !important;
+  width: calc(100% - 4px);
+  margin: 2px;
+  border: 0 !important;
+  background: #ffffff !important;
+  color: var(--color-text) !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option::before,
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option::after {
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option .mdc-list-item__primary-text {
+  color: inherit !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option.mat-mdc-option-active {
+  background: color-mix(in srgb, var(--color-primary) 12%, #ffffff) !important;
+  color: var(--color-text) !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background: color-mix(in srgb, var(--color-accent) 10%, #ffffff) !important;
+  color: var(--color-text) !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option.mdc-list-item--selected.mat-mdc-option-active:not(.mdc-list-item--disabled),
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option.mdc-list-item--selected:hover:not(.mdc-list-item--disabled) {
+  background: color-mix(in srgb, var(--color-accent) 16%, #ffffff) !important;
+  color: var(--color-text) !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option .mat-pseudo-checkbox {
+  --mat-minimal-pseudo-checkbox-selected-checkmark-color: var(--color-primary);
+  color: var(--color-primary) !important;
 }
 
 .mat-mdc-tab .mdc-tab__text-label {
@@ -914,6 +1005,25 @@ label {
 .admin-nested,
 .admin-language-panel {
   min-width: 0;
+  max-width: 100%;
+}
+
+.admin-root-tabs .mat-mdc-tab-body-content {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.admin-root-tabs .mat-mdc-tab-body-wrapper,
+.admin-root-tabs .mat-mdc-tab-body,
+.admin-root-tabs .mat-mdc-tab-body.mat-mdc-tab-body-active {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.admin-page .mat-mdc-form-field {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .admin-status {
@@ -943,6 +1053,14 @@ label {
   border: var(--line-card);
   background: var(--color-card);
   padding: 1rem;
+}
+
+.admin-create-row > *,
+.admin-columns > *,
+.admin-media-row > *,
+.admin-editor-stack > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .admin-language-panel {
@@ -986,6 +1104,7 @@ label {
   border: var(--line-card);
   background: var(--color-card);
   padding: 1rem;
+  overflow: hidden;
 }
 
 .admin-form {
@@ -996,6 +1115,16 @@ label {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.admin-action-row h3 {
+  margin: 0;
+}
+
+.admin-editor-stack {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
 }
 
 .admin-toolbar {
@@ -1017,23 +1146,6 @@ label {
   gap: 0.75rem;
   max-width: 100%;
   min-width: 0;
-}
-
-.html-editor-fallback {
-  border: var(--line-card);
-  background: var(--color-surface-muted);
-  padding: 0.75rem;
-}
-
-.html-editor-fallback summary {
-  cursor: pointer;
-  font-family: var(--font-ui);
-  font-weight: 600;
-}
-
-.html-editor-fallback mat-form-field {
-  display: block;
-  margin-top: 0.75rem;
 }
 
 .visually-hidden {
@@ -1606,6 +1718,45 @@ label {
   .asset-library,
   .asset-picker {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-page {
+    width: 100%;
+    padding-inline: 0.75rem;
+  }
+
+  .admin-root-tabs,
+  .admin-domain,
+  .admin-shell,
+  .admin-form,
+  .admin-nested,
+  .admin-language-panel,
+  .admin-editor-stack {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .admin-create-row,
+  .admin-form,
+  .admin-nested {
+    padding: 0.75rem;
+  }
+
+  .admin-list {
+    max-height: 16rem;
+    overflow-y: auto;
+  }
+
+  .admin-action-row,
+  .admin-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-action-row button,
+  .admin-toolbar button,
+  .admin-form > button {
+    width: 100%;
   }
 }
 

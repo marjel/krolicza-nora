@@ -25,6 +25,9 @@ import {
   AdminSnapshot,
   AdminTranslation,
 } from './admin-api.service';
+import { AdminBlogEditorComponent } from '../admin-blog-editor/admin-blog-editor.component';
+import { AdminContentEditorComponent } from '../admin-content-editor/admin-content-editor.component';
+import { ContentPageOption, FolderOption } from './admin-view.models';
 import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
 import {
   ImageLibraryDialogComponent,
@@ -52,18 +55,6 @@ interface CategoryOption {
   slug: string;
 }
 
-interface FolderOption {
-  depth: number;
-  name: string;
-  slug: string;
-}
-
-interface ContentPageOption {
-  depth: number;
-  label: string;
-  page: AdminPage;
-}
-
 function emptyTranslation(): AdminTranslation {
   return {
     body: '',
@@ -81,7 +72,7 @@ function emptyTranslation(): AdminTranslation {
 
 @Component({
   selector: 'app-admin-page',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent, AdminBlogEditorComponent, AdminContentEditorComponent],
   templateUrl: './admin.page.html',
 })
 export class AdminPageComponent {

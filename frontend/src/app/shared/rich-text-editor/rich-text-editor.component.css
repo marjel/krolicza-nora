@@ -7,6 +7,7 @@
 }
 
 .ck.ck-editor {
+  width: 100%;
   color: #1b211c;
   font-family: var(--font-ui);
   max-width: 100%;
@@ -16,11 +17,16 @@
 
 .ck.ck-toolbar,
 .ck.ck-toolbar > .ck-toolbar__items {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   flex-wrap: wrap;
 }
 
+.ck.ck-editor__top,
 .ck.ck-editor__main,
 .ck.ck-editor__editable_inline {
+  width: 100%;
   max-width: 100%;
   min-width: 0;
 }
@@ -35,12 +41,15 @@
 .ck.ck-editor__editable_inline.ck-focused {
   border-color: var(--color-primary) !important;
   border-style: solid !important;
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 0%, transparent) !important;
-  animation: rich-editor-focus-pulse 1.4s ease-in-out infinite;
+  border-width: 3px !important;
 }
 
-@keyframes rich-editor-focus-pulse {
-  50% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 20%, transparent) !important;
+@media (max-width: 820px) {
+  .ck.ck-editor__editable_inline {
+    min-height: 16rem;
+  }
+
+  .ck.ck-toolbar {
+    overflow-x: auto;
   }
 }

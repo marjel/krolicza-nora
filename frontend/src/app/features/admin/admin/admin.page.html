@@ -3,6 +3,25 @@
     <h1 id="admin-title" class="visually-hidden">Panel administracyjny CMS</h1>
     <mat-tab-group class="admin-root-tabs">
       <mat-tab [label]="adminLabels().pages">
+        <app-admin-content-editor
+          [languages]="languages"
+          [pageOptions]="contentPageOptions()"
+          [selectedPage]="selectedPage()"
+          [selectedPageSlug]="selectedPageSlug()"
+          [folderOptions]="folderOptions()"
+          [newSlug]="newContentSlug()"
+          [newTemplate]="newContentTemplate()"
+          (newSlugChange)="newContentSlug.set($event)"
+          (newTemplateChange)="newContentTemplate.set($event)"
+          (createPage)="createContentPage()"
+          (selectPage)="selectedPageSlug.set($event)"
+          (savePage)="savePage($event)"
+          (addSection)="addSection($event)"
+          (addSectionMedia)="addSectionMedia($event)"
+          (addSectionMediaFromLibrary)="openSectionImageLibrary($event)"
+          (removeSectionMedia)="removeSectionMedia($event.section, $event.index)"
+        />
+        <ng-template #legacyContentEditor>
         <div class="admin-domain">
           <form class="admin-create-row" (ngSubmit)="createContentPage()">
             <mat-form-field><mat-label>Slug nowej strony</mat-label><input matInput name="new-content-slug" [ngModel]="newContentSlug()" (ngModelChange)="newContentSlug.set($event)" /></mat-form-field>
@@ -101,6 +120,7 @@
             }
           </div>
         </div>
+        </ng-template>
       </mat-tab>
 
       <mat-tab [label]="adminLabels().shop">
@@ -363,6 +383,24 @@
 
       <mat-tab [label]="adminLabels().blog">
         <ng-template matTabContent>
+          <app-admin-blog-editor
+            [languages]="languages"
+            [blogPage]="blogPage()"
+            [articles]="articlePages()"
+            [selectedArticle]="selectedArticle()"
+            [selectedArticleSlug]="selectedArticleSlug()"
+            [comments]="selectedArticleComments()"
+            [newArticleSlug]="newArticleSlug()"
+            (newArticleSlugChange)="newArticleSlug.set($event)"
+            (createArticle)="createArticle()"
+            (selectArticle)="selectArticle($event)"
+            (savePage)="savePage($event)"
+            (chooseShortImage)="openArticleShortImageLibrary($event)"
+            (chooseLongImage)="openArticleLongImageLibrary($event.article, $event.language)"
+            (moderateComment)="moderateComment($event.comment, $event.status)"
+          />
+        </ng-template>
+        <ng-template #legacyBlogEditor>
           <div class="admin-domain">
             <form class="admin-create-row" (ngSubmit)="createArticle()">
               <mat-form-field><mat-label>Slug nowego artykułu</mat-label><input matInput name="new-article-slug" [ngModel]="newArticleSlug()" (ngModelChange)="newArticleSlug.set($event)" /></mat-form-field>
@@ -432,19 +470,10 @@
                             <h3>Short - skrócona treść kafelka</h3>
                             <app-rich-text-editor [value]="article.translations[language].shortBody ?? ''" (valueChange)="article.translations[language].shortBody = $event"></app-rich-text-editor>
                             <h3>Full / long - pełna treść artykułu</h3>
-                            <div class="rich-editor-panel">
-                              <app-rich-text-editor
-                                [value]="article.translations[language].longBody ?? ''"
-                                (valueChange)="article.translations[language].longBody = $event"
-                              ></app-rich-text-editor>
-                              <details class="html-editor-fallback">
-                                <summary>Edytuj HTML ręcznie</summary>
-                                <mat-form-field>
-                                  <mat-label>Full / long HTML</mat-label>
-                                  <textarea matInput rows="10" [name]="'article-long-html-' + language" [(ngModel)]="article.translations[language].longBody"></textarea>
-                                </mat-form-field>
-                              </details>
-                            </div>
+                            <app-rich-text-editor
+                              [value]="article.translations[language].longBody ?? ''"
+                              (valueChange)="article.translations[language].longBody = $event"
+                            ></app-rich-text-editor>
                             <button mat-stroked-button type="button" (click)="openArticleLongImageLibrary(article, language)">
                               Dodaj obraz z biblioteki do full
                             </button>
