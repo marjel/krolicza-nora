@@ -29,6 +29,8 @@ services:
         condition: service_healthy
     expose:
       - "3000"
+    volumes:
+      - krolicza_nora_uploads:/app/uploads
     networks:
       - krolicza_nora_net
 
@@ -62,6 +64,7 @@ services:
 
 volumes:
   krolicza_nora_mysql_prod_data:
+  krolicza_nora_uploads:
   krolicza_nora_caddy_data:
   krolicza_nora_caddy_config:
 

@@ -56,7 +56,7 @@
                     <mat-form-field appearance="outline"><mat-label>Kategoria / eyebrow</mat-label><input matInput [name]="'article-eyebrow-' + language" [(ngModel)]="article.translations[language].eyebrow" /></mat-form-field>
                     <mat-form-field appearance="outline"><mat-label>Tytuł</mat-label><input matInput [name]="'article-title-' + language" [(ngModel)]="article.translations[language].title" /></mat-form-field>
                     <h3>Short - skrócona treść kafelka</h3>
-                    <app-rich-text-editor [value]="article.translations[language].shortBody ?? ''" (valueChange)="article.translations[language].shortBody = $event" />
+                    <app-rich-text-editor variant="short" [value]="article.translations[language].shortBody ?? ''" (valueChange)="article.translations[language].shortBody = $event" />
                     <h3>Full / long - pełna treść artykułu</h3>
                     <app-rich-text-editor [value]="article.translations[language].longBody ?? ''" (valueChange)="article.translations[language].longBody = $event" />
                     <button mat-stroked-button type="button" (click)="chooseLongImage.emit({ article, language })">Dodaj obraz z biblioteki do full</button>

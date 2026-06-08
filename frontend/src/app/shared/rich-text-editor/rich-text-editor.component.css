@@ -17,10 +17,10 @@
 
 .ck.ck-toolbar,
 .ck.ck-toolbar > .ck-toolbar__items {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  flex-wrap: wrap;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex-wrap: wrap !important;
 }
 
 .ck.ck-editor__top,
@@ -44,12 +44,31 @@
   border-width: 3px !important;
 }
 
+.rich-text-editor-short .ck.ck-editor__editable_inline {
+  min-height: 9rem;
+}
+
 @media (max-width: 820px) {
+  .ck.ck-editor,
+  .ck.ck-editor__top,
+  .ck.ck-editor__main,
+  .ck.ck-editor__editable_inline,
+  .ck.ck-toolbar,
+  .ck.ck-toolbar > .ck-toolbar__items {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
   .ck.ck-editor__editable_inline {
     min-height: 16rem;
   }
 
+  .rich-text-editor-short .ck.ck-editor__editable_inline {
+    min-height: 7rem;
+  }
+
   .ck.ck-toolbar {
-    overflow-x: auto;
+    overflow: hidden;
   }
 }

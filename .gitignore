@@ -1,3 +1,7 @@
 
 # Production secrets
 infra/.env.prod
+
+# Uploaded CMS media
+backend/uploads/*
+!backend/uploads/.gitkeep
