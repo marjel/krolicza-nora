@@ -5,15 +5,9 @@
 </section>
 
 @if (content().sections.length) {
-  <section class="content-band feature-grid three-columns">
+  <section class="content-band">
     @for (section of content().sections; track section.key) {
-      <app-surface-card>
-        @if (section.icon) {
-          <mat-icon aria-hidden="true">{{ section.icon }}</mat-icon>
-        }
-        <h2>{{ section.title }}</h2>
-        <div class="rich-content" [innerHTML]="section.body"></div>
-      </app-surface-card>
+      <app-content-aside [content]="section" />
     }
   </section>
 }

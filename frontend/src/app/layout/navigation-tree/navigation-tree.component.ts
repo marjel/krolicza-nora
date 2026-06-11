@@ -1,10 +1,15 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTreeModule } from '@angular/material/tree';
 import { RouterLink } from '@angular/router';
 
 import { NavLink } from '../../core/cms-content';
+import { AuthStore } from '../../core/auth.store';
+import { ContextCmsEditorService } from '../../features/admin/context-cms-editor/context-cms-editor.service';
+import { AdminApiService } from '../../features/admin/admin/admin-api.service';
+import { CmsRefreshService } from '../../core/cms-refresh.service';
+import { NotificationService } from '../../core/notification.service';
 
 @Component({
   selector: 'app-navigation-tree',
@@ -13,6 +18,13 @@ import { NavLink } from '../../core/cms-content';
   styleUrl: './navigation-tree.component.css',
 })
 export class NavigationTreeComponent {
+  protected readonly auth = inject(AuthStore);
+  protected readonly cmsEditor = inject(ContextCmsEditorService);
+  private readonly adminApi = inject(AdminApiService);
+  private readonly cmsRefresh = inject(CmsRefreshService);
+  private readonly notifications = inject(NotificationService);
+  protected readonly editingPath = signal<string | null>(null);
+  protected readonly editedLabel = signal('');
   @Input({ required: true }) nodes: NavLink[] = [];
   @Input() toggleLabel = 'Przełącz kategorię';
   @Output() navigate = new EventEmitter<void>();
@@ -37,6 +49,47 @@ export class NavigationTreeComponent {
 
     event.preventDefault();
     this.action.emit(node.path);
+  }
+
+  protected addKind(node: NavLink): 'page' | 'category' {
+    return node.path === '/sklep' || node.path.startsWith('/sklep/kategoria/') ? 'category' : 'page';
+  }
+
+  protected stopAdminAction(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  protected startLabelEdit(node: NavLink, event: Event): void {
+    this.stopAdminAction(event);
+    this.editedLabel.set(node.label);
+    this.editingPath.set(node.path);
+  }
+
+  protected cancelLabelEdit(event: Event): void {
+    this.stopAdminAction(event);
+    this.editingPath.set(null);
+    this.editedLabel.set('');
+  }
+
+  protected updateEditedLabel(event: Event): void {
+    this.editedLabel.set((event.target as HTMLInputElement).value);
+  }
+
+  protected saveLabel(node: NavLink, event: Event): void {
+    this.stopAdminAction(event);
+    const label = this.editedLabel().trim();
+    if (!label) return;
+
+    this.adminApi.updateMenuItemLabel(node.path, label).subscribe({
+      next: () => {
+        node.label = label;
+        this.editingPath.set(null);
+        this.cmsRefresh.notifyContentChanged();
+        this.notifications.success('Zaktualizowano nazwę elementu menu.');
+      },
+      error: () => this.notifications.error('Nie udało się zaktualizować nazwy elementu menu.'),
+    });
   }
 
   protected toggleExclusive(tree: { collapse: (node: NavLink) => void; expand: (node: NavLink) => void; isExpanded: (node: NavLink) => boolean }, node: NavLink): void {

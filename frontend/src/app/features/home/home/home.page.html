@@ -14,10 +14,12 @@
       </a>
     </div>
   </div>
-  <aside class="hero-callout" aria-label="Skrót misji">
-    <h2>{{ content().missionTitle }}</h2>
-    <p>{{ content().missionBody }}</p>
-  </aside>
+  @if(content().missionTitle || content().missionBody) {
+    <aside class="hero-callout" aria-label="Skrót misji">
+      <h2>{{ content().missionTitle }}</h2>
+      <p>{{ content().missionBody }}</p>
+    </aside>
+  }
 </section>
 
 <section class="content-band" aria-labelledby="home-sections-title">

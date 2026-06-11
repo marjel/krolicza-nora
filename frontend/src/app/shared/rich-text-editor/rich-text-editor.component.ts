@@ -27,6 +27,7 @@ import {
   template: `
     <ckeditor
       [class.rich-text-editor-short]="variant() === 'short'"
+      [class.rich-text-editor-section]="variant() === 'section'"
       [editor]="Editor"
       [config]="config"
       [ngModel]="value()"
@@ -37,7 +38,7 @@ import {
 })
 export class RichTextEditorComponent {
   readonly value = input('');
-  readonly variant = input<'default' | 'short'>('default');
+  readonly variant = input<'default' | 'short' | 'section'>('default');
   readonly valueChange = output<string>();
 
   protected readonly Editor = ClassicEditor;

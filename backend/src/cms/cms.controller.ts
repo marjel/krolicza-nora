@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Put, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Put, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'node:path';
@@ -74,6 +74,11 @@ export class CmsController {
     return this.cmsService.getAdminSnapshot();
   }
 
+  @Put('admin/menu-items/label')
+  updateMenuItemLabel(@Body() body: unknown) {
+    return this.cmsService.updateMenuItemLabel(body);
+  }
+
   @Put('admin/pages/:slug')
   updatePage(@Param('slug') slug: string, @Body() body: unknown) {
     return this.cmsService.updatePage(slug, body);
@@ -82,6 +87,11 @@ export class CmsController {
   @Post('admin/pages')
   createPage(@Body() body: unknown) {
     return this.cmsService.createPage(body);
+  }
+
+  @Delete('admin/pages/:slug')
+  deletePage(@Param('slug') slug: string) {
+    return this.cmsService.deletePage(slug);
   }
 
   @Post('admin/articles')
@@ -104,6 +114,11 @@ export class CmsController {
     return this.cmsService.createCategory(body);
   }
 
+  @Delete('admin/categories/:slug')
+  deleteCategory(@Param('slug') slug: string) {
+    return this.cmsService.deleteCategory(slug);
+  }
+
   @Put('admin/products/:sku')
   updateProduct(@Param('sku') sku: string, @Body() body: unknown) {
     return this.cmsService.updateProduct(sku, body);
@@ -112,6 +127,11 @@ export class CmsController {
   @Post('admin/products')
   createProduct(@Body() body: unknown) {
     return this.cmsService.createProduct(body);
+  }
+
+  @Delete('admin/products/:sku')
+  deleteProduct(@Param('sku') sku: string) {
+    return this.cmsService.deleteProduct(sku);
   }
 
   @Post('admin/assets')
@@ -146,7 +166,7 @@ export class CmsController {
 
     return this.cmsService.createAsset({
       name: body.name || file.originalname,
-      src: `/uploads/${file.filename}`,
+      src: `/api/uploads/${file.filename}`,
       alt: body.alt || body.name || file.originalname,
       kind: 'IMAGE',
       folderSlug: body.folderSlug || null,

@@ -6,11 +6,11 @@ import { combineLatest, switchMap } from 'rxjs';
 
 import { CmsRefreshService } from '../../core/cms-refresh.service';
 import { ContentApiService } from '../../core/content-api.service';
-import { SurfaceCardComponent } from '../../shared/surface-card/surface-card.component';
+import { ContentAsideComponent } from '../../shared/content-aside/content-aside.component';
 
 @Component({
   selector: 'app-content-page',
-  imports: [MatIconModule, SurfaceCardComponent],
+  imports: [MatIconModule, ContentAsideComponent],
   templateUrl: './content-page.component.html',
 })
 export class ContentPageComponent {

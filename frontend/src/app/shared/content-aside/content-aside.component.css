@@ -1,0 +1,34 @@
+.content-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  border: var(--line-card);
+  background: var(--color-card);
+}
+
+.content-aside img {
+  width: 100%;
+  height: 100%;
+  min-height: 14rem;
+  object-fit: cover;
+}
+
+.content-aside-copy {
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+  padding: clamp(1rem, 1vw, 2rem);
+}
+
+.content-aside h2 {
+  margin: 0;
+}
+
+.content-aside .secondary-action {
+  justify-self: end;
+}
+
+@media (max-width: 720px) {
+  .content-aside {
+    grid-template-columns: 1fr;
+  }
+}

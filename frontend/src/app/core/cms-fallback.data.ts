@@ -142,8 +142,11 @@ export const fallbackShopContent: ShopContent = {
   eyebrow: 'Sklep w Króliczej Norze',
   title: 'Sklep ma być szybki, czytelny i mocno wyeksponowany.',
   body: 'Kategorie są przygotowane jako drzewo CMS. Te same działy, na przykład siano i gałązki, mogą być widoczne w kilku miejscach menu bez duplikowania danych produktowych.',
-  calloutTitle: 'Kategorie zarządzane z backendu',
-  calloutBody: 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
+  callout: {
+    key: 'callout',
+    title: 'Kategorie zarządzane z backendu',
+    body: 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
+  },
   categories: shopCategories,
 };
 

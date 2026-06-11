@@ -18,6 +18,8 @@ type Translation = {
   name?: string | null;
   longDescription?: string | null;
   properties?: unknown;
+  linkLabel?: string | null;
+  linkUrl?: string | null;
 };
 type DbCategory = {
   id: number;
@@ -157,7 +159,7 @@ export class CmsService {
         include: {
           translations: true,
           sections: {
-            include: { translations: true },
+            include: { translations: true, media: { include: { asset: true }, orderBy: { position: 'asc' } } },
             orderBy: [{ position: 'asc' }, { id: 'asc' }],
           },
           comments: {
@@ -258,8 +260,7 @@ export class CmsService {
         eyebrow: page.translation.eyebrow ?? '',
         title: page.translation.title,
         body: page.translation.body ?? '',
-        calloutTitle: callout?.title ?? '',
-        calloutBody: callout?.body ?? '',
+          callout: callout ?? null,
         categories: await this.getCategoryTree(language),
       };
     }, () => this.fallbackShop(language));
@@ -335,7 +336,7 @@ export class CmsService {
 
   async getAdminSnapshot() {
     return this.withFallback(async () => {
-      const [pages, categories, products, assets, assetFolders, articleComments] = await Promise.all([
+      const [pages, categories, products, assets, assetFolders, articleComments, menuItems] = await Promise.all([
         this.prisma.cmsPage.findMany({
           include: {
             translations: true,
@@ -374,6 +375,10 @@ export class CmsService {
           include: { article: true, user: true },
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         }),
+        this.prisma.cmsMenuItem.findMany({
+          include: { translations: true },
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        }),
       ]);
 
       const parentSlugByCategoryId = new Map(categories.map((category) => [category.id, categories.find((parent) => parent.id === category.parentId)?.slug ?? null]));
@@ -396,7 +401,7 @@ export class CmsService {
             translations: this.translationMap(section.translations),
             media: section.media.map((entry) => ({
               assetId: entry.assetId,
-              src: entry.asset.src,
+              src: this.publicAssetSrc(entry.asset.src),
               alt: entry.asset.alt,
               name: entry.asset.name,
               kind: entry.asset.kind,
@@ -428,7 +433,7 @@ export class CmsService {
           isActive: product.isActive,
           translations: this.translationMap(product.translations),
           media: product.media.map((media) => ({
-            src: media.src,
+            src: this.publicAssetSrc(media.src),
             alt: media.alt,
             kind: media.kind,
             usage: media.usage,
@@ -440,7 +445,7 @@ export class CmsService {
           folderId: asset.folderId,
           folderSlug: asset.folderId ? folderSlugById.get(asset.folderId) ?? null : null,
           name: asset.name,
-          src: asset.src,
+          src: this.publicAssetSrc(asset.src),
           alt: asset.alt,
           kind: asset.kind,
         })),
@@ -460,6 +465,16 @@ export class CmsService {
           status: comment.status,
           createdAt: comment.createdAt,
         })),
+        menuItems: menuItems.map((item) => ({
+          id: item.id,
+          parentId: item.parentId,
+          area: item.area,
+          label: item.label,
+          path: item.path,
+          icon: item.icon,
+          position: item.position,
+          translations: this.translationMap(item.translations),
+        })),
       };
     }, () => ({
       dbConfigured: Boolean(process.env.DATABASE_URL),
@@ -469,6 +484,7 @@ export class CmsService {
       assets: [],
       assetFolders: [],
       articleComments: [],
+      menuItems: [],
       error: 'CMS database is not available. Configure DATABASE_URL, run migrations and seed.',
     }));
   }
@@ -520,7 +536,25 @@ export class CmsService {
       }
     }
 
-    for (const section of data.sections ?? []) {
+    const submittedSections = Array.isArray(data.sections) ? data.sections : [];
+    const submittedSectionKeys = submittedSections.map((section) => String(section.key));
+    const removedSections = await this.prisma.cmsSection.findMany({
+      where: {
+        pageId: page.id,
+        ...(submittedSectionKeys.length ? { sectionKey: { notIn: submittedSectionKeys } } : {}),
+      },
+    });
+    const removedSectionIds = removedSections.map((section) => section.id);
+
+    if (removedSectionIds.length) {
+      await this.prisma.$transaction([
+        this.prisma.cmsSectionMedia.deleteMany({ where: { sectionId: { in: removedSectionIds } } }),
+        this.prisma.cmsSectionTranslation.deleteMany({ where: { sectionId: { in: removedSectionIds } } }),
+        this.prisma.cmsSection.deleteMany({ where: { id: { in: removedSectionIds } } }),
+      ]);
+    }
+
+    for (const section of submittedSections) {
       const savedSection = await this.prisma.cmsSection.upsert({
         where: { pageId_sectionKey: { pageId: page.id, sectionKey: section.key } },
         update: { icon: section.icon ?? null, position: section.position ?? 0 },
@@ -533,8 +567,8 @@ export class CmsService {
         if (translation?.title) {
           await this.prisma.cmsSectionTranslation.upsert({
             where: { sectionId_language: { sectionId: savedSection.id, language } },
-            update: { title: translation.title, body: translation.body ?? null },
-            create: { sectionId: savedSection.id, language, title: translation.title, body: translation.body ?? null },
+            update: { title: translation.title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null },
+            create: { sectionId: savedSection.id, language, title: translation.title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null },
           });
         }
       }
@@ -565,6 +599,11 @@ export class CmsService {
       }
     }
 
+    await this.updateMenuLabelForPage(slug, data.translations ?? {});
+    if (data.parentPath !== undefined) {
+      await this.moveMenuItemForPage(slug, data.parentPath);
+    }
+
     return { ok: true, slug };
   }
 
@@ -585,14 +624,15 @@ export class CmsService {
 
   async createPage(body: unknown) {
     const data = body as any;
-    const slug = String(data.slug ?? '').trim();
+    const title = String(data.translations?.pl?.title ?? '').trim();
+    const slug = String(data.slug ?? '').trim() || this.slugify(title);
     const template = String(data.template ?? 'page').trim();
 
     if (!slug) {
-      throw new Error('Page slug is required');
+      throw new Error('Page title is required');
     }
 
-    return this.updatePage(slug, {
+    const result = await this.updatePage(slug, {
       ...data,
       slug,
       template,
@@ -600,6 +640,58 @@ export class CmsService {
       translations: data.translations ?? this.defaultPageTranslations(slug),
       sections: data.sections ?? [],
     });
+
+    if (data.parentPath !== undefined) {
+      await this.createMenuItemForPage(slug, template, data.parentPath, data.translations);
+    }
+
+    return result;
+  }
+
+  async updateMenuItemLabel(body: unknown) {
+    const data = body as any;
+    const path = String(data.path ?? '').trim();
+    const label = String(data.label ?? '').trim();
+    const language = String(data.language ?? 'pl').trim();
+
+    if (!path || !label) throw new Error('Menu path and label are required');
+
+    const item = await this.prisma.cmsMenuItem.findFirst({ where: { path } });
+    if (!item) throw new Error(`Menu item ${path} not found`);
+
+    await this.prisma.cmsMenuItemTranslation.upsert({
+      where: { menuItemId_language: { menuItemId: item.id, language } },
+      update: { label },
+      create: { menuItemId: item.id, language, label },
+    });
+    if (language === 'pl') {
+      await this.prisma.cmsMenuItem.update({ where: { id: item.id }, data: { label } });
+    }
+
+    return { ok: true, path, label, language };
+  }
+
+  async deletePage(slug: string) {
+    if (NON_EDITABLE_PAGE_SLUGS.has(slug) || ['home', 'shop', 'blog'].includes(slug)) {
+      throw new Error(`Page ${slug} cannot be deleted`);
+    }
+
+    const page = await this.prisma.cmsPage.findUnique({ where: { slug }, include: { sections: true } });
+    if (!page) throw new Error(`Page ${slug} not found`);
+
+    const sectionIds = page.sections.map((section) => section.id);
+    await this.deleteMenuItemsForPage(slug);
+    await this.prisma.$transaction([
+      this.prisma.cmsSectionMedia.deleteMany({ where: { sectionId: { in: sectionIds } } }),
+      this.prisma.cmsSectionTranslation.deleteMany({ where: { sectionId: { in: sectionIds } } }),
+      this.prisma.cmsSection.deleteMany({ where: { pageId: page.id } }),
+      this.prisma.articleComment.deleteMany({ where: { articleId: page.id } }),
+      this.prisma.articleRating.deleteMany({ where: { articleId: page.id } }),
+      this.prisma.cmsPageTranslation.deleteMany({ where: { pageId: page.id } }),
+      this.prisma.cmsPage.delete({ where: { id: page.id } }),
+    ]);
+
+    return { ok: true, slug };
   }
 
   async updateCategory(slug: string, body: unknown) {
@@ -641,17 +733,18 @@ export class CmsService {
 
   async createCategory(body: unknown) {
     const data = body as any;
-    const slug = String(data.slug ?? '').trim();
+    const label = String(data.label ?? data.translations?.pl?.label ?? '').trim();
+    const slug = String(data.slug ?? '').trim() || this.slugify(label);
 
     if (!slug) {
-      throw new Error('Category slug is required');
+      throw new Error('Category name is required');
     }
 
     const parent = data.parentSlug ? await this.prisma.productCategory.findUnique({ where: { slug: data.parentSlug } }) : null;
     const category = await this.prisma.productCategory.create({
       data: {
         slug,
-        label: data.label ?? slug,
+        label: label || slug,
         description: data.description ?? null,
         status: data.status ?? 'ACTIVE',
         position: Number(data.position ?? 0),
@@ -668,6 +761,20 @@ export class CmsService {
         create: { categoryId: category.id, language, label: translation.label ?? data.label ?? slug, description: translation.description ?? null },
       });
     }
+
+    return { ok: true, slug };
+  }
+
+  async deleteCategory(slug: string) {
+    const category = await this.prisma.productCategory.findUnique({ where: { slug } });
+    if (!category) throw new Error(`Category ${slug} not found`);
+
+    await this.prisma.$transaction([
+      this.prisma.productCategory.updateMany({ where: { parentId: category.id }, data: { parentId: category.parentId } }),
+      this.prisma.product.updateMany({ where: { categoryId: category.id }, data: { categoryId: category.parentId } }),
+      this.prisma.productCategoryTranslation.deleteMany({ where: { categoryId: category.id } }),
+      this.prisma.productCategory.delete({ where: { id: category.id } }),
+    ]);
 
     return { ok: true, slug };
   }
@@ -815,6 +922,90 @@ export class CmsService {
     return { ok: true, sku };
   }
 
+  async deleteProduct(sku: string) {
+    await this.prisma.product.delete({ where: { sku } });
+    return { ok: true, sku };
+  }
+
+  private async createMenuItemForPage(slug: string, template: string, parentPath: string | null, translations: Record<string, Translation> = {}) {
+    const parent = parentPath && parentPath !== 'root'
+      ? await this.prisma.cmsMenuItem.findFirst({ where: { path: parentPath } })
+      : null;
+    const basePath = template === 'article' ? '/blog' : parent?.path === '/' || !parent ? '' : parent.path;
+    const path = slug === 'home' ? '/' : `${basePath}/${slug}`.replace(/\/+/g, '/');
+    const siblings = await this.prisma.cmsMenuItem.count({ where: { parentId: parent?.id ?? null, area: 'MAIN' } });
+    const plLabel = translations.pl?.title ?? translations.pl?.label ?? slug;
+    const enLabel = translations.en?.title ?? translations.en?.label ?? plLabel;
+
+    await this.prisma.cmsMenuItem.create({
+      data: {
+        parentId: parent?.id ?? null,
+        area: 'MAIN',
+        label: plLabel,
+        path,
+        icon: template === 'article' ? 'article' : 'description',
+        position: siblings,
+        translations: {
+          create: [
+            { language: 'pl', label: plLabel },
+            { language: 'en', label: enLabel },
+          ],
+        },
+      },
+    });
+  }
+
+  private async updateMenuLabelForPage(slug: string, translations: Record<string, Translation>) {
+    const menuItem = await this.prisma.cmsMenuItem.findFirst({
+      where: slug === 'home' ? { path: '/' } : { path: { endsWith: `/${slug}` } },
+    });
+    if (!menuItem) return;
+
+    const plLabel = translations.pl?.title ?? translations.pl?.label;
+    const enLabel = translations.en?.title ?? translations.en?.label;
+    if (plLabel) {
+      await this.prisma.cmsMenuItem.update({ where: { id: menuItem.id }, data: { label: plLabel } });
+    }
+    for (const [language, label] of [['pl', plLabel], ['en', enLabel]] as const) {
+      if (!label) continue;
+      await this.prisma.cmsMenuItemTranslation.upsert({
+        where: { menuItemId_language: { menuItemId: menuItem.id, language } },
+        update: { label },
+        create: { menuItemId: menuItem.id, language, label },
+      });
+    }
+  }
+
+  private async moveMenuItemForPage(slug: string, parentPath: string | null) {
+    const menuItem = await this.prisma.cmsMenuItem.findFirst({
+      where: slug === 'home' ? { path: '/' } : { path: { endsWith: `/${slug}` } },
+    });
+    if (!menuItem) return;
+
+    const parent = parentPath && parentPath !== 'root'
+      ? await this.prisma.cmsMenuItem.findFirst({ where: { path: parentPath } })
+      : null;
+
+    if (parent?.id === menuItem.id) {
+      throw new Error('Menu item cannot be its own parent');
+    }
+
+    await this.prisma.cmsMenuItem.update({
+      where: { id: menuItem.id },
+      data: { parentId: parent?.id ?? null },
+    });
+  }
+
+  private async deleteMenuItemsForPage(slug: string) {
+    const items = await this.prisma.cmsMenuItem.findMany();
+    const roots = items.filter((item) => item.path.endsWith(`/${slug}`));
+    for (const root of roots) {
+      await this.prisma.cmsMenuItem.updateMany({ where: { parentId: root.id }, data: { parentId: root.parentId } });
+      await this.prisma.cmsMenuItemTranslation.deleteMany({ where: { menuItemId: root.id } });
+      await this.prisma.cmsMenuItem.delete({ where: { id: root.id } });
+    }
+  }
+
   async createAsset(body: unknown) {
     const data = body as any;
     const asset = await this.ensureAsset(data);
@@ -905,6 +1096,19 @@ export class CmsService {
     return folder?.id ?? null;
   }
 
+  private slugify(value: string): string {
+    const polishCharacters: Record<string, string> = {
+      ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z',
+    };
+    return value
+      .replace(/[ąćęłńóśźż]/gi, (character) => polishCharacters[character.toLowerCase()] ?? character)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
   private async getCategoryTree(language: string): Promise<CategoryNode[]> {
     const categories = await this.prisma.productCategory.findMany({
       where: { isVisible: true },
@@ -940,7 +1144,7 @@ export class CmsService {
       include: {
         translations: true,
         sections: {
-          include: { translations: true },
+          include: { translations: true, media: { include: { asset: true }, orderBy: { position: 'asc' } } },
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
         },
       },
@@ -983,8 +1187,10 @@ export class CmsService {
       stock: product.stock ?? 0,
       tags: (product.tags ?? []).map((entry: any) => entry.tag.slug),
       categorySlug: product.category?.slug ?? 'siano',
-      image: { src: image.src, alt: image.alt },
-      gallery: gallery.length ? gallery.map((entry) => ({ src: entry.src, alt: entry.alt })) : [{ src: image.src, alt: image.alt }],
+      image: { src: this.publicAssetSrc(image.src), alt: image.alt },
+      gallery: gallery.length
+        ? gallery.map((entry) => ({ src: this.publicAssetSrc(entry.src), alt: entry.alt }))
+        : [{ src: this.publicAssetSrc(image.src), alt: image.alt }],
     };
   }
 
@@ -1062,7 +1268,16 @@ export class CmsService {
       icon: section.icon,
       title: translation?.title ?? '',
       body: translation?.body ?? '',
+      linkLabel: translation?.linkLabel ?? '',
+      linkUrl: translation?.linkUrl ?? '',
+      image: section.media?.[0]?.asset
+        ? { src: this.publicAssetSrc(section.media[0].asset.src), alt: section.media[0].asset.alt ?? translation?.title ?? '' }
+        : null,
     };
+  }
+
+  private publicAssetSrc(src: string): string {
+    return src.startsWith('/uploads/') ? `/api${src}` : src;
   }
 
   private pickTranslation<T extends { language: string }>(translations: T[], language: string): T | undefined {
@@ -1189,6 +1404,17 @@ export class CmsService {
       calloutBody: this.isEnglish(language)
         ? 'The administrator will change order, names, statuses and visibility without a frontend deployment.'
         : 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
+      callout: {
+        key: 'callout',
+        icon: null,
+        title: this.isEnglish(language) ? 'Backend-managed categories' : 'Kategorie zarządzane z backendu',
+        body: this.isEnglish(language)
+          ? 'The administrator will change order, names, statuses and visibility without a frontend deployment.'
+          : 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
+        linkLabel: '',
+        linkUrl: '',
+        image: null,
+      },
       categories: shopCategories,
     };
   }

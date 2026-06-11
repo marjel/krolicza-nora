@@ -14,6 +14,8 @@ export interface AdminTranslation {
   shortBody?: string | null;
   longBody?: string | null;
   properties?: string[] | null;
+  linkLabel?: string | null;
+  linkUrl?: string | null;
 }
 
 export interface AdminPageSection {
@@ -89,6 +91,17 @@ export interface AdminAssetFolder {
   position: number;
 }
 
+export interface AdminMenuItem {
+  id: number;
+  parentId?: number | null;
+  area: 'MAIN' | 'UTILITY';
+  label: string;
+  path: string;
+  icon: string;
+  position: number;
+  translations: Record<string, AdminTranslation>;
+}
+
 export interface AdminMedia {
   assetId?: number;
   folderId?: number | null;
@@ -110,6 +123,7 @@ export interface AdminSnapshot {
   assets: AdminAsset[];
   assetFolders: AdminAssetFolder[];
   articleComments: AdminArticleComment[];
+  menuItems: AdminMenuItem[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -121,12 +135,20 @@ export class AdminApiService {
     return this.http.get<AdminSnapshot>(`${this.baseUrl}/admin/snapshot`);
   }
 
-  savePage(page: AdminPage) {
+  updateMenuItemLabel(path: string, label: string, language = 'pl') {
+    return this.http.put(`${this.baseUrl}/admin/menu-items/label`, { path, label, language });
+  }
+
+  savePage(page: AdminPage & { parentPath?: string }) {
     return this.http.put(`${this.baseUrl}/admin/pages/${page.slug}`, page);
   }
 
   createPage(page: Partial<AdminPage> & { slug: string; template: string }) {
     return this.http.post(`${this.baseUrl}/admin/pages`, page);
+  }
+
+  deletePage(slug: string) {
+    return this.http.delete(`${this.baseUrl}/admin/pages/${slug}`);
   }
 
   createArticle(article: Partial<AdminPage> & { slug: string }) {
@@ -145,12 +167,20 @@ export class AdminApiService {
     return this.http.post(`${this.baseUrl}/admin/categories`, category);
   }
 
+  deleteCategory(slug: string) {
+    return this.http.delete(`${this.baseUrl}/admin/categories/${slug}`);
+  }
+
   saveProduct(product: AdminProduct) {
     return this.http.put(`${this.baseUrl}/admin/products/${product.sku}`, product);
   }
 
   createProduct(product: Partial<AdminProduct> & { sku: string }) {
     return this.http.post(`${this.baseUrl}/admin/products`, product);
+  }
+
+  deleteProduct(sku: string) {
+    return this.http.delete(`${this.baseUrl}/admin/products/${sku}`);
   }
 
   createAsset(asset: { name: string; src: string; alt?: string | null; kind?: string; folderId?: number | null; folderSlug?: string | null }) {
