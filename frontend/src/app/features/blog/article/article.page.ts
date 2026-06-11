@@ -9,10 +9,11 @@ import { switchMap } from 'rxjs';
 import { AuthStore } from '../../../core/auth.store';
 import { ContentApiService } from '../../../core/content-api.service';
 import { NotificationService } from '../../../core/notification.service';
+import { ContentAsideComponent } from '../../../shared/content-aside/content-aside.component';
 
 @Component({
   selector: 'app-article-page',
-  imports: [FormsModule, MatButtonModule, MatIconModule, RouterLink],
+  imports: [FormsModule, MatButtonModule, MatIconModule, RouterLink, ContentAsideComponent],
   templateUrl: './article.page.html',
 })
 export class ArticlePage {

@@ -7,10 +7,7 @@
   </header>
 
   @for (section of article().sections; track section.key) {
-    <section>
-      <h2>{{ section.title }}</h2>
-      <div class="rich-content" [innerHTML]="section.body"></div>
-    </section>
+    <app-content-aside [content]="section" />
   }
 
   <section class="article-rating" aria-labelledby="article-rating-title">

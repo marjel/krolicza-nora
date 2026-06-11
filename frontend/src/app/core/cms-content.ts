@@ -25,11 +25,7 @@ export interface HomeContent {
   body: string;
   missionTitle: string;
   missionBody: string;
-  sections: Array<{
-    title: string;
-    body: string;
-    icon: string;
-  }>;
+  sections: Array<CmsAsideContent>;
 }
 
 export interface CmsPageContent {
@@ -37,15 +33,24 @@ export interface CmsPageContent {
   eyebrow: string;
   title: string;
   body: string;
-  sections: Array<{ key: string; title: string; body: string; icon?: string | null }>;
+  sections: CmsAsideContent[];
+}
+
+export interface CmsAsideContent {
+  key?: string;
+  title: string;
+  body: string;
+  icon?: string | null;
+  image?: ProductImage | null;
+  linkLabel?: string;
+  linkUrl?: string;
 }
 
 export interface ShopContent {
   eyebrow: string;
   title: string;
   body: string;
-  calloutTitle: string;
-  calloutBody: string;
+  callout: CmsAsideContent | null;
   categories: CategoryNode[];
 }
 
@@ -105,7 +110,7 @@ export interface BlogArticleContent {
   title: string;
   body: string;
   updatedAt: string | null;
-  sections: Array<{ key: string; title: string; body: string; icon?: string | null }>;
+  sections: CmsAsideContent[];
   comments: Array<{ id: number; author: string; body: string; createdAt: string }>;
   rating: { average: number; count: number; userValue: number | null };
 }

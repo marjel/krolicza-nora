@@ -1,10 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { Observable, filter, map, of, startWith, switchMap } from 'rxjs';
 
 import { NavLink, NavigationContent } from '../../core/cms-content';
 import { ContentApiService } from '../../core/content-api.service';
+import { AuthStore } from '../../core/auth.store';
+import { ContextCmsEditorService } from '../../features/admin/context-cms-editor/context-cms-editor.service';
+import { ImageLibraryService } from '../../shared/image-library-dialog/image-library.service';
 
 interface BreadcrumbItem {
   label: string;
@@ -13,13 +18,24 @@ interface BreadcrumbItem {
 
 @Component({
   selector: 'app-breadcrumbs',
-  imports: [RouterLink],
+  imports: [MatButtonModule, MatIconModule, RouterLink],
   templateUrl: './breadcrumbs.component.html',
   styleUrl: './breadcrumbs.component.css',
 })
 export class BreadcrumbsComponent {
   private readonly router = inject(Router);
   private readonly contentApi = inject(ContentApiService);
+  protected readonly auth = inject(AuthStore);
+  protected readonly cmsEditor = inject(ContextCmsEditorService);
+  protected readonly imageLibrary = inject(ImageLibraryService);
+  protected readonly currentPath = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      startWith(null),
+      map(() => this.cleanPath(this.router.url)),
+    ),
+    { initialValue: this.cleanPath(this.router.url) },
+  );
 
   protected readonly breadcrumbs = toSignal(
     this.router.events.pipe(
@@ -30,6 +46,10 @@ export class BreadcrumbsComponent {
     ),
     { initialValue: [] as BreadcrumbItem[] },
   );
+
+  protected openImageLibrary(): void {
+    this.imageLibrary.open().subscribe();
+  }
 
   private resolveBreadcrumbs(url: string, navigation: NavigationContent): Observable<BreadcrumbItem[]> {
     const path = this.cleanPath(url);

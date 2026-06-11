@@ -342,26 +342,10 @@ body.mobile-menu-is-open {
 .mat-mdc-select-panel.mat-mdc-select-panel {
   position: relative;
   padding: 2px !important;
-  border: 0 !important;
+  border: 1px dashed var(--color-border) !important;
   background-color: #ffffff !important;
   background-image: none !important;
   box-shadow: none !important;
-}
-
-.mat-mdc-select-panel.mat-mdc-select-panel::after {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-  background-image:
-    repeating-linear-gradient(to right, var(--color-border) 0 3px, transparent 3px 5px),
-    repeating-linear-gradient(to bottom, var(--color-border) 0 3px, transparent 3px 5px),
-    repeating-linear-gradient(to left, var(--color-border) 0 3px, transparent 3px 5px),
-    repeating-linear-gradient(to top, var(--color-border) 0 3px, transparent 3px 5px);
-  background-position: top, right, bottom, left;
-  background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
-  background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
 }
 
 .mat-mdc-select-panel .mat-mdc-option.mat-mdc-option {
@@ -385,6 +369,11 @@ body.mobile-menu-is-open {
 
 .mat-mdc-select-panel .mat-mdc-option.mat-mdc-option .mdc-list-item__primary-text {
   color: inherit !important;
+}
+
+.cms-hierarchy-option {
+  display: inline-block;
+  padding-left: calc(var(--cms-depth, 0) * 1.25rem);
 }
 
 .mat-mdc-select-panel .mat-mdc-option.mat-mdc-option:hover:not(.mdc-list-item--disabled),
@@ -422,6 +411,25 @@ body.mobile-menu-is-open {
 
 .mat-mdc-tab-group .mdc-tab-indicator__content--underline {
   border-color: var(--color-primary) !important;
+}
+
+.cms-fullscreen-dialog .mat-mdc-dialog-surface {
+  border-radius: 0 !important;
+  background: var(--color-surface) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.cms-fullscreen-dialog .mat-mdc-dialog-container,
+.cms-fullscreen-dialog .mat-mdc-dialog-inner-container,
+.cms-fullscreen-dialog .mat-mdc-dialog-surface {
+  overflow: hidden !important;
+  scrollbar-width: none;
+}
+
+.cms-fullscreen-dialog *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 .mat-mdc-tab:hover .mdc-tab__text-label,
@@ -587,9 +595,7 @@ button:focus-visible,
 
 .hero-page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.45fr);
-  gap: clamp(1.5rem, 5vw, 4rem);
-  align-items: center;
+  grid-template-columns: minmax(0, 0.7fr) minmax(18rem, 0.45fr);
   min-height: 34rem;
   border-bottom: 0;
   background-image: var(--line-major-pattern);
@@ -605,6 +611,7 @@ button:focus-visible,
 
 .hero-copy {
   max-width: 52rem;
+  margin-right: 2rem;
 }
 
 .eyebrow {
@@ -684,7 +691,7 @@ label {
 
 .secondary-action,
 .settings-list button {
-  border: 1px solid var(--color-border);
+  border: var(--line-card);
   background: var(--color-card);
   color: var(--color-text);
 }
@@ -695,6 +702,7 @@ label {
   background: var(--color-card);
   padding: 1.25rem;
   box-shadow: none;
+  margin-top: 1rem;
 }
 
 .section-heading,
@@ -1597,6 +1605,27 @@ label {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: 1rem;
+}
+
+.image-library-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.image-upload-button {
+  cursor: pointer;
+}
+
+.image-upload-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .image-library-dialog-item {

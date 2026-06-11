@@ -8,10 +8,11 @@ import { ContentApiService } from '../../../core/content-api.service';
 import { CartDialogService } from '../../../core/cart-dialog.service';
 import { fallbackShopContent } from '../../../core/cms-fallback.data';
 import { SurfaceCardComponent } from '../../../shared/surface-card/surface-card.component';
+import { ContentAsideComponent } from '../../../shared/content-aside/content-aside.component';
 
 @Component({
   selector: 'app-shop-page',
-  imports: [MatButtonModule, MatIconModule, RouterLink, SurfaceCardComponent],
+  imports: [MatButtonModule, MatIconModule, RouterLink, SurfaceCardComponent, ContentAsideComponent],
   templateUrl: './shop.page.html',
 })
 export class ShopPage {

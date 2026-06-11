@@ -1,0 +1,66 @@
+<section class="cms-aside-editor">
+  <div class="cms-aside-editor-header">
+    <h3>Sekcja boczna / aside</h3>
+    <button mat-stroked-button type="button" (click)="remove.emit()">Usuń sekcję</button>
+  </div>
+
+  <div class="cms-aside-editor-grid">
+    <mat-form-field>
+      <mat-label>Klucz sekcji</mat-label>
+      <input matInput [(ngModel)]="section().key" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Ikona</mat-label>
+      <input matInput [(ngModel)]="section().icon" />
+    </mat-form-field>
+  </div>
+
+  <mat-tab-group>
+    @for (language of languages(); track language) {
+      <mat-tab [label]="language.toUpperCase()">
+        <div class="cms-aside-language-form">
+          <mat-form-field>
+            <mat-label>Tytuł sekcji</mat-label>
+            <input matInput [(ngModel)]="section().translations[language].title" />
+          </mat-form-field>
+
+          <app-rich-text-editor
+            variant="section"
+            [value]="section().translations[language].body ?? ''"
+            (valueChange)="section().translations[language].body = $event"
+          />
+
+          <div class="cms-aside-editor-grid">
+            <mat-form-field>
+              <mat-label>Etykieta buttonu</mat-label>
+              <input matInput [(ngModel)]="section().translations[language].linkLabel" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Wybierz stronę docelową</mat-label>
+              <mat-select [(ngModel)]="section().translations[language].linkUrl">
+                <mat-option value="">Brak linku</mat-option>
+                @for (option of linkOptions(); track option.item.id) {
+                  <mat-option [value]="option.item.path">
+                    <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">{{ linkOptionLabel(option) }}</span>
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Lub wpisz link ręcznie</mat-label>
+              <input matInput [(ngModel)]="section().translations[language].linkUrl" />
+            </mat-form-field>
+          </div>
+        </div>
+      </mat-tab>
+    }
+  </mat-tab-group>
+
+  <div class="cms-aside-media">
+    @if (section().media[0]; as image) {
+      <img [src]="image.src" [alt]="image.alt" />
+      <button mat-stroked-button type="button" (click)="removeImage()">Usuń obraz</button>
+    }
+    <button mat-stroked-button type="button" (click)="chooseImage()">Wybierz obraz z biblioteki</button>
+  </div>
+</section>

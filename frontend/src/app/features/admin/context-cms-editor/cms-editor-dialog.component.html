@@ -1,0 +1,168 @@
+<header class="cms-dialog-header">
+  <button mat-icon-button type="button" aria-label="Powrót" title="Powrót" (click)="close()"><mat-icon>arrow_back</mat-icon></button>
+  <h2>{{ title() }}</h2>
+</header>
+
+<mat-dialog-content class="cms-dialog-content">
+  @if (loading()) {
+    <p>Ładowanie danych CMS...</p>
+  } @else if (draft(); as entity) {
+    <div class="cms-dialog-grid">
+      @if (data.mode === 'add') {
+        <mat-form-field>
+          <mat-label>Rodzaj zawartości</mat-label>
+          <mat-select [ngModel]="kind()" (ngModelChange)="changeKind($event)">
+            <mat-option value="page">Strona / artykuł</mat-option>
+            <mat-option value="category">Kategoria sklepu</mat-option>
+            <mat-option value="product">Produkt</mat-option>
+          </mat-select>
+        </mat-form-field>
+      }
+
+      @if (kind() === 'page') {
+        <mat-form-field>
+          <mat-label>Kategoria nadrzędna</mat-label>
+          <mat-select [ngModel]="parentPath()" (ngModelChange)="parentPath.set($event)">
+            <mat-option value="root">root</mat-option>
+            @for (option of menuHierarchyOptions(); track option.item.id) {
+              <mat-option [value]="option.item.path">
+                <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">
+                  {{ menuLabel(option.item.path, option.item.translations['pl']?.label || option.item.label) }}
+                </span>
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+
+    @switch (kind()) {
+      @case ('page') {
+        <section class="cms-dialog-form">
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Slug</mat-label><input matInput [(ngModel)]="$any(entity).slug" [disabled]="data.mode === 'edit'" /></mat-form-field>
+            <mat-form-field><mat-label>Template</mat-label><input matInput [(ngModel)]="$any(entity).template" /></mat-form-field>
+          </div>
+          <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowana</mat-checkbox>
+          <mat-tab-group>
+            @for (language of languages; track language) {
+              <mat-tab [label]="language.toUpperCase()">
+                <div class="cms-language-form">
+                  <mat-form-field><mat-label>Eyebrow</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].eyebrow" /></mat-form-field>
+                  <mat-form-field><mat-label>Tytuł</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].title" /></mat-form-field>
+                  @if ($any(entity).template === 'article') {
+                    <h3>Short</h3>
+                    <app-rich-text-editor variant="short" [value]="$any(entity).translations[language].shortBody ?? ''" (valueChange)="$any(entity).translations[language].shortBody = $event" />
+                    <h3>Full / long</h3>
+                    <app-rich-text-editor [value]="$any(entity).translations[language].longBody ?? ''" (valueChange)="$any(entity).translations[language].longBody = $event" />
+                  } @else {
+                    <h3>Treść</h3>
+                    <app-rich-text-editor [value]="$any(entity).translations[language].body ?? ''" (valueChange)="$any(entity).translations[language].body = $event" />
+                  }
+                </div>
+              </mat-tab>
+            }
+          </mat-tab-group>
+          <div class="cms-section-heading">
+            <h3>Sekcje / bloki treści</h3>
+            <button mat-stroked-button type="button" (click)="addSection($any(entity))">Dodaj sekcję</button>
+          </div>
+          @for (section of $any(entity).sections; track section.key; let sectionIndex = $index) {
+            <app-cms-aside-editor
+              [section]="section"
+              [languages]="languages"
+              [linkOptions]="menuHierarchyOptions()"
+              (remove)="removeSection($any(entity), sectionIndex)"
+            />
+          }
+        </section>
+      }
+      @case ('category') {
+        <section class="cms-dialog-form">
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Slug</mat-label><input matInput [(ngModel)]="$any(entity).slug" [disabled]="data.mode === 'edit'" /></mat-form-field>
+            <mat-form-field>
+              <mat-label>Kategoria nadrzędna</mat-label>
+              <mat-select [(ngModel)]="$any(entity).parentSlug">
+                <mat-option [value]="null">root</mat-option>
+                @for (option of categoryHierarchyOptions(); track option.item.id) {
+                  <mat-option [value]="option.item.slug">
+                    <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">{{ categoryLabel(option.item) }}</span>
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <mat-form-field><mat-label>Nazwa bazowa</mat-label><input matInput [(ngModel)]="$any(entity).label" /></mat-form-field>
+          <mat-tab-group>
+            @for (language of languages; track language) {
+              <mat-tab [label]="language.toUpperCase()">
+                <div class="cms-language-form">
+                  <mat-form-field><mat-label>Nazwa</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].label" /></mat-form-field>
+                  <h3>Opis</h3>
+                  <app-rich-text-editor [value]="$any(entity).translations[language].description ?? ''" (valueChange)="$any(entity).translations[language].description = $event" />
+                </div>
+              </mat-tab>
+            }
+          </mat-tab-group>
+        </section>
+      }
+      @case ('product') {
+        <section class="cms-dialog-form">
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>SKU</mat-label><input matInput [(ngModel)]="$any(entity).sku" [disabled]="data.mode === 'edit'" /></mat-form-field>
+            <mat-form-field><mat-label>Slug</mat-label><input matInput [(ngModel)]="$any(entity).slug" /></mat-form-field>
+            <mat-form-field>
+              <mat-label>Kategoria</mat-label>
+              <mat-select [(ngModel)]="$any(entity).categorySlug">
+                <mat-option value="">root</mat-option>
+                @for (option of categoryHierarchyOptions(); track option.item.id) {
+                  <mat-option [value]="option.item.slug">
+                    <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">{{ categoryLabel(option.item) }}</span>
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Nazwa bazowa</mat-label><input matInput [(ngModel)]="$any(entity).name" /></mat-form-field>
+            <mat-form-field><mat-label>Cena w groszach</mat-label><input matInput type="number" [(ngModel)]="$any(entity).priceCents" /></mat-form-field>
+            <mat-form-field><mat-label>Stan</mat-label><input matInput type="number" [(ngModel)]="$any(entity).stock" /></mat-form-field>
+          </div>
+          <mat-checkbox [(ngModel)]="$any(entity).isActive">Aktywny</mat-checkbox>
+          <mat-tab-group>
+            @for (language of languages; track language) {
+              <mat-tab [label]="language.toUpperCase()">
+                <div class="cms-language-form">
+                  <mat-form-field><mat-label>Nazwa</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].name" /></mat-form-field>
+                  <h3>Short</h3>
+                  <app-rich-text-editor variant="short" [value]="$any(entity).translations[language].description ?? ''" (valueChange)="$any(entity).translations[language].description = $event" />
+                  <h3>Long</h3>
+                  <app-rich-text-editor [value]="$any(entity).translations[language].longDescription ?? ''" (valueChange)="$any(entity).translations[language].longDescription = $event" />
+                </div>
+              </mat-tab>
+            }
+          </mat-tab-group>
+          <div class="cms-section-heading">
+            <h3>Obrazki produktu</h3>
+            <button mat-stroked-button type="button" (click)="addProductMedia($any(entity))">Dodaj obrazek</button>
+          </div>
+          @for (media of $any(entity).media; track $index) {
+            <div class="cms-dialog-grid">
+              <mat-form-field><mat-label>URL obrazka</mat-label><input matInput [(ngModel)]="media.src" /></mat-form-field>
+              <mat-form-field><mat-label>Alt</mat-label><input matInput [(ngModel)]="media.alt" /></mat-form-field>
+              <button mat-stroked-button type="button" (click)="removeProductMedia($any(entity), $index)">Usuń obrazek</button>
+            </div>
+          }
+        </section>
+      }
+    }
+  } @else {
+    <p>Nie znaleziono zawartości dla bieżącego widoku.</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="cms-dialog-actions">
+  <button mat-stroked-button type="button" (click)="close()">Anuluj</button>
+  <button mat-flat-button type="button" [disabled]="!draft()" (click)="save()">{{ data.mode === 'add' ? 'Dodaj' : 'Aktualizuj' }}</button>
+</mat-dialog-actions>

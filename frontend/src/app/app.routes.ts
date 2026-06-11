@@ -1,6 +1,4 @@
 import { Routes } from '@angular/router';
-import { adminGuard } from './core/admin.guard';
-
 export const routes: Routes = [
   { path: '', title: 'Królicza Nora', loadComponent: () => import('./features/home/home/home.page').then((m) => m.HomePage) },
   { path: 'misja', title: 'Misja', data: { cmsSlug: 'misja' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
@@ -25,6 +23,5 @@ export const routes: Routes = [
   { path: 'kontakt', title: 'Kontakt', data: { cmsSlug: 'kontakt' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'konto', title: 'Konto', loadComponent: () => import('./features/account/account/account.page').then((m) => m.AccountPage) },
   { path: 'dostepnosc', title: 'Dostępność', loadComponent: () => import('./features/accessibility/accessibility/accessibility.page').then((m) => m.AccessibilityPage) },
-  { path: 'admin', title: 'Panel CMS', canActivate: [adminGuard], loadComponent: () => import('./features/admin/admin/admin.page').then((m) => m.AdminPageComponent) },
   { path: '**', redirectTo: '' },
 ];

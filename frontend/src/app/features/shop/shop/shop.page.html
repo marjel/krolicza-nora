@@ -14,10 +14,9 @@
       </a>
     </div>
   </div>
-  <aside class="hero-callout">
-    <h2>{{ content().calloutTitle }}</h2>
-    <p>{{ content().calloutBody }}</p>
-  </aside>
+  @if (content().callout; as callout) {
+    <app-content-aside class="hero-callout" [content]="callout" />
+  }
 </section>
 
 <section class="content-band" aria-labelledby="categories-title">
