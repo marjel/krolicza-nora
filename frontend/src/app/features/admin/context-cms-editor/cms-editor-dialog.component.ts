@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
+import { finalize } from 'rxjs';
 
 import { ConfirmationService } from '../../../core/confirmation.service';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
@@ -36,6 +37,7 @@ export class CmsEditorDialogComponent {
 
   protected readonly languages = LANGUAGES;
   protected readonly loading = signal(true);
+  protected readonly saving = signal(false);
   protected readonly snapshot = signal<AdminSnapshot | null>(null);
   protected readonly kind = signal<CmsEntityKind>(this.data.kind ?? defaultKindForPath(this.data.path));
   protected readonly draft = signal<AdminPage | AdminCategory | AdminProduct | null>(null);
@@ -81,7 +83,7 @@ export class CmsEditorDialogComponent {
 
   protected save(): void {
     const draft = this.draft();
-    if (!draft) return;
+    if (!draft || this.saving()) return;
     if (!this.prepareDraft(draft)) return;
 
     const action = this.data.mode === 'add' ? 'dodać' : 'zaktualizować';
@@ -92,7 +94,8 @@ export class CmsEditorDialogComponent {
       if (!confirmed) return;
 
       const request = this.requestFor(draft);
-      request.subscribe({
+      this.saving.set(true);
+      request.pipe(finalize(() => this.saving.set(false))).subscribe({
         next: () => {
           this.refresh.notifyContentChanged();
           this.notifications.success(this.data.mode === 'add' ? 'Dodano zawartość.' : 'Zaktualizowano zawartość.');
@@ -112,7 +115,9 @@ export class CmsEditorDialogComponent {
   }
 
   protected addSection(page: AdminPage): void {
-    const number = page.sections.length + 1;
+    const usedKeys = new Set(page.sections.map((section) => section.key));
+    let number = page.sections.length + 1;
+    while (usedKeys.has(`section-${number}`)) number += 1;
     page.sections.push({
       key: `section-${number}`,
       icon: 'article',
@@ -177,18 +182,20 @@ export class CmsEditorDialogComponent {
   }
 
   private prepareDraft(draft: AdminPage | AdminCategory | AdminProduct): boolean {
-    if (this.data.mode !== 'add') {
-      return true;
-    }
-
     if (this.kind() === 'page') {
       const page = draft as AdminPage;
+      this.normalizeSections(page);
+      if (this.data.mode !== 'add') return true;
       const title = page.translations['pl']?.title?.trim() ?? '';
       page.slug = page.slug.trim() || this.slugify(title);
       if (!page.slug || !title) {
         this.notifications.warning('Podaj polski tytuł strony. Slug zostanie utworzony automatycznie.');
         return false;
       }
+      return true;
+    }
+
+    if (this.data.mode !== 'add') {
       return true;
     }
 
@@ -216,6 +223,23 @@ export class CmsEditorDialogComponent {
     }
 
     return true;
+  }
+
+  private normalizeSections(page: AdminPage): void {
+    const usedKeys = new Set<string>();
+
+    page.sections.forEach((section, index) => {
+      const baseKey = this.slugify(section.key || section.translations['pl']?.title || `section-${index + 1}`) || `section-${index + 1}`;
+      let key = baseKey;
+      let suffix = 2;
+      while (usedKeys.has(key)) {
+        key = `${baseKey}-${suffix}`;
+        suffix += 1;
+      }
+      usedKeys.add(key);
+      section.key = key;
+      section.position = index;
+    });
   }
 
   private slugify(value: string): string {

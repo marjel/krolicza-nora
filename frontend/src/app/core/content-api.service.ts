@@ -44,7 +44,7 @@ export class ContentApiService {
   }
 
   getBlog(): Observable<BlogContent> {
-    return this.getWithFallback<BlogContent>('blog', { eyebrow: 'Blog', title: 'Artykuły', body: '', articles: [] });
+    return this.getWithFallback<BlogContent>('blog', { eyebrow: 'Blog', title: 'Artykuły', body: '', sections: [], articles: [] });
   }
 
   getArticle(slug: string): Observable<BlogArticleContent> {

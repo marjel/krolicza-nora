@@ -4,6 +4,14 @@
   <div class="rich-content" [innerHTML]="content().body"></div>
 </section>
 
+@if (content().sections.length) {
+  <section class="content-band content-aside-grid" aria-label="Sekcje bloga">
+    @for (section of content().sections; track section.key ?? $index) {
+      <app-content-aside [content]="section" />
+    }
+  </section>
+}
+
 <section class="content-band blog-list" aria-label="Artykuły">
   @for (article of content().articles; track article.slug) {
     <app-surface-card

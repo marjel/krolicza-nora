@@ -23,9 +23,7 @@ export interface HomeContent {
   eyebrow: string;
   title: string;
   body: string;
-  missionTitle: string;
-  missionBody: string;
-  sections: Array<CmsAsideContent>;
+  sections: CmsAsideContent[];
 }
 
 export interface CmsPageContent {
@@ -101,6 +99,7 @@ export interface BlogContent {
   eyebrow: string;
   title: string;
   body: string;
+  sections: CmsAsideContent[];
   articles: BlogArticleSummary[];
 }
 

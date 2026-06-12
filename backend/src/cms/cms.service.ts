@@ -79,15 +79,11 @@ export class CmsService {
     return this.withFallback(async () => {
       const page = await this.findPage('home', language);
       const sections = page.sections.map((section) => this.localizeSection(section, language));
-      const mission = sections.find((section) => section.key === 'mission');
-
       return {
         eyebrow: page.translation.eyebrow ?? '',
         title: page.translation.title,
         body: page.translation.body ?? '',
-        missionTitle: mission?.title ?? '',
-        missionBody: mission?.body ?? '',
-        sections: sections.map(({ title, body, icon }) => ({ title, body, icon: icon ?? 'article' })),
+        sections,
       };
     }, () => this.fallbackHomePage(language));
   }
@@ -131,6 +127,7 @@ export class CmsService {
         eyebrow: blog.translation.eyebrow ?? 'Blog',
         title: blog.translation.title,
         body: blog.translation.body ?? '',
+        sections: blog.sections.map((section) => this.localizeSection(section, language)),
         articles: articles.map((article) => {
           const translation = this.pickTranslation(article.translations, language);
           return {
@@ -148,6 +145,7 @@ export class CmsService {
       eyebrow: 'Blog',
       title: this.isEnglish(language) ? 'Articles' : 'Artykuły',
       body: '',
+      sections: [],
       articles: [],
     }));
   }
@@ -491,6 +489,12 @@ export class CmsService {
 
   async updatePage(slug: string, body: unknown) {
     const data = body as any;
+    const submittedSections = Array.isArray(data.sections) ? data.sections : [];
+    const submittedSectionKeys = submittedSections.map((section) => String(section.key));
+    if (new Set(submittedSectionKeys).size !== submittedSectionKeys.length) {
+      throw new Error('Section keys must be unique');
+    }
+
     const page = await this.prisma.cmsPage.upsert({
       where: { slug },
       update: {
@@ -513,12 +517,13 @@ export class CmsService {
     for (const language of ['pl', 'en']) {
       const translation = data.translations?.[language];
 
-      if (translation?.title) {
+      if (translation) {
+        const title = String(translation.title ?? '').trim() || slug;
         await this.prisma.cmsPageTranslation.upsert({
           where: { pageId_language: { pageId: page.id, language } },
           update: {
             eyebrow: translation.eyebrow ?? null,
-            title: translation.title,
+            title,
             body: translation.body ?? null,
             shortBody: translation.shortBody ?? null,
             longBody: translation.longBody ?? null,
@@ -527,7 +532,7 @@ export class CmsService {
             pageId: page.id,
             language,
             eyebrow: translation.eyebrow ?? null,
-            title: translation.title,
+            title,
             body: translation.body ?? null,
             shortBody: translation.shortBody ?? null,
             longBody: translation.longBody ?? null,
@@ -536,8 +541,6 @@ export class CmsService {
       }
     }
 
-    const submittedSections = Array.isArray(data.sections) ? data.sections : [];
-    const submittedSectionKeys = submittedSections.map((section) => String(section.key));
     const removedSections = await this.prisma.cmsSection.findMany({
       where: {
         pageId: page.id,
@@ -564,11 +567,12 @@ export class CmsService {
       for (const language of ['pl', 'en']) {
         const translation = section.translations?.[language];
 
-        if (translation?.title) {
+        if (translation) {
+          const title = String(translation.title ?? '').trim() || String(section.key);
           await this.prisma.cmsSectionTranslation.upsert({
             where: { sectionId_language: { sectionId: savedSection.id, language } },
-            update: { title: translation.title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null },
-            create: { sectionId: savedSection.id, language, title: translation.title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null },
+            update: { title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null },
+            create: { sectionId: savedSection.id, language, title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null },
           });
         }
       }
@@ -1381,16 +1385,12 @@ export class CmsService {
           eyebrow: 'Królicza Nora',
           title: 'The main site and gateway to the shop.',
           body: 'This is where we will tell the story of the mission, foster care, adoptions and everyday work.',
-          missionTitle: 'Mission',
-          missionBody: 'We do not promote cages or pens.',
           sections: [],
         }
       : {
           eyebrow: 'Królicza Nora',
           title: 'Strona główna serwisu i wejście do sklepu.',
           body: 'Tu opowiemy o misji, tymczasach, adopcjach i codziennej pracy.',
-          missionTitle: 'Misja',
-          missionBody: 'Nie promujemy klatek ani kojców.',
           sections: [],
         };
   }
