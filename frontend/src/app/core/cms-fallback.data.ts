@@ -128,8 +128,6 @@ export const fallbackHomeContent: HomeContent = {
   eyebrow: 'Królicza Nora',
   title: 'Strona główna serwisu i wejście do sklepu.',
   body: 'Tu opowiemy o misji, tymczasach, adopcjach i codziennej pracy. Sklep w Króliczej Norze będzie najważniejszym miejscem zakupowym, ale cały serwis ma prowadzić do świadomej opieki nad zwierzętami.',
-  missionTitle: 'Misja',
-  missionBody: 'Nie promujemy klatek ani kojców. Sklep i treści będą wspierały dobrostan, ruch, dietę i mądrą opiekę.',
   sections: [
     { title: 'Misja', body: 'Wartości, zasady sprzedaży i treści edukacyjne zgodne z dobrostanem zwierząt.', icon: 'eco' },
     { title: 'Zwierzaki na tymczasie', body: 'Miejsce na profile zwierząt, opisy potrzeb i aktualny status.', icon: 'pets' },

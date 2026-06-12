@@ -44,6 +44,74 @@
   border-width: 3px !important;
 }
 
+.ck-content {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  line-height: 1.7;
+}
+
+.ck-content h2,
+.ck-content h3,
+.ck-content h4 {
+  color: var(--color-text);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ck-content h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 2.25rem;
+}
+
+.ck-content h3 {
+  margin: 1.25rem 0 0.625rem;
+  font-size: 1.75rem;
+}
+
+.ck-content h4 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.ck-content p {
+  margin: 0.75rem 0;
+}
+
+.ck-content ul,
+.ck-content ol {
+  margin: 0.75rem 0;
+  padding-left: 1.75rem;
+}
+
+.ck-content ul {
+  list-style: disc;
+}
+
+.ck-content ol {
+  list-style: decimal;
+}
+
+.ck-content li {
+  display: list-item;
+  margin: 0.25rem 0;
+}
+
+.ck-content blockquote {
+  margin: 1rem 0;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface-muted);
+  padding: 0.75rem 1rem;
+}
+
+.ck-content a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.ck-content figure.image {
+  margin: 1rem 0;
+}
+
 .rich-text-editor-short .ck.ck-editor__editable_inline {
   min-height: 9rem;
 }

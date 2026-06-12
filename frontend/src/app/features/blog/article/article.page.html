@@ -6,8 +6,12 @@
     <div class="rich-content" [innerHTML]="article().body"></div>
   </header>
 
-  @for (section of article().sections; track section.key) {
-    <app-content-aside [content]="section" />
+  @if (article().sections.length) {
+    <section class="content-aside-grid" aria-label="Sekcje artykułu">
+      @for (section of article().sections; track section.key ?? $index) {
+        <app-content-aside [content]="section" />
+      }
+    </section>
   }
 
   <section class="article-rating" aria-labelledby="article-rating-title">

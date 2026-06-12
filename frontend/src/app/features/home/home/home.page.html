@@ -14,26 +14,12 @@
       </a>
     </div>
   </div>
-  @if(content().missionTitle || content().missionBody) {
-    <aside class="hero-callout" aria-label="Skrót misji">
-      <h2>{{ content().missionTitle }}</h2>
-      <p>{{ content().missionBody }}</p>
-    </aside>
-  }
 </section>
 
-<section class="content-band" aria-labelledby="home-sections-title">
-  <div class="section-heading">
-    <p class="eyebrow">Serwis</p>
-    <h2 id="home-sections-title">Główne moduły strony</h2>
-  </div>
-  <div class="feature-grid four-columns">
-    @for (section of content().sections; track section.title) {
-      <app-surface-card>
-        <mat-icon aria-hidden="true">{{ section.icon }}</mat-icon>
-        <h3>{{ section.title }}</h3>
-        <div class="rich-content" [innerHTML]="section.body"></div>
-      </app-surface-card>
+@if (content().sections.length) {
+  <section class="content-band content-aside-grid" aria-label="Sekcje strony głównej">
+    @for (section of content().sections; track section.key ?? $index) {
+      <app-content-aside [content]="section" />
     }
-  </div>
-</section>
+  </section>
+}

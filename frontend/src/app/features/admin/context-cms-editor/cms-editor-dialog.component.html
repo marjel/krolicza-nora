@@ -67,7 +67,7 @@
             <h3>Sekcje / bloki treści</h3>
             <button mat-stroked-button type="button" (click)="addSection($any(entity))">Dodaj sekcję</button>
           </div>
-          @for (section of $any(entity).sections; track section.key; let sectionIndex = $index) {
+          @for (section of $any(entity).sections; track $index; let sectionIndex = $index) {
             <app-cms-aside-editor
               [section]="section"
               [languages]="languages"
@@ -164,5 +164,5 @@
 
 <mat-dialog-actions align="end" class="cms-dialog-actions">
   <button mat-stroked-button type="button" (click)="close()">Anuluj</button>
-  <button mat-flat-button type="button" [disabled]="!draft()" (click)="save()">{{ data.mode === 'add' ? 'Dodaj' : 'Aktualizuj' }}</button>
+  <button mat-flat-button type="button" [disabled]="!draft() || saving()" (click)="save()">{{ saving() ? 'Zapisywanie...' : data.mode === 'add' ? 'Dodaj' : 'Aktualizuj' }}</button>
 </mat-dialog-actions>

@@ -5,7 +5,7 @@
 </section>
 
 @if (content().sections.length) {
-  <section class="content-band">
+  <section class="content-band content-aside-grid">
     @for (section of content().sections; track section.key) {
       <app-content-aside [content]="section" />
     }
