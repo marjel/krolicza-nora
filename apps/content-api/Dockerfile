@@ -9,7 +9,7 @@ RUN npm ci
 
 COPY . .
 
-ENV DATABASE_URL="mysql://appuser:apppassword@mysql:3306/krolicza_nora"
+ENV DATABASE_URL="mysql://appuser:apppassword@content-db:3306/krolicza_nora"
 
 RUN npx prisma generate
 RUN npm run build

@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - multi-app-monorepo
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -20,8 +22,14 @@ jobs:
           port: ${{ secrets.VPS_PORT }}
           script: |
             set -e
+
             cd /opt/krolicza-nora
-            git pull origin main
+
+            git fetch origin
+            git checkout ${{ github.ref_name }}
+            git pull origin ${{ github.ref_name }}
+
+            docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod down --remove-orphans
             docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod up -d --build
             docker image prune -f
             docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod ps
