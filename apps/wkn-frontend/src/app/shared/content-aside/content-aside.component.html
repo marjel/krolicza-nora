@@ -1,0 +1,18 @@
+<aside class="content-aside">
+  @if (content().image; as image) {
+    <img [src]="image.src" [alt]="image.alt" />
+  }
+  <div class="content-aside-copy">
+    @if (content().icon) {
+      <mat-icon aria-hidden="true">{{ content().icon }}</mat-icon>
+    }
+    <h2>{{ content().title }}</h2>
+    <div class="rich-content" [innerHTML]="content().body"></div>
+    @if (content().linkUrl) {
+      <a class="secondary-action" [href]="content().linkUrl">
+        <span>{{ content().linkLabel || 'Więcej' }}</span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
+  </div>
+</aside>

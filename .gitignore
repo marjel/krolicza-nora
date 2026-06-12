@@ -1,7 +1,26 @@
+# Local env files
+.env
+.env.*
+apps/*/.env
+apps/*/.env.*
+!*.env.example
+!apps/*/.env.example
+!infra/.env.prod.example
 
 # Production secrets
 infra/.env.prod
+.run-logs/
+
+# Build output
+apps/*/dist/
+apps/*/.angular/
+dist/
 
 # Uploaded CMS media
-backend/uploads/*
-!backend/uploads/.gitkeep
+apps/content-api/uploads/*
+!apps/content-api/uploads/.gitkeep
+node_modules
+apps/commerce-api/generated/
+apps/commerce-api/src/generated/
+apps/identity-api/src/generated/
+apps/content-api/src/generated/

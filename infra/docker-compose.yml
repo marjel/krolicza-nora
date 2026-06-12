@@ -1,7 +1,7 @@
 services:
-  mysql:
+  content-db:
     image: mysql:8.0
-    container_name: krolicza_nora-mysql
+    container_name: krolicza_nora-content-db
     command: --default-authentication-plugin=mysql_native_password
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
@@ -18,12 +18,66 @@ services:
       timeout: 3s
       retries: 20
 
-  adminer:
+  commerce-db:
+    image: mysql:8.0
+    container_name: krolicza_nora-commerce-db
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: krolicza_nora_commerce
+      MYSQL_USER: commerce
+      MYSQL_PASSWORD: commerce_dev
+    ports:
+      - "3307:3306"
+    volumes:
+      - krolicza_nora_commerce_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  identity-db:
+    image: mysql:8.0
+    container_name: krolicza_nora-identity-db
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: krolicza_nora_identity
+      MYSQL_USER: identity
+      MYSQL_PASSWORD: identity_dev
+    ports:
+      - "3308:3306"
+    volumes:
+      - krolicza_nora_identity_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  content-adminer:
     image: adminer
-    container_name: krolicza_nora-adminer
+    container_name: krolicza_nora-content-adminer
     restart: unless-stopped
     ports:
       - "8080:8080"
 
+  commerce-adminer:
+    image: adminer
+    container_name: krolicza_nora-commerce-adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+
+  identity-adminer:
+    image: adminer
+    container_name: krolicza_nora-identity-adminer
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+
 volumes:
   krolicza_nora_mysql_data:
+  krolicza_nora_commerce_data:
+  krolicza_nora_identity_data:

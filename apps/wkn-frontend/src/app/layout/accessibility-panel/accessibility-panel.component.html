@@ -1,0 +1,39 @@
+<button
+  mat-fab
+  type="button"
+  class="accessibility-tab floating-action"
+  [attr.aria-label]="text().accessibility"
+  [attr.aria-expanded]="isOpen()"
+  (click)="toggle()"
+>
+  <mat-icon aria-hidden="true">accessibility_new</mat-icon>
+</button>
+
+<aside class="accessibility-panel" [class.is-open]="isOpen()" [attr.aria-label]="text().accessibility">
+  <div class="panel-header">
+    <h2>{{ text().accessibility }}</h2>
+    <button mat-icon-button type="button" [attr.aria-label]="text().close" (click)="toggle()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </div>
+  <button mat-stroked-button type="button" (click)="ui.toggleLargeText()" [attr.aria-pressed]="ui.largeText()">
+    <mat-icon aria-hidden="true">format_size</mat-icon>
+    <span>{{ text().textSize }}: {{ ui.largeText() ? text().on : text().off }}</span>
+  </button>
+  <button mat-stroked-button type="button" (click)="ui.toggleReducedMotion()" [attr.aria-pressed]="ui.reducedMotion()">
+    <mat-icon aria-hidden="true">motion_photos_off</mat-icon>
+    <span>{{ text().reducedMotion }}: {{ ui.reducedMotion() ? text().on : text().off }}</span>
+  </button>
+  <div class="theme-switcher" [attr.aria-label]="text().theme">
+    @for (theme of ui.themes; track theme.name) {
+      <button
+        type="button"
+        [class.is-active]="ui.activeTheme() === theme.name"
+        [attr.aria-pressed]="ui.activeTheme() === theme.name"
+        (click)="ui.setTheme(theme.name)"
+      >
+        {{ theme.label }}
+      </button>
+    }
+  </div>
+</aside>

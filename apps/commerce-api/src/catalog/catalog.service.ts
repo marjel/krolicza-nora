@@ -1,0 +1,310 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+
+@Injectable()
+export class CatalogService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getCategories(language: string) {
+    const categories = await this.prisma.productCategory.findMany({
+      where: { isVisible: true },
+      include: { translations: true },
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+    });
+    return this.buildCategoryTree(categories, language);
+  }
+
+  async getCategory(slug: string, language: string) {
+    const categories = await this.prisma.productCategory.findMany({ include: { translations: true } });
+    const category = categories.find((entry) => entry.slug === slug);
+    if (!category) throw new NotFoundException(`Category ${slug} not found`);
+
+    const products = await this.prisma.product.findMany({
+      where: { isActive: true, category: { slug: { in: this.descendantSlugs(categories, category) } } },
+      include: { category: true, media: { orderBy: { position: 'asc' } }, translations: true },
+      orderBy: { id: 'asc' },
+    });
+
+    return {
+      title: this.localized(category.translations, language, 'label') ?? category.label,
+      body: this.localized(category.translations, language, 'description') ?? category.description ?? '',
+      filters: this.isEnglish(language)
+        ? ['Available now', 'Recommended for rabbits', 'Supports the foundation']
+        : ['Dostępne od ręki', 'Polecane dla królików', 'Wspiera fundację'],
+      products: products.map((product) => this.mapProduct(product, language)),
+    };
+  }
+
+  async getProduct(id: string, language: string) {
+    const product = await this.prisma.product.findFirst({
+      where: { OR: [{ sku: id }, { slug: id }] },
+      include: { category: true, media: { orderBy: { position: 'asc' } }, translations: true },
+    });
+    if (!product) throw new NotFoundException(`Product ${id} not found`);
+
+    const summary = this.mapProduct(product, language);
+    const translation = this.pickTranslation(product.translations, language);
+    return {
+      ...summary,
+      longDescription: translation?.longDescription ?? summary.description,
+      properties: Array.isArray(translation?.properties) ? translation.properties.map(String) : [],
+    };
+  }
+
+  getCheckout(language: string) {
+    return {
+      steps: this.isEnglish(language)
+        ? ['Cart', 'Details', 'Delivery', 'Payment', 'Summary']
+        : ['Koszyk', 'Dane', 'Dostawa', 'Płatność', 'Podsumowanie'],
+    };
+  }
+
+  async getAdminSnapshot() {
+    const [categories, products] = await Promise.all([
+      this.prisma.productCategory.findMany({ include: { translations: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }] }),
+      this.prisma.product.findMany({ include: { category: true, translations: true, media: { orderBy: { position: 'asc' } } }, orderBy: { id: 'asc' } }),
+    ]);
+
+    return {
+      dbConfigured: Boolean(process.env.COMMERCE_DATABASE_URL),
+      categories: categories.map((category) => ({
+        id: category.id,
+        slug: category.slug,
+        parentId: category.parentId,
+        parentSlug: categories.find((parent) => parent.id === category.parentId)?.slug ?? null,
+        label: category.label,
+        description: category.description,
+        status: category.status,
+        position: category.position,
+        isVisible: category.isVisible,
+        translations: this.translationMap(category.translations),
+      })),
+      products: products.map((product) => ({
+        sku: product.sku,
+        slug: product.slug,
+        categorySlug: product.category?.slug ?? '',
+        name: product.name,
+        description: product.description,
+        priceCents: product.priceCents,
+        stock: product.stock,
+        isActive: product.isActive,
+        translations: this.translationMap(product.translations),
+        media: product.media,
+      })),
+    };
+  }
+
+  async updateCategory(slug: string, body: unknown) {
+    const input = body as any;
+    const category = await this.prisma.productCategory.findUniqueOrThrow({ where: { slug } });
+    const parentId = await this.resolveCategoryId(undefined, input.parentSlug);
+    await this.prisma.productCategory.update({
+      where: { id: category.id },
+      data: {
+        parentId,
+        slug: input.slug ?? slug,
+        label: input.label ?? category.label,
+        description: input.description ?? null,
+        status: input.status ?? category.status,
+        position: Number(input.position ?? category.position),
+        isVisible: input.isVisible ?? true,
+      },
+    });
+    await this.saveCategoryTranslations(category.id, input.translations ?? {});
+    return { ok: true };
+  }
+
+  async createCategory(body: unknown) {
+    const input = body as any;
+    const category = await this.prisma.productCategory.create({
+      data: {
+        parentId: await this.resolveCategoryId(input.parentId, input.parentSlug),
+        slug: input.slug,
+        label: input.label ?? input.slug,
+        description: input.description ?? null,
+        status: input.status ?? 'ACTIVE',
+        position: Number(input.position ?? 0),
+        isVisible: input.isVisible ?? true,
+      },
+    });
+    await this.saveCategoryTranslations(category.id, input.translations ?? {});
+    return { ok: true, id: category.id };
+  }
+
+  async deleteCategory(slug: string) {
+    await this.prisma.productCategory.delete({ where: { slug } });
+    return { ok: true };
+  }
+
+  async updateProduct(sku: string, body: unknown) {
+    const input = body as any;
+    const product = await this.prisma.product.findUniqueOrThrow({ where: { sku } });
+    await this.prisma.product.update({
+      where: { id: product.id },
+      data: {
+        slug: input.slug ?? product.slug,
+        categoryId: await this.resolveCategoryId(undefined, input.categorySlug),
+        name: input.name ?? product.name,
+        description: input.description ?? null,
+        priceCents: Number(input.priceCents ?? product.priceCents),
+        stock: Number(input.stock ?? product.stock),
+        isActive: input.isActive ?? true,
+      },
+    });
+    await this.saveProductRelations(product.id, input);
+    return { ok: true };
+  }
+
+  async createProduct(body: unknown) {
+    const input = body as any;
+    const product = await this.prisma.product.create({
+      data: {
+        sku: input.sku,
+        slug: input.slug ?? input.sku,
+        categoryId: await this.resolveCategoryId(undefined, input.categorySlug),
+        name: input.name ?? input.sku,
+        description: input.description ?? null,
+        priceCents: Number(input.priceCents ?? 0),
+        stock: Number(input.stock ?? 0),
+        isActive: input.isActive ?? true,
+      },
+    });
+    await this.saveProductRelations(product.id, input);
+    return { ok: true, id: product.id };
+  }
+
+  async deleteProduct(sku: string) {
+    await this.prisma.product.delete({ where: { sku } });
+    return { ok: true };
+  }
+
+  private mapProduct(product: any, language: string) {
+    const translation = this.pickTranslation(product.translations ?? [], language);
+    const media = product.media ?? [];
+    const shortMedia = media.filter((entry: any) => entry.usage === 'SHORT' || entry.usage === 'BOTH');
+    const longMedia = media.filter((entry: any) => entry.usage === 'LONG' || entry.usage === 'BOTH');
+    const image = shortMedia[0] ?? media[0] ?? { src: 'assets/products/hay.png', alt: translation?.name ?? product.name };
+    const gallery = longMedia.length ? longMedia : shortMedia.length ? shortMedia : media;
+
+    return {
+      id: product.sku,
+      name: translation?.name ?? product.name,
+      description: translation?.description ?? product.description ?? '',
+      priceCents: product.priceCents,
+      stock: product.stock ?? 0,
+      tags: [],
+      categorySlug: product.category?.slug ?? '',
+      image: { ...image, src: this.publicAssetSrc(image.src) },
+      gallery: (gallery.length ? gallery : [image]).map((entry: any) => ({
+        ...entry,
+        src: this.publicAssetSrc(entry.src),
+      })),
+    };
+  }
+
+  private buildCategoryTree(categories: any[], language: string, parentId: number | null = null): any[] {
+    return categories
+      .filter((category) => category.parentId === parentId)
+      .map((category) => ({
+        label: this.localized(category.translations, language, 'label') ?? category.label,
+        slug: category.slug,
+        description: this.localized(category.translations, language, 'description') ?? category.description ?? undefined,
+        status: category.status === 'FUTURE' ? 'future' : 'active',
+        children: this.buildCategoryTree(categories, language, category.id),
+      }))
+      .map((category) => category.children.length ? category : { ...category, children: undefined });
+  }
+
+  private descendantSlugs(categories: any[], category: any): string[] {
+    const result = new Set<string>();
+    const visit = (node: any) => {
+      result.add(node.slug);
+      categories.filter((candidate) => candidate.parentId === node.id).forEach(visit);
+    };
+    visit(category);
+    const aliases: Record<string, string[]> = { 'kroliki-siano': ['siano'], 'kroliki-galazki': ['galazki'] };
+    [...result].forEach((slug) => aliases[slug]?.forEach((alias) => result.add(alias)));
+    return [...result];
+  }
+
+  private pickTranslation(translations: any[], language: string): any {
+    const normalized = this.isEnglish(language) ? 'en' : 'pl';
+    return translations.find((translation) => translation.language === normalized)
+      ?? translations.find((translation) => translation.language === 'pl')
+      ?? translations[0];
+  }
+
+  private localized(translations: any[], language: string, key: string): string | undefined {
+    const value = this.pickTranslation(translations, language)?.[key];
+    return typeof value === 'string' ? value : undefined;
+  }
+
+  private translationMap(translations: any[]): Record<string, any> {
+    return translations.reduce((result, translation) => {
+      result[translation.language] = translation;
+      return result;
+    }, {});
+  }
+
+  private async resolveCategoryId(parentId?: number | null, slug?: string | null): Promise<number | null> {
+    if (parentId) return parentId;
+    if (!slug) return null;
+    return (await this.prisma.productCategory.findUnique({ where: { slug } }))?.id ?? null;
+  }
+
+  private async saveCategoryTranslations(categoryId: number, translations: Record<string, any>): Promise<void> {
+    for (const [language, translation] of Object.entries(translations)) {
+      await this.prisma.productCategoryTranslation.upsert({
+        where: { categoryId_language: { categoryId, language } },
+        update: { label: translation.label ?? '', description: translation.description ?? null },
+        create: { categoryId, language, label: translation.label ?? '', description: translation.description ?? null },
+      });
+    }
+  }
+
+  private async saveProductRelations(productId: number, input: any): Promise<void> {
+    for (const [language, translation] of Object.entries<any>(input.translations ?? {})) {
+      await this.prisma.productTranslation.upsert({
+        where: { productId_language: { productId, language } },
+        update: {
+          name: translation.name ?? input.name ?? '',
+          description: translation.description ?? null,
+          longDescription: translation.longDescription ?? null,
+          properties: translation.properties ?? [],
+        },
+        create: {
+          productId,
+          language,
+          name: translation.name ?? input.name ?? '',
+          description: translation.description ?? null,
+          longDescription: translation.longDescription ?? null,
+          properties: translation.properties ?? [],
+        },
+      });
+    }
+    await this.prisma.productMedia.deleteMany({ where: { productId } });
+    if (input.media?.length) {
+      await this.prisma.productMedia.createMany({
+        data: input.media.map((media: any, position: number) => ({
+          productId,
+          src: media.src,
+          alt: media.alt ?? input.name ?? '',
+          usage: media.usage ?? 'BOTH',
+          position: media.position ?? position,
+        })),
+      });
+    }
+  }
+
+  private isEnglish(language: string): boolean {
+    return language.toLowerCase().startsWith('en');
+  }
+
+  private publicAssetSrc(src: string): string {
+    if (/^(?:https?:)?\/\//.test(src) || src.startsWith('data:') || src.startsWith('blob:')) {
+      return src;
+    }
+
+    return src.startsWith('/') ? src : `/${src}`;
+  }
+}

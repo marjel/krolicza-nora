@@ -1,0 +1,111 @@
+.nav-tree {
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}
+
+.tree-row {
+  position: relative;
+  min-height: 2.35rem;
+  font-family: var(--font-ui);
+}
+
+.tree-row a {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.tree-row a:hover,
+.tree-row a:focus-visible {
+  color: var(--color-primary);
+}
+
+.tree-row button {
+  flex: 0 0 auto;
+  font-family: var(--font-ui);
+}
+
+.tree-admin-actions {
+  display: inline-flex;
+  gap: 0.05rem;
+  align-items: center;
+  margin-left: 0.25rem;
+  order: 2;
+}
+
+.tree-label-input {
+  min-width: 0;
+  max-width: min(16rem, 55vw);
+  border: 1px solid var(--color-primary);
+  background: #ffffff;
+  color: var(--color-text);
+  font: inherit;
+  padding: 0.3rem 0.45rem;
+}
+
+.tree-admin-actions button {
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  color: var(--color-primary);
+}
+
+.tree-admin-actions mat-icon {
+  width: 1rem;
+  height: 1rem;
+  font-size: 1rem;
+}
+
+.node-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: color-mix(in srgb, var(--color-text-muted) 68%, transparent);
+  font-size: 1.15rem;
+}
+
+.adoption-node-icon {
+  color: var(--color-accent);
+}
+
+.tree-spacer {
+  display: inline-block;
+  width: 2.5rem;
+  flex: 0 0 2.5rem;
+}
+
+:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > .tree-spacer {
+  display: none;
+}
+
+:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > a {
+  order: 1;
+}
+
+:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > button {
+  order: 0;
+  margin-left: 0;
+}
+
+.tree-children {
+  margin-left: 1.25rem;
+  padding-left: 0.85rem;
+  border-left: var(--line-subtle);
+}
+
+.tree-children > mat-nested-tree-node > .tree-row::before {
+  position: absolute;
+  left: -0.85rem;
+  top: 50%;
+  width: 0.65rem;
+  border-top: var(--line-subtle);
+  content: '';
+}
+
+.tree-invisible {
+  display: none;
+}

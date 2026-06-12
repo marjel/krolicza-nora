@@ -1,7 +1,7 @@
 services:
-  mysql:
+  content-db:
     image: mysql:8.0
-    container_name: krolicza_nora_mysql_prod
+    container_name: krolicza_nora_content_db_prod
     restart: unless-stopped
     command: --default-authentication-plugin=mysql_native_password
     env_file:
@@ -16,16 +16,56 @@ services:
     networks:
       - krolicza_nora_net
 
-  backend:
+  commerce-db:
+    image: mysql:8.0
+    container_name: krolicza_nora_commerce_db_prod
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: ${COMMERCE_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: krolicza_nora_commerce
+      MYSQL_USER: commerce
+      MYSQL_PASSWORD: ${COMMERCE_MYSQL_PASSWORD}
+    volumes:
+      - krolicza_nora_commerce_db_prod_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      - krolicza_nora_net
+
+  identity-db:
+    image: mysql:8.0
+    container_name: krolicza_nora_identity_db_prod
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: ${IDENTITY_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: krolicza_nora_identity
+      MYSQL_USER: identity
+      MYSQL_PASSWORD: ${IDENTITY_MYSQL_PASSWORD}
+    volumes:
+      - krolicza_nora_identity_db_prod_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      - krolicza_nora_net
+
+  content-api:
     build:
-      context: ../backend
+      context: ../apps/content-api
       dockerfile: Dockerfile
-    container_name: krolicza_nora_backend_prod
+    container_name: krolicza_nora_content_api_prod
     restart: unless-stopped
     env_file:
       - .env.prod
     depends_on:
-      mysql:
+      content-db:
         condition: service_healthy
     expose:
       - "3000"
@@ -34,11 +74,56 @@ services:
     networks:
       - krolicza_nora_net
 
-  frontend:
+  commerce-api:
     build:
-      context: ../frontend
+      context: ../apps/commerce-api
       dockerfile: Dockerfile
-    container_name: krolicza_nora_frontend_prod
+    container_name: krolicza_nora_commerce_api_prod
+    restart: unless-stopped
+    environment:
+      COMMERCE_DATABASE_URL: mysql://commerce:${COMMERCE_MYSQL_PASSWORD}@commerce-db:3306/krolicza_nora_commerce
+      PORT: 3001
+    depends_on:
+      commerce-db:
+        condition: service_healthy
+    expose:
+      - "3001"
+    networks:
+      - krolicza_nora_net
+
+  identity-api:
+    build:
+      context: ../apps/identity-api
+      dockerfile: Dockerfile
+    container_name: krolicza_nora_identity_api_prod
+    restart: unless-stopped
+    environment:
+      IDENTITY_DATABASE_URL: mysql://identity:${IDENTITY_MYSQL_PASSWORD}@identity-db:3306/krolicza_nora_identity
+      PORT: 3002
+    depends_on:
+      identity-db:
+        condition: service_healthy
+    expose:
+      - "3002"
+    networks:
+      - krolicza_nora_net
+
+  kn-frontend:
+    build:
+      context: ..
+      dockerfile: apps/kn-frontend/Dockerfile
+    container_name: krolicza_nora_kn_frontend_prod
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - krolicza_nora_net
+
+  wkn-frontend:
+    build:
+      context: ..
+      dockerfile: apps/wkn-frontend/Dockerfile
+    container_name: krolicza_nora_wkn_frontend_prod
     restart: unless-stopped
     expose:
       - "80"
@@ -50,8 +135,11 @@ services:
     container_name: krolicza_nora_caddy_prod
     restart: unless-stopped
     depends_on:
-      - frontend
-      - backend
+      - kn-frontend
+      - wkn-frontend
+      - content-api
+      - commerce-api
+      - identity-api
     ports:
       - "80:80"
       - "443:443"
@@ -64,6 +152,8 @@ services:
 
 volumes:
   krolicza_nora_mysql_prod_data:
+  krolicza_nora_commerce_db_prod_data:
+  krolicza_nora_identity_db_prod_data:
   krolicza_nora_uploads:
   krolicza_nora_caddy_data:
   krolicza_nora_caddy_config:

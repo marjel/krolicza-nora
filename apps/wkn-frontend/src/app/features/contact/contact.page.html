@@ -1,0 +1,13 @@
+<section class="content-band page-intro">
+  <p class="eyebrow">{{ content().eyebrow }}</p>
+  <h1>{{ content().title }}</h1>
+  <div class="rich-content" [innerHTML]="content().body"></div>
+</section>
+
+@if (content().sections.length) {
+  <section class="content-band content-aside-grid">
+    @for (section of content().sections; track section.key) {
+      <app-content-aside [content]="section" />
+    }
+  </section>
+}

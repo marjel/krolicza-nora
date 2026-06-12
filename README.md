@@ -1,204 +1,151 @@
-﻿# Krolicza Nora
+# Królicza Nora
 
-Monorepo dla sklepu internetowego Krolicza Nora.
+Monorepo dwóch niezależnych serwisów internetowych korzystających ze wspólnego
+systemu wizualnego i jednej bazy użytkowników.
 
-## Struktura
+## Aplikacje i domeny
 
-- `frontend` - aplikacja Angular z globalnymi tokenami kolorow, motywami i strona startowa.
-- `backend` - API NestJS z Prisma.
-- `infra` - lokalna infrastruktura Docker Compose.
-- `sources` - notatki i materialy zrodlowe.
+- `apps/kn-frontend` - serwis Królicza Nora, docelowo `krolicza-nora.com.pl`.
+- `apps/wkn-frontend` - sklep W Króliczej Norze, docelowo `wkroliczejnorze.pl`.
+- `apps/content-api` - CMS, strony, blog, fundacja, adopcje, menu, tłumaczenia i media.
+- `apps/commerce-api` - produkty, koszyk, zamówienia i płatności.
+- `apps/identity-api` - wspólni użytkownicy, role i uprawnienia.
 
-## Domeny
+Wspólne elementy znajdują się w `packages`:
 
-- `kroliczanora.shop`
-- `wkroliczejnorze.com`
-- `wkroliczejnorze.com.pl`
-- `wkroliczejnorze.pl`
+- `ui` - komponenty Angular używane przez oba frontendy,
+- `theme` - kolory, typografia i globalne style,
+- `auth` - frontendowa obsługa sesji i uprawnień,
+- `contracts` - stabilne kontrakty transportowe.
+- `utilities` - bezstanowe funkcje pomocnicze.
 
-## Brand assets
+Więcej informacji: [docs/architecture.md](docs/architecture.md).
 
-Logotypy sa w `frontend/public/assets/brand`:
-
-- `krolicza-nora-white.svg`
-- `w-kroliczej-norze-white.svg`
-
-Pierwszy ekran uzywa na razie wariantu `krolicza-nora-white.svg`. Drugi zostaje w assets pod przyszly wybor po domenie.
-
-## Start lokalny
-
-### Wymagania
-
-Przed uruchomieniem aplikacji zainstaluj:
+## Wymagania
 
 - Docker Desktop
-- Node.js oraz npm
+- Node.js 22 i npm
 - Git
 
-Poniższe polecenia zakładają, że repozytorium znajduje się w `C:\ws\krolicza-nora`.
+W PowerShell używaj `npm.cmd` oraz `npx.cmd`, aby uniknąć błędów polityki
+uruchamiania skryptów `npm.ps1`.
 
-> [!IMPORTANT]
-> W PowerShell używamy poleceń `npm.cmd` oraz `npx.cmd`. Pozwala to uniknąć błędu `PSSecurityException`, gdy system blokuje uruchamianie skryptu `npm.ps1`.
+## Pierwsze uruchomienie lokalne
 
-### 1. Pobranie zmian
-
-```powershell
-cd C:\ws\krolicza-nora
-git checkout main
-git pull origin main
-```
-
-### 2. Uruchomienie Dockera i MySQL
-
-Uruchom Docker Desktop, a następnie:
+### 1. Instalacja zależności
 
 ```powershell
 cd C:\ws\krolicza-nora
-docker compose -f infra/docker-compose.yml up -d
-```
-
-Sprawdź stan kontenerów:
-
-```powershell
-docker compose -f infra/docker-compose.yml ps
-```
-
-Lokalne usługi:
-
-- MySQL: `localhost:3306`
-- Adminer: `http://localhost:8080`
-
-Dane logowania do Adminera:
-
-- System: `MySQL`
-- Serwer: `mysql`
-- Użytkownik: `appuser`
-- Hasło: `apppassword`
-- Baza: `krolicza_nora`
-
-### 3. Konfiguracja backendu
-
-```powershell
-cd C:\ws\krolicza-nora\backend
 npm.cmd ci
 ```
 
-Utwórz plik `backend\.env` z zawartością:
-
-```env
-DATABASE_URL="mysql://appuser:apppassword@localhost:3306/krolicza_nora"
-```
-
-Wygeneruj klienta Prisma i uruchom migracje:
+### 2. Uruchomienie trzech baz
 
 ```powershell
+docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker-compose.yml ps
+```
+
+Lokalne bazy i Adminery:
+
+| Domena | MySQL | Adminer | Użytkownik | Hasło |
+|---|---:|---:|---|---|
+| content | `3306` | `http://localhost:8080` | `appuser` | `apppassword` |
+| commerce | `3307` | `http://localhost:8081` | `commerce` | `commerce_dev` |
+| identity | `3308` | `http://localhost:8082` | `identity` | `identity_dev` |
+
+W Adminerze jako serwer podaj odpowiednio `content-db`, `commerce-db` albo
+`identity-db`.
+
+### 3. Przygotowanie content-api
+
+```powershell
+cd C:\ws\krolicza-nora\apps\content-api
+$env:DATABASE_URL="mysql://appuser:apppassword@localhost:3306/krolicza_nora"
 npx.cmd prisma generate
 npx.cmd prisma migrate deploy
-```
-
-### 4. Pierwsze uzupełnienie bazy
-
-Przy pierwszym uruchomieniu uzupełnij bazę danymi startowymi:
-
-```powershell
 npm.cmd run db:seed
 ```
 
-> [!WARNING]
-> Seed usuwa i ponownie tworzy część danych CMS, produktów oraz menu. Nie uruchamiaj go po każdej zmianie treści w CMS.
+### 4. Przygotowanie commerce-api
 
-Seed tworzy konta testowe:
+```powershell
+cd C:\ws\krolicza-nora\apps\commerce-api
+$env:COMMERCE_DATABASE_URL="mysql://commerce:commerce_dev@localhost:3307/krolicza_nora_commerce"
+npx.cmd prisma generate
+npx.cmd prisma migrate deploy
+npm.cmd run db:seed
+```
+
+### 5. Przygotowanie identity-api
+
+```powershell
+cd C:\ws\krolicza-nora\apps\identity-api
+$env:IDENTITY_DATABASE_URL="mysql://identity:identity_dev@localhost:3308/krolicza_nora_identity"
+npx.cmd prisma generate
+npx.cmd prisma migrate deploy
+npm.cmd run db:seed
+```
+
+Seed identity tworzy konta testowe:
 
 - administrator: `admin` / `admin`
 - użytkownik: `user` / `user`
 
-### 5. Uruchomienie backendu
+## Codzienna praca
 
-W osobnym terminalu:
-
-```powershell
-cd C:\ws\krolicza-nora\backend
-npm.cmd run start:dev
-```
-
-Backend będzie dostępny pod adresem `http://localhost:3000`.
-
-### 6. Uruchomienie frontendu
-
-W kolejnym terminalu:
-
-```powershell
-cd C:\ws\krolicza-nora\frontend
-npm.cmd ci
-npm.cmd start -- --port 4300
-```
-
-Frontend będzie dostępny pod adresami:
-
-- aplikacja: `http://localhost:4300`
-- panel CMS: `http://localhost:4300/admin`
-
-Frontend używa względnych adresów API, np. `/api/cms` oraz `/api/auth/login`.
-Lokalnie `npm.cmd start` uruchamia Angular proxy z pliku `frontend\proxy.conf.json`, które przekazuje `/api` do backendu `http://localhost:3000`.
-Na VPS tę samą rolę musi pełnić Caddy/Nginx, przekazując `/api/...` do kontenera backendu.
-
-### Kolejne uruchomienia
-
-Po wykonaniu pierwszej konfiguracji zwykle wystarczą trzy terminale.
-
-Docker i baza:
+Uruchom bazy:
 
 ```powershell
 docker compose -f C:\ws\krolicza-nora\infra\docker-compose.yml up -d
 ```
 
-Backend:
+Następnie uruchom usługi w osobnych terminalach z katalogu głównego:
 
 ```powershell
-cd C:\ws\krolicza-nora\backend
-npm.cmd run start:dev
+npm.cmd run start:content
+npm.cmd run start:commerce
+npm.cmd run start:identity
+npm.cmd run start:kn
+npm.cmd run start:wkn
 ```
 
-Frontend:
+Adresy lokalne:
+
+- Królicza Nora: `http://localhost:4300`
+- Sklep W Króliczej Norze: `http://localhost:4400`
+- content-api: `http://localhost:3000`
+- commerce-api: `http://localhost:3001`
+- identity-api: `http://localhost:3002`
+
+Frontendy używają względnych ścieżek `/api/...`. Lokalnie ruch przekazują pliki
+proxy Angulara, a na produkcji Caddy kieruje go do właściwego API.
+
+## Build i testy
 
 ```powershell
-cd C:\ws\krolicza-nora\frontend
-npm.cmd start -- --port 4300
+cd C:\ws\krolicza-nora
+npm.cmd run build
+npm.cmd run test
+docker compose -f infra/docker-compose.yml config --quiet
 ```
 
-Zatrzymanie lokalnej infrastruktury:
+## Produkcja
+
+Skopiuj `infra/.env.prod.example` do `infra/.env.prod`, ustaw bezpieczne hasła,
+a następnie:
 
 ```powershell
-docker compose -f C:\ws\krolicza-nora\infra\docker-compose.yml down
+docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod up -d --build
 ```
 
-### Rozwiązywanie problemów
+Caddy publikuje osobne buildy frontendów i kieruje:
 
-Jeśli PowerShell wyświetla błąd podobny do:
+- `/api/cms` do content-api,
+- `/api/commerce` do commerce-api,
+- `/api/auth` do wspólnego identity-api.
 
-```text
-npm.ps1 cannot be loaded because running scripts is disabled on this system
-```
+## Uwagi
 
-użyj `npm.cmd` zamiast `npm`:
-
-```powershell
-npm.cmd run start:dev
-```
-
-Pamiętaj również o uruchamianiu poleceń w odpowiednich katalogach:
-
-- backend: `C:\ws\krolicza-nora\backend`
-- frontend: `C:\ws\krolicza-nora\frontend`
-
-Backend uruchamiamy poleceniem:
-
-```powershell
-npm.cmd run start:dev
-```
-
-Frontend uruchamiamy poleceniem:
-
-```powershell
-npm.cmd start -- --port 4300
-```
+Seed może nadpisywać dane startowe. Nie uruchamiaj go automatycznie na bazie,
+na której administrator wprowadził już właściwą treść.

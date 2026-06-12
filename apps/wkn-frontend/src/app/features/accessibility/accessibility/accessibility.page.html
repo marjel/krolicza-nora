@@ -1,0 +1,28 @@
+<section class="content-band page-intro" aria-labelledby="accessibility-title">
+  <p class="eyebrow">Dostępność</p>
+  <h1 id="accessibility-title">Ustawienia dostępności.</h1>
+  <p>Panel będzie rozwijany o kontrast, rozmiary tekstu, ograniczenie ruchu i deklarację dostępności.</p>
+</section>
+
+<section class="content-band settings-list" aria-label="Ustawienia dostępności">
+  <button mat-stroked-button type="button" (click)="ui.toggleLargeText()" [attr.aria-pressed]="ui.largeText()">
+    <mat-icon aria-hidden="true">format_size</mat-icon>
+    <span>Większy tekst: {{ ui.largeText() ? 'włączony' : 'wyłączony' }}</span>
+  </button>
+  <button mat-stroked-button type="button" (click)="ui.toggleReducedMotion()" [attr.aria-pressed]="ui.reducedMotion()">
+    <mat-icon aria-hidden="true">motion_photos_off</mat-icon>
+    <span>Ograniczenie animacji: {{ ui.reducedMotion() ? 'włączone' : 'wyłączone' }}</span>
+  </button>
+  <div class="theme-switcher" aria-label="Motyw kolorystyczny">
+    @for (theme of ui.themes; track theme.name) {
+      <button
+        type="button"
+        [class.is-active]="ui.activeTheme() === theme.name"
+        [attr.aria-pressed]="ui.activeTheme() === theme.name"
+        (click)="ui.setTheme(theme.name)"
+      >
+        {{ theme.label }}
+      </button>
+    }
+  </div>
+</section>

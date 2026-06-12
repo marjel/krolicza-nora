@@ -1,0 +1,17 @@
+{
+  "name": "@krolicza-nora/monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "start:content": "npm run start:dev --workspace @krolicza-nora/content-api",
+    "start:commerce": "npm run start:dev --workspace @krolicza-nora/commerce-api",
+    "start:identity": "npm run start:dev --workspace @krolicza-nora/identity-api",
+    "start:kn": "npm start --workspace @krolicza-nora/kn-frontend",
+    "start:wkn": "npm start --workspace @krolicza-nora/wkn-frontend"
+  }
+}

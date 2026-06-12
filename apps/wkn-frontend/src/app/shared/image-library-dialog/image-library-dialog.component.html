@@ -1,0 +1,38 @@
+<div class="image-library-dialog-title">
+  <h2 mat-dialog-title>{{ data.title }}</h2>
+  <button mat-icon-button type="button" mat-dialog-close aria-label="Zamknij bibliotekę obrazków">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content>
+  <div class="image-library-toolbar">
+    <mat-form-field>
+      <mat-label>Folder docelowy</mat-label>
+      <mat-select [ngModel]="folderSlug()" (ngModelChange)="folderSlug.set($event)">
+        <mat-option [value]="null">root</mat-option>
+        @for (option of folderOptions; track option.item.id) {
+          <mat-option [value]="option.item.slug">
+            <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">{{ option.item.name }}</span>
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <label class="secondary-action image-upload-button">
+      <mat-icon aria-hidden="true">upload</mat-icon>
+      <span>{{ uploading() ? 'Wysyłanie...' : 'Dodaj z dysku' }}</span>
+      <input type="file" accept="image/*" [disabled]="uploading()" (change)="upload($event)" />
+    </label>
+  </div>
+  <div class="image-library-dialog-grid">
+    @for (asset of assets(); track asset.id) {
+      <button class="image-library-dialog-item" type="button" [mat-dialog-close]="asset">
+        <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
+        <strong>{{ asset.name }}</strong>
+        @if (asset.folderSlug) {
+          <span>{{ asset.folderSlug }}</span>
+        }
+      </button>
+    }
+  </div>
+</mat-dialog-content>

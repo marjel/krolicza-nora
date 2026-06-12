@@ -1,0 +1,20 @@
+<footer class="site-footer">
+  <a class="footer-brand" routerLink="/" aria-label="Królicza Nora">
+    <img src="assets/brand/wkn.svg" alt="Sklep w Króliczej Norze" />
+  </a>
+  <p>{{ text().footerDescription }}</p>
+  <span class="footer-description-separator" aria-hidden="true"></span>
+  <nav [attr.aria-label]="text().footerLabel">
+    @for (link of mainNavLinks(); track link.path) {
+      <a [routerLink]="link.path">{{ link.label }}</a>
+    }
+    @for (link of utilityLinks(); track link.path) {
+      <a [routerLink]="link.path">{{ link.label }}</a>
+    }
+    @if (variant === 'commerce') {
+      <button type="button" (click)="cartDialog.open()">{{ text().cart }}</button>
+    }
+    <button type="button" (click)="openPrivacyPolicy()">{{ text().privacy }}</button>
+  </nav>
+  <p class="credits">{{ text().credits }}</p>
+</footer>
