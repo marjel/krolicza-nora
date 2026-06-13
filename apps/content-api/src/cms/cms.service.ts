@@ -77,21 +77,13 @@ export class CmsService {
   }
 
   async getHomePage(language: string) {
-    return this.withFallback(async () => {
-      const page = await this.findPage('home', language);
-      const sections = page.sections.map((section) => this.localizeSection(section, language));
-      return {
-        eyebrow: page.translation.eyebrow ?? '',
-        title: page.translation.title,
-        body: page.translation.body ?? '',
-        sections,
-      };
-    }, () => this.fallbackHomePage(language));
+    return this.getPublicPage('home', language);
   }
 
   async getPublicPage(slug: string, language: string) {
     return this.withFallback(async () => {
       const page = await this.findPage(slug, language);
+      const rightBlock = page.sections.find((section) => this.sectionArea(section.area) === 'RIGHT');
 
       if (!page.isPublished) {
         throw new Error(`CMS page ${slug} is not published`);
@@ -104,10 +96,10 @@ export class CmsService {
         title: page.translation.title,
         body: page.translation.body ?? '',
         main: this.localizeMainBlock(page),
-        rightBlock: page.sections.find((section) => section.area === 'RIGHT')
-          ? this.localizeSection(page.sections.find((section) => section.area === 'RIGHT'), language)
-          : null,
-        sections: page.sections.filter((section) => section.area !== 'RIGHT').map((section) => this.localizeSection(section, language)),
+        rightBlock: rightBlock ? this.localizeSection(rightBlock, language) : null,
+        sections: page.sections
+          .filter((section) => this.sectionArea(section.area) !== 'RIGHT')
+          .map((section) => this.localizeSection(section, language)),
       };
     }, () => ({
       slug,
@@ -122,6 +114,7 @@ export class CmsService {
         imageAlign: 'top',
         imageSizeMode: 'width',
         imageMaxSize: null,
+        buttonsAlign: 'left',
       },
       rightBlock: null,
       sections: [],
@@ -412,6 +405,7 @@ export class CmsService {
           mainImageAlign: page.mainImageAlign,
           mainImageSizeMode: page.mainImageSizeMode,
           mainImageMaxSize: page.mainImageMaxSize,
+          mainButtonsAlign: page.mainButtonsAlign,
           translations: this.translationMap(page.translations),
           sections: page.sections.map((section) => ({
             key: section.sectionKey,
@@ -421,6 +415,7 @@ export class CmsService {
             imageAlign: section.imageAlign,
             imageSizeMode: section.imageSizeMode,
             imageMaxSize: section.imageMaxSize,
+            buttonsAlign: section.buttonsAlign,
             translations: this.translationMap(section.translations),
             media: section.media.map((entry) => ({
               assetId: entry.assetId,
@@ -533,6 +528,7 @@ export class CmsService {
         mainImageAlign: data.mainImageAlign ?? 'TOP',
         mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
         mainImageMaxSize: data.mainImageMaxSize ?? null,
+        mainButtonsAlign: data.mainButtonsAlign ?? 'LEFT',
       },
       create: {
         slug,
@@ -546,6 +542,7 @@ export class CmsService {
         mainImageAlign: data.mainImageAlign ?? 'TOP',
         mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
         mainImageMaxSize: data.mainImageMaxSize ?? null,
+        mainButtonsAlign: data.mainButtonsAlign ?? 'LEFT',
       },
     });
 
@@ -595,10 +592,11 @@ export class CmsService {
     }
 
     for (const section of submittedSections) {
+      const area = this.sectionArea(section.area);
       const savedSection = await this.prisma.cmsSection.upsert({
         where: { pageId_sectionKey: { pageId: page.id, sectionKey: section.key } },
-        update: { icon: section.icon ?? null, position: section.position ?? 0, area: section.area ?? 'SECTION', imageAlign: section.imageAlign ?? 'TOP', imageSizeMode: section.imageSizeMode ?? 'WIDTH', imageMaxSize: section.imageMaxSize ?? null },
-        create: { pageId: page.id, sectionKey: section.key, icon: section.icon ?? null, position: section.position ?? 0, area: section.area ?? 'SECTION', imageAlign: section.imageAlign ?? 'TOP', imageSizeMode: section.imageSizeMode ?? 'WIDTH', imageMaxSize: section.imageMaxSize ?? null },
+        update: { icon: section.icon ?? null, position: section.position ?? 0, area, imageAlign: section.imageAlign ?? 'TOP_LEFT', imageSizeMode: section.imageSizeMode ?? 'WIDTH', imageMaxSize: section.imageMaxSize ?? null, buttonsAlign: section.buttonsAlign ?? 'LEFT' },
+        create: { pageId: page.id, sectionKey: section.key, icon: section.icon ?? null, position: section.position ?? 0, area, imageAlign: section.imageAlign ?? 'TOP_LEFT', imageSizeMode: section.imageSizeMode ?? 'WIDTH', imageMaxSize: section.imageMaxSize ?? null, buttonsAlign: section.buttonsAlign ?? 'LEFT' },
       });
 
       for (const language of ['pl', 'en']) {
@@ -1316,6 +1314,7 @@ export class CmsService {
       imageAlign: String(section.imageAlign ?? 'TOP').toLowerCase(),
       imageSizeMode: String(section.imageSizeMode ?? 'WIDTH').toLowerCase(),
       imageMaxSize: section.imageMaxSize ?? null,
+      buttonsAlign: String(section.buttonsAlign ?? 'LEFT').toLowerCase(),
       image: section.media?.[0]?.asset
         ? { src: this.publicAssetSrc(section.media[0].asset.src), alt: section.media[0].asset.alt ?? translation?.title ?? '' }
         : null,
@@ -1332,6 +1331,7 @@ export class CmsService {
       imageAlign: String(page.mainImageAlign ?? 'TOP').toLowerCase(),
       imageSizeMode: String(page.mainImageSizeMode ?? 'WIDTH').toLowerCase(),
       imageMaxSize: page.mainImageMaxSize ?? null,
+      buttonsAlign: String(page.mainButtonsAlign ?? 'LEFT').toLowerCase(),
     };
   }
 
@@ -1342,6 +1342,10 @@ export class CmsService {
           url: String(button.url),
         }))
       : [];
+  }
+
+  private sectionArea(value: unknown): 'RIGHT' | 'SECTION' {
+    return String(value ?? 'SECTION').toUpperCase() === 'RIGHT' ? 'RIGHT' : 'SECTION';
   }
 
   private publicAssetSrc(src: string): string {
@@ -1494,6 +1498,7 @@ export class CmsService {
         imageAlign: 'top',
         imageSizeMode: 'width',
         imageMaxSize: null,
+        buttonsAlign: 'left',
         image: null,
       },
       categories: shopCategories,

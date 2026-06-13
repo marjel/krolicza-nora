@@ -125,9 +125,10 @@ export class CmsEditorDialogComponent {
       icon: 'article',
       position: page.sections.length,
       area: 'SECTION',
-      imageAlign: 'TOP',
+      imageAlign: 'TOP_LEFT',
       imageSizeMode: 'WIDTH',
       imageMaxSize: null,
+      buttonsAlign: 'LEFT',
       translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() },
       media: [],
     });
@@ -269,9 +270,10 @@ export class CmsEditorDialogComponent {
       usedKeys.add(key);
       section.key = key;
       section.position = index;
-      section.area = section.area ?? 'SECTION';
-      section.imageAlign = section.imageAlign ?? 'TOP';
+      section.area = String(section.area ?? 'SECTION').toUpperCase() === 'RIGHT' ? 'RIGHT' : 'SECTION';
+      section.imageAlign = section.imageAlign === 'TOP' ? 'TOP_LEFT' : section.imageAlign ?? 'TOP_LEFT';
       section.imageSizeMode = section.imageSizeMode ?? 'WIDTH';
+      section.buttonsAlign = section.buttonsAlign ?? 'LEFT';
       if (section.area === 'RIGHT') {
         section.area = hasRightBlock ? 'SECTION' : 'RIGHT';
         hasRightBlock = true;
@@ -301,9 +303,10 @@ export class CmsEditorDialogComponent {
       slug: '',
       template: template === 'page' ? 'site' : template,
       isPublished: true,
-      mainImageAlign: 'TOP',
+      mainImageAlign: 'TOP_LEFT',
       mainImageSizeMode: 'WIDTH',
       mainImageMaxSize: null,
+      mainButtonsAlign: 'LEFT',
       translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() },
       sections: [],
     };

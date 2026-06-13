@@ -228,8 +228,9 @@ model CmsPage {
     mainImageSrc String?
     mainImageAlt String?
     mainImageAlign String @default("TOP")
-    mainImageSizeMode String @default("WIDTH")
-    mainImageMaxSize Int?
+      mainImageSizeMode String @default("WIDTH")
+      mainImageMaxSize Int?
+      mainButtonsAlign String @default("LEFT")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -298,8 +299,9 @@ model CmsSection {
     position     Int      @default(0)
     area         String   @default("SECTION")
     imageAlign   String   @default("TOP")
-    imageSizeMode String  @default("WIDTH")
-    imageMaxSize Int?
+      imageSizeMode String  @default("WIDTH")
+      imageMaxSize Int?
+      buttonsAlign  String   @default("LEFT")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

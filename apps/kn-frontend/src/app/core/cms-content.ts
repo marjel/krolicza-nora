@@ -41,9 +41,10 @@ export interface CmsContentBlock {
   body: string;
   image?: ProductImage | null;
   buttons?: Array<{ label: string; url: string }>;
-  imageAlign?: 'left' | 'right' | 'top' | 'bottom';
+  imageAlign?: 'left' | 'right' | 'top' | 'top_left' | 'top_right';
   imageSizeMode?: 'width' | 'height';
   imageMaxSize?: number | null;
+  buttonsAlign?: 'left' | 'right';
 }
 
 export interface CmsAsideContent {
@@ -55,9 +56,10 @@ export interface CmsAsideContent {
   linkLabel?: string;
   linkUrl?: string;
   buttons?: Array<{ label: string; url: string }>;
-  imageAlign?: 'left' | 'right' | 'top' | 'bottom';
+  imageAlign?: 'left' | 'right' | 'top' | 'top_left' | 'top_right';
   imageSizeMode?: 'width' | 'height';
   imageMaxSize?: number | null;
+  buttonsAlign?: 'left' | 'right';
 }
 
 export interface ShopContent {

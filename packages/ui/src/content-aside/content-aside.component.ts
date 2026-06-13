@@ -10,18 +10,21 @@ export interface ContentAsideModel {
   linkUrl?: string;
   image?: { src: string; alt: string } | null;
   buttons?: Array<{ label: string; url: string }>;
-  imageAlign?: 'top' | 'bottom' | 'left' | 'right';
+  imageAlign?: 'top' | 'top_left' | 'top_right' | 'left' | 'right';
   imageSizeMode?: 'width' | 'height';
   imageMaxSize?: number | null;
+  buttonsAlign?: 'left' | 'right';
 }
 
 @Component({
   selector: 'app-content-aside',
   imports: [MatIconModule],
   template: `
-    <aside class="content-aside" [class]="'image-' + (content().imageAlign || 'top')">
+    <aside class="content-aside" [class]="'image-' + normalizedImageAlign()">
       @if (content().image; as image) {
-        <img [src]="image.src" [alt]="image.alt" [class.has-size-limit]="content().imageMaxSize" [style.max-width.px]="content().imageSizeMode === 'width' ? content().imageMaxSize : null" [style.max-height.px]="content().imageSizeMode === 'height' ? content().imageMaxSize : null" />
+        <div class="content-image-frame">
+          <img [src]="image.src" [alt]="image.alt" [class.has-size-limit]="content().imageMaxSize" [style.max-width.px]="content().imageSizeMode === 'width' ? content().imageMaxSize : null" [style.max-height.px]="content().imageSizeMode === 'height' ? content().imageMaxSize : null" />
+        </div>
       }
       <div class="content-aside-copy">
         @if (content().icon) {
@@ -29,14 +32,14 @@ export interface ContentAsideModel {
         }
         <h2>{{ content().title }}</h2>
         <div class="rich-content" [innerHTML]="content().body"></div>
-        @if (content().linkUrl) {
-          <a class="secondary-action" [href]="content().linkUrl">
-            <span>{{ content().linkLabel || 'Więcej' }}</span>
-            <mat-icon aria-hidden="true">chevron_right</mat-icon>
-          </a>
-        }
-        @if (content().buttons?.length) {
-          <div class="content-actions">
+        @if (content().linkUrl || content().buttons?.length) {
+          <div class="content-actions" [class.align-right]="content().buttonsAlign === 'right'">
+            @if (content().linkUrl) {
+              <a class="secondary-action" [href]="content().linkUrl">
+                <span>{{ content().linkLabel || 'Więcej' }}</span>
+                <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </a>
+            }
             @for (button of content().buttons; track button.url + button.label) {
               <a class="secondary-action" [href]="button.url">
                 <span>{{ button.label }}</span>
@@ -52,24 +55,35 @@ export interface ContentAsideModel {
     .content-aside {
       display: grid;
       grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+      gap: clamp(.75rem, 1.5vw, 1.25rem);
+      align-content: start;
+      min-width: 0;
       border: var(--line-card);
-      background: var(--color-card);
+      background: transparent;
+      padding: clamp(.75rem, 1.5vw, 1.25rem);
     }
-    .content-aside img { width: 100%; height: 100%; min-height: 14rem; object-fit: cover; justify-self: center; }
-    .content-aside img.has-size-limit { width: auto; height: auto; min-height: 0; max-width: 100%; object-fit: contain; align-self: center; }
-    .content-aside.image-top, .content-aside.image-bottom { grid-template-columns: 1fr; }
-    .content-aside.image-bottom img { order: 2; }
-    .content-aside.image-right img { order: 2; }
-    .content-aside-copy { display: grid; gap: 1rem; align-content: center; padding: clamp(1rem, 1vw, 2rem); }
+    .content-image-frame { min-width: 0; border: var(--line-card); padding: clamp(.4rem, .8vw, .75rem); align-self: start; }
+    .content-aside img { display: block; width: 100%; height: auto; object-fit: contain; justify-self: center; }
+    .content-aside img.has-size-limit { width: auto; max-width: 100%; }
+    .content-aside.image-top-left, .content-aside.image-top-right { grid-template-columns: 1fr; }
+    .content-aside.image-top-left .content-image-frame { justify-self: start; }
+    .content-aside.image-top-right .content-image-frame { justify-self: end; }
+    .content-aside.image-right .content-image-frame { order: 2; }
+    .content-aside-copy { display: grid; gap: 1rem; align-content: start; min-width: 0; }
     .content-aside h2 { margin: 0; }
-    .content-aside .secondary-action { justify-self: end; }
-    .content-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; }
+    .content-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-start; width: 100%; border-top: var(--line-major); padding-top: 1rem; margin-top: .25rem; }
+    .content-actions.align-right { justify-content: flex-end; }
     @media (max-width: 720px) {
       .content-aside { grid-template-columns: 1fr; }
-      .content-aside.image-left img, .content-aside.image-right img { order: 0; }
+      .content-aside.image-left .content-image-frame, .content-aside.image-right .content-image-frame { order: 0; }
     }
   `,
 })
 export class ContentAsideComponent {
   readonly content = input.required<ContentAsideModel>();
+
+  protected normalizedImageAlign(): string {
+    const alignment = this.content().imageAlign;
+    return alignment === 'top_right' ? 'top-right' : alignment === 'left' || alignment === 'right' ? alignment : 'top-left';
+  }
 }

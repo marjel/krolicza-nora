@@ -30,9 +30,10 @@ export interface AdminPageSection {
   icon?: string | null;
   position: number;
   area?: 'SECTION' | 'RIGHT';
-  imageAlign?: 'TOP' | 'BOTTOM' | 'LEFT' | 'RIGHT';
+  imageAlign?: 'TOP' | 'TOP_LEFT' | 'TOP_RIGHT' | 'LEFT' | 'RIGHT';
   imageSizeMode?: 'WIDTH' | 'HEIGHT';
   imageMaxSize?: number | null;
+  buttonsAlign?: 'LEFT' | 'RIGHT';
   translations: Record<string, AdminTranslation>;
   media: AdminMedia[];
 }
@@ -46,9 +47,10 @@ export interface AdminPage {
   shortImagePosition?: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
   mainImageSrc?: string | null;
   mainImageAlt?: string | null;
-  mainImageAlign?: 'TOP' | 'BOTTOM' | 'LEFT' | 'RIGHT';
+  mainImageAlign?: 'TOP' | 'TOP_LEFT' | 'TOP_RIGHT' | 'LEFT' | 'RIGHT';
   mainImageSizeMode?: 'WIDTH' | 'HEIGHT';
   mainImageMaxSize?: number | null;
+  mainButtonsAlign?: 'LEFT' | 'RIGHT';
   translations: Record<string, AdminTranslation>;
   sections: AdminPageSection[];
 }

@@ -425,12 +425,59 @@ body.mobile-menu-is-open {
 .cms-fullscreen-dialog .mat-mdc-dialog-inner-container,
 .cms-fullscreen-dialog .mat-mdc-dialog-surface {
   overflow: hidden !important;
+}
+
+.cms-fullscreen-dialog.cdk-overlay-pane {
+  overflow: hidden !important;
+}
+
+.cms-fullscreen-dialog .mat-mdc-dialog-container,
+.cms-fullscreen-dialog .mat-mdc-dialog-inner-container,
+.cms-fullscreen-dialog .mat-mdc-dialog-surface {
   scrollbar-width: none;
 }
 
-.cms-fullscreen-dialog *::-webkit-scrollbar {
+.cms-fullscreen-dialog .mat-mdc-dialog-container::-webkit-scrollbar,
+.cms-fullscreen-dialog .mat-mdc-dialog-inner-container::-webkit-scrollbar,
+.cms-fullscreen-dialog .mat-mdc-dialog-surface::-webkit-scrollbar {
+  display: none;
   width: 0;
   height: 0;
+}
+
+html:has(.cms-fullscreen-dialog),
+body:has(.cms-fullscreen-dialog) {
+  overflow: hidden !important;
+}
+
+.cms-fullscreen-dialog .mat-mdc-dialog-surface {
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 820px) {
+  .cms-fullscreen-dialog.cdk-overlay-pane {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+}
+
+.mat-mdc-select-panel {
+  scrollbar-color: var(--color-text-muted) transparent;
+  scrollbar-width: auto;
+}
+
+.mat-mdc-select-panel::-webkit-scrollbar {
+  width: 0.75rem;
+}
+
+.mat-mdc-select-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mat-mdc-select-panel::-webkit-scrollbar-thumb {
+  border: 0.2rem solid #ffffff;
+  background: var(--color-text-muted);
 }
 
 .mat-mdc-tab:hover .mdc-tab__text-label,
@@ -711,6 +758,19 @@ label {
   border: var(--line-card);
   background: var(--color-card);
   color: var(--color-text);
+}
+
+.mat-mdc-outlined-button:not(.header-nav-button),
+.mat-mdc-button:not(.mat-primary):not(.mat-accent):not(.mat-warn):not(.header-nav-button) {
+  border: var(--line-card) !important;
+  background: var(--color-card) !important;
+  box-shadow: none !important;
+}
+
+.header-nav-button {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .hero-callout,

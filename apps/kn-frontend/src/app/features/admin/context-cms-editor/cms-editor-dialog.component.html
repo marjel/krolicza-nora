@@ -116,10 +116,17 @@
             <mat-form-field>
               <mat-label>Położenie obrazu</mat-label>
               <mat-select [(ngModel)]="$any(entity).mainImageAlign">
-                <mat-option value="TOP">Góra</mat-option>
-                <mat-option value="BOTTOM">Dół</mat-option>
-                <mat-option value="LEFT">Lewa</mat-option>
-                <mat-option value="RIGHT">Prawa</mat-option>
+                <mat-option value="TOP_LEFT">Góra, do lewej</mat-option>
+                <mat-option value="TOP_RIGHT">Góra, do prawej</mat-option>
+                <mat-option value="LEFT">Po lewej, od góry</mat-option>
+                <mat-option value="RIGHT">Po prawej, od góry</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Wyrównanie buttonów</mat-label>
+              <mat-select [(ngModel)]="$any(entity).mainButtonsAlign">
+                <mat-option value="LEFT">Do lewej</mat-option>
+                <mat-option value="RIGHT">Do prawej</mat-option>
               </mat-select>
             </mat-form-field>
             <mat-form-field>
