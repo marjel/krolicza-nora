@@ -2,6 +2,21 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Local: prepare infrastructure",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "local:prepare"],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: start databases",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "infra:up"],
+      "problemMatcher": []
+    },
+    {
       "label": "DB: prepare Prisma clients",
       "type": "process",
       "command": "npm.cmd",

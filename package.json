@@ -8,6 +8,10 @@
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "infra:status": "docker compose -f infra/docker-compose.yml ps",
+    "local:prepare": "npm run infra:up && npm run db:prepare && npm run db:migrate",
     "db:generate": "npm run db:generate --workspaces --if-present",
     "db:migrate": "npm run db:migrate --workspaces --if-present",
     "db:prepare": "npm run db:generate",

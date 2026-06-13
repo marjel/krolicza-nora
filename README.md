@@ -46,8 +46,8 @@ npm.cmd ci
 ### 2. Uruchomienie trzech baz
 
 ```powershell
-docker compose -f infra/docker-compose.yml up -d
-docker compose -f infra/docker-compose.yml ps
+npm.cmd run infra:up
+npm.cmd run infra:status
 ```
 
 Lokalne bazy i Adminery:
@@ -117,8 +117,11 @@ Seed identity tworzy konta testowe:
 Uruchom bazy:
 
 ```powershell
-docker compose -f C:\ws\krolicza-nora\infra\docker-compose.yml up -d
+npm.cmd run local:prepare
 ```
+
+`local:prepare` uruchamia trzy bazy, czeka na ich healthcheck, generuje klientów
+Prisma i wykonuje oczekujące migracje. Nie uruchamia seeda ani nie usuwa danych.
 
 Następnie uruchom usługi w osobnych terminalach z katalogu głównego:
 
