@@ -224,7 +224,12 @@ model CmsPage {
   isPublished  Boolean  @default(true)
   shortImageSrc String?
   shortImageAlt String?
-  shortImagePosition ArticleImagePosition @default(TOP)
+    shortImagePosition ArticleImagePosition @default(TOP)
+    mainImageSrc String?
+    mainImageAlt String?
+    mainImageAlign String @default("TOP")
+    mainImageSizeMode String @default("WIDTH")
+    mainImageMaxSize Int?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -242,7 +247,8 @@ model CmsPageTranslation {
   title     String
   body      String?  @db.Text
   shortBody String?  @db.Text
-  longBody  String?  @db.LongText
+    longBody  String?  @db.LongText
+    buttons   Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -289,7 +295,11 @@ model CmsSection {
   pageId       Int
   sectionKey   String
   icon         String?
-  position     Int      @default(0)
+    position     Int      @default(0)
+    area         String   @default("SECTION")
+    imageAlign   String   @default("TOP")
+    imageSizeMode String  @default("WIDTH")
+    imageMaxSize Int?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -325,7 +335,8 @@ model CmsSectionTranslation {
   title     String
   body      String?  @db.Text
   linkLabel String?
-  linkUrl   String?
+    linkUrl   String?
+    buttons   Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

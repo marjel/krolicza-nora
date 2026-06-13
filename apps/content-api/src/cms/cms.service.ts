@@ -20,6 +20,7 @@ type Translation = {
   properties?: unknown;
   linkLabel?: string | null;
   linkUrl?: string | null;
+  buttons?: unknown;
 };
 type DbCategory = {
   id: number;
@@ -98,16 +99,31 @@ export class CmsService {
 
       return {
         slug: page.slug,
+        template: page.template,
         eyebrow: page.translation.eyebrow ?? '',
         title: page.translation.title,
         body: page.translation.body ?? '',
-        sections: page.sections.map((section) => this.localizeSection(section, language)),
+        main: this.localizeMainBlock(page),
+        rightBlock: page.sections.find((section) => section.area === 'RIGHT')
+          ? this.localizeSection(page.sections.find((section) => section.area === 'RIGHT'), language)
+          : null,
+        sections: page.sections.filter((section) => section.area !== 'RIGHT').map((section) => this.localizeSection(section, language)),
       };
     }, () => ({
       slug,
+      template: 'site',
       eyebrow: '',
       title: slug,
       body: '',
+      main: {
+        body: '',
+        buttons: [],
+        image: null,
+        imageAlign: 'top',
+        imageSizeMode: 'width',
+        imageMaxSize: null,
+      },
+      rightBlock: null,
       sections: [],
     }));
   }
@@ -391,11 +407,20 @@ export class CmsService {
           shortImageSrc: page.shortImageSrc,
           shortImageAlt: page.shortImageAlt,
           shortImagePosition: page.shortImagePosition,
+          mainImageSrc: page.mainImageSrc ? this.publicAssetSrc(page.mainImageSrc) : null,
+          mainImageAlt: page.mainImageAlt,
+          mainImageAlign: page.mainImageAlign,
+          mainImageSizeMode: page.mainImageSizeMode,
+          mainImageMaxSize: page.mainImageMaxSize,
           translations: this.translationMap(page.translations),
           sections: page.sections.map((section) => ({
             key: section.sectionKey,
             icon: section.icon,
             position: section.position,
+            area: section.area,
+            imageAlign: section.imageAlign,
+            imageSizeMode: section.imageSizeMode,
+            imageMaxSize: section.imageMaxSize,
             translations: this.translationMap(section.translations),
             media: section.media.map((entry) => ({
               assetId: entry.assetId,
@@ -503,6 +528,11 @@ export class CmsService {
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,
         shortImagePosition: data.shortImagePosition ?? 'TOP',
+        mainImageSrc: data.mainImageSrc ?? null,
+        mainImageAlt: data.mainImageAlt ?? null,
+        mainImageAlign: data.mainImageAlign ?? 'TOP',
+        mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
+        mainImageMaxSize: data.mainImageMaxSize ?? null,
       },
       create: {
         slug,
@@ -511,6 +541,11 @@ export class CmsService {
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,
         shortImagePosition: data.shortImagePosition ?? 'TOP',
+        mainImageSrc: data.mainImageSrc ?? null,
+        mainImageAlt: data.mainImageAlt ?? null,
+        mainImageAlign: data.mainImageAlign ?? 'TOP',
+        mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
+        mainImageMaxSize: data.mainImageMaxSize ?? null,
       },
     });
 
@@ -527,6 +562,7 @@ export class CmsService {
             body: translation.body ?? null,
             shortBody: translation.shortBody ?? null,
             longBody: translation.longBody ?? null,
+            buttons: translation.buttons ?? undefined,
           },
           create: {
             pageId: page.id,
@@ -536,6 +572,7 @@ export class CmsService {
             body: translation.body ?? null,
             shortBody: translation.shortBody ?? null,
             longBody: translation.longBody ?? null,
+            buttons: translation.buttons ?? undefined,
           },
         });
       }
@@ -560,8 +597,8 @@ export class CmsService {
     for (const section of submittedSections) {
       const savedSection = await this.prisma.cmsSection.upsert({
         where: { pageId_sectionKey: { pageId: page.id, sectionKey: section.key } },
-        update: { icon: section.icon ?? null, position: section.position ?? 0 },
-        create: { pageId: page.id, sectionKey: section.key, icon: section.icon ?? null, position: section.position ?? 0 },
+        update: { icon: section.icon ?? null, position: section.position ?? 0, area: section.area ?? 'SECTION', imageAlign: section.imageAlign ?? 'TOP', imageSizeMode: section.imageSizeMode ?? 'WIDTH', imageMaxSize: section.imageMaxSize ?? null },
+        create: { pageId: page.id, sectionKey: section.key, icon: section.icon ?? null, position: section.position ?? 0, area: section.area ?? 'SECTION', imageAlign: section.imageAlign ?? 'TOP', imageSizeMode: section.imageSizeMode ?? 'WIDTH', imageMaxSize: section.imageMaxSize ?? null },
       });
 
       for (const language of ['pl', 'en']) {
@@ -571,8 +608,8 @@ export class CmsService {
           const title = String(translation.title ?? '').trim() || String(section.key);
           await this.prisma.cmsSectionTranslation.upsert({
             where: { sectionId_language: { sectionId: savedSection.id, language } },
-            update: { title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null },
-            create: { sectionId: savedSection.id, language, title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null },
+            update: { title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null, buttons: translation.buttons ?? undefined },
+            create: { sectionId: savedSection.id, language, title, body: translation.body ?? null, linkLabel: translation.linkLabel ?? null, linkUrl: translation.linkUrl ?? null, buttons: translation.buttons ?? undefined },
           });
         }
       }
@@ -1274,10 +1311,37 @@ export class CmsService {
       body: translation?.body ?? '',
       linkLabel: translation?.linkLabel ?? '',
       linkUrl: translation?.linkUrl ?? '',
+      buttons: this.localizedButtons(translation?.buttons),
+      area: String(section.area ?? 'SECTION').toLowerCase(),
+      imageAlign: String(section.imageAlign ?? 'TOP').toLowerCase(),
+      imageSizeMode: String(section.imageSizeMode ?? 'WIDTH').toLowerCase(),
+      imageMaxSize: section.imageMaxSize ?? null,
       image: section.media?.[0]?.asset
         ? { src: this.publicAssetSrc(section.media[0].asset.src), alt: section.media[0].asset.alt ?? translation?.title ?? '' }
         : null,
     };
+  }
+
+  private localizeMainBlock(page: any) {
+    return {
+      body: page.translation.body ?? '',
+      buttons: this.localizedButtons(page.translation.buttons),
+      image: page.mainImageSrc
+        ? { src: this.publicAssetSrc(page.mainImageSrc), alt: page.mainImageAlt ?? page.translation.title }
+        : null,
+      imageAlign: String(page.mainImageAlign ?? 'TOP').toLowerCase(),
+      imageSizeMode: String(page.mainImageSizeMode ?? 'WIDTH').toLowerCase(),
+      imageMaxSize: page.mainImageMaxSize ?? null,
+    };
+  }
+
+  private localizedButtons(value: unknown): Array<{ label: string; url: string }> {
+    return Array.isArray(value)
+      ? value.filter((button: any) => button?.url).map((button: any) => ({
+          label: String(button.label ?? 'Więcej'),
+          url: String(button.url),
+        }))
+      : [];
   }
 
   private publicAssetSrc(src: string): string {
@@ -1425,6 +1489,11 @@ export class CmsService {
           : 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
         linkLabel: '',
         linkUrl: '',
+        buttons: [],
+        area: 'section',
+        imageAlign: 'top',
+        imageSizeMode: 'width',
+        imageMaxSize: null,
         image: null,
       },
       categories: shopCategories,

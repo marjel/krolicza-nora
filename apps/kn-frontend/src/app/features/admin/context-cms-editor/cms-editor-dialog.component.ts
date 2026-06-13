@@ -14,6 +14,7 @@ import { ConfirmationService } from '../../../core/confirmation.service';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { NotificationService } from '../../../core/notification.service';
 import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
+import { ImageLibraryService } from '../../../shared/image-library-dialog/image-library.service';
 import { AdminApiService, AdminCategory, AdminPage, AdminProduct, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
 import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.component';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
@@ -33,6 +34,7 @@ export class CmsEditorDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<CmsEditorDialogComponent>);
   private readonly notifications = inject(NotificationService);
   private readonly refresh = inject(CmsRefreshService);
+  private readonly imageLibrary = inject(ImageLibraryService);
   protected readonly data = inject<CmsEditorDialogData>(MAT_DIALOG_DATA);
 
   protected readonly languages = LANGUAGES;
@@ -122,9 +124,36 @@ export class CmsEditorDialogComponent {
       key: `section-${number}`,
       icon: 'article',
       position: page.sections.length,
+      area: 'SECTION',
+      imageAlign: 'TOP',
+      imageSizeMode: 'WIDTH',
+      imageMaxSize: null,
       translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() },
       media: [],
     });
+  }
+
+  protected addMainButton(page: AdminPage, language: string): void {
+    const translation = page.translations[language];
+    translation.buttons = [...(translation.buttons ?? []), { label: '', url: '' }];
+  }
+
+  protected removeMainButton(page: AdminPage, language: string, index: number): void {
+    const translation = page.translations[language];
+    translation.buttons = (translation.buttons ?? []).filter((_, buttonIndex) => buttonIndex !== index);
+  }
+
+  protected chooseMainImage(page: AdminPage): void {
+    this.imageLibrary.open('Wybierz obraz głównej zawartości').subscribe((asset) => {
+      if (!asset) return;
+      page.mainImageSrc = asset.src;
+      page.mainImageAlt = asset.alt ?? asset.name;
+    });
+  }
+
+  protected removeMainImage(page: AdminPage): void {
+    page.mainImageSrc = null;
+    page.mainImageAlt = null;
   }
 
   protected removeSection(page: AdminPage, index: number): void {
@@ -227,6 +256,7 @@ export class CmsEditorDialogComponent {
 
   private normalizeSections(page: AdminPage): void {
     const usedKeys = new Set<string>();
+    let hasRightBlock = false;
 
     page.sections.forEach((section, index) => {
       const baseKey = this.slugify(section.key || section.translations['pl']?.title || `section-${index + 1}`) || `section-${index + 1}`;
@@ -239,6 +269,13 @@ export class CmsEditorDialogComponent {
       usedKeys.add(key);
       section.key = key;
       section.position = index;
+      section.area = section.area ?? 'SECTION';
+      section.imageAlign = section.imageAlign ?? 'TOP';
+      section.imageSizeMode = section.imageSizeMode ?? 'WIDTH';
+      if (section.area === 'RIGHT') {
+        section.area = hasRightBlock ? 'SECTION' : 'RIGHT';
+        hasRightBlock = true;
+      }
     });
   }
 
@@ -256,11 +293,20 @@ export class CmsEditorDialogComponent {
   }
 
   private emptyTranslation(): AdminTranslation {
-    return { eyebrow: '', title: '', body: '', label: '', description: '', name: '', longDescription: '', shortBody: '', longBody: '', linkLabel: '', linkUrl: '' };
+    return { eyebrow: '', title: '', body: '', label: '', description: '', name: '', longDescription: '', shortBody: '', longBody: '', linkLabel: '', linkUrl: '', buttons: [] };
   }
 
   private emptyPage(template: string): AdminPage {
-    return { slug: '', template, isPublished: true, translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() }, sections: [] };
+    return {
+      slug: '',
+      template: template === 'page' ? 'site' : template,
+      isPublished: true,
+      mainImageAlign: 'TOP',
+      mainImageSizeMode: 'WIDTH',
+      mainImageMaxSize: null,
+      translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() },
+      sections: [],
+    };
   }
 
   private emptyCategory(parentSlug: string | null): AdminCategory {

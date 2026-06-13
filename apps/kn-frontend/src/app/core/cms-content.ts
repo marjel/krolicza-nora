@@ -28,10 +28,22 @@ export interface HomeContent {
 
 export interface CmsPageContent {
   slug: string;
+  template: string;
   eyebrow: string;
   title: string;
   body: string;
+  main?: CmsContentBlock;
+  rightBlock?: CmsAsideContent | null;
   sections: CmsAsideContent[];
+}
+
+export interface CmsContentBlock {
+  body: string;
+  image?: ProductImage | null;
+  buttons?: Array<{ label: string; url: string }>;
+  imageAlign?: 'left' | 'right' | 'top' | 'bottom';
+  imageSizeMode?: 'width' | 'height';
+  imageMaxSize?: number | null;
 }
 
 export interface CmsAsideContent {
@@ -42,6 +54,10 @@ export interface CmsAsideContent {
   image?: ProductImage | null;
   linkLabel?: string;
   linkUrl?: string;
+  buttons?: Array<{ label: string; url: string }>;
+  imageAlign?: 'left' | 'right' | 'top' | 'bottom';
+  imageSizeMode?: 'width' | 'height';
+  imageMaxSize?: number | null;
 }
 
 export interface ShopContent {

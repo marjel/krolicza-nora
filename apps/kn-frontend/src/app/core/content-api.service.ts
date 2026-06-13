@@ -34,7 +34,7 @@ export class ContentApiService {
   }
 
   getPage(slug: string): Observable<CmsPageContent> {
-    return this.getWithFallback<CmsPageContent>(`pages/${slug}`, { slug, eyebrow: '', title: slug, body: '', sections: [] });
+    return this.getWithFallback<CmsPageContent>(`pages/${slug}`, { slug, template: 'site', eyebrow: '', title: slug, body: '', sections: [] });
   }
 
   getBlog(): Observable<BlogContent> {
