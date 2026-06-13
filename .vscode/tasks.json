@@ -1,0 +1,60 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "DB: prepare Prisma clients",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "db:prepare"],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "DB: setup empty databases",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "db:setup"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Start: content-api",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "start:content"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start: commerce-api",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "start:commerce"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start: identity-api",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "start:identity"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start: kn-frontend",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "start:kn"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start: wkn-frontend",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "start:wkn"],
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

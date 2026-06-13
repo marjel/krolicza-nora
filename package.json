@@ -8,6 +8,11 @@
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run db:generate --workspaces --if-present",
+    "db:migrate": "npm run db:migrate --workspaces --if-present",
+    "db:prepare": "npm run db:generate",
+    "db:setup": "npm run db:generate && npm run db:migrate && npm run db:seed",
+    "db:seed": "npm run db:seed --workspaces --if-present",
     "start:content": "npm run start:dev --workspace @krolicza-nora/content-api",
     "start:commerce": "npm run start:dev --workspace @krolicza-nora/commerce-api",
     "start:identity": "npm run start:dev --workspace @krolicza-nora/identity-api",

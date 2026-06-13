@@ -30,6 +30,10 @@ Więcej informacji: [docs/architecture.md](docs/architecture.md).
 W PowerShell używaj `npm.cmd` oraz `npx.cmd`, aby uniknąć błędów polityki
 uruchamiania skryptów `npm.ps1`.
 
+W VS Code otwieraj katalog główny `C:\ws\krolicza-nora`. Zadania dostępne przez
+`Terminal > Run Task...` korzystają bezpośrednio z `npm.cmd`, więc nie wymagają
+zmiany PowerShell Execution Policy.
+
 ## Pierwsze uruchomienie lokalne
 
 ### 1. Instalacja zależności
@@ -57,35 +61,51 @@ Lokalne bazy i Adminery:
 W Adminerze jako serwer podaj odpowiednio `content-db`, `commerce-db` albo
 `identity-db`.
 
-### 3. Przygotowanie content-api
+### 3. Utworzenie lokalnych plików konfiguracyjnych
+
+Pliki `.env` są lokalne i nie trafiają do repozytorium. Utwórz je jednorazowo:
 
 ```powershell
-cd C:\ws\krolicza-nora\apps\content-api
-$env:DATABASE_URL="mysql://appuser:apppassword@localhost:3306/krolicza_nora"
-npx.cmd prisma generate
-npx.cmd prisma migrate deploy
+Copy-Item apps/content-api/.env.example apps/content-api/.env
+Copy-Item apps/commerce-api/.env.example apps/commerce-api/.env
+Copy-Item apps/identity-api/.env.example apps/identity-api/.env
+```
+
+Każde API podczas uruchamiania automatycznie wczytuje własny plik `.env`.
+
+### 4. Wygenerowanie klientów Prisma
+
+Po pierwszym pobraniu repozytorium oraz po zmianach schematów Prisma uruchom:
+
+```powershell
+cd C:\ws\krolicza-nora
+npm.cmd run db:prepare
+```
+
+Komenda generuje osobnego klienta Prisma dla każdego API.
+Brak wygenerowanego klienta powoduje serię pozornie niezwiązanych błędów TypeScript,
+na przykład brak właściwości `cmsPage`, `product` albo `user` w `PrismaService`.
+
+### 5. Inicjalizacja całkiem pustych baz
+
+Dla nowych, pustych baz możesz jednorazowo wykonać migracje i seed:
+
+```powershell
+npm.cmd run db:setup
+```
+
+Jeżeli lokalna baza ma już tabele, ale nie ma kompletnej historii migracji, Prisma
+może zwrócić `P3005`. Nie uruchamiaj wtedy `db:setup` ani `db:migrate` podczas
+codziennego startu. Do uruchomienia API wystarczy `db:prepare`.
+
+### 6. Ręczne wprowadzenie danych startowych
+
+```powershell
 npm.cmd run db:seed
 ```
 
-### 4. Przygotowanie commerce-api
-
-```powershell
-cd C:\ws\krolicza-nora\apps\commerce-api
-$env:COMMERCE_DATABASE_URL="mysql://commerce:commerce_dev@localhost:3307/krolicza_nora_commerce"
-npx.cmd prisma generate
-npx.cmd prisma migrate deploy
-npm.cmd run db:seed
-```
-
-### 5. Przygotowanie identity-api
-
-```powershell
-cd C:\ws\krolicza-nora\apps\identity-api
-$env:IDENTITY_DATABASE_URL="mysql://identity:identity_dev@localhost:3308/krolicza_nora_identity"
-npx.cmd prisma generate
-npx.cmd prisma migrate deploy
-npm.cmd run db:seed
-```
+Seed wykonuj przy pierwszym uruchomieniu lub świadomie, gdy chcesz odtworzyć dane
+startowe. Nie jest potrzebny podczas codziennego uruchamiania.
 
 Seed identity tworzy konta testowe:
 
