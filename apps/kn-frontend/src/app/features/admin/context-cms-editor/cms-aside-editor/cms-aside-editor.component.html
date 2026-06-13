@@ -13,6 +13,33 @@
       <mat-label>Ikona</mat-label>
       <input matInput [(ngModel)]="section().icon" />
     </mat-form-field>
+    <mat-form-field>
+      <mat-label>Obszar</mat-label>
+      <mat-select [(ngModel)]="section().area">
+        <mat-option value="SECTION">Sekcja pod treścią</mat-option>
+        <mat-option value="RIGHT">Prawy panel</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Położenie obrazu</mat-label>
+      <mat-select [(ngModel)]="section().imageAlign">
+        <mat-option value="TOP">Góra</mat-option>
+        <mat-option value="BOTTOM">Dół</mat-option>
+        <mat-option value="LEFT">Lewa</mat-option>
+        <mat-option value="RIGHT">Prawa</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Ogranicz według</mat-label>
+      <mat-select [(ngModel)]="section().imageSizeMode">
+        <mat-option value="WIDTH">Szerokości</mat-option>
+        <mat-option value="HEIGHT">Wysokości</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Maksymalny rozmiar (px)</mat-label>
+      <input matInput type="number" [(ngModel)]="section().imageMaxSize" />
+    </mat-form-field>
   </div>
 
   <mat-tab-group>
@@ -51,6 +78,28 @@
               <input matInput [(ngModel)]="section().translations[language].linkUrl" />
             </mat-form-field>
           </div>
+          <div class="cms-aside-editor-header">
+            <h3>Buttony</h3>
+            <button mat-stroked-button type="button" (click)="addButton(language)">Dodaj button</button>
+          </div>
+          @for (button of section().translations[language].buttons ?? []; track $index; let buttonIndex = $index) {
+            <div class="cms-aside-editor-grid">
+              <mat-form-field><mat-label>Etykieta</mat-label><input matInput [(ngModel)]="button.label" /></mat-form-field>
+              <mat-form-field>
+                <mat-label>Strona docelowa</mat-label>
+                <mat-select [(ngModel)]="button.url">
+                  <mat-option value="">Brak linku</mat-option>
+                  @for (option of linkOptions(); track option.item.id) {
+                    <mat-option [value]="option.item.path">
+                      <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">{{ linkOptionLabel(option) }}</span>
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field><mat-label>Lub link ręczny</mat-label><input matInput [(ngModel)]="button.url" /></mat-form-field>
+              <button mat-stroked-button type="button" (click)="removeButton(language, buttonIndex)">Usuń button</button>
+            </div>
+          }
         </div>
       </mat-tab>
     }

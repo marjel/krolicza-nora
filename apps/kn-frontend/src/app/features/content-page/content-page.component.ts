@@ -1,27 +1,58 @@
 import { Component, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute } from '@angular/router';
-import { combineLatest, switchMap } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { combineLatest, filter, map, startWith, switchMap } from 'rxjs';
 
 import { CmsRefreshService } from '../../core/cms-refresh.service';
 import { ContentApiService } from '../../core/content-api.service';
-import { ContentAsideComponent } from '@krolicza-nora/ui';
+import { SitePageTemplateComponent } from './templates/site-page-template.component';
+import { AdoptionsPageTemplateComponent } from './templates/adoptions-page-template.component';
+import { AnnouncementsPageTemplateComponent } from './templates/announcements-page-template.component';
+import { ArticlePageTemplateComponent } from './templates/article-page-template.component';
+import { BlogPageTemplateComponent } from './templates/blog-page-template.component';
+import { ContactPageTemplateComponent } from './templates/contact-page-template.component';
+import { HomePageTemplateComponent } from './templates/home-page-template.component';
+import { VideoPageTemplateComponent } from './templates/video-page-template.component';
 
 @Component({
   selector: 'app-content-page',
-  imports: [MatIconModule, ContentAsideComponent],
+  imports: [
+    MatIconModule,
+    SitePageTemplateComponent,
+    AdoptionsPageTemplateComponent,
+    AnnouncementsPageTemplateComponent,
+    ArticlePageTemplateComponent,
+    BlogPageTemplateComponent,
+    ContactPageTemplateComponent,
+    HomePageTemplateComponent,
+    VideoPageTemplateComponent,
+  ],
   templateUrl: './content-page.component.html',
 })
 export class ContentPageComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly contentApi = inject(ContentApiService);
   private readonly cmsRefresh = inject(CmsRefreshService);
 
   protected readonly content = toSignal(
-    combineLatest([this.route.data, toObservable(this.cmsRefresh.revision)]).pipe(
-      switchMap(([data]) => this.contentApi.getPage(String(data['cmsSlug'] ?? ''))),
+    combineLatest([
+      this.route.data,
+      this.router.events.pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        startWith(null),
+        map(() => this.router.url),
+      ),
+      toObservable(this.cmsRefresh.revision),
+    ]).pipe(
+      switchMap(([data, url]) => this.contentApi.getPage(this.resolveSlug(data['cmsSlug'], url))),
     ),
-    { initialValue: { slug: '', eyebrow: '', title: '', body: '', sections: [] } },
+    { initialValue: { slug: '', template: 'site', eyebrow: '', title: '', body: '', sections: [] } },
   );
+
+  private resolveSlug(configuredSlug: unknown, url: string): string {
+    if (configuredSlug) return String(configuredSlug);
+    return url.split(/[?#]/)[0].split('/').filter(Boolean).at(-1) ?? 'home';
+  }
 }

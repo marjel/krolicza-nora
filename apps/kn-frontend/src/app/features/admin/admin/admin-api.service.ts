@@ -17,12 +17,22 @@ export interface AdminTranslation {
   properties?: string[] | null;
   linkLabel?: string | null;
   linkUrl?: string | null;
+  buttons?: AdminContentButton[] | null;
+}
+
+export interface AdminContentButton {
+  label: string;
+  url: string;
 }
 
 export interface AdminPageSection {
   key: string;
   icon?: string | null;
   position: number;
+  area?: 'SECTION' | 'RIGHT';
+  imageAlign?: 'TOP' | 'BOTTOM' | 'LEFT' | 'RIGHT';
+  imageSizeMode?: 'WIDTH' | 'HEIGHT';
+  imageMaxSize?: number | null;
   translations: Record<string, AdminTranslation>;
   media: AdminMedia[];
 }
@@ -34,6 +44,11 @@ export interface AdminPage {
   shortImageSrc?: string | null;
   shortImageAlt?: string | null;
   shortImagePosition?: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
+  mainImageSrc?: string | null;
+  mainImageAlt?: string | null;
+  mainImageAlign?: 'TOP' | 'BOTTOM' | 'LEFT' | 'RIGHT';
+  mainImageSizeMode?: 'WIDTH' | 'HEIGHT';
+  mainImageMaxSize?: number | null;
   translations: Record<string, AdminTranslation>;
   sections: AdminPageSection[];
 }

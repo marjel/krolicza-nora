@@ -44,6 +44,16 @@ export class CmsAsideEditorComponent {
     this.section().media = [];
   }
 
+  protected addButton(language: string): void {
+    const translation = this.section().translations[language];
+    translation.buttons = [...(translation.buttons ?? []), { label: '', url: '' }];
+  }
+
+  protected removeButton(language: string, index: number): void {
+    const translation = this.section().translations[language];
+    translation.buttons = (translation.buttons ?? []).filter((_, buttonIndex) => buttonIndex !== index);
+  }
+
   protected linkOptionLabel(option: CmsHierarchyOption<AdminMenuItem>): string {
     return option.item.translations['pl']?.label || option.item.label;
   }
