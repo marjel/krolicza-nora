@@ -222,10 +222,12 @@ model CmsPage {
   slug         String   @unique
   template     String
   isPublished  Boolean  @default(true)
-  shortImageSrc String?
-  shortImageAlt String?
-    shortImagePosition ArticleImagePosition @default(TOP)
-    mainImageSrc String?
+    shortImageSrc String?
+    shortImageAlt String?
+      shortImagePosition ArticleImagePosition @default(TOP)
+      shortImageSizeMode String @default("WIDTH")
+      shortImageMaxSize Int?
+      mainImageSrc String?
     mainImageAlt String?
     mainImageAlign String @default("TOP")
       mainImageSizeMode String @default("WIDTH")

@@ -110,6 +110,8 @@ export interface BlogArticleSummary {
   excerpt: string;
   image: ProductImage | null;
   imagePosition: 'left' | 'right' | 'top' | 'bottom';
+  imageSizeMode?: 'width' | 'height';
+  imageMaxSize?: number | null;
   updatedAt: string;
 }
 

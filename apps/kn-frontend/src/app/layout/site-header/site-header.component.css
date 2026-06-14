@@ -145,8 +145,9 @@
   color: var(--color-accent);
 }
 
-.site-nav .nav-button-content.is-adoptions > span {
-  transform: translateY(0.08rem);
+.site-nav .nav-button-content.is-adoptions > span,
+.site-nav .nav-button-content.is-adoptions > .expand-icon {
+  transform: translateY(0.16rem);
 }
 
 .site-nav .expand-icon {

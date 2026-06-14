@@ -56,6 +56,42 @@
             </mat-form-field>
           </div>
           <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowana</mat-checkbox>
+          @if ($any(entity).template === 'article') {
+            <section class="cms-short-image-settings">
+              <div class="cms-section-heading">
+                <h3>Obraz wersji short</h3>
+                <div class="cms-inline-actions">
+                  <button mat-stroked-button type="button" (click)="chooseShortImage($any(entity))">Wybierz z biblioteki</button>
+                  @if ($any(entity).shortImageSrc) {
+                    <button mat-stroked-button type="button" (click)="removeShortImage($any(entity))">Usuń obraz</button>
+                  }
+                </div>
+              </div>
+              @if ($any(entity).shortImageSrc) {
+                <img class="cms-short-image-preview" [src]="$any(entity).shortImageSrc" [alt]="$any(entity).shortImageAlt || ''" />
+              }
+              <div class="cms-dialog-grid">
+                <mat-form-field><mat-label>Alt obrazu short</mat-label><input matInput [(ngModel)]="$any(entity).shortImageAlt" /></mat-form-field>
+                <mat-form-field>
+                  <mat-label>Położenie obrazu short</mat-label>
+                  <mat-select [(ngModel)]="$any(entity).shortImagePosition">
+                    <mat-option value="TOP">Góra</mat-option>
+                    <mat-option value="LEFT">Lewa strona</mat-option>
+                    <mat-option value="RIGHT">Prawa strona</mat-option>
+                    <mat-option value="BOTTOM">Dół</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Ogranicz obraz short według</mat-label>
+                  <mat-select [(ngModel)]="$any(entity).shortImageSizeMode">
+                    <mat-option value="WIDTH">Szerokości</mat-option>
+                    <mat-option value="HEIGHT">Wysokości</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field><mat-label>Maksymalny rozmiar short (px)</mat-label><input matInput type="number" [(ngModel)]="$any(entity).shortImageMaxSize" /></mat-form-field>
+              </div>
+            </section>
+          }
           <mat-tab-group>
             @for (language of languages; track language) {
               <mat-tab [label]="language.toUpperCase()">

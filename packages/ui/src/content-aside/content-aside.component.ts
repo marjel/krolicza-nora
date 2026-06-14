@@ -52,18 +52,41 @@ export interface ContentAsideModel {
     </aside>
   `,
   styles: `
+    :host {
+      display: block;
+      min-width: 0;
+      width: 100%;
+      container-type: inline-size;
+    }
     .content-aside {
       display: grid;
       grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
       gap: clamp(.75rem, 1.5vw, 1.25rem);
       align-content: start;
       min-width: 0;
+      width: 100%;
+      overflow: hidden;
       border: var(--line-card);
       background: transparent;
       padding: clamp(.75rem, 1.5vw, 1.25rem);
     }
-    .content-image-frame { min-width: 0; border: var(--line-card); padding: clamp(.4rem, .8vw, .75rem); align-self: start; }
-    .content-aside img { display: block; width: 100%; height: auto; object-fit: contain; justify-self: center; }
+    .content-image-frame {
+      display: grid;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      padding: clamp(.4rem, .8vw, .75rem);
+      align-self: start;
+    }
+    .content-aside img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      object-fit: contain;
+      justify-self: center;
+    }
     .content-aside img.has-size-limit { width: auto; max-width: 100%; }
     .content-aside.image-top-left, .content-aside.image-top-right { grid-template-columns: 1fr; }
     .content-aside.image-top-left .content-image-frame { justify-self: start; }
@@ -73,6 +96,17 @@ export interface ContentAsideModel {
     .content-aside h2 { margin: 0; }
     .content-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-start; width: 100%; border-top: var(--line-major); padding-top: 1rem; margin-top: .25rem; }
     .content-actions.align-right { justify-content: flex-end; }
+    @container (max-width: 34rem) {
+      .content-aside,
+      .content-aside.image-left,
+      .content-aside.image-right {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .content-aside.image-left .content-image-frame,
+      .content-aside.image-right .content-image-frame {
+        order: 0;
+      }
+    }
     @media (max-width: 720px) {
       .content-aside { grid-template-columns: 1fr; }
       .content-aside.image-left .content-image-frame, .content-aside.image-right .content-image-frame { order: 0; }

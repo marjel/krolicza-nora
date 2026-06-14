@@ -23,7 +23,13 @@
     >
       @if (article.image) {
         <a class="blog-card-image" [routerLink]="['/blog', article.slug]" tabindex="-1">
-          <img [src]="article.image.src" [alt]="article.image.alt" />
+          <img
+            [src]="article.image.src"
+            [alt]="article.image.alt"
+            [class.has-size-limit]="article.imageMaxSize"
+            [style.max-width.px]="article.imageSizeMode === 'width' ? article.imageMaxSize : null"
+            [style.max-height.px]="article.imageSizeMode === 'height' ? article.imageMaxSize : null"
+          />
         </a>
       }
       <div class="blog-card-content">

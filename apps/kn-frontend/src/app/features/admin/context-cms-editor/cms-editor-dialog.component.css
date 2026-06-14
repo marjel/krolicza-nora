@@ -101,6 +101,20 @@
   object-fit: contain;
 }
 
+.cms-short-image-settings {
+  display: grid;
+  gap: 1rem;
+  border: var(--line-card);
+  padding: 1rem;
+}
+
+.cms-short-image-preview {
+  display: block;
+  max-width: min(100%, 18rem);
+  max-height: 12rem;
+  object-fit: contain;
+}
+
 .cms-dialog-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

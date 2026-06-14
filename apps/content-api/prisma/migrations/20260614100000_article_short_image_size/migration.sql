@@ -1,0 +1,3 @@
+ALTER TABLE `CmsPage`
+  ADD COLUMN `shortImageSizeMode` VARCHAR(191) NOT NULL DEFAULT 'WIDTH',
+  ADD COLUMN `shortImageMaxSize` INTEGER NULL;

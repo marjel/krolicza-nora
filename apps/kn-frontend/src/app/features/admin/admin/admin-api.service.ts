@@ -45,6 +45,8 @@ export interface AdminPage {
   shortImageSrc?: string | null;
   shortImageAlt?: string | null;
   shortImagePosition?: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
+  shortImageSizeMode?: 'WIDTH' | 'HEIGHT';
+  shortImageMaxSize?: number | null;
   mainImageSrc?: string | null;
   mainImageAlt?: string | null;
   mainImageAlign?: 'TOP' | 'TOP_LEFT' | 'TOP_RIGHT' | 'LEFT' | 'RIGHT';

@@ -157,6 +157,19 @@ export class CmsEditorDialogComponent {
     page.mainImageAlt = null;
   }
 
+  protected chooseShortImage(page: AdminPage): void {
+    this.imageLibrary.open('Wybierz obraz wersji short').subscribe((asset) => {
+      if (!asset) return;
+      page.shortImageSrc = asset.src;
+      page.shortImageAlt = asset.alt ?? asset.name;
+    });
+  }
+
+  protected removeShortImage(page: AdminPage): void {
+    page.shortImageSrc = null;
+    page.shortImageAlt = null;
+  }
+
   protected removeSection(page: AdminPage, index: number): void {
     page.sections.splice(index, 1);
   }
@@ -307,6 +320,9 @@ export class CmsEditorDialogComponent {
       mainImageSizeMode: 'WIDTH',
       mainImageMaxSize: null,
       mainButtonsAlign: 'LEFT',
+      shortImagePosition: 'TOP',
+      shortImageSizeMode: 'WIDTH',
+      shortImageMaxSize: null,
       translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() },
       sections: [],
     };
