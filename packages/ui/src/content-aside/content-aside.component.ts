@@ -76,7 +76,6 @@ export interface ContentAsideModel {
       width: 100%;
       max-width: 100%;
       overflow: hidden;
-      padding: clamp(.4rem, .8vw, .75rem);
       align-self: start;
     }
     .content-aside img {

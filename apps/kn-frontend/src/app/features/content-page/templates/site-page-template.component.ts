@@ -57,7 +57,7 @@ import { CmsPageContent } from '../../../core/cms-content';
     .page-main-block.image-right .content-image-frame { order: 2; }
     .page-main-block.image-top-left .content-image-frame { justify-self: start; }
     .page-main-block.image-top-right .content-image-frame { justify-self: end; }
-    .content-image-frame { min-width: 0; padding: clamp(.4rem, .8vw, .75rem); }
+    .content-image-frame { min-width: 0; padding: clamp(.4rem, .8vw, .75rem); border-style: dotted; border-width: 1px; border-color: var(--line-minor); }
     .page-main-block img { display: block; width: 100%; height: auto; justify-self: center; object-fit: contain; }
     .page-main-block img.has-size-limit { width: auto; max-width: 100%; }
     .content-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-start; border-top: var(--line-major); padding-top: 1rem; margin-top: 1.25rem; }
