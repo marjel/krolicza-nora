@@ -110,6 +110,17 @@ model CmsAssetFolder {
   @@index([position])
 }
 
+model Region {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  label     String
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([position])
+}
+
 model ProductCategory {
   id           Int      @id @default(autoincrement())
   parentId     Int?
@@ -224,11 +235,13 @@ model CmsPage {
   isPublished  Boolean  @default(true)
     shortImageSrc String?
     shortImageAlt String?
+    shortImageDescription String?
       shortImagePosition ArticleImagePosition @default(TOP)
       shortImageSizeMode String @default("WIDTH")
       shortImageMaxSize Int?
-      mainImageSrc String?
+    mainImageSrc String?
     mainImageAlt String?
+    mainImageDescription String?
     mainImageAlign String @default("TOP")
       mainImageSizeMode String @default("WIDTH")
       mainImageMaxSize Int?
@@ -240,6 +253,32 @@ model CmsPage {
   sections     CmsSection[]
   comments     ArticleComment[]
   ratings      ArticleRating[]
+  tags         CmsPageTag[]
+}
+
+model CmsTag {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  label     String
+  group     String?
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pages     CmsPageTag[]
+
+  @@index([group, position])
+}
+
+model CmsPageTag {
+  pageId Int
+  tagId  Int
+
+  page   CmsPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  tag    CmsTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([pageId, tagId])
+  @@index([tagId])
 }
 
 model CmsPageTranslation {
@@ -320,6 +359,7 @@ model CmsSectionMedia {
   sectionId Int
   assetId   Int
   usage     String   @default("BOTH")
+  description String?
   position  Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

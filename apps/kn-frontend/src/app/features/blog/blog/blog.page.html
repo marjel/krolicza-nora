@@ -12,8 +12,19 @@
   </section>
 }
 
+@if (availableTags().length) {
+  <section class="content-band blog-tags" aria-label="Filtry tagów">
+    <button type="button" class="blog-tag" [class.is-active]="selectedTag() === null" (click)="selectedTag.set(null)">Wszystkie</button>
+    @for (tag of availableTags(); track tag.slug) {
+      <button type="button" class="blog-tag" [class.is-active]="selectedTag() === tag.slug" (click)="toggleTag(tag.slug)">
+        {{ tag.label }}
+      </button>
+    }
+  </section>
+}
+
 <section class="content-band blog-list" aria-label="Artykuły">
-  @for (article of content().articles; track article.slug) {
+  @for (article of filteredArticles(); track article.slug) {
     <app-surface-card
       class="blog-card"
       [class.image-left]="article.imagePosition === 'left'"
@@ -35,6 +46,7 @@
       <div class="blog-card-content">
         <p class="eyebrow">{{ article.eyebrow }}</p>
         <h2><a [routerLink]="['/blog', article.slug]">{{ article.title }}</a></h2>
+        <app-content-tags [tags]="article.tags ?? []" />
         <div class="rich-content" [innerHTML]="article.excerpt"></div>
         <a class="text-link" [routerLink]="['/blog', article.slug]">Czytaj artykuł</a>
       </div>

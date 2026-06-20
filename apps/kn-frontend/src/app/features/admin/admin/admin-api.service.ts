@@ -25,6 +25,21 @@ export interface AdminContentButton {
   url: string;
 }
 
+export interface AdminTag {
+  id: number;
+  slug: string;
+  label: string;
+  group?: string | null;
+  position: number;
+}
+
+export interface AdminRegion {
+  id: number;
+  slug: string;
+  label: string;
+  position: number;
+}
+
 export interface AdminPageSection {
   key: string;
   icon?: string | null;
@@ -44,15 +59,19 @@ export interface AdminPage {
   isPublished: boolean;
   shortImageSrc?: string | null;
   shortImageAlt?: string | null;
+  shortImageDescription?: string | null;
   shortImagePosition?: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
   shortImageSizeMode?: 'WIDTH' | 'HEIGHT';
   shortImageMaxSize?: number | null;
   mainImageSrc?: string | null;
   mainImageAlt?: string | null;
+  mainImageDescription?: string | null;
   mainImageAlign?: 'TOP' | 'TOP_LEFT' | 'TOP_RIGHT' | 'LEFT' | 'RIGHT';
   mainImageSizeMode?: 'WIDTH' | 'HEIGHT';
   mainImageMaxSize?: number | null;
   mainButtonsAlign?: 'LEFT' | 'RIGHT';
+  tagSlugs?: string[];
+  tags?: AdminTag[];
   translations: Record<string, AdminTranslation>;
   sections: AdminPageSection[];
 }
@@ -129,6 +148,7 @@ export interface AdminMedia {
   name?: string;
   src: string;
   alt: string;
+  description?: string | null;
   kind?: string;
   usage?: 'SHORT' | 'LONG' | 'BOTH';
   position?: number;
@@ -144,6 +164,8 @@ export interface AdminSnapshot {
   assetFolders: AdminAssetFolder[];
   articleComments: AdminArticleComment[];
   menuItems: AdminMenuItem[];
+  tags: AdminTag[];
+  regions: AdminRegion[];
 }
 
 @Injectable({ providedIn: 'root' })

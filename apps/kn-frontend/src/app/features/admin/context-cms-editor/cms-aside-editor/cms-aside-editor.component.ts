@@ -31,9 +31,10 @@ export class CmsAsideEditorComponent {
       this.section().media = [{
         assetId: asset.id,
         name: asset.name,
-        src: asset.src,
-        alt: asset.alt ?? asset.name,
-        kind: 'IMAGE',
+      src: asset.src,
+      alt: asset.alt ?? asset.name,
+      description: '',
+      kind: 'IMAGE',
         usage: 'BOTH',
         position: 0,
       }];

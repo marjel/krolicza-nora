@@ -32,6 +32,7 @@ export interface CmsPageContent {
   eyebrow: string;
   title: string;
   body: string;
+  tags?: CmsContentTag[];
   main?: CmsContentBlock;
   rightBlock?: CmsAsideContent | null;
   sections: CmsAsideContent[];
@@ -39,12 +40,14 @@ export interface CmsPageContent {
 
 export interface CmsContentBlock {
   body: string;
-  image?: ProductImage | null;
+  image?: (ProductImage & { description?: string | null }) | null;
+  imageDescription?: string | null;
   buttons?: Array<{ label: string; url: string }>;
   imageAlign?: 'left' | 'right' | 'top' | 'top_left' | 'top_right';
   imageSizeMode?: 'width' | 'height';
   imageMaxSize?: number | null;
   buttonsAlign?: 'left' | 'right';
+  tags?: CmsContentTag[];
 }
 
 export interface CmsAsideContent {
@@ -52,7 +55,8 @@ export interface CmsAsideContent {
   title: string;
   body: string;
   icon?: string | null;
-  image?: ProductImage | null;
+  image?: (ProductImage & { description?: string | null }) | null;
+  imageDescription?: string | null;
   linkLabel?: string;
   linkUrl?: string;
   buttons?: Array<{ label: string; url: string }>;
@@ -60,6 +64,13 @@ export interface CmsAsideContent {
   imageSizeMode?: 'width' | 'height';
   imageMaxSize?: number | null;
   buttonsAlign?: 'left' | 'right';
+  tags?: CmsContentTag[];
+}
+
+export interface CmsContentTag {
+  slug: string;
+  label: string;
+  group?: string | null;
 }
 
 export interface ShopContent {
@@ -112,6 +123,7 @@ export interface BlogArticleSummary {
   imagePosition: 'left' | 'right' | 'top' | 'bottom';
   imageSizeMode?: 'width' | 'height';
   imageMaxSize?: number | null;
+  tags?: CmsContentTag[];
   updatedAt: string;
 }
 
@@ -128,6 +140,7 @@ export interface BlogArticleContent {
   eyebrow: string;
   title: string;
   body: string;
+  tags?: CmsContentTag[];
   updatedAt: string | null;
   sections: CmsAsideContent[];
   comments: Array<{ id: number; author: string; body: string; createdAt: string }>;

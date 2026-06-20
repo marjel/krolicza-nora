@@ -1,0 +1,40 @@
+<section class="content-band page-heading">
+  <p class="eyebrow">{{ content().eyebrow }}</p>
+  <h1>{{ content().title }}</h1>
+  <div class="content-title-separator" aria-hidden="true"></div>
+  <app-content-tags [tags]="content().tags ?? []" />
+</section>
+
+<section class="content-band page-content">
+  <div class="page-main-layout" [class.has-right-block]="content().rightBlock">
+    <div class="page-main-block" [class]="'image-' + normalizedImageAlign()">
+      @if (content().main?.image; as image) {
+        <app-content-media
+          class="content-image-frame"
+          [image]="image"
+          [imageDescription]="content().main?.imageDescription"
+          [imageSizeMode]="content().main?.imageSizeMode ?? 'width'"
+          [imageMaxSize]="content().main?.imageMaxSize"
+        />
+      }
+      <div class="page-main-copy">
+        <div class="rich-content" [innerHTML]="content().main?.body || content().body"></div>
+        <app-content-action-bar
+          [actions]="content().main?.buttons ?? []"
+          [align]="content().main?.buttonsAlign ?? 'left'"
+        />
+      </div>
+    </div>
+    @if (content().rightBlock; as rightBlock) {
+      <app-content-aside class="page-right-block" [content]="rightBlock" />
+    }
+  </div>
+</section>
+
+@if (content().sections.length) {
+  <section class="content-band content-aside-grid">
+    @for (section of content().sections; track section.key) {
+      <app-content-aside [content]="section" />
+    }
+  </section>
+}
