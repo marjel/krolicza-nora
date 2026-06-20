@@ -1,0 +1,10 @@
+@if (actions().length) {
+  <div class="content-action-bar" [class.align-right]="align() === 'right'">
+    @for (action of actions(); track action.url + action.label) {
+      <a class="secondary-action" [href]="action.url">
+        <span>{{ action.label }}</span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
+  </div>
+}

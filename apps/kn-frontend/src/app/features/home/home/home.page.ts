@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs';
 
+import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import { SitePageTemplateComponent } from '../../content-page/templates/site-page-template.component';
 
@@ -11,7 +13,11 @@ import { SitePageTemplateComponent } from '../../content-page/templates/site-pag
 })
 export class HomePage {
   private readonly contentApi = inject(ContentApiService);
-  protected readonly content = toSignal(this.contentApi.getPage('home'), {
+  private readonly cmsRefresh = inject(CmsRefreshService);
+
+  protected readonly content = toSignal(toObservable(this.cmsRefresh.revision).pipe(
+    switchMap(() => this.contentApi.getPage('home')),
+  ), {
     initialValue: { slug: 'home', template: 'home', eyebrow: '', title: '', body: '', sections: [] },
   });
 }

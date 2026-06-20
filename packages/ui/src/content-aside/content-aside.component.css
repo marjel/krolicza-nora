@@ -1,0 +1,117 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.content-aside {
+  display: grid;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  align-content: start;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  border: var(--line-card);
+  background: transparent;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.content-aside-heading {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.content-aside-heading mat-icon {
+  color: var(--color-primary);
+}
+
+.content-aside h2 {
+  margin: 0;
+}
+
+.content-title-separator {
+  border-top: var(--line-major);
+  height: 0;
+}
+
+.content-aside-body {
+  display: grid;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  min-width: 0;
+}
+
+.image-left .content-aside-body,
+.image-right .content-aside-body {
+  grid-template-columns: minmax(min(100%, 12rem), auto) minmax(0, 1fr);
+  align-items: start;
+}
+
+.image-right .content-aside-body {
+  grid-template-columns: minmax(0, 1fr) minmax(min(100%, 12rem), auto);
+}
+
+.content-image-frame {
+  min-width: min(100%, 12rem);
+  max-width: 100%;
+  align-self: start;
+}
+
+.image-top-left .content-image-frame,
+.image-left .content-image-frame {
+  justify-self: start;
+}
+
+.image-top-right .content-image-frame,
+.image-right .content-image-frame {
+  justify-self: end;
+}
+
+.image-right .content-image-frame {
+  order: 2;
+}
+
+.content-aside-copy {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+@container (max-width: 34rem) {
+  .image-left .content-aside-body,
+  .image-right .content-aside-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .image-left .content-image-frame,
+  .image-right .content-image-frame {
+    order: 0;
+  }
+
+  .content-image-frame {
+    justify-self: stretch;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .image-left .content-aside-body,
+  .image-right .content-aside-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .image-left .content-image-frame,
+  .image-right .content-image-frame {
+    order: 0;
+  }
+
+  .content-image-frame {
+    justify-self: stretch;
+    min-width: 0;
+    width: 100%;
+  }
+}

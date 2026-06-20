@@ -1,0 +1,28 @@
+<aside class="content-aside" [class]="'image-' + normalizedImageAlign()">
+  <header class="content-aside-heading">
+    @if (content().icon) {
+      <mat-icon aria-hidden="true">{{ content().icon }}</mat-icon>
+    }
+    <h2>{{ content().title }}</h2>
+  </header>
+  <div class="content-title-separator" aria-hidden="true"></div>
+  <app-content-tags [tags]="content().tags ?? []" />
+
+  <div class="content-aside-body">
+    @if (content().image; as image) {
+      <app-content-media
+        class="content-image-frame"
+        [image]="image"
+        [imageDescription]="content().imageDescription"
+        [imageSizeMode]="content().imageSizeMode ?? 'width'"
+        [imageMaxSize]="content().imageMaxSize"
+      />
+    }
+
+    <div class="content-aside-copy">
+      <div class="rich-content" [innerHTML]="content().body"></div>
+    </div>
+  </div>
+
+  <app-content-action-bar [actions]="actions()" [align]="content().buttonsAlign ?? 'left'" />
+</aside>

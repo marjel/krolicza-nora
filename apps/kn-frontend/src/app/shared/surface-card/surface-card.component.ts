@@ -4,7 +4,7 @@ import { MatCardModule } from '@angular/material/card';
 @Component({
   selector: 'app-surface-card',
   imports: [MatCardModule],
-  template: '<mat-card appearance="outlined"><ng-content /></mat-card>',
+  templateUrl: './surface-card.component.html',
   styleUrl: './surface-card.component.css',
 })
 export class SurfaceCardComponent {}

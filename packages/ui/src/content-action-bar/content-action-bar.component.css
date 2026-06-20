@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.content-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-start;
+  width: 100%;
+  border-top: var(--line-major);
+  padding-top: 1rem;
+  margin-top: 0.25rem;
+}
+
+.content-action-bar.align-right {
+  justify-content: flex-end;
+}

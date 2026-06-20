@@ -56,6 +56,14 @@
             </mat-form-field>
           </div>
           <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowana</mat-checkbox>
+          <mat-form-field class="cms-full-row">
+            <mat-label>Tagi contentu</mat-label>
+            <mat-select multiple [(ngModel)]="$any(entity).tagSlugs">
+              @for (tag of snapshot()?.tags ?? []; track tag.slug) {
+                <mat-option [value]="tag.slug">{{ tag.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
           @if ($any(entity).template === 'article') {
             <section class="cms-short-image-settings">
               <div class="cms-section-heading">
@@ -72,6 +80,7 @@
               }
               <div class="cms-dialog-grid">
                 <mat-form-field><mat-label>Alt obrazu short</mat-label><input matInput [(ngModel)]="$any(entity).shortImageAlt" /></mat-form-field>
+                <mat-form-field><mat-label>Podpis obrazu short</mat-label><input matInput [(ngModel)]="$any(entity).shortImageDescription" /></mat-form-field>
                 <mat-form-field>
                   <mat-label>Położenie obrazu short</mat-label>
                   <mat-select [(ngModel)]="$any(entity).shortImagePosition">
@@ -149,6 +158,7 @@
           }
           <div class="cms-dialog-grid">
             <mat-form-field><mat-label>Alt obrazu</mat-label><input matInput [(ngModel)]="$any(entity).mainImageAlt" /></mat-form-field>
+            <mat-form-field><mat-label>Podpis obrazu</mat-label><input matInput [(ngModel)]="$any(entity).mainImageDescription" /></mat-form-field>
             <mat-form-field>
               <mat-label>Położenie obrazu</mat-label>
               <mat-select [(ngModel)]="$any(entity).mainImageAlign">

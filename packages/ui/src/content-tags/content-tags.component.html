@@ -1,0 +1,7 @@
+@if (tags().length) {
+  <ul class="content-tags" aria-label="Tagi">
+    @for (tag of tags(); track tag.slug) {
+      <li>{{ tag.label }}</li>
+    }
+  </ul>
+}

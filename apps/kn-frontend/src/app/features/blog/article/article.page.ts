@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { switchMap } from 'rxjs';
+import { combineLatest, switchMap } from 'rxjs';
 
 import { AuthStore } from '../../../core/auth.store';
+import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import { NotificationService } from '../../../core/notification.service';
 import { ContentAsideComponent } from '@krolicza-nora/ui';
@@ -21,11 +22,14 @@ export class ArticlePage {
   private readonly contentApi = inject(ContentApiService);
   private readonly auth = inject(AuthStore);
   private readonly notifications = inject(NotificationService);
+  private readonly cmsRefresh = inject(CmsRefreshService);
 
   protected readonly commentBody = signal('');
   protected readonly user = this.auth.user;
   protected readonly article = toSignal(
-    this.route.paramMap.pipe(switchMap((params) => this.contentApi.getArticle(params.get('slug') ?? ''))),
+    combineLatest([this.route.paramMap, toObservable(this.cmsRefresh.revision)]).pipe(
+      switchMap(([params]) => this.contentApi.getArticle(params.get('slug') ?? '')),
+    ),
     {
       initialValue: {
         slug: '',

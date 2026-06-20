@@ -1,0 +1,12 @@
+<figure class="content-media">
+  <img
+    [src]="image().src"
+    [alt]="image().alt"
+    [class.has-size-limit]="imageMaxSize()"
+    [style.max-width.px]="imageSizeMode() === 'width' ? imageMaxSize() : null"
+    [style.max-height.px]="imageSizeMode() === 'height' ? imageMaxSize() : null"
+  />
+  @if (description()) {
+    <figcaption>{{ description() }}</figcaption>
+  }
+</figure>

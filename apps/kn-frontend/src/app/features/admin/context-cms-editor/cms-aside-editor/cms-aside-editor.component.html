@@ -47,6 +47,12 @@
       <mat-label>Maksymalny rozmiar (px)</mat-label>
       <input matInput type="number" [(ngModel)]="section().imageMaxSize" />
     </mat-form-field>
+    @if (section().media[0]; as image) {
+      <mat-form-field>
+        <mat-label>Podpis obrazu</mat-label>
+        <input matInput [(ngModel)]="image.description" />
+      </mat-form-field>
+    }
   </div>
 
   <mat-tab-group>

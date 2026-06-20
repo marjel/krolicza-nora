@@ -22,6 +22,11 @@ type Translation = {
   linkUrl?: string | null;
   buttons?: unknown;
 };
+type CmsTagDto = {
+  slug: string;
+  label: string;
+  group?: string | null;
+};
 type DbCategory = {
   id: number;
   parentId: number | null;
@@ -95,6 +100,7 @@ export class CmsService {
         eyebrow: page.translation.eyebrow ?? '',
         title: page.translation.title,
         body: page.translation.body ?? '',
+        tags: this.mapCmsTags(page.tags),
         main: this.localizeMainBlock(page),
         rightBlock: rightBlock ? this.localizeSection(rightBlock, language) : null,
         sections: page.sections
@@ -111,6 +117,7 @@ export class CmsService {
         body: '',
         buttons: [],
         image: null,
+        imageDescription: null,
         imageAlign: 'top',
         imageSizeMode: 'width',
         imageMaxSize: null,
@@ -118,6 +125,7 @@ export class CmsService {
       },
       rightBlock: null,
       sections: [],
+      tags: [],
     }));
   }
 
@@ -127,7 +135,7 @@ export class CmsService {
         this.findPage('blog', language),
         this.prisma.cmsPage.findMany({
           where: { template: 'article', isPublished: true },
-          include: { translations: true },
+          include: { translations: true, tags: { include: { tag: true } } },
           orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
         }),
       ]);
@@ -144,10 +152,11 @@ export class CmsService {
             eyebrow: translation?.eyebrow ?? '',
             title: translation?.title ?? article.slug,
             excerpt: translation?.shortBody ?? translation?.body ?? '',
-            image: article.shortImageSrc ? { src: this.publicAssetSrc(article.shortImageSrc), alt: article.shortImageAlt ?? translation?.title ?? article.slug } : null,
+            image: article.shortImageSrc ? { src: this.publicAssetSrc(article.shortImageSrc), alt: article.shortImageAlt ?? translation?.title ?? article.slug, description: article.shortImageDescription ?? null } : null,
             imagePosition: article.shortImagePosition.toLowerCase(),
             imageSizeMode: article.shortImageSizeMode.toLowerCase(),
             imageMaxSize: article.shortImageMaxSize,
+            tags: this.mapCmsTags(article.tags),
             updatedAt: article.updatedAt,
           };
         }),
@@ -179,6 +188,7 @@ export class CmsService {
           ratings: {
             include: { user: true },
           },
+          tags: { include: { tag: true } },
         },
       });
 
@@ -194,6 +204,7 @@ export class CmsService {
         eyebrow: translation?.eyebrow ?? '',
         title: translation?.title ?? article.slug,
         body: translation?.longBody ?? translation?.body ?? '',
+        tags: this.mapCmsTags(article.tags),
         updatedAt: article.updatedAt,
         sections: article.sections.map((section) => this.localizeSection(section, language)),
         comments: article.comments.map((comment) => ({
@@ -215,6 +226,7 @@ export class CmsService {
       body: '',
       updatedAt: new Date(0),
       sections: [],
+      tags: [],
       comments: [],
       rating: { average: 0, count: 0, userValue: null },
     }));
@@ -345,10 +357,11 @@ export class CmsService {
 
   async getAdminSnapshot() {
     return this.withFallback(async () => {
-      const [pages, categories, products, assets, assetFolders, articleComments, menuItems] = await Promise.all([
+      const [pages, categories, products, assets, assetFolders, articleComments, menuItems, cmsTags, regions] = await Promise.all([
         this.prisma.cmsPage.findMany({
           include: {
             translations: true,
+            tags: { include: { tag: true } },
             sections: {
               include: {
                 translations: true,
@@ -388,6 +401,12 @@ export class CmsService {
           include: { translations: true },
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
         }),
+        this.prisma.cmsTag.findMany({
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        }),
+        this.prisma.region.findMany({
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        }),
       ]);
 
       const parentSlugByCategoryId = new Map(categories.map((category) => [category.id, categories.find((parent) => parent.id === category.parentId)?.slug ?? null]));
@@ -401,15 +420,19 @@ export class CmsService {
           isPublished: page.isPublished,
           shortImageSrc: page.shortImageSrc,
           shortImageAlt: page.shortImageAlt,
+          shortImageDescription: page.shortImageDescription,
           shortImagePosition: page.shortImagePosition,
           shortImageSizeMode: page.shortImageSizeMode,
           shortImageMaxSize: page.shortImageMaxSize,
           mainImageSrc: page.mainImageSrc ? this.publicAssetSrc(page.mainImageSrc) : null,
           mainImageAlt: page.mainImageAlt,
+          mainImageDescription: page.mainImageDescription,
           mainImageAlign: page.mainImageAlign,
           mainImageSizeMode: page.mainImageSizeMode,
           mainImageMaxSize: page.mainImageMaxSize,
           mainButtonsAlign: page.mainButtonsAlign,
+          tagSlugs: this.mapCmsTags(page.tags).map((tag) => tag.slug),
+          tags: this.mapCmsTags(page.tags),
           translations: this.translationMap(page.translations),
           sections: page.sections.map((section) => ({
             key: section.sectionKey,
@@ -428,6 +451,7 @@ export class CmsService {
               name: entry.asset.name,
               kind: entry.asset.kind,
               usage: entry.usage,
+              description: entry.description,
               position: entry.position,
             })),
           })),
@@ -497,6 +521,19 @@ export class CmsService {
           position: item.position,
           translations: this.translationMap(item.translations),
         })),
+        tags: cmsTags.map((tag) => ({
+          id: tag.id,
+          slug: tag.slug,
+          label: tag.label,
+          group: tag.group,
+          position: tag.position,
+        })),
+        regions: regions.map((region) => ({
+          id: region.id,
+          slug: region.slug,
+          label: region.label,
+          position: region.position,
+        })),
       };
     }, () => ({
       dbConfigured: Boolean(process.env.DATABASE_URL),
@@ -507,6 +544,8 @@ export class CmsService {
       assetFolders: [],
       articleComments: [],
       menuItems: [],
+      tags: [],
+      regions: [],
       error: 'CMS database is not available. Configure DATABASE_URL, run migrations and seed.',
     }));
   }
@@ -526,11 +565,13 @@ export class CmsService {
         isPublished: data.isPublished ?? true,
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,
+        shortImageDescription: data.shortImageDescription ?? null,
         shortImagePosition: data.shortImagePosition ?? 'TOP',
         shortImageSizeMode: data.shortImageSizeMode ?? 'WIDTH',
         shortImageMaxSize: data.shortImageMaxSize ?? null,
         mainImageSrc: data.mainImageSrc ?? null,
         mainImageAlt: data.mainImageAlt ?? null,
+        mainImageDescription: data.mainImageDescription ?? null,
         mainImageAlign: data.mainImageAlign ?? 'TOP',
         mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
         mainImageMaxSize: data.mainImageMaxSize ?? null,
@@ -542,17 +583,21 @@ export class CmsService {
         isPublished: data.isPublished ?? true,
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,
+        shortImageDescription: data.shortImageDescription ?? null,
         shortImagePosition: data.shortImagePosition ?? 'TOP',
         shortImageSizeMode: data.shortImageSizeMode ?? 'WIDTH',
         shortImageMaxSize: data.shortImageMaxSize ?? null,
         mainImageSrc: data.mainImageSrc ?? null,
         mainImageAlt: data.mainImageAlt ?? null,
+        mainImageDescription: data.mainImageDescription ?? null,
         mainImageAlign: data.mainImageAlign ?? 'TOP',
         mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
         mainImageMaxSize: data.mainImageMaxSize ?? null,
         mainButtonsAlign: data.mainButtonsAlign ?? 'LEFT',
       },
     });
+
+    await this.syncPageTags(page.id, data.tagSlugs);
 
     for (const language of ['pl', 'en']) {
       const translation = data.translations?.[language];
@@ -639,6 +684,7 @@ export class CmsService {
               sectionId: savedSection.id,
               assetId: asset.id,
               usage: media.usage ?? 'BOTH',
+              description: media.description ?? null,
               position,
             },
           });
@@ -1194,6 +1240,7 @@ export class CmsService {
           include: { translations: true, media: { include: { asset: true }, orderBy: { position: 'asc' } } },
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
         },
+        tags: { include: { tag: true } },
       },
     });
 
@@ -1324,8 +1371,9 @@ export class CmsService {
       imageMaxSize: section.imageMaxSize ?? null,
       buttonsAlign: String(section.buttonsAlign ?? 'LEFT').toLowerCase(),
       image: section.media?.[0]?.asset
-        ? { src: this.publicAssetSrc(section.media[0].asset.src), alt: section.media[0].asset.alt ?? translation?.title ?? '' }
+        ? { src: this.publicAssetSrc(section.media[0].asset.src), alt: section.media[0].asset.alt ?? translation?.title ?? '', description: section.media[0].description ?? null }
         : null,
+      imageDescription: section.media?.[0]?.description ?? null,
     };
   }
 
@@ -1334,13 +1382,40 @@ export class CmsService {
       body: page.translation.body ?? '',
       buttons: this.localizedButtons(page.translation.buttons),
       image: page.mainImageSrc
-        ? { src: this.publicAssetSrc(page.mainImageSrc), alt: page.mainImageAlt ?? page.translation.title }
+        ? { src: this.publicAssetSrc(page.mainImageSrc), alt: page.mainImageAlt ?? page.translation.title, description: page.mainImageDescription ?? null }
         : null,
+      imageDescription: page.mainImageDescription ?? null,
       imageAlign: String(page.mainImageAlign ?? 'TOP').toLowerCase(),
       imageSizeMode: String(page.mainImageSizeMode ?? 'WIDTH').toLowerCase(),
       imageMaxSize: page.mainImageMaxSize ?? null,
       buttonsAlign: String(page.mainButtonsAlign ?? 'LEFT').toLowerCase(),
     };
+  }
+
+  private mapCmsTags(tags: Array<{ tag: { slug: string; label: string; group: string | null } }> = []): CmsTagDto[] {
+    return tags
+      .map((entry) => ({ slug: entry.tag.slug, label: entry.tag.label, group: entry.tag.group }))
+      .sort((first, second) => first.label.localeCompare(second.label));
+  }
+
+  private async syncPageTags(pageId: number, tagSlugs: unknown) {
+    if (!Array.isArray(tagSlugs)) {
+      return;
+    }
+
+    const slugs = [...new Set(tagSlugs.map((slug) => String(slug)).filter(Boolean))];
+    const tags = slugs.length
+      ? await this.prisma.cmsTag.findMany({ where: { slug: { in: slugs } } })
+      : [];
+
+    await this.prisma.cmsPageTag.deleteMany({ where: { pageId } });
+
+    if (tags.length) {
+      await this.prisma.cmsPageTag.createMany({
+        data: tags.map((tag) => ({ pageId, tagId: tag.id })),
+        skipDuplicates: true,
+      });
+    }
   }
 
   private localizedButtons(value: unknown): Array<{ label: string; url: string }> {
@@ -1508,6 +1583,7 @@ export class CmsService {
         imageMaxSize: null,
         buttonsAlign: 'left',
         image: null,
+        imageDescription: null,
       },
       categories: shopCategories,
     };
