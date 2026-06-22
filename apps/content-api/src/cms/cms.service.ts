@@ -139,12 +139,18 @@ export class CmsService {
           orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
         }),
       ]);
+      const rightBlock = blog.sections.find((section) => this.sectionArea(section.area) === 'RIGHT');
 
       return {
         eyebrow: blog.translation.eyebrow ?? 'Blog',
         title: blog.translation.title,
         body: blog.translation.body ?? '',
-        sections: blog.sections.map((section) => this.localizeSection(section, language)),
+        tags: this.mapCmsTags(blog.tags),
+        main: this.localizeMainBlock(blog),
+        rightBlock: rightBlock ? this.localizeSection(rightBlock, language) : null,
+        sections: blog.sections
+          .filter((section) => this.sectionArea(section.area) !== 'RIGHT')
+          .map((section) => this.localizeSection(section, language)),
         articles: articles.map((article) => {
           const translation = this.pickTranslation(article.translations, language);
           return {
@@ -165,6 +171,18 @@ export class CmsService {
       eyebrow: 'Blog',
       title: this.isEnglish(language) ? 'Articles' : 'Artykuły',
       body: '',
+      tags: [],
+      main: {
+        body: '',
+        buttons: [],
+        image: null,
+        imageDescription: null,
+        imageAlign: 'top',
+        imageSizeMode: 'width',
+        imageMaxSize: null,
+        buttonsAlign: 'left',
+      },
+      rightBlock: null,
       sections: [],
       articles: [],
     }));
@@ -199,13 +217,24 @@ export class CmsService {
       const translation = this.pickTranslation(article.translations, language);
       const ratingValues = article.ratings.map((rating) => rating.value);
       const userRating = article.ratings.find((rating) => rating.user.email === username)?.value ?? null;
+      const mainBlock = this.localizeMainBlock({
+        ...article,
+        translation,
+        mainImageSrc: article.mainImageSrc ?? article.shortImageSrc,
+        mainImageAlt: article.mainImageAlt ?? article.shortImageAlt,
+        mainImageDescription: article.mainImageDescription ?? article.shortImageDescription,
+        mainImageAlign: article.mainImageAlign ?? article.shortImagePosition,
+        mainImageSizeMode: article.mainImageSizeMode ?? article.shortImageSizeMode,
+        mainImageMaxSize: article.mainImageMaxSize ?? article.shortImageMaxSize,
+      });
+
       return {
         slug: article.slug,
         eyebrow: translation?.eyebrow ?? '',
         title: translation?.title ?? article.slug,
         body: translation?.longBody ?? translation?.body ?? '',
         tags: this.mapCmsTags(article.tags),
-        main: this.localizeMainBlock({ ...article, translation }),
+        main: mainBlock,
         updatedAt: article.updatedAt,
         sections: article.sections.map((section) => this.localizeSection(section, language)),
         comments: this.buildArticleCommentTree(article.comments, username),
@@ -220,6 +249,16 @@ export class CmsService {
       eyebrow: 'Blog',
       title: this.isEnglish(language) ? 'Article unavailable' : 'Artykuł niedostępny',
       body: '',
+      main: {
+        body: '',
+        buttons: [],
+        image: null,
+        imageDescription: null,
+        imageAlign: 'top',
+        imageSizeMode: 'width',
+        imageMaxSize: null,
+        buttonsAlign: 'left',
+      },
       updatedAt: new Date(0),
       sections: [],
       tags: [],
@@ -305,11 +344,22 @@ export class CmsService {
       throw new Error('Comment not found');
     }
 
-    await this.prisma.articleCommentVote.upsert({
+    const existingVote = await this.prisma.articleCommentVote.findUnique({
       where: { commentId_userId: { commentId: id, userId: user.id } },
-      update: { value },
-      create: { commentId: id, userId: user.id, value },
     });
+    const nextUserVote = existingVote?.value === value ? null : value;
+
+    if (nextUserVote === null) {
+      await this.prisma.articleCommentVote.delete({
+        where: { commentId_userId: { commentId: id, userId: user.id } },
+      });
+    } else {
+      await this.prisma.articleCommentVote.upsert({
+        where: { commentId_userId: { commentId: id, userId: user.id } },
+        update: { value },
+        create: { commentId: id, userId: user.id, value },
+      });
+    }
 
     const votes = await this.prisma.articleCommentVote.findMany({ where: { commentId: id } });
 
@@ -318,7 +368,7 @@ export class CmsService {
       id,
       upVotes: votes.filter((vote) => vote.value > 0).length,
       downVotes: votes.filter((vote) => vote.value < 0).length,
-      userVote: value,
+      userVote: nextUserVote,
     };
   }
 

@@ -4,6 +4,7 @@
 @import "@angular/material/prebuilt-themes/azure-blue.css";
 
 @import "material-icons/iconfont/material-icons.css";
+@import "ckeditor5/ckeditor5.css";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 
@@ -1661,11 +1662,13 @@ label {
   height: auto;
 }
 
-.rich-content figure.image {
+.rich-content figure.image,
+.rich-content .image {
   margin: 1rem 0;
 }
 
-.rich-content figure.image img {
+.rich-content figure.image img,
+.rich-content .image img {
   display: block;
   height: auto;
   max-width: 100%;
@@ -1674,14 +1677,17 @@ label {
 .rich-content figure.image.image-style-side,
 .rich-content figure.image.image-style-align-right,
 .rich-content .image-style-side,
-.rich-content .image-style-align-right {
+.rich-content .image-style-align-right,
+.rich-content .image.image-style-side,
+.rich-content .image.image-style-align-right {
   float: right !important;
   margin: 0.25rem 0 1rem 1.25rem !important;
   max-width: min(45%, 24rem);
 }
 
 .rich-content figure.image.image-style-align-left,
-.rich-content .image-style-align-left {
+.rich-content .image-style-align-left,
+.rich-content .image.image-style-align-left {
   float: left !important;
   margin: 0.25rem 1.25rem 1rem 0 !important;
   max-width: min(45%, 24rem);
@@ -1699,7 +1705,10 @@ label {
   .rich-content figure.image.image-style-align-right,
   .rich-content .image-style-side,
   .rich-content .image-style-align-left,
-  .rich-content .image-style-align-right {
+  .rich-content .image-style-align-right,
+  .rich-content .image.image-style-side,
+  .rich-content .image.image-style-align-left,
+  .rich-content .image.image-style-align-right {
     float: none !important;
     margin: 1rem 0 !important;
     max-width: 100%;
@@ -2062,7 +2071,7 @@ label {
 }
 
 .blog-tags-top {
-  padding-block: 0.5rem 0.625rem;
+  padding-block: 0.5rem;
 }
 
 .blog-tags-separator {
@@ -2080,21 +2089,38 @@ label {
   cursor: pointer;
   display: inline-flex;
   font-family: var(--font-ui);
-  font-size: 0.9rem;
+  font-size: 0.7rem;
   gap: 0.45rem;
   letter-spacing: 0.03em;
-  padding: 0.5rem 0.625rem;
+  padding: 0.3rem 0.425rem;
+  text-transform: uppercase;
+}
+
+.blog-tag-clear {
+  align-items: center;
+  appearance: none;
+  background: #fff;
+  border: var(--line-card);
+  color: var(--color-primary);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.3rem 0.425rem;
   text-transform: uppercase;
 }
 
 .blog-tag input {
   accent-color: var(--color-primary);
-  inline-size: 1rem;
-  block-size: 1rem;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
 }
 
 .blog-tag:hover,
-.blog-tag.is-active {
+.blog-tag.is-active,
+.blog-tag-clear:hover {
   background: color-mix(in srgb, var(--color-primary) 12%, transparent);
   border-color: var(--color-primary);
 }

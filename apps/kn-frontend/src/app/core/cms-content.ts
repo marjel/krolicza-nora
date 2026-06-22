@@ -131,6 +131,9 @@ export interface BlogContent {
   eyebrow: string;
   title: string;
   body: string;
+  tags?: CmsContentTag[];
+  main?: CmsContentBlock;
+  rightBlock?: CmsAsideContent | null;
   sections: CmsAsideContent[];
   articles: BlogArticleSummary[];
 }

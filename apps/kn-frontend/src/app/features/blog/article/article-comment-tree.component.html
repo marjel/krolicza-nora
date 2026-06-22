@@ -22,7 +22,7 @@
           [id]="'comment-reply-' + comment.id"
           name="comment-reply"
           rows="3"
-          [ngModel]="replyBodies()[comment.id] ?? ''"
+          [ngModel]="replyBodies()[comment.id]"
           (ngModelChange)="replyChange.emit({ commentId: comment.id, body: $event })"
         ></textarea>
         <button mat-stroked-button type="submit">Dodaj odpowiedź</button>

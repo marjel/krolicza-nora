@@ -135,6 +135,9 @@ export class RichTextEditorComponent {
       'blockQuote',
       '|',
       'mediaLibrary',
+      'imageStyle:alignLeft',
+      'imageStyle:alignRight',
+      'imageStyle:side',
     ],
     image: {
       styles: {

@@ -12,11 +12,11 @@ import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import { NotificationService } from '../../../core/notification.service';
 import { ArticleCommentTreeComponent } from './article-comment-tree.component';
-import { ContentAsideComponent, ContentMediaComponent, ContentTagsComponent } from '@krolicza-nora/ui';
+import { ContentAsideComponent, ContentTagsComponent } from '@krolicza-nora/ui';
 
 @Component({
   selector: 'app-article-page',
-  imports: [FormsModule, MatButtonModule, MatIconModule, RouterLink, ContentAsideComponent, ContentMediaComponent, ContentTagsComponent, ArticleCommentTreeComponent],
+  imports: [FormsModule, MatButtonModule, MatIconModule, RouterLink, ContentAsideComponent, ContentTagsComponent, ArticleCommentTreeComponent],
   templateUrl: './article.page.html',
 })
 export class ArticlePage {

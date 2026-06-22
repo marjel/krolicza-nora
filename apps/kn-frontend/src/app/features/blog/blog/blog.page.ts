@@ -5,12 +5,26 @@ import { switchMap } from 'rxjs';
 
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
-import { ContentAsideComponent, ContentTagsComponent, SurfaceCardComponent } from '@krolicza-nora/ui';
+import {
+  ContentActionBarComponent,
+  ContentAsideComponent,
+  ContentMediaComponent,
+  ContentTagsComponent,
+  SurfaceCardComponent,
+} from '@krolicza-nora/ui';
 
 @Component({
   selector: 'app-blog-page',
-  imports: [RouterLink, SurfaceCardComponent, ContentAsideComponent, ContentTagsComponent],
+  imports: [
+    RouterLink,
+    SurfaceCardComponent,
+    ContentActionBarComponent,
+    ContentAsideComponent,
+    ContentMediaComponent,
+    ContentTagsComponent,
+  ],
   templateUrl: './blog.page.html',
+  styleUrl: './blog.page.css',
 })
 export class BlogPage {
   private readonly contentApi = inject(ContentApiService);
@@ -19,7 +33,25 @@ export class BlogPage {
   protected readonly content = toSignal(toObservable(this.cmsRefresh.revision).pipe(
     switchMap(() => this.contentApi.getBlog()),
   ), {
-    initialValue: { eyebrow: 'Blog', title: 'Artykuły', body: '', sections: [], articles: [] },
+    initialValue: {
+      eyebrow: 'Blog',
+      title: 'Artykuły',
+      body: '',
+      tags: [],
+      main: {
+        body: '',
+        buttons: [],
+        image: null,
+        imageDescription: null,
+        imageAlign: 'top',
+        imageSizeMode: 'width',
+        imageMaxSize: null,
+        buttonsAlign: 'left',
+      },
+      rightBlock: null,
+      sections: [],
+      articles: [],
+    },
   });
   protected readonly selectedTags = signal<string[]>([]);
   protected readonly availableTags = computed(() => {
@@ -31,24 +63,37 @@ export class BlogPage {
     }
     return [...tags.values()].sort((first, second) => first.label.localeCompare(second.label));
   });
+  protected readonly allTagSlugs = computed(() => this.availableTags().map((tag) => tag.slug));
+  protected readonly visibleSelectedTags = computed(() => this.selectedTags().length ? this.selectedTags() : this.allTagSlugs());
   protected readonly filteredArticles = computed(() => {
-    const selected = this.selectedTags();
-    return selected.length
-      ? this.content().articles.filter((article) => selected.every((slug) => article.tags?.some((tag) => tag.slug === slug)))
+    const selected = this.visibleSelectedTags();
+    const allTagsSelected = selected.length === this.allTagSlugs().length;
+
+    return selected.length && !allTagsSelected
+      ? this.content().articles.filter((article) => selected.some((slug) => article.tags?.some((tag) => tag.slug === slug)))
       : this.content().articles;
   });
 
   protected toggleTag(slug: string): void {
-    this.selectedTags.update((selected) => selected.includes(slug)
-      ? selected.filter((selectedSlug) => selectedSlug !== slug)
-      : [...selected, slug]);
+    this.selectedTags.update((selected) => {
+      const activeSelection = selected.length ? selected : this.allTagSlugs();
+
+      return activeSelection.includes(slug)
+        ? activeSelection.filter((selectedSlug) => selectedSlug !== slug)
+        : [...activeSelection, slug];
+    });
   }
 
-  protected clearTags(): void {
-    this.selectedTags.set([]);
+  protected selectAllTags(): void {
+    this.selectedTags.set(this.allTagSlugs());
   }
 
   protected isTagSelected(slug: string): boolean {
-    return this.selectedTags().includes(slug);
+    return this.visibleSelectedTags().includes(slug);
+  }
+
+  protected normalizedImageAlign(): string {
+    const alignment = this.content().main?.imageAlign;
+    return alignment === 'top_right' ? 'top-right' : alignment === 'left' || alignment === 'right' ? alignment : 'top-left';
   }
 }

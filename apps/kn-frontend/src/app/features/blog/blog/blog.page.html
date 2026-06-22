@@ -1,6 +1,6 @@
 @if (availableTags().length) {
   <section class="content-band blog-tags blog-tags-top" aria-label="Filtry tagów">
-    <button type="button" class="blog-tag blog-tag-clear" [class.is-active]="selectedTags().length === 0" (click)="clearTags()">Wszystkie</button>
+    <button type="button" class="blog-tag-clear" (click)="selectAllTags()">Wszystkie</button>
     @for (tag of availableTags(); track tag.slug) {
       <label class="blog-tag" [class.is-active]="isTagSelected(tag.slug)">
         <input type="checkbox" [checked]="isTagSelected(tag.slug)" (change)="toggleTag(tag.slug)" />
@@ -11,10 +11,36 @@
   <div class="content-band blog-tags-separator" aria-hidden="true"></div>
 }
 
-<section class="content-band page-intro" aria-labelledby="blog-title">
+<section class="content-band page-heading" aria-labelledby="blog-title">
   <p class="eyebrow">{{ content().eyebrow }}</p>
   <h1 id="blog-title">{{ content().title }}</h1>
-  <div class="rich-content" [innerHTML]="content().body"></div>
+  <div class="content-title-separator" aria-hidden="true"></div>
+</section>
+
+<section class="content-band page-content">
+  <div class="page-main-layout" [class.has-right-block]="content().rightBlock">
+    <div class="page-main-block" [class]="'image-' + normalizedImageAlign()">
+      @if (content().main?.image; as image) {
+        <app-content-media
+          class="content-image-frame"
+          [image]="image"
+          [imageDescription]="content().main?.imageDescription"
+          [imageSizeMode]="content().main?.imageSizeMode ?? 'width'"
+          [imageMaxSize]="content().main?.imageMaxSize"
+        />
+      }
+      <div class="page-main-copy">
+        <div class="rich-content" [innerHTML]="content().main?.body || content().body"></div>
+        <app-content-action-bar
+          [actions]="content().main?.buttons ?? []"
+          [align]="content().main?.buttonsAlign ?? 'left'"
+        />
+      </div>
+    </div>
+    @if (content().rightBlock; as rightBlock) {
+      <app-content-aside class="page-right-block" [content]="rightBlock" />
+    }
+  </div>
 </section>
 
 @if (content().sections.length) {

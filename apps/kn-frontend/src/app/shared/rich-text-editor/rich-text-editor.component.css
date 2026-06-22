@@ -108,27 +108,38 @@
   text-decoration: underline;
 }
 
-.ck-content figure.image {
+.ck-content figure.image,
+.ck-content .image {
   margin: 1rem 0;
 }
 
 .ck-content figure.image.image-style-side,
-.ck-content figure.image.image-style-align-right {
-  float: right;
-  margin: 0.25rem 0 1rem 1.25rem;
+.ck-content figure.image.image-style-align-right,
+.ck-content .image.image-style-side,
+.ck-content .image.image-style-align-right {
+  float: right !important;
+  margin: 0.25rem 0 1rem 1.25rem !important;
   max-width: min(45%, 24rem);
 }
 
-.ck-content figure.image.image-style-align-left {
-  float: left;
-  margin: 0.25rem 1.25rem 1rem 0;
+.ck-content figure.image.image-style-align-left,
+.ck-content .image.image-style-align-left {
+  float: left !important;
+  margin: 0.25rem 1.25rem 1rem 0 !important;
   max-width: min(45%, 24rem);
 }
 
-.ck-content figure.image img {
+.ck-content figure.image img,
+.ck-content .image img {
   display: block;
   height: auto;
   max-width: 100%;
+}
+
+.ck-content::after {
+  clear: both;
+  content: "";
+  display: table;
 }
 
 .rich-text-editor-short .ck.ck-editor__editable_inline {
@@ -169,9 +180,12 @@
 
   .ck-content figure.image.image-style-side,
   .ck-content figure.image.image-style-align-left,
-  .ck-content figure.image.image-style-align-right {
-    float: none;
-    margin: 1rem 0;
+  .ck-content figure.image.image-style-align-right,
+  .ck-content .image.image-style-side,
+  .ck-content .image.image-style-align-left,
+  .ck-content .image.image-style-align-right {
+    float: none !important;
+    margin: 1rem 0 !important;
     max-width: 100%;
   }
 }
