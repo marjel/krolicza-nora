@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable, switchMap } from 'rxjs';
+import { Observable, catchError, of, switchMap } from 'rxjs';
 
 import { AdminApiService } from '../../features/admin/admin/admin-api.service';
 import { buildCmsHierarchy } from '../../features/admin/context-cms-editor/cms-hierarchy';
@@ -16,6 +16,7 @@ export class RichTextLinkService {
 
   open(): Observable<RichTextLinkDialogResult | undefined> {
     return this.adminApi.getSnapshot().pipe(
+      catchError(() => of({ menuItems: [] })),
       switchMap((snapshot) => this.dialog.open<RichTextLinkDialogComponent, any, RichTextLinkDialogResult>(
         RichTextLinkDialogComponent,
         {

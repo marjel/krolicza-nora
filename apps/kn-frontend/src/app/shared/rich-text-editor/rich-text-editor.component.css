@@ -112,6 +112,25 @@
   margin: 1rem 0;
 }
 
+.ck-content figure.image.image-style-side,
+.ck-content figure.image.image-style-align-right {
+  float: right;
+  margin: 0.25rem 0 1rem 1.25rem;
+  max-width: min(45%, 24rem);
+}
+
+.ck-content figure.image.image-style-align-left {
+  float: left;
+  margin: 0.25rem 1.25rem 1rem 0;
+  max-width: min(45%, 24rem);
+}
+
+.ck-content figure.image img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
 .rich-text-editor-short .ck.ck-editor__editable_inline {
   min-height: 9rem;
 }
@@ -146,5 +165,13 @@
 
   .ck.ck-toolbar {
     overflow: hidden;
+  }
+
+  .ck-content figure.image.image-style-side,
+  .ck-content figure.image.image-style-align-left,
+  .ck-content figure.image.image-style-align-right {
+    float: none;
+    margin: 1rem 0;
+    max-width: 100%;
   }
 }

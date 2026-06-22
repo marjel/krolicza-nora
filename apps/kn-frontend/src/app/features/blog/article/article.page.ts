@@ -7,14 +7,16 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { combineLatest, switchMap } from 'rxjs';
 
 import { AuthStore } from '../../../core/auth.store';
+import { BlogArticleComment } from '../../../core/cms-content';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import { NotificationService } from '../../../core/notification.service';
-import { ContentAsideComponent } from '@krolicza-nora/ui';
+import { ArticleCommentTreeComponent } from './article-comment-tree.component';
+import { ContentAsideComponent, ContentMediaComponent, ContentTagsComponent } from '@krolicza-nora/ui';
 
 @Component({
   selector: 'app-article-page',
-  imports: [FormsModule, MatButtonModule, MatIconModule, RouterLink, ContentAsideComponent],
+  imports: [FormsModule, MatButtonModule, MatIconModule, RouterLink, ContentAsideComponent, ContentMediaComponent, ContentTagsComponent, ArticleCommentTreeComponent],
   templateUrl: './article.page.html',
 })
 export class ArticlePage {
@@ -25,6 +27,7 @@ export class ArticlePage {
   private readonly cmsRefresh = inject(CmsRefreshService);
 
   protected readonly commentBody = signal('');
+  protected readonly replyBodies = signal<Record<number, string>>({});
   protected readonly user = this.auth.user;
   protected readonly article = toSignal(
     combineLatest([this.route.paramMap, toObservable(this.cmsRefresh.revision)]).pipe(
@@ -36,6 +39,7 @@ export class ArticlePage {
         eyebrow: 'Blog',
         title: '',
         body: '',
+        tags: [],
         updatedAt: null,
         sections: [],
         comments: [],
@@ -44,36 +48,48 @@ export class ArticlePage {
     },
   );
 
-  protected submitComment(): void {
-    const body = this.commentBody().trim();
+  protected submitComment(parentId: number | null = null): void {
+    const body = parentId ? (this.replyBodies()[parentId] ?? '').trim() : this.commentBody().trim();
     if (!body) return;
 
-    this.contentApi.addArticleComment(this.article().slug, body).subscribe({
+    this.contentApi.addArticleComment(this.article().slug, body, parentId).subscribe({
       next: () => {
-        this.commentBody.set('');
-        this.notifications.success('Komentarz został wysłany do moderacji.');
+        if (parentId) {
+          this.replyBodies.update((bodies) => ({ ...bodies, [parentId]: '' }));
+        } else {
+          this.commentBody.set('');
+        }
+        this.cmsRefresh.notifyContentChanged();
+        this.notifications.success('Komentarz został dodany.');
       },
       error: () => this.notifications.error('Nie udało się wysłać komentarza.'),
     });
   }
 
+  protected updateReplyBody(commentId: number, body: string): void {
+    this.replyBodies.update((bodies) => ({ ...bodies, [commentId]: body }));
+  }
+
   protected rate(value: number): void {
     this.contentApi.rateArticle(this.article().slug, value).subscribe({
       next: () => {
-        const rating = this.article().rating;
-        const totalBefore = rating.average * rating.count;
-
-        if (rating.userValue) {
-          rating.average = (totalBefore - rating.userValue + value) / rating.count;
-        } else {
-          rating.count += 1;
-          rating.average = (totalBefore + value) / rating.count;
-        }
-
-        this.article().rating.userValue = value;
+        this.cmsRefresh.notifyContentChanged();
         this.notifications.success('Ocena została zapisana.');
       },
       error: () => this.notifications.error('Nie udało się zapisać oceny.'),
     });
+  }
+
+  protected voteComment(event: { commentId: number; value: 1 | -1 }): void {
+    this.contentApi.voteArticleComment(event.commentId, event.value).subscribe({
+      next: () => {
+        this.cmsRefresh.notifyContentChanged();
+      },
+      error: () => this.notifications.error('Nie udało się zapisać oceny komentarza.'),
+    });
+  }
+
+  protected trackComment(_index: number, comment: BlogArticleComment): number {
+    return comment.id;
   }
 }

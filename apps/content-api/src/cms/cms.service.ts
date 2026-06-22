@@ -181,8 +181,8 @@ export class CmsService {
             orderBy: [{ position: 'asc' }, { id: 'asc' }],
           },
           comments: {
-            where: { status: 'APPROVED' },
-            include: { user: true },
+            where: { isHidden: false },
+            include: { user: true, votes: { include: { user: true } } },
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           },
           ratings: {
@@ -205,14 +205,10 @@ export class CmsService {
         title: translation?.title ?? article.slug,
         body: translation?.longBody ?? translation?.body ?? '',
         tags: this.mapCmsTags(article.tags),
+        main: this.localizeMainBlock({ ...article, translation }),
         updatedAt: article.updatedAt,
         sections: article.sections.map((section) => this.localizeSection(section, language)),
-        comments: article.comments.map((comment) => ({
-          id: comment.id,
-          author: comment.user.email,
-          body: comment.body,
-          createdAt: comment.createdAt,
-        })),
+        comments: this.buildArticleCommentTree(article.comments, username),
         rating: {
           average: ratingValues.length ? ratingValues.reduce((sum, value) => sum + value, 0) / ratingValues.length : 0,
           count: ratingValues.length,
@@ -246,8 +242,20 @@ export class CmsService {
       throw new Error('Comment body is too long');
     }
 
+    const parentId = data.parentId === null || data.parentId === undefined ? null : Number(data.parentId);
+
+    if (parentId) {
+      const parent = await this.prisma.articleComment.findFirst({
+        where: { id: parentId, articleId: article.id, isHidden: false },
+      });
+
+      if (!parent) {
+        throw new Error('Parent comment not found');
+      }
+    }
+
     const comment = await this.prisma.articleComment.create({
-      data: { articleId: article.id, userId: user.id, body: commentBody },
+      data: { articleId: article.id, userId: user.id, parentId, body: commentBody, status: 'APPROVED' },
     });
 
     return { ok: true, id: comment.id, status: comment.status };
@@ -269,7 +277,49 @@ export class CmsService {
       create: { articleId: article.id, userId: user.id, value },
     });
 
-    return { ok: true, value };
+    const ratings = await this.prisma.articleRating.findMany({ where: { articleId: article.id } });
+    const values = ratings.map((rating) => rating.value);
+
+    return {
+      ok: true,
+      value,
+      rating: {
+        average: values.length ? values.reduce((sum, ratingValue) => sum + ratingValue, 0) / values.length : 0,
+        count: values.length,
+        userValue: value,
+      },
+    };
+  }
+
+  async voteArticleComment(id: number, body: unknown) {
+    const data = body as any;
+    const user = await this.requireUser(String(data.username ?? ''));
+    const value = Number(data.value);
+
+    if (![1, -1].includes(value)) {
+      throw new Error('Comment vote must be 1 or -1');
+    }
+
+    const comment = await this.prisma.articleComment.findFirst({ where: { id, isHidden: false } });
+    if (!comment) {
+      throw new Error('Comment not found');
+    }
+
+    await this.prisma.articleCommentVote.upsert({
+      where: { commentId_userId: { commentId: id, userId: user.id } },
+      update: { value },
+      create: { commentId: id, userId: user.id, value },
+    });
+
+    const votes = await this.prisma.articleCommentVote.findMany({ where: { commentId: id } });
+
+    return {
+      ok: true,
+      id,
+      upVotes: votes.filter((vote) => vote.value > 0).length,
+      downVotes: votes.filter((vote) => vote.value < 0).length,
+      userVote: value,
+    };
   }
 
   async getShop(language: string) {
@@ -505,10 +555,12 @@ export class CmsService {
         })),
         articleComments: articleComments.map((comment) => ({
           id: comment.id,
+          parentId: comment.parentId,
           articleSlug: comment.article.slug,
           author: comment.user.email,
           body: comment.body,
           status: comment.status,
+          isHidden: comment.isHidden,
           createdAt: comment.createdAt,
         })),
         menuItems: menuItems.map((item) => ({
@@ -701,7 +753,9 @@ export class CmsService {
   }
 
   async moderateArticleComment(id: number, body: unknown) {
-    const status = String((body as any).status ?? '');
+    const data = body as any;
+    const status = String(data.status ?? '');
+    const isHidden = data.isHidden;
 
     if (!['PENDING', 'APPROVED', 'REJECTED'].includes(status)) {
       throw new Error('Invalid comment status');
@@ -709,10 +763,29 @@ export class CmsService {
 
     await this.prisma.articleComment.update({
       where: { id },
-      data: { status: status as 'PENDING' | 'APPROVED' | 'REJECTED' },
+      data: {
+        status: status as 'PENDING' | 'APPROVED' | 'REJECTED',
+        isHidden: typeof isHidden === 'boolean' ? isHidden : status === 'REJECTED',
+      },
     });
 
-    return { ok: true, id, status };
+    return { ok: true, id, status, isHidden: typeof isHidden === 'boolean' ? isHidden : status === 'REJECTED' };
+  }
+
+  async setArticleCommentVisibility(id: number, body: unknown) {
+    const isHidden = Boolean((body as any).isHidden);
+
+    await this.prisma.articleComment.update({
+      where: { id },
+      data: { isHidden, status: isHidden ? 'REJECTED' : 'APPROVED' },
+    });
+
+    return { ok: true, id, isHidden };
+  }
+
+  async deleteArticleComment(id: number) {
+    await this.prisma.articleComment.delete({ where: { id } });
+    return { ok: true, id };
   }
 
   async createPage(body: unknown) {
@@ -1390,6 +1463,38 @@ export class CmsService {
       imageMaxSize: page.mainImageMaxSize ?? null,
       buttonsAlign: String(page.mainButtonsAlign ?? 'LEFT').toLowerCase(),
     };
+  }
+
+  private buildArticleCommentTree(comments: any[], username: string) {
+    const mapped = comments.map((comment) => {
+      const upVotes = (comment.votes ?? []).filter((vote: any) => vote.value > 0).length;
+      const downVotes = (comment.votes ?? []).filter((vote: any) => vote.value < 0).length;
+      const userVote = (comment.votes ?? []).find((vote: any) => vote.user?.email === username)?.value ?? null;
+
+      return {
+        id: comment.id,
+        parentId: comment.parentId ?? null,
+        author: comment.user.email,
+        body: comment.body,
+        createdAt: comment.createdAt,
+        upVotes,
+        downVotes,
+        userVote,
+        replies: [] as any[],
+      };
+    });
+    const byId = new Map(mapped.map((comment) => [comment.id, comment]));
+    const roots: any[] = [];
+
+    for (const comment of mapped) {
+      if (comment.parentId && byId.has(comment.parentId)) {
+        byId.get(comment.parentId)?.replies.push(comment);
+      } else {
+        roots.push(comment);
+      }
+    }
+
+    return roots;
   }
 
   private mapCmsTags(tags: Array<{ tag: { slug: string; label: string; group: string | null } }> = []): CmsTagDto[] {

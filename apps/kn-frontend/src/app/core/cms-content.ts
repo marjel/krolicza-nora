@@ -141,8 +141,21 @@ export interface BlogArticleContent {
   title: string;
   body: string;
   tags?: CmsContentTag[];
+  main?: CmsContentBlock;
   updatedAt: string | null;
   sections: CmsAsideContent[];
-  comments: Array<{ id: number; author: string; body: string; createdAt: string }>;
+  comments: BlogArticleComment[];
   rating: { average: number; count: number; userValue: number | null };
+}
+
+export interface BlogArticleComment {
+  id: number;
+  parentId?: number | null;
+  author: string;
+  body: string;
+  createdAt: string;
+  upVotes: number;
+  downVotes: number;
+  userVote: number | null;
+  replies: BlogArticleComment[];
 }

@@ -21,7 +21,7 @@ export class BlogPage {
   ), {
     initialValue: { eyebrow: 'Blog', title: 'Artykuły', body: '', sections: [], articles: [] },
   });
-  protected readonly selectedTag = signal<string | null>(null);
+  protected readonly selectedTags = signal<string[]>([]);
   protected readonly availableTags = computed(() => {
     const tags = new Map<string, { slug: string; label: string; group?: string | null }>();
     for (const article of this.content().articles) {
@@ -32,13 +32,23 @@ export class BlogPage {
     return [...tags.values()].sort((first, second) => first.label.localeCompare(second.label));
   });
   protected readonly filteredArticles = computed(() => {
-    const selected = this.selectedTag();
-    return selected
-      ? this.content().articles.filter((article) => article.tags?.some((tag) => tag.slug === selected))
+    const selected = this.selectedTags();
+    return selected.length
+      ? this.content().articles.filter((article) => selected.every((slug) => article.tags?.some((tag) => tag.slug === slug)))
       : this.content().articles;
   });
 
   protected toggleTag(slug: string): void {
-    this.selectedTag.set(this.selectedTag() === slug ? null : slug);
+    this.selectedTags.update((selected) => selected.includes(slug)
+      ? selected.filter((selectedSlug) => selectedSlug !== slug)
+      : [...selected, slug]);
+  }
+
+  protected clearTags(): void {
+    this.selectedTags.set([]);
+  }
+
+  protected isTagSelected(slug: string): boolean {
+    return this.selectedTags().includes(slug);
   }
 }

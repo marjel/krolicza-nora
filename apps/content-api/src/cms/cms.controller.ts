@@ -50,6 +50,11 @@ export class CmsController {
     return this.cmsService.rateArticle(slug, body);
   }
 
+  @Put('blog/comments/:id/vote')
+  voteArticleComment(@Param('id') id: string, @Body() body: unknown) {
+    return this.cmsService.voteArticleComment(Number(id), body);
+  }
+
   @Get('shop')
   getShop(@Query('lang') language = 'pl') {
     return this.cmsService.getShop(language);
@@ -103,6 +108,16 @@ export class CmsController {
   @Put('admin/article-comments/:id/status')
   moderateArticleComment(@Param('id') id: string, @Body() body: unknown) {
     return this.cmsService.moderateArticleComment(Number(id), body);
+  }
+
+  @Put('admin/article-comments/:id/visibility')
+  setArticleCommentVisibility(@Param('id') id: string, @Body() body: unknown) {
+    return this.cmsService.setArticleCommentVisibility(Number(id), body);
+  }
+
+  @Delete('admin/article-comments/:id')
+  deleteArticleComment(@Param('id') id: string) {
+    return this.cmsService.deleteArticleComment(Number(id));
   }
 
   @Put('admin/categories/:slug')

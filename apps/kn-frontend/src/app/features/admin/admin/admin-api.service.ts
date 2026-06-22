@@ -78,10 +78,12 @@ export interface AdminPage {
 
 export interface AdminArticleComment {
   id: number;
+  parentId?: number | null;
   articleSlug: string;
   author: string;
   body: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  isHidden?: boolean;
   createdAt: string;
 }
 
@@ -203,6 +205,14 @@ export class AdminApiService {
 
   moderateArticleComment(id: number, status: AdminArticleComment['status']) {
     return this.http.put(`${this.baseUrl}/admin/article-comments/${id}/status`, { status });
+  }
+
+  setArticleCommentVisibility(id: number, isHidden: boolean) {
+    return this.http.put(`${this.baseUrl}/admin/article-comments/${id}/visibility`, { isHidden });
+  }
+
+  deleteArticleComment(id: number) {
+    return this.http.delete(`${this.baseUrl}/admin/article-comments/${id}`);
   }
 
   saveCategory(category: AdminCategory) {

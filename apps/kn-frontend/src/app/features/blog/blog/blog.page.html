@@ -1,3 +1,16 @@
+@if (availableTags().length) {
+  <section class="content-band blog-tags blog-tags-top" aria-label="Filtry tagów">
+    <button type="button" class="blog-tag blog-tag-clear" [class.is-active]="selectedTags().length === 0" (click)="clearTags()">Wszystkie</button>
+    @for (tag of availableTags(); track tag.slug) {
+      <label class="blog-tag" [class.is-active]="isTagSelected(tag.slug)">
+        <input type="checkbox" [checked]="isTagSelected(tag.slug)" (change)="toggleTag(tag.slug)" />
+        {{ tag.label }}
+      </label>
+    }
+  </section>
+  <div class="content-band blog-tags-separator" aria-hidden="true"></div>
+}
+
 <section class="content-band page-intro" aria-labelledby="blog-title">
   <p class="eyebrow">{{ content().eyebrow }}</p>
   <h1 id="blog-title">{{ content().title }}</h1>
@@ -8,17 +21,6 @@
   <section class="content-band content-aside-grid" aria-label="Sekcje bloga">
     @for (section of content().sections; track section.key ?? $index) {
       <app-content-aside [content]="section" />
-    }
-  </section>
-}
-
-@if (availableTags().length) {
-  <section class="content-band blog-tags" aria-label="Filtry tagów">
-    <button type="button" class="blog-tag" [class.is-active]="selectedTag() === null" (click)="selectedTag.set(null)">Wszystkie</button>
-    @for (tag of availableTags(); track tag.slug) {
-      <button type="button" class="blog-tag" [class.is-active]="selectedTag() === tag.slug" (click)="toggleTag(tag.slug)">
-        {{ tag.label }}
-      </button>
     }
   </section>
 }

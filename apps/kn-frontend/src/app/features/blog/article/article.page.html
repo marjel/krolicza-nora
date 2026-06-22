@@ -3,6 +3,8 @@
   <header class="page-intro">
     <p class="eyebrow">{{ article().eyebrow }}</p>
     <h1>{{ article().title }}</h1>
+    <div class="content-title-separator" aria-hidden="true"></div>
+    <app-content-tags [tags]="article().tags ?? []" />
     <div class="rich-content" [innerHTML]="article().body"></div>
   </header>
 
@@ -32,20 +34,24 @@
 
   <section class="article-comments" aria-labelledby="article-comments-title">
     <h2 id="article-comments-title">Komentarze</h2>
-    @for (comment of article().comments; track comment.id) {
-      <article class="article-comment">
-        <strong>{{ comment.author }}</strong>
-        <p>{{ comment.body }}</p>
-      </article>
-    } @empty {
-      <p>Brak zatwierdzonych komentarzy.</p>
+    @if (article().comments.length) {
+      <app-article-comment-tree
+        [comments]="article().comments"
+        [canComment]="!!user()"
+        [replyBodies]="replyBodies()"
+        (replyChange)="updateReplyBody($event.commentId, $event.body)"
+        (replySubmit)="submitComment($event)"
+        (vote)="voteComment($event)"
+      />
+    } @else {
+      <p>Brak komentarzy.</p>
     }
 
     @if (user()) {
       <form class="comment-form" (ngSubmit)="submitComment()">
         <label for="comment-body">Dodaj komentarz</label>
         <textarea id="comment-body" name="comment-body" rows="5" [ngModel]="commentBody()" (ngModelChange)="commentBody.set($event)"></textarea>
-        <button mat-flat-button type="submit">Wyślij do moderacji</button>
+        <button mat-flat-button type="submit">Dodaj komentarz</button>
       </form>
     } @else {
       <p><a class="text-link" routerLink="/konto">Zaloguj się, aby dodać komentarz.</a></p>

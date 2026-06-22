@@ -1,0 +1,80 @@
+:host {
+  display: grid;
+  gap: 1rem;
+}
+
+.article-comment {
+  border: var(--line-card);
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.article-comment-meta {
+  align-items: baseline;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  gap: 0.5rem 0.9rem;
+}
+
+.article-comment-meta strong {
+  color: var(--color-text);
+}
+
+.article-comment p {
+  margin: 0;
+}
+
+.article-comment-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.article-comment-actions button {
+  color: var(--color-primary);
+}
+
+.article-comment-actions button.is-active {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.comment-reply-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.comment-reply-form textarea {
+  background: #fff;
+  border: var(--line-card);
+  color: var(--color-text);
+  font: inherit;
+  padding: 0.75rem;
+}
+
+.comment-reply-form textarea:focus {
+  border-color: var(--color-primary);
+  border-style: solid;
+  border-width: 3px;
+  outline: none;
+}
+
+.comment-reply-form button {
+  justify-self: start;
+}
+
+.article-comment-replies {
+  border-left: var(--line-card);
+  display: grid;
+  margin-left: 1rem;
+  padding-left: 1rem;
+}
+
+@media (max-width: 720px) {
+  .article-comment-replies {
+    margin-left: 0.5rem;
+    padding-left: 0.75rem;
+  }
+}

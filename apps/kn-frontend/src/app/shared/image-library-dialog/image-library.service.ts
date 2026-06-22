@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable, switchMap } from 'rxjs';
+import { Observable, catchError, of, switchMap } from 'rxjs';
 
 import { AdminApiService } from '../../features/admin/admin/admin-api.service';
 import { ImageLibraryDialogComponent, ImageLibraryItem } from './image-library-dialog.component';
@@ -12,6 +12,7 @@ export class ImageLibraryService {
 
   open(title = 'Biblioteka obrazów'): Observable<ImageLibraryItem | undefined> {
     return this.adminApi.getSnapshot().pipe(
+      catchError(() => of({ assets: [], assetFolders: [] })),
       switchMap((snapshot) => this.dialog.open<ImageLibraryDialogComponent, any, ImageLibraryItem>(
         ImageLibraryDialogComponent,
         {

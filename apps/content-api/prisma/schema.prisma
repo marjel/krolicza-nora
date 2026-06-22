@@ -19,6 +19,7 @@ model User {
   orders    Order[]
   articleComments ArticleComment[]
   articleRatings  ArticleRating[]
+  articleCommentVotes ArticleCommentVote[]
 }
 
 model Product {
@@ -304,15 +305,38 @@ model ArticleComment {
   id        Int           @id @default(autoincrement())
   articleId Int
   userId    Int
+  parentId  Int?
   body      String        @db.Text
-  status    CommentStatus @default(PENDING)
+  status    CommentStatus @default(APPROVED)
+  isHidden  Boolean       @default(false)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
   article   CmsPage       @relation(fields: [articleId], references: [id], onDelete: Cascade)
   user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent    ArticleComment? @relation("ArticleCommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   ArticleComment[] @relation("ArticleCommentThread")
+  votes     ArticleCommentVote[]
 
   @@index([articleId, status, createdAt])
+  @@index([articleId, isHidden, createdAt])
+  @@index([parentId])
+  @@index([userId])
+}
+
+model ArticleCommentVote {
+  id        Int      @id @default(autoincrement())
+  commentId Int
+  userId    Int
+  value     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  comment   ArticleComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([commentId])
   @@index([userId])
 }
 

@@ -60,15 +60,23 @@ export class ContentApiService {
     })));
   }
 
-  addArticleComment(slug: string, body: string) {
+  addArticleComment(slug: string, body: string, parentId: number | null = null) {
     return this.http.post(`${this.baseUrl}/blog/articles/${slug}/comments`, {
       username: this.auth.user()?.username ?? '',
       body,
+      parentId,
     });
   }
 
   rateArticle(slug: string, value: number) {
     return this.http.put(`${this.baseUrl}/blog/articles/${slug}/rating`, {
+      username: this.auth.user()?.username ?? '',
+      value,
+    });
+  }
+
+  voteArticleComment(id: number, value: 1 | -1) {
+    return this.http.put(`${this.baseUrl}/blog/comments/${id}/vote`, {
       username: this.auth.user()?.username ?? '',
       value,
     });

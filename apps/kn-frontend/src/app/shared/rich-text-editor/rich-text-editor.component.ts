@@ -12,8 +12,10 @@ import {
   IconLink,
   Image,
   ImageCaption,
+  ImageInsert,
   ImageStyle,
   ImageToolbar,
+  ImageTextAlternative,
   Italic,
   Link,
   List,
@@ -108,7 +110,9 @@ export class RichTextEditorComponent {
       BlockQuote,
       Image,
       ImageCaption,
+      ImageInsert,
       ImageStyle,
+      ImageTextAlternative,
       ImageToolbar,
       MediaLibraryPlugin,
       CmsLinkPlugin,
@@ -133,7 +137,25 @@ export class RichTextEditorComponent {
       'mediaLibrary',
     ],
     image: {
-      toolbar: ['imageStyle:inline', 'imageStyle:block', 'imageStyle:side', '|', 'toggleImageCaption', 'imageTextAlternative'],
+      styles: {
+        options: [
+          'inline',
+          'block',
+          'side',
+          'alignLeft',
+          'alignRight',
+        ],
+      },
+      toolbar: [
+        'imageStyle:inline',
+        'imageStyle:block',
+        'imageStyle:side',
+        'imageStyle:alignLeft',
+        'imageStyle:alignRight',
+        '|',
+        'toggleImageCaption',
+        'imageTextAlternative',
+      ],
     },
     heading: {
       options: [
@@ -159,8 +181,17 @@ export class RichTextEditorComponent {
       open: (editor: ClassicEditor) => {
         this.linkService.open().subscribe((result) => {
           if (!result) return;
-          const displayedText = editor.model.document.selection.isCollapsed ? result.url : undefined;
-          editor.execute('link', result.url, { linkIsExternal: result.external }, displayedText);
+          if (editor.model.document.selection.isCollapsed) {
+            editor.model.change((writer) => {
+              const attributes: Record<string, string | boolean> = { linkHref: result.url };
+              if (result.external) {
+                attributes['linkIsExternal'] = true;
+              }
+              editor.model.insertContent(writer.createText(result.url, attributes));
+            });
+          } else {
+            editor.execute('link', result.url, { linkIsExternal: result.external });
+          }
           editor.editing.view.focus();
         });
       },

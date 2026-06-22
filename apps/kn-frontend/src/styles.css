@@ -6,6 +6,8 @@
 @import "material-icons/iconfont/material-icons.css";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
+
+
 @font-face {
   font-family: "Krolicza UI";
   src:
@@ -1659,6 +1661,57 @@ label {
   height: auto;
 }
 
+.rich-content figure.image {
+  margin: 1rem 0;
+}
+
+.rich-content figure.image img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+.rich-content figure.image.image-style-side,
+.rich-content figure.image.image-style-align-right,
+.rich-content .image-style-side,
+.rich-content .image-style-align-right {
+  float: right !important;
+  margin: 0.25rem 0 1rem 1.25rem !important;
+  max-width: min(45%, 24rem);
+}
+
+.rich-content figure.image.image-style-align-left,
+.rich-content .image-style-align-left {
+  float: left !important;
+  margin: 0.25rem 1.25rem 1rem 0 !important;
+  max-width: min(45%, 24rem);
+}
+
+.rich-content::after {
+  clear: both;
+  content: "";
+  display: table;
+}
+
+@media (max-width: 720px) {
+  .rich-content figure.image.image-style-side,
+  .rich-content figure.image.image-style-align-left,
+  .rich-content figure.image.image-style-align-right,
+  .rich-content .image-style-side,
+  .rich-content .image-style-align-left,
+  .rich-content .image-style-align-right {
+    float: none !important;
+    margin: 1rem 0 !important;
+    max-width: 100%;
+  }
+}
+
+.content-title-separator {
+  border-top: var(--line-major);
+  height: 0;
+  margin: 1rem 0 0;
+}
+
 .article-comment,
 .comment-moderation {
   border-top: 0;
@@ -2008,17 +2061,36 @@ label {
   gap: 0.5rem;
 }
 
+.blog-tags-top {
+  padding-block: 0.5rem 0.625rem;
+}
+
+.blog-tags-separator {
+  border-top: var(--line-major);
+  height: 0;
+  padding: 0;
+}
+
 .blog-tag {
+  align-items: center;
   appearance: none;
   background: transparent;
   border: var(--line-card);
   color: var(--color-primary);
   cursor: pointer;
+  display: inline-flex;
   font-family: var(--font-ui);
   font-size: 0.9rem;
+  gap: 0.45rem;
   letter-spacing: 0.03em;
-  padding: 0.45rem 0.7rem;
+  padding: 0.5rem 0.625rem;
   text-transform: uppercase;
+}
+
+.blog-tag input {
+  accent-color: var(--color-primary);
+  inline-size: 1rem;
+  block-size: 1rem;
 }
 
 .blog-tag:hover,
