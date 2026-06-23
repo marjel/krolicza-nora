@@ -53,11 +53,22 @@ export class ContentApiService {
       eyebrow: 'Blog',
       title: 'Artykuł niedostępny',
       body: '',
+      main: {
+        body: '',
+        buttons: [],
+        image: null,
+        imageDescription: null,
+        imageAlign: 'top' as const,
+        imageSizeMode: 'width' as const,
+        imageMaxSize: null,
+        buttonsAlign: 'left' as const,
+      },
+      rightBlock: null,
       updatedAt: null,
       sections: [],
       comments: [],
       rating: { average: 0, count: 0, userValue: null },
-    })));
+    } satisfies BlogArticleContent)));
   }
 
   addArticleComment(slug: string, body: string, parentId: number | null = null) {
@@ -79,6 +90,12 @@ export class ContentApiService {
     return this.http.put(`${this.baseUrl}/blog/comments/${id}/vote`, {
       username: this.auth.user()?.username ?? '',
       value,
+    });
+  }
+
+  deleteArticleComment(id: number) {
+    return this.http.request('delete', `${this.baseUrl}/blog/comments/${id}`, {
+      body: { username: this.auth.user()?.username ?? '' },
     });
   }
 

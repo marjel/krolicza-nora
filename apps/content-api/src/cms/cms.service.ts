@@ -217,6 +217,7 @@ export class CmsService {
       const translation = this.pickTranslation(article.translations, language);
       const ratingValues = article.ratings.map((rating) => rating.value);
       const userRating = article.ratings.find((rating) => rating.user.email === username)?.value ?? null;
+      const rightBlock = article.sections.find((section) => this.sectionArea(section.area) === 'RIGHT');
       const mainBlock = this.localizeMainBlock({
         ...article,
         translation,
@@ -235,8 +236,11 @@ export class CmsService {
         body: translation?.longBody ?? translation?.body ?? '',
         tags: this.mapCmsTags(article.tags),
         main: mainBlock,
+        rightBlock: rightBlock ? this.localizeSection(rightBlock, language) : null,
         updatedAt: article.updatedAt,
-        sections: article.sections.map((section) => this.localizeSection(section, language)),
+        sections: article.sections
+          .filter((section) => this.sectionArea(section.area) !== 'RIGHT')
+          .map((section) => this.localizeSection(section, language)),
         comments: this.buildArticleCommentTree(article.comments, username),
         rating: {
           average: ratingValues.length ? ratingValues.reduce((sum, value) => sum + value, 0) / ratingValues.length : 0,
@@ -259,6 +263,7 @@ export class CmsService {
         imageMaxSize: null,
         buttonsAlign: 'left',
       },
+      rightBlock: null,
       updatedAt: new Date(0),
       sections: [],
       tags: [],
@@ -370,6 +375,23 @@ export class CmsService {
       downVotes: votes.filter((vote) => vote.value < 0).length,
       userVote: nextUserVote,
     };
+  }
+
+  async deleteArticleCommentForUser(id: number, body: unknown) {
+    const data = body as any;
+    const user = await this.requireUser(String(data.username ?? ''));
+    const comment = await this.prisma.articleComment.findUnique({ where: { id } });
+
+    if (!comment) {
+      throw new Error('Comment not found');
+    }
+
+    if (comment.userId !== user.id && user.role !== 'ADMIN') {
+      throw new Error('Only the author or admin can delete this comment');
+    }
+
+    await this.prisma.articleComment.delete({ where: { id } });
+    return { ok: true, id };
   }
 
   async getShop(language: string) {

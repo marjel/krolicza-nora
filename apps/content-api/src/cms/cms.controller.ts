@@ -55,6 +55,11 @@ export class CmsController {
     return this.cmsService.voteArticleComment(Number(id), body);
   }
 
+  @Delete('blog/comments/:id')
+  deleteOwnArticleComment(@Param('id') id: string, @Body() body: unknown) {
+    return this.cmsService.deleteArticleCommentForUser(Number(id), body);
+  }
+
   @Get('shop')
   getShop(@Query('lang') language = 'pl') {
     return this.cmsService.getShop(language);

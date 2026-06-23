@@ -292,6 +292,16 @@
   font-size: 0.92rem;
 }
 
+.panel-tags-separator {
+  border-top: var(--line-major);
+  height: 0;
+  margin: 1.25rem 0 1rem;
+}
+
+.panel-tags {
+  display: block;
+}
+
 .cart-button {
   position: relative;
 }

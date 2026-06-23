@@ -13,6 +13,7 @@ import { fallbackNavigation } from '../../core/cms-fallback.data';
 import { LanguageStore } from '../../core/language.store';
 import { NavigationTreeComponent } from '../navigation-tree/navigation-tree.component';
 import { ShellTextService } from '../shell-text.service';
+import { ContentTagsComponent } from '@krolicza-nora/ui';
 
 @Component({
   selector: 'app-site-header',
@@ -21,6 +22,7 @@ import { ShellTextService } from '../shell-text.service';
     MatIconModule,
     MatMenuModule,
     MatToolbarModule,
+    ContentTagsComponent,
     NavigationTreeComponent,
     RouterLink,
     RouterLinkActive,
@@ -41,7 +43,18 @@ export class SiteHeaderComponent {
   protected readonly desktopPanelCollapsed = signal(false);
   protected readonly searchQuery = signal('');
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
+  protected readonly blogContent = toSignal(this.contentApi.getBlog(), { initialValue: { eyebrow: 'Blog', title: 'Blog', body: '', sections: [], articles: [] } });
   protected readonly contentNavLinks = computed(() => this.navigation().main);
+  protected readonly panelTags = computed(() => {
+    const tags = new Map<string, { slug: string; label: string; group?: string | null }>();
+    for (const article of this.blogContent().articles) {
+      for (const tag of article.tags ?? []) {
+        tags.set(tag.slug, tag);
+      }
+    }
+
+    return [...tags.values()].sort((first, second) => first.label.localeCompare(second.label));
+  });
   protected readonly mainNavLinks = computed(() => [
     { label: this.text().search, path: '__search', icon: 'search' },
     ...this.contentNavLinks(),

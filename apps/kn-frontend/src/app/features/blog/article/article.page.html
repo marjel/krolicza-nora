@@ -1,14 +1,41 @@
 <article class="content-band article-page">
-  <a class="text-link" routerLink="/blog">Powrót do bloga</a>
-  <header class="page-intro">
+  <a class="text-link article-back-link" routerLink="/blog">Powrót do bloga</a>
+
+  <section class="page-heading">
     <p class="eyebrow">{{ article().eyebrow }}</p>
     <h1>{{ article().title }}</h1>
     <div class="content-title-separator" aria-hidden="true"></div>
     <app-content-tags [tags]="article().tags ?? []" />
-    <div class="rich-content" [innerHTML]="article().body"></div>
-  </header>
+  </section>
+
+  <section class="page-content">
+    <div class="page-main-layout" [class.has-right-block]="article().rightBlock">
+      <div class="page-main-block" [class]="'image-' + normalizedImageAlign()">
+        @if (article().main?.image; as image) {
+          <app-content-media
+            class="content-image-frame"
+            [image]="image"
+            [imageDescription]="article().main?.imageDescription"
+            [imageSizeMode]="article().main?.imageSizeMode ?? 'width'"
+            [imageMaxSize]="article().main?.imageMaxSize"
+          />
+        }
+        <div class="page-main-copy">
+          <div class="rich-content" [innerHTML]="article().main?.body || article().body"></div>
+          <app-content-action-bar
+            [actions]="article().main?.buttons ?? []"
+            [align]="article().main?.buttonsAlign ?? 'left'"
+          />
+        </div>
+      </div>
+      @if (article().rightBlock; as rightBlock) {
+        <app-content-aside class="page-right-block" [content]="rightBlock" />
+      }
+    </div>
+  </section>
 
   @if (article().sections.length) {
+    <div class="sections-separator" aria-hidden="true"></div>
     <section class="content-aside-grid" aria-label="Sekcje artykułu">
       @for (section of article().sections; track section.key ?? $index) {
         <app-content-aside [content]="section" />
@@ -38,10 +65,13 @@
       <app-article-comment-tree
         [comments]="article().comments"
         [canComment]="!!user()"
+        [currentUsername]="user()?.username ?? ''"
+        [isAdmin]="isAdmin()"
         [replyBodies]="replyBodies()"
         (replyChange)="updateReplyBody($event.commentId, $event.body)"
         (replySubmit)="submitComment($event)"
         (vote)="voteComment($event)"
+        (deleteComment)="deleteComment($event)"
       />
     } @else {
       <p>Brak komentarzy.</p>

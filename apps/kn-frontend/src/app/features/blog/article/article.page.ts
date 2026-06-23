@@ -12,12 +12,28 @@ import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import { NotificationService } from '../../../core/notification.service';
 import { ArticleCommentTreeComponent } from './article-comment-tree.component';
-import { ContentAsideComponent, ContentTagsComponent } from '@krolicza-nora/ui';
+import {
+  ContentActionBarComponent,
+  ContentAsideComponent,
+  ContentMediaComponent,
+  ContentTagsComponent,
+} from '@krolicza-nora/ui';
 
 @Component({
   selector: 'app-article-page',
-  imports: [FormsModule, MatButtonModule, MatIconModule, RouterLink, ContentAsideComponent, ContentTagsComponent, ArticleCommentTreeComponent],
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatIconModule,
+    RouterLink,
+    ContentActionBarComponent,
+    ContentAsideComponent,
+    ContentMediaComponent,
+    ContentTagsComponent,
+    ArticleCommentTreeComponent,
+  ],
   templateUrl: './article.page.html',
+  styleUrl: './article.page.css',
 })
 export class ArticlePage {
   private readonly route = inject(ActivatedRoute);
@@ -29,6 +45,7 @@ export class ArticlePage {
   protected readonly commentBody = signal('');
   protected readonly replyBodies = signal<Record<number, string>>({});
   protected readonly user = this.auth.user;
+  protected readonly isAdmin = this.auth.isAdmin;
   protected readonly article = toSignal(
     combineLatest([this.route.paramMap, toObservable(this.cmsRefresh.revision)]).pipe(
       switchMap(([params]) => this.contentApi.getArticle(params.get('slug') ?? '')),
@@ -40,6 +57,17 @@ export class ArticlePage {
         title: '',
         body: '',
         tags: [],
+        main: {
+          body: '',
+          buttons: [],
+          image: null,
+          imageDescription: null,
+          imageAlign: 'top',
+          imageSizeMode: 'width',
+          imageMaxSize: null,
+          buttonsAlign: 'left',
+        },
+        rightBlock: null,
         updatedAt: null,
         sections: [],
         comments: [],
@@ -87,6 +115,21 @@ export class ArticlePage {
       },
       error: () => this.notifications.error('Nie udało się zapisać oceny komentarza.'),
     });
+  }
+
+  protected deleteComment(commentId: number): void {
+    this.contentApi.deleteArticleComment(commentId).subscribe({
+      next: () => {
+        this.cmsRefresh.notifyContentChanged();
+        this.notifications.success('Komentarz został usunięty.');
+      },
+      error: () => this.notifications.error('Nie udało się usunąć komentarza.'),
+    });
+  }
+
+  protected normalizedImageAlign(): string {
+    const alignment = this.article().main?.imageAlign;
+    return alignment === 'top_right' ? 'top-right' : alignment === 'left' || alignment === 'right' ? alignment : 'top-left';
   }
 
   protected trackComment(_index: number, comment: BlogArticleComment): number {

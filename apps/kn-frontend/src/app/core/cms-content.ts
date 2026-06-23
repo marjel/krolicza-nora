@@ -145,6 +145,7 @@ export interface BlogArticleContent {
   body: string;
   tags?: CmsContentTag[];
   main?: CmsContentBlock;
+  rightBlock?: CmsAsideContent | null;
   updatedAt: string | null;
   sections: CmsAsideContent[];
   comments: BlogArticleComment[];

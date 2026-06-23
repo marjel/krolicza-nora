@@ -1,16 +1,23 @@
 @for (comment of comments(); track comment.id) {
   <article class="article-comment">
     <header class="article-comment-meta">
-      <strong>{{ comment.author }}</strong>
-      <time [attr.datetime]="comment.createdAt">{{ comment.createdAt | date: 'dd.MM.yyyy HH:mm' }}</time>
+      <div>
+        <strong>{{ comment.author }}</strong>
+        <time [attr.datetime]="comment.createdAt">{{ comment.createdAt | date: 'dd.MM.yyyy HH:mm' }}</time>
+      </div>
+      @if (canDelete(comment)) {
+        <button mat-icon-button type="button" class="comment-delete-button" [attr.aria-label]="'Usuń komentarz ' + comment.id" (click)="deleteComment.emit(comment.id)">
+          <mat-icon aria-hidden="true">delete</mat-icon>
+        </button>
+      }
     </header>
     <p>{{ comment.body }}</p>
     <div class="article-comment-actions" aria-label="Ocena komentarza">
-      <button mat-icon-button type="button" [class.is-active]="comment.userVote === 1" [attr.aria-label]="'Daj łapkę w górę komentarzowi ' + comment.id" (click)="vote.emit({ commentId: comment.id, value: 1 })">
+      <button mat-icon-button type="button" class="comment-vote-button" [class.is-active]="comment.userVote === 1" [attr.aria-label]="'Daj łapkę w górę komentarzowi ' + comment.id" (click)="vote.emit({ commentId: comment.id, value: 1 })">
         <mat-icon aria-hidden="true">thumb_up</mat-icon>
       </button>
       <span>{{ comment.upVotes }}</span>
-      <button mat-icon-button type="button" [class.is-active]="comment.userVote === -1" [attr.aria-label]="'Daj łapkę w dół komentarzowi ' + comment.id" (click)="vote.emit({ commentId: comment.id, value: -1 })">
+      <button mat-icon-button type="button" class="comment-vote-button" [class.is-active]="comment.userVote === -1" [attr.aria-label]="'Daj łapkę w dół komentarzowi ' + comment.id" (click)="vote.emit({ commentId: comment.id, value: -1 })">
         <mat-icon aria-hidden="true">thumb_down</mat-icon>
       </button>
       <span>{{ comment.downVotes }}</span>
@@ -33,10 +40,13 @@
         <app-article-comment-tree
           [comments]="comment.replies"
           [canComment]="canComment()"
+          [currentUsername]="currentUsername()"
+          [isAdmin]="isAdmin()"
           [replyBodies]="replyBodies()"
           (replyChange)="replyChange.emit($event)"
           (replySubmit)="replySubmit.emit($event)"
           (vote)="vote.emit($event)"
+          (deleteComment)="deleteComment.emit($event)"
         />
       </div>
     }

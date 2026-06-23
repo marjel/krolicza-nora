@@ -32,6 +32,7 @@
 </section>
 
 @if (content().sections.length) {
+  <div class="content-band sections-separator" aria-hidden="true"></div>
   <section class="content-band content-aside-grid">
     @for (section of content().sections; track section.key) {
       <app-content-aside [content]="section" />

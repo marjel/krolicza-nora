@@ -143,6 +143,10 @@
           (navigate)="collapseDesktopPanel()"
           (action)="handleTreeAction($event)"
         />
+        @if (panelTags().length) {
+          <div class="panel-tags-separator" aria-hidden="true"></div>
+          <app-content-tags class="panel-tags" [tags]="panelTags()" />
+        }
       }
     </div>
   </aside>
