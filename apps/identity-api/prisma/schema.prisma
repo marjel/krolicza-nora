@@ -9,15 +9,21 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  username     String   @unique
-  email        String?  @unique
-  passwordHash String
-  role         Role     @default(USER)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  scopes       UserScope[]
+  id                     String    @id @default(cuid())
+  username               String    @unique
+  email                  String    @unique
+  passwordHash           String
+  role                   Role      @default(USER)
+  isActive               Boolean   @default(true)
+  emailConfirmedAt       DateTime?
+  emailConfirmationToken String?   @unique
+  firstName              String?
+  lastName               String?
+  phone                  String?
+  city                   String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+  scopes                 UserScope[]
 }
 
 model UserScope {

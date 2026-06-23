@@ -1,35 +1,59 @@
 <section class="content-band page-intro account-page" aria-labelledby="account-title">
   <p class="eyebrow">Konto</p>
-  <h1 id="account-title">Logowanie, dane konta i historia zamówień.</h1>
+  <h1 id="account-title">Logowanie, dane konta i historia aktywności.</h1>
 
   @if (auth.user(); as user) {
-    <div class="account-panel">
+    <form class="account-panel login-form" (ngSubmit)="saveProfile()">
       <p>Zalogowano jako <strong>{{ user.username }}</strong>.</p>
       <p>Rola: <strong>{{ user.role }}</strong></p>
-      <p>Zakres konta: treści, komentarze i aktywność w serwisie.</p>
-      <button mat-stroked-button type="button" (click)="auth.logout()">
-        <mat-icon aria-hidden="true">logout</mat-icon>
-        <span>Wyloguj</span>
-      </button>
-    </div>
-  } @else {
-    <form class="account-panel login-form" (ngSubmit)="login()">
+
       <mat-form-field>
         <mat-label>Nazwa użytkownika</mat-label>
         <input matInput name="username" autocomplete="username" [ngModel]="username()" (ngModelChange)="username.set($event)" />
       </mat-form-field>
 
       <mat-form-field>
-        <mat-label>Hasło</mat-label>
-        <input matInput type="password" name="password" autocomplete="current-password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+        <mat-label>Imię</mat-label>
+        <input matInput name="firstName" autocomplete="given-name" [ngModel]="firstName()" (ngModelChange)="firstName.set($event)" />
       </mat-form-field>
 
-      <button mat-flat-button type="submit">
-        <mat-icon aria-hidden="true">login</mat-icon>
-        <span>Zaloguj</span>
-      </button>
+      <mat-form-field>
+        <mat-label>Nazwisko</mat-label>
+        <input matInput name="lastName" autocomplete="family-name" [ngModel]="lastName()" (ngModelChange)="lastName.set($event)" />
+      </mat-form-field>
 
-      <p class="admin-status">{{ status() || 'Konta testowe: user / user oraz admin / admin.' }}</p>
+      <mat-form-field>
+        <mat-label>Telefon</mat-label>
+        <input matInput name="phone" autocomplete="tel" [ngModel]="phone()" (ngModelChange)="phone.set($event)" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Miasto</mat-label>
+        <input matInput name="city" autocomplete="address-level2" [ngModel]="city()" (ngModelChange)="city.set($event)" />
+      </mat-form-field>
+
+      <div class="content-actions">
+        <button mat-flat-button type="submit">
+          <mat-icon aria-hidden="true">save</mat-icon>
+          <span>Zapisz dane</span>
+        </button>
+        <button mat-stroked-button type="button" (click)="logout()">
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          <span>Wyloguj</span>
+        </button>
+      </div>
+
+      @if (status()) {
+        <p class="admin-status">{{ status() }}</p>
+      }
     </form>
+  } @else {
+    <div class="account-panel">
+      <p>Zaloguj się albo utwórz konto, żeby komentować artykuły i później korzystać ze wspólnego konta sklepu.</p>
+      <button mat-flat-button type="button" (click)="openAccountDialog()">
+        <mat-icon aria-hidden="true">login</mat-icon>
+        <span>Otwórz logowanie</span>
+      </button>
+    </div>
   }
 </section>

@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>Konto</h2>
+<mat-dialog-content>
+  <mat-tab-group>
+    <mat-tab label="Logowanie">
+      <form class="account-dialog-form" (ngSubmit)="login()">
+        <mat-form-field>
+          <mat-label>Nazwa użytkownika</mat-label>
+          <input matInput name="login-username" autocomplete="username" [ngModel]="loginUsername()" (ngModelChange)="loginUsername.set($event)" />
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Hasło</mat-label>
+          <input matInput type="password" name="login-password" autocomplete="current-password" [ngModel]="loginPassword()" (ngModelChange)="loginPassword.set($event)" />
+        </mat-form-field>
+
+        <button mat-flat-button type="submit">
+          <mat-icon aria-hidden="true">login</mat-icon>
+          <span>Zaloguj</span>
+        </button>
+      </form>
+    </mat-tab>
+
+    <mat-tab label="Rejestracja">
+      <form class="account-dialog-form" (ngSubmit)="register()">
+        <mat-form-field>
+          <mat-label>Nazwa użytkownika</mat-label>
+          <input matInput name="register-username" autocomplete="username" [ngModel]="registerUsername()" (ngModelChange)="registerUsername.set($event)" />
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>E-mail</mat-label>
+          <input matInput type="email" name="register-email" autocomplete="email" [ngModel]="registerEmail()" (ngModelChange)="registerEmail.set($event)" />
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Hasło</mat-label>
+          <input matInput type="password" name="register-password" autocomplete="new-password" [ngModel]="registerPassword()" (ngModelChange)="registerPassword.set($event)" />
+        </mat-form-field>
+
+        <button mat-flat-button type="submit">
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          <span>Zarejestruj</span>
+        </button>
+      </form>
+    </mat-tab>
+  </mat-tab-group>
+
+  @if (status()) {
+    <p class="account-dialog-status">{{ status() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close type="button">Zamknij</button>
+</mat-dialog-actions>

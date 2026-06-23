@@ -1,38 +1,78 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, Router } from '@angular/router';
 
-import { AuthStore } from '../../../core/auth.store';
 import { APP_VARIANT } from '../../../core/app-variant';
+import { AuthStore } from '../../../core/auth.store';
+import { AccountDialogComponent } from './account-dialog.component';
 
 @Component({
   selector: 'app-account-page',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule],
   templateUrl: './account.page.html',
 })
 export class AccountPage {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
   protected readonly auth = inject(AuthStore);
   protected readonly variant = inject(APP_VARIANT);
 
   protected readonly username = signal('');
-  protected readonly password = signal('');
+  protected readonly firstName = signal('');
+  protected readonly lastName = signal('');
+  protected readonly phone = signal('');
+  protected readonly city = signal('');
   protected readonly status = signal('');
-  protected readonly redirectPath = computed(() => this.route.snapshot.queryParamMap.get('redirect') ?? '/');
+  protected readonly isLoggedIn = computed(() => this.auth.isLoggedIn());
 
-  protected login(): void {
-    this.status.set('Logowanie...');
-    this.auth.login(this.username(), this.password()).subscribe({
-      next: (user) => {
-        this.status.set(`Zalogowano jako ${user.username}.`);
-        void this.router.navigateByUrl(this.redirectPath());
-      },
-      error: () => this.status.set('Nieprawidłowa nazwa użytkownika lub hasło.'),
+  constructor() {
+    afterNextRender(() => {
+      if (!this.auth.user()) {
+        this.openAccountDialog();
+      } else {
+        this.fillProfile();
+      }
     });
+  }
+
+  protected openAccountDialog(): void {
+    this.dialog.open(AccountDialogComponent, {
+      width: 'min(42rem, calc(100vw - 2rem))',
+      maxWidth: 'calc(100vw - 2rem)',
+      panelClass: 'app-dialog-panel',
+    }).afterClosed().subscribe(() => this.fillProfile());
+  }
+
+  protected saveProfile(): void {
+    this.status.set('Zapisywanie...');
+    this.auth.updateProfile({
+      username: this.username(),
+      firstName: this.firstName(),
+      lastName: this.lastName(),
+      phone: this.phone(),
+      city: this.city(),
+    }).subscribe({
+      next: () => this.status.set('Dane konta zostały zapisane.'),
+      error: () => this.status.set('Nie udało się zapisać danych konta.'),
+    });
+  }
+
+  protected logout(): void {
+    this.auth.logout();
+    this.openAccountDialog();
+  }
+
+  private fillProfile(): void {
+    const user = this.auth.user();
+    if (!user) return;
+
+    this.username.set(user.username);
+    this.firstName.set(user.profile?.firstName ?? '');
+    this.lastName.set(user.profile?.lastName ?? '');
+    this.phone.set(user.profile?.phone ?? '');
+    this.city.set(user.profile?.city ?? '');
   }
 }

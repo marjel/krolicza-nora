@@ -1,7 +1,21 @@
 @if (tags().length) {
-  <ul class="content-tags" aria-label="Tagi">
-    @for (tag of tags(); track tag.slug) {
-      <li>{{ tag.label }}</li>
-    }
-  </ul>
+  @if (selectable()) {
+    <div class="content-tags content-tags-selectable" aria-label="Tagi">
+      @if (showSelectAll()) {
+        <button type="button" class="content-tag-select-all" (click)="selectAll.emit()">{{ selectAllLabel() }}</button>
+      }
+      @for (tag of tags(); track tag.slug) {
+        <label class="content-tag-checkbox" [class.is-active]="isSelected(tag.slug)">
+          <input type="checkbox" [checked]="isSelected(tag.slug)" (change)="tagToggle.emit(tag.slug)" />
+          <span>{{ tag.label }}</span>
+        </label>
+      }
+    </div>
+  } @else {
+    <ul class="content-tags" aria-label="Tagi">
+      @for (tag of tags(); track tag.slug) {
+        <li>{{ tag.label }}</li>
+      }
+    </ul>
+  }
 }

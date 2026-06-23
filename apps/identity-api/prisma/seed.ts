@@ -10,15 +10,28 @@ const hash = (password: string) => {
 async function upsertUser(username: string, password: string, role: 'ADMIN' | 'USER', scopes: string[]) {
   const user = await prisma.user.upsert({
     where: { username },
-    update: { role, isActive: true },
-    create: { username, passwordHash: hash(password), role },
+    update: {
+      email: username,
+      role,
+      isActive: true,
+      emailConfirmedAt: new Date(),
+      emailConfirmationToken: null,
+      ...(role === 'ADMIN' ? { passwordHash: hash(password) } : {}),
+    },
+    create: {
+      username,
+      email: username,
+      passwordHash: hash(password),
+      role,
+      emailConfirmedAt: new Date(),
+    },
   });
   await prisma.userScope.deleteMany({ where: { userId: user.id } });
   await prisma.userScope.createMany({ data: scopes.map((scope) => ({ userId: user.id, scope })) });
 }
 
 async function main() {
-  await upsertUser('admin', 'admin', 'ADMIN', ['content:read', 'content:write', 'blog:comment', 'commerce:order', 'commerce:manage', 'commerce:addresses']);
+  await upsertUser('admin', '@Pastuszek2016', 'ADMIN', ['content:read', 'content:write', 'blog:comment', 'commerce:order', 'commerce:manage', 'commerce:addresses']);
   await upsertUser('user', 'user', 'USER', ['content:read', 'blog:comment', 'commerce:order', 'commerce:addresses']);
 }
 

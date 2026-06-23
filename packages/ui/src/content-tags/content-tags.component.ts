@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 export interface ContentTagModel {
   slug: string;
@@ -13,4 +13,14 @@ export interface ContentTagModel {
 })
 export class ContentTagsComponent {
   readonly tags = input<ContentTagModel[]>([]);
+  readonly selectable = input(false);
+  readonly selectedSlugs = input<string[]>([]);
+  readonly showSelectAll = input(false);
+  readonly selectAllLabel = input('Wszystkie');
+  readonly tagToggle = output<string>();
+  readonly selectAll = output<void>();
+
+  protected isSelected(slug: string): boolean {
+    return this.selectedSlugs().includes(slug);
+  }
 }

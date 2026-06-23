@@ -145,7 +145,16 @@
         />
         @if (panelTags().length) {
           <div class="panel-tags-separator" aria-hidden="true"></div>
-          <app-content-tags class="panel-tags" [tags]="panelTags()" />
+          <app-content-tags
+            class="panel-tags"
+            [tags]="panelTags()"
+            [selectable]="true"
+            [selectedSlugs]="panelSelectedTags()"
+            [showSelectAll]="true"
+            selectAllLabel="Wszystkie"
+            (tagToggle)="togglePanelTag($event)"
+            (selectAll)="selectAllPanelTags()"
+          />
         }
       }
     </div>

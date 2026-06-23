@@ -221,12 +221,12 @@ export class CmsService {
       const mainBlock = this.localizeMainBlock({
         ...article,
         translation,
-        mainImageSrc: article.mainImageSrc ?? article.shortImageSrc,
-        mainImageAlt: article.mainImageAlt ?? article.shortImageAlt,
-        mainImageDescription: article.mainImageDescription ?? article.shortImageDescription,
-        mainImageAlign: article.mainImageAlign ?? article.shortImagePosition,
-        mainImageSizeMode: article.mainImageSizeMode ?? article.shortImageSizeMode,
-        mainImageMaxSize: article.mainImageMaxSize ?? article.shortImageMaxSize,
+        mainImageSrc: article.mainImageSrc,
+        mainImageAlt: article.mainImageAlt,
+        mainImageDescription: article.mainImageDescription,
+        mainImageAlign: article.mainImageAlign,
+        mainImageSizeMode: article.mainImageSizeMode,
+        mainImageMaxSize: article.mainImageMaxSize,
       });
 
       return {

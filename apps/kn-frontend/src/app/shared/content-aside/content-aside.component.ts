@@ -11,4 +11,4 @@ import { CmsAsideContent } from '../../core/cms-content';
 })
 export class ContentAsideComponent {
   readonly content = input.required<CmsAsideContent>();
-}
+} 

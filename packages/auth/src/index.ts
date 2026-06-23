@@ -10,6 +10,13 @@ export type UserScope =
 export interface SessionUser {
   id: string;
   username: string;
+  email?: string;
   role: UserRole;
   scopes: UserScope[];
+  profile?: {
+    firstName?: string | null;
+    lastName?: string | null;
+    phone?: string | null;
+    city?: string | null;
+  };
 }

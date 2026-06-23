@@ -20,10 +20,28 @@ export class AuthStore {
   login(username: string, password: string) {
     return this.http.post<SessionUser>('/api/auth/login', { username, password }).pipe(
       tap((user) => {
-        this.session.set(user);
-        this.storage?.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+        this.setSession(user);
       }),
     );
+  }
+
+  register(username: string, email: string, password: string) {
+    return this.http.post<{ id: string; username: string; email: string; requiresEmailConfirmation: boolean; confirmationToken?: string }>(
+      '/api/auth/register',
+      { username, email, password },
+    );
+  }
+
+  updateProfile(profile: {
+    username?: string;
+    firstName?: string;
+    lastName?: string;
+    phone?: string;
+    city?: string;
+  }) {
+    return this.http.put<SessionUser>('/api/auth/me', profile, {
+      params: { username: this.session()?.username ?? '' },
+    }).pipe(tap((user) => this.setSession(user)));
   }
 
   logout(): void {
@@ -40,6 +58,11 @@ export class AuthStore {
       this.storage?.removeItem(AUTH_STORAGE_KEY);
       return null;
     }
+  }
+
+  private setSession(user: SessionUser): void {
+    this.session.set(user);
+    this.storage?.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
   }
 
   private get storage(): Storage | null {

@@ -1,12 +1,14 @@
 @if (availableTags().length) {
   <section class="content-band blog-tags blog-tags-top" aria-label="Filtry tagów">
-    <button type="button" class="blog-tag-clear" (click)="selectAllTags()">Wszystkie</button>
-    @for (tag of availableTags(); track tag.slug) {
-      <label class="blog-tag" [class.is-active]="isTagSelected(tag.slug)">
-        <input type="checkbox" [checked]="isTagSelected(tag.slug)" (change)="toggleTag(tag.slug)" />
-        {{ tag.label }}
-      </label>
-    }
+    <app-content-tags
+      [tags]="availableTags()"
+      [selectable]="true"
+      [selectedSlugs]="selectedTags()"
+      [showSelectAll]="true"
+      selectAllLabel="Wszystkie"
+      (tagToggle)="toggleTag($event)"
+      (selectAll)="selectAllTags()"
+    />
   </section>
   <div class="content-band blog-tags-separator" aria-hidden="true"></div>
 }
@@ -52,34 +54,9 @@
   </section>
 }
 
-<section class="content-band blog-list" aria-label="Artykuły">
+<section class="content-band blog-list content-aside-grid" aria-label="Artykuły">
   @for (article of filteredArticles(); track article.slug) {
-    <app-surface-card
-      class="blog-card"
-      [class.image-left]="article.imagePosition === 'left'"
-      [class.image-right]="article.imagePosition === 'right'"
-      [class.image-top]="article.imagePosition === 'top'"
-      [class.image-bottom]="article.imagePosition === 'bottom'"
-    >
-      @if (article.image) {
-        <a class="blog-card-image" [routerLink]="['/blog', article.slug]" tabindex="-1">
-          <img
-            [src]="article.image.src"
-            [alt]="article.image.alt"
-            [class.has-size-limit]="article.imageMaxSize"
-            [style.max-width.px]="article.imageSizeMode === 'width' ? article.imageMaxSize : null"
-            [style.max-height.px]="article.imageSizeMode === 'height' ? article.imageMaxSize : null"
-          />
-        </a>
-      }
-      <div class="blog-card-content">
-        <p class="eyebrow">{{ article.eyebrow }}</p>
-        <h2><a [routerLink]="['/blog', article.slug]">{{ article.title }}</a></h2>
-        <app-content-tags [tags]="article.tags ?? []" />
-        <div class="rich-content" [innerHTML]="article.excerpt"></div>
-        <a class="text-link" [routerLink]="['/blog', article.slug]">Czytaj artykuł</a>
-      </div>
-    </app-surface-card>
+    <app-content-aside [content]="articleAside(article)" />
   } @empty {
     <p>Brak opublikowanych artykułów.</p>
   }

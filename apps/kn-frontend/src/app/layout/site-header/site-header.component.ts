@@ -42,6 +42,7 @@ export class SiteHeaderComponent {
   protected readonly activeDesktopMenuPath = signal<string | null>(null);
   protected readonly desktopPanelCollapsed = signal(false);
   protected readonly searchQuery = signal('');
+  protected readonly panelSelectedTags = signal<string[]>([]);
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
   protected readonly blogContent = toSignal(this.contentApi.getBlog(), { initialValue: { eyebrow: 'Blog', title: 'Blog', body: '', sections: [], articles: [] } });
   protected readonly contentNavLinks = computed(() => this.navigation().main);
@@ -144,6 +145,25 @@ export class SiteHeaderComponent {
     if (path === '__search') {
       this.toggleSearchPanel();
     }
+  }
+
+  protected togglePanelTag(slug: string): void {
+    const selected = this.panelSelectedTags().includes(slug)
+      ? this.panelSelectedTags().filter((selectedSlug) => selectedSlug !== slug)
+      : [...this.panelSelectedTags(), slug];
+
+    this.panelSelectedTags.set(selected);
+    void this.router.navigate(['/blog'], {
+      queryParams: { tags: selected.length ? selected.join(',') : null },
+    });
+  }
+
+  protected selectAllPanelTags(): void {
+    const selected = this.panelTags().map((tag) => tag.slug);
+    this.panelSelectedTags.set(selected);
+    void this.router.navigate(['/blog'], {
+      queryParams: { tags: selected.length ? selected.join(',') : null },
+    });
   }
 
   private isRouteActive(path: string): boolean {
