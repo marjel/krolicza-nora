@@ -119,7 +119,7 @@ export interface BlogArticleSummary {
   eyebrow: string;
   title: string;
   excerpt: string;
-  image: ProductImage | null;
+  image: (ProductImage & { description?: string | null }) | null;
   imagePosition: 'left' | 'right' | 'top' | 'bottom';
   imageSizeMode?: 'width' | 'height';
   imageMaxSize?: number | null;

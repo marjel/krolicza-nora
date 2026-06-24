@@ -12,8 +12,8 @@
 @font-face {
   font-family: "Krolicza UI";
   src:
-    url("/assets/fonts/bahnschrift.woff2") format("woff2"),
-    local("Bahnschrift");
+    local("Bahnschrift"),
+    url("/assets/fonts/bahnschrift.woff2") format("woff2");
   font-display: swap;
   font-style: normal;
   font-weight: 300 700;
@@ -647,10 +647,31 @@ button:focus-visible,
   }
 }
 
+.app-dialog-panel {
+  .mat-mdc-dialog-surface {
+    overflow: visible !important;
+  }
+
+  .mat-mdc-dialog-content {
+    overflow: hidden !important;
+    max-height: none !important;
+  }
+
+  .mat-mdc-tab-body-wrapper,
+  .mat-mdc-tab-body-content {
+    overflow: visible !important;
+  }
+}
+
+.content-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
 
 .hero-page,
 .content-band {
-  padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 5vw, 5rem);
+  padding: clamp(2.5rem, 5vw, 5rem) clamp(1rem, 5vw, 5rem);
 }
 
 .content-aside-grid {
@@ -1507,7 +1528,6 @@ label {
 .account-panel {
   display: grid;
   gap: 1rem;
-  max-width: 34rem;
   border: var(--line-card);
   background: var(--color-card);
   padding: 1rem;
@@ -1515,7 +1535,7 @@ label {
 
 .blog-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -2077,7 +2097,7 @@ label {
 .blog-tags-separator {
   border-top: var(--line-major);
   height: 0;
-  padding: 0;
+  padding: 10px;
 }
 
 .blog-tag {

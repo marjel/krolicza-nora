@@ -1,0 +1,91 @@
+<section class="content-band page-heading">
+  <p class="eyebrow">{{ content().eyebrow }}</p>
+  <h1>{{ content().title }}</h1>
+  <div class="content-title-separator" aria-hidden="true"></div>
+  <app-content-tags [tags]="content().tags ?? []" />
+</section>
+
+<section class="content-band page-content">
+  <div class="page-main-layout" [class.has-right-block]="content().rightBlock">
+    <div class="page-main-block" [class]="'image-' + normalizedImageAlign()">
+      @if (content().main?.image; as image) {
+        <app-content-media
+          class="content-image-frame"
+          [image]="image"
+          [imageDescription]="content().main?.imageDescription"
+          [imageSizeMode]="content().main?.imageSizeMode ?? 'width'"
+          [imageMaxSize]="content().main?.imageMaxSize"
+        />
+      }
+      <div class="page-main-copy">
+        <div class="rich-content" [innerHTML]="content().main?.body || content().body"></div>
+        <app-content-action-bar
+          [actions]="content().main?.buttons ?? []"
+          [align]="content().main?.buttonsAlign ?? 'left'"
+        />
+      </div>
+    </div>
+    @if (content().rightBlock; as rightBlock) {
+      <app-content-aside class="page-right-block" [content]="rightBlock" />
+    }
+  </div>
+</section>
+
+<section class="content-band contact-grid" aria-label="Kontakt">
+  <form class="contact-form" (ngSubmit)="submitContact()">
+    <h2>Napisz do nas</h2>
+    <p class="contact-caption">
+      Odpowiadamy w sprawach adopcji, interwencji, współpracy i pytań o działalność Króliczej Nory.
+    </p>
+
+    @if (!isLoggedIn()) {
+      <mat-form-field>
+        <mat-label>E-mail</mat-label>
+        <input matInput type="email" name="email" autocomplete="email" [ngModel]="email()" (ngModelChange)="email.set($event)" />
+      </mat-form-field>
+    } @else {
+      <p class="contact-caption">Wyślemy odpowiedź na adres: {{ currentEmail() || 'adres z konta' }}.</p>
+    }
+
+    <mat-form-field>
+      <mat-label>Tytuł</mat-label>
+      <input matInput name="title" [ngModel]="title()" (ngModelChange)="title.set($event)" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Temat</mat-label>
+      <mat-select name="topic" [ngModel]="topic()" (ngModelChange)="topic.set($event)">
+        <mat-option value="adopcje">Adopcje</mat-option>
+        <mat-option value="interwencje">Interwencje</mat-option>
+        <mat-option value="zapytanie">Zapytanie</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Treść wiadomości</mat-label>
+      <textarea matInput name="message" rows="7" [ngModel]="message()" (ngModelChange)="message.set($event)"></textarea>
+    </mat-form-field>
+
+    <button mat-flat-button type="submit">
+      <mat-icon aria-hidden="true">send</mat-icon>
+      <span>Wyślij wiadomość</span>
+    </button>
+  </form>
+
+  <aside class="contact-address" aria-label="Dane teleadresowe">
+    <h2>Fundacja Króliczej Nory</h2>
+    <p>61-244 Poznań</p>
+    <p>ul. Bliźniąt 14d/9</p>
+    <p><a href="mailto:kroliczanora.poznan@gmail.com">kroliczanora.poznan@gmail.com</a></p>
+    <p><a href="tel:+48787569833">+48 787 569 833</a></p>
+  </aside>
+</section>
+
+@if (content().sections.length) {
+  <div class="content-band sections-separator" aria-hidden="true"></div>
+  <section class="content-band content-aside-grid">
+    @for (section of content().sections; track section.key) {
+      <app-content-aside [content]="section" />
+    }
+  </section>
+}

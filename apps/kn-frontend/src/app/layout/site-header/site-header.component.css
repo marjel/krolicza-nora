@@ -300,6 +300,23 @@
 
 .panel-tags {
   display: block;
+  font-size: 0.8rem;
+}
+
+.panel-tags ::ng-deep .content-tags-selectable {
+  gap: 0.3rem;
+}
+
+.panel-tags ::ng-deep .content-tag-select-all,
+.panel-tags ::ng-deep .content-tag-checkbox {
+  min-height: 1.65rem;
+  font-size: 0.62rem;
+  padding: 0.28rem 0.38rem;
+}
+
+.panel-tags ::ng-deep .content-tag-checkbox input {
+  width: 0.82rem;
+  height: 0.82rem;
 }
 
 .cart-button {

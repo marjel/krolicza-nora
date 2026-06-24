@@ -3,6 +3,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { switchMap } from 'rxjs';
 
+import { BlogArticleSummary } from '../../../core/cms-content';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import {
@@ -42,7 +43,7 @@ export class BlogPage {
         buttons: [],
         image: null,
         imageDescription: null,
-        imageAlign: 'top',
+        imageAlign: 'left',
         imageSizeMode: 'width',
         imageMaxSize: null,
         buttonsAlign: 'left',
@@ -84,30 +85,25 @@ export class BlogPage {
     this.setSelectedTags(this.allTagSlugs());
   }
 
-  protected isTagSelected(slug: string): boolean {
-    return this.selectedTags().includes(slug);
-  }
-
   protected normalizedImageAlign(): string {
     const alignment = this.content().main?.imageAlign;
     return alignment === 'top_right' ? 'top-right' : alignment === 'left' || alignment === 'right' ? alignment : 'top-left';
   }
 
-  protected articleAside(article: { slug: string; eyebrow: string; title: string; excerpt: string; image: any; imageSizeMode?: 'width' | 'height'; imageMaxSize?: number | null; tags?: any[] }) {
+  protected articleAside(article: BlogArticleSummary) {
     return {
       key: article.slug,
-      icon: 'article',
       title: article.title,
       body: article.excerpt,
       image: article.image,
       imageDescription: article.image?.description ?? null,
-      imageAlign: 'top_left' as const,
+      imageAlign: 'left' as const,
       imageSizeMode: article.imageSizeMode ?? 'width',
-      imageMaxSize: article.imageMaxSize ?? 400,
+      imageMaxSize: article.imageMaxSize ?? 200,
       linkLabel: 'Czytaj artykuł',
       linkUrl: `/blog/${article.slug}`,
       tags: article.tags ?? [],
-      buttonsAlign: 'left' as const,
+      buttonsAlign: 'right' as const,
     };
   }
 

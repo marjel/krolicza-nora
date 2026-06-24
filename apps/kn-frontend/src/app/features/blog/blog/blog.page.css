@@ -19,6 +19,12 @@
   padding: 0;
 }
 
+.blog-list-separator {
+  border-top: var(--line-major);
+  height: 0;
+  padding: 0;
+}
+
 .page-content {
   max-width: none;
   padding-top: 2rem;

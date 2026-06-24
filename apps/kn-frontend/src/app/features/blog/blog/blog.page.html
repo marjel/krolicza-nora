@@ -10,7 +10,6 @@
       (selectAll)="selectAllTags()"
     />
   </section>
-  <div class="content-band blog-tags-separator" aria-hidden="true"></div>
 }
 
 <section class="content-band page-heading" aria-labelledby="blog-title">
@@ -54,6 +53,7 @@
   </section>
 }
 
+<div class="blog-list-separator" aria-hidden="true"></div>
 <section class="content-band blog-list content-aside-grid" aria-label="Artykuły">
   @for (article of filteredArticles(); track article.slug) {
     <app-content-aside [content]="articleAside(article)" />

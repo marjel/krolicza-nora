@@ -47,6 +47,10 @@ export class SiteHeaderComponent {
   protected readonly blogContent = toSignal(this.contentApi.getBlog(), { initialValue: { eyebrow: 'Blog', title: 'Blog', body: '', sections: [], articles: [] } });
   protected readonly contentNavLinks = computed(() => this.navigation().main);
   protected readonly panelTags = computed(() => {
+    if (this.activeDesktopMenu()?.path !== '/blog') {
+      return [];
+    }
+
     const tags = new Map<string, { slug: string; label: string; group?: string | null }>();
     for (const article of this.blogContent().articles) {
       for (const tag of article.tags ?? []) {

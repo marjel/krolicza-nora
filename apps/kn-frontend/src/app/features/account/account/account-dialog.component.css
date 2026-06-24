@@ -4,6 +4,11 @@
   padding-top: 1.5rem;
 }
 
+mat-dialog-content {
+  max-height: none;
+  overflow: visible;
+}
+
 .account-dialog-status {
   border: var(--line-card);
   margin: 1rem 0 0;

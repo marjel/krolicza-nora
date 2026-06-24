@@ -9,8 +9,8 @@
 @font-face {
   font-family: "Krolicza UI";
   src:
-    url("/assets/fonts/bahnschrift.woff2") format("woff2"),
-    local("Bahnschrift");
+    local("Bahnschrift"),
+    url("/assets/fonts/bahnschrift.woff2") format("woff2");
   font-display: swap;
   font-style: normal;
   font-weight: 300 700;
