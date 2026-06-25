@@ -3,7 +3,7 @@ import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 
 import { AuthStore } from './auth.store';
-import { BlogArticleContent, BlogContent, CmsPageContent, HomeContent, NavLink, NavigationContent } from './cms-content';
+import { AdoptionListing, AdoptionsContent, BlogArticleContent, BlogContent, CmsPageContent, HomeContent, NavLink, NavigationContent } from './cms-content';
 import {
   fallbackHomeContent,
   fallbackNavigation,
@@ -21,7 +21,6 @@ export class ContentApiService {
   private readonly auth = inject(AuthStore);
   private readonly language = inject(LanguageStore);
   private readonly baseUrl = inject(CMS_API_BASE_URL);
-  private readonly variant = inject(APP_VARIANT);
 
   getNavigation(): Observable<NavigationContent> {
     return this.getWithFallback<NavigationContent>('navigation', fallbackNavigation).pipe(
@@ -71,6 +70,21 @@ export class ContentApiService {
     } satisfies BlogArticleContent)));
   }
 
+  getAdoptions(): Observable<AdoptionsContent> {
+    return this.getWithFallback<AdoptionsContent>('adoptions', {
+      eyebrow: 'Adopcje',
+      title: 'Króliczki do adopcji',
+      body: 'Profile królików szukających odpowiedzialnych domów.',
+      listings: this.fallbackAdoptionListings(),
+    });
+  }
+
+  getAdoption(slug: string): Observable<AdoptionListing> {
+    const listings = this.fallbackAdoptionListings();
+
+    return this.getWithFallback<AdoptionListing>(`adoptions/${slug}`, listings.find((listing) => listing.slug === slug) ?? listings[0]);
+  }
+
   addArticleComment(slug: string, body: string, parentId: number | null = null) {
     return this.http.post(`${this.baseUrl}/blog/articles/${slug}/comments`, {
       username: this.auth.user()?.username ?? '',
@@ -111,35 +125,55 @@ export class ContentApiService {
   }
 
   private normalizeNavigation(navigation: NavigationContent): NavigationContent {
-    const foundation = this.findLink(navigation.main, '/fundacja') ?? this.findLink(fallbackNavigation.main, '/fundacja');
-    const contact = this.findLink(navigation.main, '/kontakt') ?? this.findLink(fallbackNavigation.main, '/kontakt');
-    const adoption = this.findLink(navigation.main, '/adopcje') ?? this.findLink(fallbackNavigation.main, '/adopcje');
-    const main = navigation.main.filter((link) => link.path !== '/fundacja' && link.path !== '/kontakt');
-    const homeIndex = main.findIndex((link) => link.path === '/');
+    const main = this.normalizeContentNavigation(navigation.main);
 
-    if (homeIndex >= 0) {
-      const home = main[homeIndex];
-      const children = (home.children ?? []).filter((link) => link.path !== '/fundacja' && link.path !== '/kontakt');
-      const missionIndex = children.findIndex((link) => link.path === '/misja');
+    return { ...navigation, main, utility: navigation.utility };
+  }
 
-      if (foundation) {
-        children.splice(missionIndex >= 0 ? missionIndex + 1 : 0, 0, foundation);
-      }
-      if (contact) {
-        children.push(contact);
-      }
+  private normalizeContentNavigation(links: NavLink[]): NavLink[] {
+    const source = [...links];
+    const fromAny = (path: string): NavLink | undefined => this.findLink(source, path) ?? this.findLink(fallbackNavigation.main, path);
+    const withDefaults = (path: string, label: string, icon: string): NavLink => ({
+      ...(fromAny(path) ?? {}),
+      label,
+      path,
+      icon,
+    });
 
-      main[homeIndex] = { ...home, children };
-    }
+    const search = fromAny('__search') ?? { label: 'Szukaj', path: '__search', icon: 'search' };
+    const foundation = {
+      ...withDefaults('/fundacja', 'Fundacja', 'volunteer_activism'),
+      children: [
+        withDefaults('/fundacja/cel', 'Cel', 'flag'),
+        withDefaults('/fundacja/statut', 'Statut', 'gavel'),
+        withDefaults('/fundacja/dane', 'Dane', 'info'),
+      ],
+    };
+    const home = {
+      ...withDefaults('/', 'Królicza Nora', 'home'),
+      children: [
+        withDefaults('/misja', 'Misja', 'eco'),
+        foundation,
+        withDefaults('/media-spolecznosciowe', 'Media Społecznościowe', 'share'),
+        withDefaults('/kontakt', 'Kontakt', 'mail'),
+      ],
+    };
+    const blogArticles = this.collectLinks(source, (link) => link.path.startsWith('/blog/') && link.path !== '/blog');
+    const blog = {
+      ...withDefaults('/blog', 'Blog', 'article'),
+      children: blogArticles.length ? blogArticles : undefined,
+    };
+    const adoptions = {
+      ...withDefaults('/adopcje', 'Adopcje/Pomoc', 'favorite'),
+      label: 'Adopcje/Pomoc',
+      children: [
+        withDefaults('/adopcje/kroliczki', 'Króliczki do adopcji', 'pets'),
+        withDefaults('/adopcje/mapa', 'Wyszukiwarka na mapie', 'map'),
+        withDefaults('/adopcje/kreator-opiekuna', 'Rejestracja opiekuna', 'person_add'),
+      ],
+    };
 
-    if (adoption && !main.some((link) => link.path === '/adopcje')) {
-      const blogIndex = main.findIndex((link) => link.path === '/blog');
-      main.splice(blogIndex >= 0 ? blogIndex + 1 : main.length, 0, adoption);
-    }
-
-    return this.variant === 'content'
-      ? { ...navigation, main: main.filter((link) => link.path !== '/sklep'), utility: navigation.utility }
-      : { ...navigation, main: main.filter((link) => link.path === '/sklep'), utility: navigation.utility.filter((link) => link.path === '/konto' || link.path === '/dostepnosc') };
+    return [search, home, blog, adoptions];
   }
 
   private findLink(links: NavLink[], path: string): NavLink | undefined {
@@ -155,5 +189,58 @@ export class ContentApiService {
     }
 
     return undefined;
+  }
+
+  private collectLinks(links: NavLink[], predicate: (link: NavLink) => boolean): NavLink[] {
+    return links.flatMap((link) => [
+      ...(predicate(link) ? [{ ...link, children: link.children ? this.collectLinks(link.children, predicate) : undefined }] : []),
+      ...(link.children ? this.collectLinks(link.children, predicate) : []),
+    ]);
+  }
+
+  private placeholderImage(name: string): string {
+    return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'%3E%3Crect width='800' height='500' fill='%23f6efe5'/%3E%3Ccircle cx='380' cy='250' r='140' fill='%23d7c3aa'/%3E%3Cellipse cx='300' cy='145' rx='42' ry='120' fill='%23bfa489'/%3E%3Cellipse cx='460' cy='145' rx='42' ry='120' fill='%23bfa489'/%3E%3Ccircle cx='330' cy='235' r='12' fill='%23211d18'/%3E%3Ccircle cx='430' cy='235' r='12' fill='%23211d18'/%3E%3Cpath d='M380 255 l-16 18 h32 z' fill='%236b5b4b'/%3E%3Ctext x='400' y='430' text-anchor='middle' font-family='Arial' font-size='32' fill='%23476f43'%3E${name}%3C/text%3E%3C/svg%3E`;
+  }
+
+  private fallbackAdoptionListings(): AdoptionListing[] {
+    const names = [
+      ['Pola', 'Tola'], ['Maczek'], ['Luna'], ['Figa', 'Mika'], ['Bruno'],
+      ['Klara'], ['Tofik'], ['Nela', 'Nuta'], ['Bazyli'], ['Szelka'],
+      ['Hugo'], ['Malina'], ['Róża', 'Ruta'], ['Pixel'], ['Mela'],
+      ['Fenek'], ['Karmel'], ['Łatka'], ['Nori', 'Nana'], ['Gucio'],
+    ];
+    const regions = ['wielkopolskie', 'mazowieckie', 'malopolskie', 'dolnoslaskie', 'pomorskie'];
+    const locations = ['Poznań', 'Warszawa', 'Kraków', 'Wrocław', 'Gdańsk'];
+    const images = [
+      this.placeholderImage('rabbit-1'),
+      this.placeholderImage('rabbit-2'),
+      this.placeholderImage('rabbit-3'),
+      this.placeholderImage('rabbit-4'),
+    ];
+
+    return names.map((rabbitNames, index) => ({
+      slug: `adopcja-${index + 1}-${rabbitNames.join('-').toLowerCase()}`,
+      title: `${rabbitNames.join(' i ')} szuka${rabbitNames.length > 1 ? 'ją' : ''} domu`,
+      names: rabbitNames,
+      organization: index % 3 === 0 ? 'Fundacja Króliczej Nory im. Maczka' : 'Dom tymczasowy Króliczej Nory',
+      location: `${locations[index % locations.length]}, ${regions[index % regions.length]}`,
+      regionSlug: regions[index % regions.length],
+      contactEmail: 'kroliczanora.poznan@gmail.com',
+      updatedAt: null,
+      rabbits: rabbitNames.map((name, rabbitIndex) => ({
+        name,
+        birthDate: null,
+        sex: rabbitIndex % 2 === 0 ? 'female' as const : 'male' as const,
+        isVaccinated: index % 2 === 0,
+        isCastrated: index % 3 !== 0,
+        hasDiseases: index % 5 === 0,
+        diseases: index % 5 === 0 ? [{ slug: 'kontrola-stomatologiczna', label: 'Kontrola stomatologiczna', description: 'wymaga okresowych kontroli zębów' }] : [],
+        description: `<p>${name} czeka na spokojny, świadomy dom bez klatki, z przestrzenią do ruchu i opieką weterynaryjną.</p>`,
+        images: [
+          { src: images[(index + rabbitIndex) % images.length], alt: `${name} do adopcji` },
+          { src: images[(index + rabbitIndex + 1) % images.length], alt: `${name} w domu tymczasowym` },
+        ],
+      })),
+    }));
   }
 }

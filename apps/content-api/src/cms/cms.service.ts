@@ -394,6 +394,179 @@ export class CmsService {
     return { ok: true, id };
   }
 
+  async getAdoptions(language: string) {
+    return this.withFallback(async () => {
+      const prisma = this.prisma as any;
+      const listings = await prisma.adoptionListing.findMany({
+        where: { isPublished: true },
+        include: {
+          rabbits: {
+            include: {
+              diseases: { include: { disease: true } },
+              media: { include: { asset: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }] },
+            },
+            orderBy: [{ position: 'asc' }, { id: 'asc' }],
+          },
+        },
+        orderBy: [{ position: 'asc' }, { updatedAt: 'desc' }, { id: 'desc' }],
+      });
+
+      return {
+        eyebrow: 'Adopcje',
+        title: this.isEnglish(language) ? 'Rabbits looking for homes' : 'Króliczki do adopcji',
+        body: this.isEnglish(language)
+          ? 'Adoption announcements can include one rabbit or bonded groups looking for one home.'
+          : 'Ogłoszenie adopcyjne może zawierać jednego królika albo kilka królików szukających wspólnego domu.',
+        listings: listings.map((listing: any) => this.mapAdoptionListing(listing, false)),
+      };
+    }, () => ({
+      eyebrow: 'Adopcje',
+      title: this.isEnglish(language) ? 'Rabbits looking for homes' : 'Króliczki do adopcji',
+      body: '',
+      listings: this.fallbackAdoptions(),
+    }));
+  }
+
+  async getAdoption(slug: string, language: string) {
+    return this.withFallback(async () => {
+      const prisma = this.prisma as any;
+      const listing = await prisma.adoptionListing.findFirst({
+        where: { slug, isPublished: true },
+        include: {
+          rabbits: {
+            include: {
+              diseases: { include: { disease: true } },
+              media: { include: { asset: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }] },
+            },
+            orderBy: [{ position: 'asc' }, { id: 'asc' }],
+          },
+        },
+      });
+
+      if (!listing) {
+        throw new Error(`Adoption listing ${slug} not found`);
+      }
+
+      return this.mapAdoptionListing(listing, true);
+    }, () => this.fallbackAdoptions().find((listing) => listing.slug === slug) ?? this.fallbackAdoptions()[0]);
+  }
+
+  async createAdoptionListing(body: unknown) {
+    const data = body as any;
+    const title = String(data.title ?? '').trim();
+    const slug = String(data.slug ?? '').trim() || this.slugify(title);
+
+    if (!slug || !title) {
+      throw new Error('Adoption listing title is required');
+    }
+
+    return this.updateAdoptionListing(slug, { ...data, slug, title });
+  }
+
+  async updateAdoptionListing(slug: string, body: unknown) {
+    const data = body as any;
+    const cleanSlug = String(data.slug ?? slug).trim() || slug;
+    const title = String(data.title ?? '').trim() || cleanSlug;
+    const rabbits = Array.isArray(data.rabbits) ? data.rabbits : [];
+
+    if (!cleanSlug || !title) {
+      throw new Error('Adoption listing title is required');
+    }
+
+    const listing = await (this.prisma as any).adoptionListing.upsert({
+      where: { slug },
+      update: {
+        slug: cleanSlug,
+        title,
+        organization: String(data.organization ?? '').trim() || 'Fundacja Króliczej Nory',
+        location: String(data.location ?? '').trim() || null,
+        regionSlug: String(data.regionSlug ?? '').trim() || null,
+        contactEmail: String(data.contactEmail ?? '').trim() || null,
+        isPublished: data.isPublished ?? true,
+        position: Number(data.position ?? 0),
+      },
+      create: {
+        slug: cleanSlug,
+        title,
+        organization: String(data.organization ?? '').trim() || 'Fundacja Króliczej Nory',
+        location: String(data.location ?? '').trim() || null,
+        regionSlug: String(data.regionSlug ?? '').trim() || null,
+        contactEmail: String(data.contactEmail ?? '').trim() || null,
+        isPublished: data.isPublished ?? true,
+        position: Number(data.position ?? 0),
+      },
+    });
+
+    await (this.prisma as any).adoptionRabbit.deleteMany({ where: { listingId: listing.id } });
+
+    for (const [position, rabbit] of rabbits.entries()) {
+      const name = String(rabbit.name ?? '').trim();
+      if (!name) continue;
+
+      const savedRabbit = await (this.prisma as any).adoptionRabbit.create({
+        data: {
+          listingId: listing.id,
+          name,
+          birthDate: rabbit.birthDate ? new Date(rabbit.birthDate) : null,
+          sex: String(rabbit.sex ?? 'UNKNOWN').toUpperCase(),
+          isVaccinated: Boolean(rabbit.isVaccinated),
+          isCastrated: Boolean(rabbit.isCastrated),
+          description: rabbit.description ?? null,
+          position,
+        },
+      });
+
+      const diseaseSlugs = Array.isArray(rabbit.diseaseSlugs)
+        ? rabbit.diseaseSlugs
+        : Array.isArray(rabbit.diseases)
+          ? rabbit.diseases.map((disease: any) => disease.slug ?? disease)
+          : [];
+
+      for (const diseaseSlug of diseaseSlugs.map(String).filter(Boolean)) {
+        const disease = await (this.prisma as any).rabbitDisease.findUnique({ where: { slug: diseaseSlug } });
+        if (disease) {
+          await (this.prisma as any).adoptionRabbitDisease.create({ data: { rabbitId: savedRabbit.id, diseaseId: disease.id } });
+        }
+      }
+
+      const images = Array.isArray(rabbit.images) ? rabbit.images : [];
+      for (const [imagePosition, image] of images.entries()) {
+        if (!image?.src && !image?.assetId) continue;
+        const asset = await this.ensureAsset({
+          id: image.assetId,
+          name: image.name ?? image.alt ?? image.src,
+          src: image.src,
+          alt: image.alt ?? image.name ?? name,
+          kind: image.kind ?? 'IMAGE',
+          folderId: image.folderId ?? null,
+          folderSlug: image.folderSlug ?? null,
+        });
+        await (this.prisma as any).adoptionRabbitMedia.create({
+          data: { rabbitId: savedRabbit.id, assetId: asset.id, alt: image.alt ?? asset.alt ?? name, position: imagePosition },
+        });
+      }
+    }
+
+    const saved = await (this.prisma as any).adoptionListing.findUnique({
+      where: { slug: cleanSlug },
+      include: {
+        rabbits: {
+          include: {
+            diseases: { include: { disease: true } },
+            media: { include: { asset: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }] },
+          },
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        },
+      },
+    });
+
+    return { ok: true, adoption: this.mapAdoptionListing(saved, true) };
+  }
+
+  async deleteAdoptionListing(slug: string) {
+    await (this.prisma as any).adoptionListing.delete({ where: { slug } });
+    return { ok: true, slug };
+  }
   async getShop(language: string) {
     return this.withFallback(async () => {
       const page = await this.findPage('shop', language);
@@ -479,7 +652,8 @@ export class CmsService {
 
   async getAdminSnapshot() {
     return this.withFallback(async () => {
-      const [pages, categories, products, assets, assetFolders, articleComments, menuItems, cmsTags, regions] = await Promise.all([
+      const prisma = this.prisma as any;
+      const [pages, categories, products, assets, assetFolders, articleComments, menuItems, cmsTags, regions, adoptionListings, rabbitDiseases] = await Promise.all([
         this.prisma.cmsPage.findMany({
           include: {
             translations: true,
@@ -529,6 +703,21 @@ export class CmsService {
         this.prisma.region.findMany({
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
         }),
+        prisma.adoptionListing?.findMany({
+          include: {
+            rabbits: {
+              include: {
+                diseases: { include: { disease: true } },
+                media: { include: { asset: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }] },
+              },
+              orderBy: [{ position: 'asc' }, { id: 'asc' }],
+            },
+          },
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        }) ?? [],
+        prisma.rabbitDisease?.findMany({
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        }) ?? [],
       ]);
 
       const parentSlugByCategoryId = new Map(categories.map((category) => [category.id, categories.find((parent) => parent.id === category.parentId)?.slug ?? null]));
@@ -658,6 +847,14 @@ export class CmsService {
           label: region.label,
           position: region.position,
         })),
+        adoptionListings: adoptionListings.map((listing: any) => this.mapAdoptionListing(listing, true)),
+        rabbitDiseases: rabbitDiseases.map((disease: any) => ({
+          id: disease.id,
+          slug: disease.slug,
+          label: disease.label,
+          description: disease.description,
+          position: disease.position,
+        })),
       };
     }, () => ({
       dbConfigured: Boolean(process.env.DATABASE_URL),
@@ -670,6 +867,8 @@ export class CmsService {
       menuItems: [],
       tags: [],
       regions: [],
+      adoptionListings: [],
+      rabbitDiseases: [],
       error: 'CMS database is not available. Configure DATABASE_URL, run migrations and seed.',
     }));
   }
@@ -907,6 +1106,42 @@ export class CmsService {
     }
 
     return { ok: true, path, label, language };
+  }
+
+  async deleteMenuItem(body: unknown) {
+    const data = body as any;
+    const path = String(data.path ?? '').trim();
+    const protectedPaths = new Set([
+      '/',
+      '/misja',
+      '/fundacja',
+      '/fundacja/cel',
+      '/fundacja/statut',
+      '/fundacja/dane',
+      '/media-spolecznosciowe',
+      '/kontakt',
+      '/sklep',
+      '/blog',
+      '/adopcje',
+      '/adopcje/kroliczki',
+      '/adopcje/mapa',
+      '/adopcje/kreator-opiekuna',
+    ]);
+
+    if (!path) throw new Error('Menu path is required');
+    if (protectedPaths.has(path)) throw new Error(`Menu item ${path} cannot be deleted`);
+
+    const root = await this.prisma.cmsMenuItem.findFirst({ where: { path } });
+    if (!root) throw new Error(`Menu item ${path} not found`);
+
+    const allItems = await this.prisma.cmsMenuItem.findMany({ select: { id: true, parentId: true } });
+    const ids = this.collectMenuItemIds(root.id, allItems);
+    await this.prisma.$transaction([
+      this.prisma.cmsMenuItemTranslation.deleteMany({ where: { menuItemId: { in: ids } } }),
+      ...ids.map((id) => this.prisma.cmsMenuItem.delete({ where: { id } })),
+    ]);
+
+    return { ok: true, path, deleted: ids.length };
   }
 
   async deletePage(slug: string) {
@@ -1244,6 +1479,11 @@ export class CmsService {
     }
   }
 
+  private collectMenuItemIds(rootId: number, items: { id: number; parentId: number | null }[]): number[] {
+    const children = items.filter((item) => item.parentId === rootId);
+    return [...children.flatMap((child) => this.collectMenuItemIds(child.id, items)), rootId];
+  }
+
   async createAsset(body: unknown) {
     const data = body as any;
     const asset = await this.ensureAsset(data);
@@ -1431,6 +1671,83 @@ export class CmsService {
         ? gallery.map((entry) => ({ src: this.publicAssetSrc(entry.src), alt: entry.alt }))
         : [{ src: this.publicAssetSrc(image.src), alt: image.alt }],
     };
+  }
+
+  private mapAdoptionListing(listing: any, includeLong: boolean) {
+    const rabbits = (listing.rabbits ?? []).map((rabbit: any) => {
+      const images = (rabbit.media ?? []).map((entry: any) => ({
+        src: this.publicAssetSrc(entry.asset.src),
+        alt: entry.alt ?? entry.asset.alt ?? rabbit.name,
+      }));
+      const diseases = (rabbit.diseases ?? []).map((entry: any) => ({
+        slug: entry.disease.slug,
+        label: entry.disease.label,
+        description: entry.disease.description ?? '',
+      }));
+
+      return {
+        name: rabbit.name,
+        birthDate: rabbit.birthDate,
+        sex: String(rabbit.sex ?? 'UNKNOWN').toLowerCase(),
+        isVaccinated: Boolean(rabbit.isVaccinated),
+        isCastrated: Boolean(rabbit.isCastrated),
+        hasDiseases: diseases.length > 0,
+        diseases,
+        description: includeLong ? rabbit.description ?? '' : '',
+        images,
+      };
+    });
+
+    return {
+      slug: listing.slug,
+      title: listing.title,
+      names: rabbits.map((rabbit: any) => rabbit.name),
+      organization: listing.organization,
+      location: listing.location ?? '',
+      regionSlug: listing.regionSlug ?? '',
+      contactEmail: listing.contactEmail ?? '',
+      rabbits,
+      updatedAt: listing.updatedAt,
+    };
+  }
+
+  private fallbackAdoptions() {
+    return [
+      {
+        slug: 'pola-i-tola',
+        title: 'Pola i Tola szukają wspólnego domu',
+        names: ['Pola', 'Tola'],
+        organization: 'Fundacja Króliczej Nory',
+        location: 'Poznań',
+        regionSlug: 'wielkopolskie',
+        contactEmail: 'kroliczanora.poznan@gmail.com',
+        updatedAt: new Date(0),
+        rabbits: [
+          {
+            name: 'Pola',
+            birthDate: null,
+            sex: 'female',
+            isVaccinated: true,
+            isCastrated: true,
+            hasDiseases: false,
+            diseases: [],
+            description: '<p>Pola jest spokojna i ciekawska. Najlepiej odnajdzie się w domu, który rozumie potrzeby pary królików.</p>',
+            images: [{ src: '/assets/products/realistic/rabbit-probiotic.png', alt: 'Pola' }],
+          },
+          {
+            name: 'Tola',
+            birthDate: null,
+            sex: 'female',
+            isVaccinated: true,
+            isCastrated: true,
+            hasDiseases: false,
+            diseases: [],
+            description: '<p>Tola jest odważniejsza i dodaje Poli pewności. Dziewczyny są nierozłączne.</p>',
+            images: [{ src: '/assets/products/realistic/rabbit-herbs.png', alt: 'Tola' }],
+          },
+        ],
+      },
+    ];
   }
 
   private productProperties(product: any, language: string): string[] {

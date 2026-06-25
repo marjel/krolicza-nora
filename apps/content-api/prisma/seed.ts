@@ -1,4 +1,4 @@
-﻿import { PrismaClient } from '../src/generated/prisma';
+import { PrismaClient } from '../src/generated/prisma';
 
 import { navigation, products, shopCategories } from '../src/cms/cms.seed';
 import { CategoryNode, NavLink } from '../src/cms/cms.types';
@@ -463,6 +463,11 @@ async function main(): Promise<void> {
   });
 
   await prisma.productTag.deleteMany();
+  await (prisma as any).adoptionRabbitMedia?.deleteMany?.();
+  await (prisma as any).adoptionRabbitDisease?.deleteMany?.();
+  await (prisma as any).adoptionRabbit?.deleteMany?.();
+  await (prisma as any).adoptionListing?.deleteMany?.();
+  await (prisma as any).rabbitDisease?.deleteMany?.();
   await prisma.cmsSectionMedia.deleteMany();
   await prisma.cmsAsset.deleteMany();
   await prisma.cmsAssetFolder.deleteMany();
@@ -616,6 +621,101 @@ async function main(): Promise<void> {
     }
   }
 
+  const diseaseInputs = [
+    ['pasteurelloza', 'Pasteurelloza'],
+    ['ec', 'E. cuniculi'],
+    ['problemy-stomatologiczne', 'Problemy stomatologiczne'],
+    ['choroby-ukladu-moczowego', 'Choroby układu moczowego'],
+    ['pododermatitis', 'Pododermatitis'],
+    ['problemy-zatokowe', 'Problemy zatokowe'],
+    ['megacolon', 'Megacolon'],
+    ['niepelnosprawnosc-ruchowa', 'Niepełnosprawność ruchowa'],
+  ];
+  const diseaseMap = new Map<string, any>();
+  for (const [position, [slug, label]] of diseaseInputs.entries()) {
+    const disease = await (prisma as any).rabbitDisease.upsert({
+      where: { slug },
+      update: { label, position },
+      create: { slug, label, position },
+    });
+    diseaseMap.set(slug, disease);
+  }
+  await prisma.region.upsert({
+    where: { slug: 'wielkopolskie' },
+    update: { label: 'Wielkopolskie', position: 14 },
+    create: { slug: 'wielkopolskie', label: 'Wielkopolskie', position: 14 },
+  });
+
+  const adoptionAssets = await Promise.all([
+    ['rabbit-adoption-1', 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=1200&q=80'],
+    ['rabbit-adoption-2', 'https://images.unsplash.com/photo-1591382386627-349b692688ff?auto=format&fit=crop&w=1200&q=80'],
+    ['rabbit-adoption-3', 'https://images.unsplash.com/photo-1583301286816-f4f05e1e8b25?auto=format&fit=crop&w=1200&q=80'],
+    ['rabbit-adoption-4', 'https://images.unsplash.com/photo-1619443090610-604636a16182?auto=format&fit=crop&w=1200&q=80'],
+  ].map(([name, src]) => prisma.cmsAsset.upsert({
+    where: { src },
+    update: { name, alt: 'Królik do adopcji', kind: 'IMAGE' },
+    create: { name, src, alt: 'Królik do adopcji', kind: 'IMAGE' },
+  })));
+
+  const adoptionNames = [
+    ['Pola', 'Tola'], ['Maczek'], ['Luna'], ['Figa', 'Mika'], ['Bruno'],
+    ['Klara'], ['Tofik'], ['Nela', 'Nuta'], ['Bazyli'], ['Szelka'],
+    ['Hugo'], ['Malina'], ['Róża', 'Ruta'], ['Pixel'], ['Mela'],
+    ['Fenek'], ['Karmel'], ['Łatka'], ['Nori', 'Nana'], ['Gucio'],
+  ];
+
+  for (const [index, rabbitNames] of adoptionNames.entries()) {
+    const title = `${rabbitNames.join(' i ')} szuka${rabbitNames.length > 1 ? 'ją' : ''} domu`;
+    const slug = `adopcja-${index + 1}-${rabbitNames.join('-').toLowerCase()}`;
+    const listing = await (prisma as any).adoptionListing.upsert({
+      where: { slug },
+      update: {
+        title,
+        organization: index % 3 === 0 ? 'Fundacja Króliczej Nory im. Maczka' : 'Dom tymczasowy Króliczej Nory',
+        location: ['Poznań', 'Warszawa', 'Kraków', 'Wrocław', 'Gdańsk'][index % 5],
+        regionSlug: 'wielkopolskie',
+        contactEmail: 'kroliczanora.poznan@gmail.com',
+        isPublished: true,
+        position: index,
+      },
+      create: {
+        slug,
+        title,
+        organization: index % 3 === 0 ? 'Fundacja Króliczej Nory im. Maczka' : 'Dom tymczasowy Króliczej Nory',
+        location: ['Poznań', 'Warszawa', 'Kraków', 'Wrocław', 'Gdańsk'][index % 5],
+        regionSlug: 'wielkopolskie',
+        contactEmail: 'kroliczanora.poznan@gmail.com',
+        isPublished: true,
+        position: index,
+      },
+    });
+
+    for (const [position, name] of rabbitNames.entries()) {
+      const savedRabbit = await (prisma as any).adoptionRabbit.create({
+        data: {
+          listingId: listing.id,
+          name,
+          sex: position % 2 === 0 ? 'FEMALE' : 'MALE',
+          isVaccinated: index % 2 === 0,
+          isCastrated: index % 3 !== 0,
+          description: `<p>${name} czeka na spokojny, świadomy dom bez klatki i z dobrą opieką weterynaryjną.</p>`,
+          position,
+        },
+      });
+      await (prisma as any).adoptionRabbitMedia.create({
+        data: { rabbitId: savedRabbit.id, assetId: adoptionAssets[(index + position) % adoptionAssets.length].id, alt: name, position: 0 },
+      });
+      await (prisma as any).adoptionRabbitMedia.create({
+        data: { rabbitId: savedRabbit.id, assetId: adoptionAssets[(index + position + 1) % adoptionAssets.length].id, alt: `${name} - drugie zdjęcie`, position: 1 },
+      });
+      if (index % 5 === 0) {
+        const disease = diseaseMap.get('problemy-stomatologiczne');
+        if (disease) {
+          await (prisma as any).adoptionRabbitDisease.create({ data: { rabbitId: savedRabbit.id, diseaseId: disease.id } });
+        }
+      }
+    }
+  }
   for (const page of pageContent) {
     const savedPage = await prisma.cmsPage.upsert({
       where: { slug: page.slug },

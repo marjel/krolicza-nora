@@ -8,7 +8,7 @@
   gap: 1rem;
   min-width: 0;
   border: var(--line-card);
-  padding: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
 }
 
 .cms-aside-editor-header,
@@ -32,9 +32,9 @@
 
 .cms-aside-language-form {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   min-width: 0;
-  padding-top: 1.25rem;
+  padding: 1.25rem 0.25rem 0;
 }
 
 .cms-aside-editor-grid > *,

@@ -51,8 +51,8 @@ export class NavigationTreeComponent {
     this.action.emit(node.path);
   }
 
-  protected addKind(node: NavLink): 'page' | 'category' {
-    return node.path === '/sklep' || node.path.startsWith('/sklep/kategoria/') ? 'category' : 'page';
+  protected addKind(node: NavLink): 'page' | 'adoption' {
+    return node.path === '/adopcje/kroliczki' || node.path.startsWith('/adopcje/kroliczki/') ? 'adoption' : 'page';
   }
 
   protected stopAdminAction(event: Event): void {

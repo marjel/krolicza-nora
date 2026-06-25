@@ -52,12 +52,12 @@
 .cms-dialog-form,
 .cms-language-form {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   min-width: 0;
 }
 
 .cms-language-form {
-  padding-top: 1.25rem;
+  padding: 1rem 0.8rem 0;
 }
 
 .cms-section-heading {
@@ -72,7 +72,7 @@
   display: grid;
   gap: 1rem;
   border: var(--line-card);
-  padding: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
 }
 
 .cms-section-media {
@@ -105,7 +105,7 @@
   display: grid;
   gap: 1rem;
   border: var(--line-card);
-  padding: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
 }
 
 .cms-short-image-preview {
@@ -159,4 +159,31 @@
   .cms-dialog-actions {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
+}
+
+.cms-adoption-rabbit {
+  border: var(--line-card);
+  padding: clamp(1rem, 2vw, 2rem);
+  display: grid;
+  gap: 1.25rem;
+}
+
+.cms-rabbit-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1rem;
+}
+
+.cms-rabbit-images figure {
+  margin: 0;
+  border: var(--line-card);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cms-rabbit-images img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
 }

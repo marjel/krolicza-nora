@@ -4,7 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationService } from '../../../core/confirmation.service';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { NotificationService } from '../../../core/notification.service';
-import { AdminApiService, AdminCategory, AdminPage, AdminProduct } from '../admin/admin-api.service';
+import { AdminAdoptionListing, AdminApiService, AdminMenuItem, AdminPage } from '../admin/admin-api.service';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 
 @Injectable({ providedIn: 'root' })
@@ -21,7 +21,21 @@ export class ContextCmsEditorService {
   }
 
   canDelete(path: string): boolean {
-    return this.canManage(path) && !['/', '/sklep', '/blog'].includes(cleanCmsPath(path));
+    return this.canManage(path) && ![
+      '/',
+      '/misja',
+      '/fundacja',
+      '/fundacja/cel',
+      '/fundacja/statut',
+      '/fundacja/dane',
+      '/media-spolecznosciowe',
+      '/kontakt',
+      '/blog',
+      '/adopcje',
+      '/adopcje/kroliczki',
+      '/adopcje/mapa',
+      '/adopcje/kreator-opiekuna',
+    ].includes(cleanCmsPath(path));
   }
 
   openAdd(path: string, kind = defaultKindForPath(path)): void {
@@ -37,7 +51,13 @@ export class ContextCmsEditorService {
       next: (snapshot) => {
         const entity = resolveCmsEntity(snapshot, path);
         if (!entity.value) {
-          this.notifications.error('Nie znaleziono zawartości do usunięcia.');
+          const menuItem = snapshot.menuItems.find((item) => cleanCmsPath(item.path) === cleanCmsPath(path));
+          if (!menuItem) {
+            this.notifications.error('Nie znaleziono zawartości do usunięcia.');
+            return;
+          }
+
+          this.confirmMenuDelete(menuItem);
           return;
         }
 
@@ -48,11 +68,9 @@ export class ContextCmsEditorService {
         }).subscribe((confirmed) => {
           if (!confirmed) return;
 
-          const request = entity.kind === 'page'
-            ? this.adminApi.deletePage((entity.value as AdminPage).slug)
-            : entity.kind === 'category'
-              ? this.adminApi.deleteCategory((entity.value as AdminCategory).slug)
-              : this.adminApi.deleteProduct((entity.value as AdminProduct).sku);
+          const request = entity.kind === 'adoption'
+            ? this.adminApi.deleteAdoptionListing((entity.value as AdminAdoptionListing).slug)
+            : this.adminApi.deletePage((entity.value as AdminPage).slug);
 
           request.subscribe({
             next: () => {
@@ -87,9 +105,27 @@ export class ContextCmsEditorService {
     });
   }
 
-  private entityLabel(entity: AdminPage | AdminCategory | AdminProduct): string {
-    if ('sku' in entity) return entity.translations['pl']?.name || entity.name;
-    if ('parentId' in entity) return entity.translations['pl']?.label || entity.label;
+  private entityLabel(entity: AdminPage | AdminAdoptionListing): string {
+    if ('rabbits' in entity) return entity.title || entity.slug;
     return entity.translations['pl']?.title || entity.slug;
+  }
+
+  private confirmMenuDelete(menuItem: AdminMenuItem): void {
+    const label = menuItem.translations['pl']?.label || menuItem.label;
+
+    this.confirmation.confirm({
+      title: 'Usunąć pozycję menu?',
+      message: `Czy na pewno chcesz usunąć „${label}” z menu? Tej operacji nie można cofnąć.`,
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+
+      this.adminApi.deleteMenuItem(menuItem.path).subscribe({
+        next: () => {
+          this.refresh.notifyContentChanged();
+          this.notifications.success(`Usunięto „${label}” z menu.`);
+        },
+        error: () => this.notifications.error(`Nie udało się usunąć „${label}” z menu.`),
+      });
+    });
   }
 }

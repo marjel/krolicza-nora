@@ -6,12 +6,17 @@
 
 .tree-row {
   position: relative;
+  display: flex;
   min-height: 2.35rem;
+  gap: 0.1rem;
+  align-items: center;
   font-family: var(--font-ui);
 }
 
 .tree-row a {
-  display: inline-flex;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 0.45rem;
   align-items: center;
   color: var(--color-text-muted);
@@ -31,14 +36,15 @@
 }
 
 .tree-admin-actions {
-  display: inline-flex;
+  display: flex;
+  flex: 0 0 auto;
   gap: 0.05rem;
   align-items: center;
   margin-left: 0.25rem;
-  order: 2;
 }
 
 .tree-label-input {
+  flex: 1 1 auto;
   min-width: 0;
   max-width: min(16rem, 55vw);
   border: 1px solid var(--color-primary);
@@ -83,11 +89,10 @@
 }
 
 :host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > a {
-  order: 1;
+  order: initial;
 }
 
 :host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > button {
-  order: 0;
   margin-left: 0;
 }
 

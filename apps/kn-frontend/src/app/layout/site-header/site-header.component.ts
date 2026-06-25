@@ -60,10 +60,7 @@ export class SiteHeaderComponent {
 
     return [...tags.values()].sort((first, second) => first.label.localeCompare(second.label));
   });
-  protected readonly mainNavLinks = computed(() => [
-    { label: this.text().search, path: '__search', icon: 'search' },
-    ...this.contentNavLinks(),
-  ]);
+  protected readonly mainNavLinks = computed(() => this.contentNavLinks());
   protected readonly activeDesktopMenu = computed(() =>
     this.contentNavLinks().find((link) => link.path === this.activeDesktopMenuPath()),
   );
@@ -182,9 +179,6 @@ export class SiteHeaderComponent {
       return currentPath === '/';
     }
 
-    if (linkPath === '/sklep') {
-      return currentPath === '/sklep' || currentPath.startsWith('/sklep/');
-    }
 
     return currentPath === linkPath;
   }

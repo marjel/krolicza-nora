@@ -285,6 +285,17 @@ body.mobile-menu-is-open {
   overflow: visible !important;
 }
 
+.mat-mdc-form-field .mat-mdc-form-field-infix {
+  display: flex;
+  align-items: center;
+  min-height: 3.6rem;
+  padding: 0.85rem 1rem !important;
+}
+
+.mat-mdc-form-field textarea.mat-mdc-input-element {
+  padding-block: 0.25rem !important;
+}
+
 .mat-mdc-form-field .mdc-notched-outline {
   pointer-events: none;
 }
@@ -415,6 +426,20 @@ body.mobile-menu-is-open {
 
 .mat-mdc-tab-group .mdc-tab-indicator__content--underline {
   border-color: var(--color-primary) !important;
+  border-top-style: dashed !important;
+  border-top-width: 1px !important;
+}
+
+.mat-mdc-tab-group {
+  border: var(--line-card);
+}
+
+.mat-mdc-tab-header {
+  border-bottom: var(--line-card);
+}
+
+.mat-mdc-tab:not(:last-child) {
+  border-right: var(--line-card);
 }
 
 .cms-fullscreen-dialog .mat-mdc-dialog-surface {

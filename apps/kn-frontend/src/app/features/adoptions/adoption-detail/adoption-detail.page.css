@@ -1,0 +1,126 @@
+.adoption-detail-heading {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.rabbit-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rabbit-tab-label mat-icon {
+  color: var(--color-primary);
+  font-size: 1.15rem;
+  height: 1.15rem;
+  width: 1.15rem;
+}
+
+.rabbit-profile {
+  display: grid;
+  grid-template-columns: minmax(18rem, 42rem) 1fr;
+  gap: 2rem;
+  padding-top: 2rem;
+}
+
+.rabbit-gallery {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: var(--line-card);
+  background: var(--color-surface-muted);
+}
+
+.rabbit-gallery img,
+.rabbit-gallery-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.rabbit-gallery-placeholder {
+  display: grid;
+  place-items: center;
+}
+
+.rabbit-gallery button {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  color: var(--color-text);
+  transform: translateY(-50%);
+}
+
+.rabbit-gallery button:first-of-type {
+  left: 0.75rem;
+}
+
+.rabbit-gallery button:last-of-type {
+  right: 0.75rem;
+}
+
+.rabbit-gallery-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  display: flex;
+  gap: 0.35rem;
+  transform: translateX(-50%);
+}
+
+.rabbit-gallery-dots span {
+  width: 2rem;
+  height: 0.2rem;
+  background: color-mix(in srgb, var(--color-card) 60%, transparent);
+}
+
+.rabbit-gallery-dots span.is-active {
+  background: var(--color-card);
+}
+
+.rabbit-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rabbit-facts li,
+.rabbit-diseases {
+  border: var(--line-card);
+  padding: 1rem;
+}
+
+.rabbit-facts li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+
+.rabbit-facts mat-icon {
+  grid-row: span 2;
+  color: var(--color-primary);
+}
+
+.rabbit-facts span {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.rabbit-facts strong {
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .rabbit-profile {
+    grid-template-columns: 1fr;
+  }
+
+  .rabbit-facts {
+    grid-template-columns: 1fr;
+  }
+}

@@ -40,6 +40,40 @@ export interface AdminRegion {
   position: number;
 }
 
+export interface AdminRabbitDisease {
+  id: number;
+  slug: string;
+  label: string;
+  description?: string | null;
+  position: number;
+}
+
+export interface AdminAdoptionRabbit {
+  name: string;
+  birthDate?: string | null;
+  sex: 'female' | 'male' | 'unknown';
+  isVaccinated: boolean;
+  isCastrated: boolean;
+  hasDiseases?: boolean;
+  diseaseSlugs?: string[];
+  diseases?: Array<{ slug: string; label: string; description?: string | null }>;
+  description: string;
+  images: AdminMedia[];
+}
+
+export interface AdminAdoptionListing {
+  slug: string;
+  title: string;
+  names?: string[];
+  organization: string;
+  location?: string | null;
+  regionSlug?: string | null;
+  contactEmail?: string | null;
+  isPublished?: boolean;
+  position?: number;
+  rabbits: AdminAdoptionRabbit[];
+  updatedAt?: string | null;
+}
 export interface AdminPageSection {
   key: string;
   icon?: string | null;
@@ -85,32 +119,6 @@ export interface AdminArticleComment {
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   isHidden?: boolean;
   createdAt: string;
-}
-
-export interface AdminCategory {
-  id: number;
-  slug: string;
-  parentId?: number | null;
-  parentSlug?: string | null;
-  label: string;
-  description?: string | null;
-  status: 'ACTIVE' | 'FUTURE';
-  position: number;
-  isVisible: boolean;
-  translations: Record<string, AdminTranslation>;
-}
-
-export interface AdminProduct {
-  sku: string;
-  slug: string;
-  categorySlug?: string;
-  name: string;
-  description?: string | null;
-  priceCents: number;
-  stock: number;
-  isActive: boolean;
-  translations: Record<string, AdminTranslation>;
-  media: AdminMedia[];
 }
 
 export interface AdminAsset {
@@ -160,14 +168,14 @@ export interface AdminSnapshot {
   dbConfigured: boolean;
   error?: string;
   pages: AdminPage[];
-  categories: AdminCategory[];
-  products: AdminProduct[];
   assets: AdminAsset[];
   assetFolders: AdminAssetFolder[];
   articleComments: AdminArticleComment[];
   menuItems: AdminMenuItem[];
   tags: AdminTag[];
   regions: AdminRegion[];
+  adoptionListings: AdminAdoptionListing[];
+  rabbitDiseases: AdminRabbitDisease[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -176,15 +184,15 @@ export class AdminApiService {
   private readonly baseUrl = inject(CMS_API_BASE_URL);
 
   getSnapshot() {
-    return this.http.get<AdminSnapshot>(`${this.baseUrl}/admin/snapshot`).pipe(map((content) => ({
-      ...content,
-      categories: [],
-      products: [],
-    })));
+    return this.http.get<AdminSnapshot>(`${this.baseUrl}/admin/snapshot`);
   }
 
   updateMenuItemLabel(path: string, label: string, language = 'pl') {
     return this.http.put(`${this.baseUrl}/admin/menu-items/label`, { path, label, language });
+  }
+
+  deleteMenuItem(path: string) {
+    return this.http.request('delete', `${this.baseUrl}/admin/menu-items`, { body: { path } });
   }
 
   savePage(page: AdminPage & { parentPath?: string }) {
@@ -199,6 +207,17 @@ export class AdminApiService {
     return this.http.delete(`${this.baseUrl}/admin/pages/${slug}`);
   }
 
+  saveAdoptionListing(listing: AdminAdoptionListing) {
+    return this.http.put(`${this.baseUrl}/admin/adoptions/${listing.slug}`, listing);
+  }
+
+  createAdoptionListing(listing: Partial<AdminAdoptionListing> & { slug: string; title: string }) {
+    return this.http.post(`${this.baseUrl}/admin/adoptions`, listing);
+  }
+
+  deleteAdoptionListing(slug: string) {
+    return this.http.delete(`${this.baseUrl}/admin/adoptions/${slug}`);
+  }
   createArticle(article: Partial<AdminPage> & { slug: string }) {
     return this.http.post(`${this.baseUrl}/admin/articles`, article);
   }
@@ -215,53 +234,4 @@ export class AdminApiService {
     return this.http.delete(`${this.baseUrl}/admin/article-comments/${id}`);
   }
 
-  saveCategory(category: AdminCategory) {
-    return this.commerceUnavailable();
-  }
-
-  createCategory(category: Partial<AdminCategory> & { slug: string }) {
-    return this.commerceUnavailable();
-  }
-
-  deleteCategory(slug: string) {
-    return this.commerceUnavailable();
-  }
-
-  saveProduct(product: AdminProduct) {
-    return this.commerceUnavailable();
-  }
-
-  createProduct(product: Partial<AdminProduct> & { sku: string }) {
-    return this.commerceUnavailable();
-  }
-
-  deleteProduct(sku: string) {
-    return this.commerceUnavailable();
-  }
-
-  createAsset(asset: { name: string; src: string; alt?: string | null; kind?: string; folderId?: number | null; folderSlug?: string | null }) {
-    return this.http.post(`${this.baseUrl}/admin/assets`, asset);
-  }
-
-  uploadAsset(file: File, asset: { name?: string; alt?: string; folderSlug?: string | null }) {
-    const body = new FormData();
-    body.append('file', file);
-    body.append('name', asset.name || file.name);
-    body.append('alt', asset.alt || asset.name || file.name);
-    if (asset.folderSlug) body.append('folderSlug', asset.folderSlug);
-
-    return this.http.post(`${this.baseUrl}/admin/assets/upload`, body);
-  }
-
-  saveAsset(asset: AdminAsset) {
-    return this.http.put(`${this.baseUrl}/admin/assets/${asset.id}`, asset);
-  }
-
-  createAssetFolder(folder: { slug: string; name: string; parentSlug?: string | null; position?: number }) {
-    return this.http.post(`${this.baseUrl}/admin/asset-folders`, folder);
-  }
-
-  private commerceUnavailable() {
-    return throwError(() => new Error('Commerce administration is available only in wkn-frontend.'));
-  }
 }

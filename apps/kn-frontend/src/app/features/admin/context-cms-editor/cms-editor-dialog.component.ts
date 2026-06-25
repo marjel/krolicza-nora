@@ -15,7 +15,7 @@ import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { NotificationService } from '../../../core/notification.service';
 import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
 import { ImageLibraryService } from '../../../shared/image-library-dialog/image-library.service';
-import { AdminApiService, AdminCategory, AdminPage, AdminProduct, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
+import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
 import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.component';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 import { buildCmsHierarchy } from './cms-hierarchy';
@@ -42,15 +42,8 @@ export class CmsEditorDialogComponent {
   protected readonly saving = signal(false);
   protected readonly snapshot = signal<AdminSnapshot | null>(null);
   protected readonly kind = signal<CmsEntityKind>(this.data.kind ?? defaultKindForPath(this.data.path));
-  protected readonly draft = signal<AdminPage | AdminCategory | AdminProduct | null>(null);
+  protected readonly draft = signal<AdminPage | AdminAdoptionListing | null>(null);
   protected readonly parentPath = signal<string>('root');
-  protected readonly categoryOptions = computed(() => {
-    const currentSlug = this.kind() === 'category' && this.data.mode === 'edit'
-      ? (this.draft() as AdminCategory | null)?.slug
-      : null;
-    return (this.snapshot()?.categories ?? []).filter((category) => category.slug !== currentSlug);
-  });
-  protected readonly categoryHierarchyOptions = computed(() => buildCmsHierarchy(this.categoryOptions()));
   protected readonly menuOptions = computed(() => {
     const currentPath = this.kind() === 'page' && this.data.mode === 'edit' ? cleanCmsPath(this.data.path) : null;
     return (this.snapshot()?.menuItems ?? []).filter((item) => item.area === 'MAIN' && item.path !== currentPath);
@@ -106,10 +99,6 @@ export class CmsEditorDialogComponent {
         error: (error) => this.notifications.error(error?.error?.message || 'Nie udało się zapisać zawartości.'),
       });
     });
-  }
-
-  protected categoryLabel(category: AdminCategory): string {
-    return category.translations['pl']?.label || category.label;
   }
 
   protected menuLabel(path: string, label: string): string {
@@ -174,12 +163,23 @@ export class CmsEditorDialogComponent {
     page.sections.splice(index, 1);
   }
 
-  protected addProductMedia(product: AdminProduct): void {
-    product.media.push({ src: '', alt: '', kind: 'IMAGE', usage: 'BOTH', position: product.media.length });
+  protected addRabbit(listing: AdminAdoptionListing): void {
+    listing.rabbits.push(this.emptyRabbit(listing.rabbits.length + 1));
   }
 
-  protected removeProductMedia(product: AdminProduct, index: number): void {
-    product.media.splice(index, 1);
+  protected removeRabbit(listing: AdminAdoptionListing, index: number): void {
+    listing.rabbits.splice(index, 1);
+  }
+
+  protected chooseRabbitImage(rabbit: AdminAdoptionRabbit): void {
+    this.imageLibrary.open('Wybierz zdjęcie królika').subscribe((asset) => {
+      if (!asset) return;
+      rabbit.images.push({ assetId: asset.id, src: asset.src, alt: asset.alt ?? asset.name, name: asset.name, kind: 'IMAGE', position: rabbit.images.length });
+    });
+  }
+
+  protected removeRabbitImage(rabbit: AdminAdoptionRabbit, index: number): void {
+    rabbit.images.splice(index, 1);
   }
 
   private initializeDraft(snapshot: AdminSnapshot): void {
@@ -198,24 +198,17 @@ export class CmsEditorDialogComponent {
     }
 
     const cleanPath = cleanCmsPath(this.data.path);
-    if (this.kind() === 'category') {
-      const parentSlug = cleanPath.startsWith('/sklep/kategoria/') ? cleanPath.split('/').at(-1) ?? null : null;
-      this.draft.set(this.emptyCategory(parentSlug));
-    } else if (this.kind() === 'product') {
-      const categorySlug = cleanPath.startsWith('/sklep/kategoria/') ? cleanPath.split('/').at(-1) ?? '' : '';
-      this.draft.set(this.emptyProduct(categorySlug));
+    if (this.kind() === 'adoption') {
+      this.draft.set(this.emptyAdoption());
     } else {
       this.parentPath.set(cleanPath === '/blog' || cleanPath.startsWith('/blog/') ? '/blog' : cleanPath);
       this.draft.set(this.emptyPage(cleanPath === '/blog' || cleanPath.startsWith('/blog/') ? 'article' : 'page'));
     }
   }
 
-  private requestFor(draft: AdminPage | AdminCategory | AdminProduct) {
-    if (this.kind() === 'category') {
-      return this.data.mode === 'add' ? this.adminApi.createCategory(draft as AdminCategory) : this.adminApi.saveCategory(draft as AdminCategory);
-    }
-    if (this.kind() === 'product') {
-      return this.data.mode === 'add' ? this.adminApi.createProduct(draft as AdminProduct) : this.adminApi.saveProduct(draft as AdminProduct);
+  private requestFor(draft: AdminPage | AdminAdoptionListing) {
+    if (this.kind() === 'adoption') {
+      return this.data.mode === 'add' ? this.adminApi.createAdoptionListing(draft as AdminAdoptionListing) : this.adminApi.saveAdoptionListing(draft as AdminAdoptionListing);
     }
 
     const page = draft as AdminPage;
@@ -224,7 +217,25 @@ export class CmsEditorDialogComponent {
       : this.adminApi.savePage({ ...page, parentPath: this.parentPath() });
   }
 
-  private prepareDraft(draft: AdminPage | AdminCategory | AdminProduct): boolean {
+  private prepareDraft(draft: AdminPage | AdminAdoptionListing): boolean {
+    if (this.kind() === 'adoption') {
+      const listing = draft as AdminAdoptionListing;
+      listing.title = listing.title.trim();
+      listing.slug = listing.slug.trim() || this.slugify(listing.title);
+      listing.rabbits = listing.rabbits.filter((rabbit) => rabbit.name.trim()).map((rabbit, index) => ({
+        ...rabbit,
+        name: rabbit.name.trim(),
+        sex: rabbit.sex || 'unknown',
+        diseaseSlugs: rabbit.diseaseSlugs ?? rabbit.diseases?.map((disease) => disease.slug) ?? [],
+        images: (rabbit.images ?? []).map((image, imageIndex) => ({ ...image, position: imageIndex })),
+      }));
+      if (!listing.slug || !listing.title || !listing.rabbits.length) {
+        this.notifications.warning('Podaj tytuł ogłoszenia i dodaj przynajmniej jednego królika.');
+        return false;
+      }
+      return true;
+    }
+
     if (this.kind() === 'page') {
       const page = draft as AdminPage;
       this.normalizeSections(page);
@@ -232,40 +243,13 @@ export class CmsEditorDialogComponent {
       const title = page.translations['pl']?.title?.trim() ?? '';
       page.slug = page.slug.trim() || this.slugify(title);
       if (!page.slug || !title) {
-        this.notifications.warning('Podaj polski tytuł strony. Slug zostanie utworzony automatycznie.');
+        this.notifications.warning('Podaj polski tytu\u0142 strony. Slug zostanie utworzony automatycznie.');
         return false;
       }
       return true;
     }
 
-    if (this.data.mode !== 'add') {
-      return true;
-    }
-
-    if (this.kind() === 'product') {
-      const product = draft as AdminProduct;
-      const name = product.translations['pl']?.name?.trim() || product.name.trim();
-      product.name = product.name.trim() || name;
-      product.slug = product.slug.trim() || this.slugify(name);
-      product.sku = product.sku.trim() || product.slug;
-      if (!product.sku || !product.slug || !product.name) {
-        this.notifications.warning('Podaj nazwę produktu. Slug i SKU zostaną utworzone automatycznie.');
-        return false;
-      }
-      return true;
-    }
-
-    const category = draft as AdminCategory;
-    const label = category.translations['pl']?.label?.trim() || category.label.trim();
-    category.label = category.label.trim() || label;
-    category.slug = category.slug.trim() || this.slugify(label);
-
-    if (!category.slug || !category.label) {
-      this.notifications.warning('Podaj nazwę kategorii. Slug zostanie utworzony automatycznie.');
-      return false;
-    }
-
-    return true;
+    return false;
   }
 
   private normalizeSections(page: AdminPage): void {
@@ -331,21 +315,40 @@ export class CmsEditorDialogComponent {
     };
   }
 
-  private emptyCategory(parentSlug: string | null): AdminCategory {
-    return { id: 0, slug: '', parentId: null, parentSlug, label: '', description: '', status: 'ACTIVE', position: 0, isVisible: true, translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() } };
+  private emptyAdoption(): AdminAdoptionListing {
+    return {
+      slug: '',
+      title: '',
+      organization: 'Fundacja Króliczej Nory',
+      location: 'Poznań',
+      regionSlug: 'wielkopolskie',
+      contactEmail: 'kroliczanora.poznan@gmail.com',
+      isPublished: true,
+      position: 0,
+      rabbits: [this.emptyRabbit(1)],
+    };
   }
 
-  private emptyProduct(categorySlug: string): AdminProduct {
-    return { sku: '', slug: '', categorySlug, name: '', description: '', priceCents: 0, stock: 0, isActive: true, translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() }, media: [] };
+  private emptyRabbit(index: number): AdminAdoptionRabbit {
+    return {
+      name: `Królik ${index}`,
+      birthDate: null,
+      sex: 'unknown',
+      isVaccinated: false,
+      isCastrated: false,
+      diseaseSlugs: [],
+      description: '',
+      images: [],
+    };
   }
 
-  private label(draft: AdminPage | AdminCategory | AdminProduct): string {
-    if ('sku' in draft) return draft.translations['pl']?.name || draft.name || draft.sku;
-    if ('parentId' in draft) return draft.translations['pl']?.label || draft.label || draft.slug;
+  private label(draft: AdminPage | AdminAdoptionListing): string {
+    if ('rabbits' in draft) return draft.title || draft.slug;
     return draft.translations['pl']?.title || draft.slug;
   }
 
   private kindLabel(kind: CmsEntityKind): string {
-    return kind === 'page' ? 'stronę / artykuł' : kind === 'category' ? 'kategorię' : 'produkt';
+    return kind === 'adoption' ? 'og\u0142oszenie adopcyjne' : 'stron\u0119 / artyku\u0142';
   }
 }
+

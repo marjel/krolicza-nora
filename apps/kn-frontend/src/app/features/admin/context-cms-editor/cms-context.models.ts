@@ -1,6 +1,6 @@
-import { AdminCategory, AdminPage, AdminProduct, AdminSnapshot } from '../admin/admin-api.service';
+import { AdminAdoptionListing, AdminPage, AdminSnapshot } from '../admin/admin-api.service';
 
-export type CmsEntityKind = 'page' | 'category' | 'product';
+export type CmsEntityKind = 'page' | 'adoption';
 export type CmsEditorMode = 'add' | 'edit';
 
 export interface CmsEditorDialogData {
@@ -11,7 +11,7 @@ export interface CmsEditorDialogData {
 
 export interface ResolvedCmsEntity {
   kind: CmsEntityKind;
-  value: AdminPage | AdminCategory | AdminProduct | null;
+  value: AdminPage | AdminAdoptionListing | null;
 }
 
 export function cleanCmsPath(path: string): string {
@@ -20,25 +20,17 @@ export function cleanCmsPath(path: string): string {
 
 export function defaultKindForPath(path: string): CmsEntityKind {
   const cleanPath = cleanCmsPath(path);
-  if (cleanPath.startsWith('/sklep/kategoria/')) return 'product';
-  if (cleanPath === '/sklep') return 'category';
-  return 'page';
+  return cleanPath === '/adopcje/kroliczki' || cleanPath.startsWith('/adopcje/kroliczki/') ? 'adoption' : 'page';
 }
 
 export function resolveCmsEntity(snapshot: AdminSnapshot, path: string): ResolvedCmsEntity {
   const cleanPath = cleanCmsPath(path);
 
-  if (cleanPath.startsWith('/sklep/produkt/')) {
+  if (cleanPath.startsWith('/adopcje/kroliczki/')) {
     const slug = cleanPath.split('/').at(-1);
-    return { kind: 'product', value: snapshot.products.find((product) => product.slug === slug || product.sku === slug) ?? null };
+    return { kind: 'adoption', value: snapshot.adoptionListings.find((listing) => listing.slug === slug) ?? null };
   }
 
-  if (cleanPath.startsWith('/sklep/kategoria/')) {
-    const slug = cleanPath.split('/').at(-1);
-    return { kind: 'category', value: snapshot.categories.find((category) => category.slug === slug) ?? null };
-  }
-
-  const slug = cleanPath === '/' ? 'home' : cleanPath === '/sklep' ? 'shop' : cleanPath === '/blog' ? 'blog' : cleanPath.split('/').at(-1);
+  const slug = cleanPath === '/' ? 'home' : cleanPath === '/blog' ? 'blog' : cleanPath.split('/').at(-1);
   return { kind: 'page', value: snapshot.pages.find((page) => page.slug === slug) ?? null };
 }
-

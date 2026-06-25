@@ -60,6 +60,16 @@ export class CmsController {
     return this.cmsService.deleteArticleCommentForUser(Number(id), body);
   }
 
+  @Get('adoptions')
+  getAdoptions(@Query('lang') language = 'pl') {
+    return this.cmsService.getAdoptions(language);
+  }
+
+  @Get('adoptions/:slug')
+  getAdoption(@Param('slug') slug: string, @Query('lang') language = 'pl') {
+    return this.cmsService.getAdoption(slug, language);
+  }
+
   @Get('shop')
   getShop(@Query('lang') language = 'pl') {
     return this.cmsService.getShop(language);
@@ -85,9 +95,29 @@ export class CmsController {
     return this.cmsService.getAdminSnapshot();
   }
 
+  @Post('admin/adoptions')
+  createAdoptionListing(@Body() body: unknown) {
+    return this.cmsService.createAdoptionListing(body);
+  }
+
+  @Put('admin/adoptions/:slug')
+  updateAdoptionListing(@Param('slug') slug: string, @Body() body: unknown) {
+    return this.cmsService.updateAdoptionListing(slug, body);
+  }
+
+  @Delete('admin/adoptions/:slug')
+  deleteAdoptionListing(@Param('slug') slug: string) {
+    return this.cmsService.deleteAdoptionListing(slug);
+  }
+
   @Put('admin/menu-items/label')
   updateMenuItemLabel(@Body() body: unknown) {
     return this.cmsService.updateMenuItemLabel(body);
+  }
+
+  @Delete('admin/menu-items')
+  deleteMenuItem(@Body() body: unknown) {
+    return this.cmsService.deleteMenuItem(body);
   }
 
   @Put('admin/pages/:slug')

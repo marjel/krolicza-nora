@@ -13,8 +13,7 @@
           <mat-label>Rodzaj zawartości</mat-label>
           <mat-select [ngModel]="kind()" (ngModelChange)="changeKind($event)">
             <mat-option value="page">Strona / artykuł</mat-option>
-            <mat-option value="category">Kategoria sklepu</mat-option>
-            <mat-option value="product">Produkt</mat-option>
+            <mat-option value="adoption">Ogłoszenie adopcyjne</mat-option>
           </mat-select>
         </mat-form-field>
       }
@@ -198,82 +197,77 @@
           }
         </section>
       }
-      @case ('category') {
+      @case ('adoption') {
         <section class="cms-dialog-form">
           <div class="cms-dialog-grid">
             <mat-form-field><mat-label>Slug</mat-label><input matInput [(ngModel)]="$any(entity).slug" [disabled]="data.mode === 'edit'" /></mat-form-field>
+            <mat-form-field><mat-label>Tytuł ogłoszenia</mat-label><input matInput [(ngModel)]="$any(entity).title" /></mat-form-field>
+            <mat-form-field><mat-label>Organizacja / dom tymczasowy</mat-label><input matInput [(ngModel)]="$any(entity).organization" /></mat-form-field>
+          </div>
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Lokalizacja</mat-label><input matInput [(ngModel)]="$any(entity).location" /></mat-form-field>
             <mat-form-field>
-              <mat-label>Kategoria nadrzędna</mat-label>
-              <mat-select [(ngModel)]="$any(entity).parentSlug">
-                <mat-option [value]="null">root</mat-option>
-                @for (option of categoryHierarchyOptions(); track option.item.id) {
-                  <mat-option [value]="option.item.slug">
-                    <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">{{ categoryLabel(option.item) }}</span>
-                  </mat-option>
+              <mat-label>Województwo</mat-label>
+              <mat-select [(ngModel)]="$any(entity).regionSlug">
+                <mat-option value="">Brak</mat-option>
+                @for (region of snapshot()?.regions ?? []; track region.slug) {
+                  <mat-option [value]="region.slug">{{ region.label }}</mat-option>
                 }
               </mat-select>
             </mat-form-field>
+            <mat-form-field><mat-label>Email kontaktowy</mat-label><input matInput [(ngModel)]="$any(entity).contactEmail" /></mat-form-field>
           </div>
-          <mat-form-field><mat-label>Nazwa bazowa</mat-label><input matInput [(ngModel)]="$any(entity).label" /></mat-form-field>
-          <mat-tab-group>
-            @for (language of languages; track language) {
-              <mat-tab [label]="language.toUpperCase()">
-                <div class="cms-language-form">
-                  <mat-form-field><mat-label>Nazwa</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].label" /></mat-form-field>
-                  <h3>Opis</h3>
-                  <app-rich-text-editor [value]="$any(entity).translations[language].description ?? ''" (valueChange)="$any(entity).translations[language].description = $event" />
-                </div>
-              </mat-tab>
-            }
-          </mat-tab-group>
-        </section>
-      }
-      @case ('product') {
-        <section class="cms-dialog-form">
-          <div class="cms-dialog-grid">
-            <mat-form-field><mat-label>SKU</mat-label><input matInput [(ngModel)]="$any(entity).sku" [disabled]="data.mode === 'edit'" /></mat-form-field>
-            <mat-form-field><mat-label>Slug</mat-label><input matInput [(ngModel)]="$any(entity).slug" /></mat-form-field>
-            <mat-form-field>
-              <mat-label>Kategoria</mat-label>
-              <mat-select [(ngModel)]="$any(entity).categorySlug">
-                <mat-option value="">root</mat-option>
-                @for (option of categoryHierarchyOptions(); track option.item.id) {
-                  <mat-option [value]="option.item.slug">
-                    <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">{{ categoryLabel(option.item) }}</span>
-                  </mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <div class="cms-dialog-grid">
-            <mat-form-field><mat-label>Nazwa bazowa</mat-label><input matInput [(ngModel)]="$any(entity).name" /></mat-form-field>
-            <mat-form-field><mat-label>Cena w groszach</mat-label><input matInput type="number" [(ngModel)]="$any(entity).priceCents" /></mat-form-field>
-            <mat-form-field><mat-label>Stan</mat-label><input matInput type="number" [(ngModel)]="$any(entity).stock" /></mat-form-field>
-          </div>
-          <mat-checkbox [(ngModel)]="$any(entity).isActive">Aktywny</mat-checkbox>
-          <mat-tab-group>
-            @for (language of languages; track language) {
-              <mat-tab [label]="language.toUpperCase()">
-                <div class="cms-language-form">
-                  <mat-form-field><mat-label>Nazwa</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].name" /></mat-form-field>
-                  <h3>Short</h3>
-                  <app-rich-text-editor variant="short" [value]="$any(entity).translations[language].description ?? ''" (valueChange)="$any(entity).translations[language].description = $event" />
-                  <h3>Long</h3>
-                  <app-rich-text-editor [value]="$any(entity).translations[language].longDescription ?? ''" (valueChange)="$any(entity).translations[language].longDescription = $event" />
-                </div>
-              </mat-tab>
-            }
-          </mat-tab-group>
+          <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowane</mat-checkbox>
           <div class="cms-section-heading">
-            <h3>Obrazki produktu</h3>
-            <button mat-stroked-button type="button" (click)="addProductMedia($any(entity))">Dodaj obrazek</button>
+            <h3>Króliki w ogłoszeniu</h3>
+            <button mat-stroked-button type="button" (click)="addRabbit($any(entity))">Dodaj królika</button>
           </div>
-          @for (media of $any(entity).media; track $index) {
-            <div class="cms-dialog-grid">
-              <mat-form-field><mat-label>URL obrazka</mat-label><input matInput [(ngModel)]="media.src" /></mat-form-field>
-              <mat-form-field><mat-label>Alt</mat-label><input matInput [(ngModel)]="media.alt" /></mat-form-field>
-              <button mat-stroked-button type="button" (click)="removeProductMedia($any(entity), $index)">Usuń obrazek</button>
-            </div>
+          @for (rabbit of $any(entity).rabbits; track $index; let rabbitIndex = $index) {
+            <section class="cms-adoption-rabbit">
+              <div class="cms-section-heading">
+                <h4>Królik {{ rabbitIndex + 1 }}</h4>
+                <button mat-stroked-button type="button" (click)="removeRabbit($any(entity), rabbitIndex)">Usuń królika</button>
+              </div>
+              <div class="cms-dialog-grid">
+                <mat-form-field><mat-label>Imię</mat-label><input matInput [(ngModel)]="rabbit.name" /></mat-form-field>
+                <mat-form-field><mat-label>Data urodzenia</mat-label><input matInput type="date" [(ngModel)]="rabbit.birthDate" /></mat-form-field>
+                <mat-form-field>
+                  <mat-label>Płeć</mat-label>
+                  <mat-select [(ngModel)]="rabbit.sex">
+                    <mat-option value="unknown">Nieznana</mat-option>
+                    <mat-option value="female">Samiczka</mat-option>
+                    <mat-option value="male">Samiec</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <div class="cms-dialog-grid">
+                <mat-checkbox [(ngModel)]="rabbit.isVaccinated">Szczepienie</mat-checkbox>
+                <mat-checkbox [(ngModel)]="rabbit.isCastrated">Kastracja</mat-checkbox>
+                <mat-form-field>
+                  <mat-label>Choroby / specjalne potrzeby</mat-label>
+                  <mat-select multiple [(ngModel)]="rabbit.diseaseSlugs">
+                    @for (disease of snapshot()?.rabbitDiseases ?? []; track disease.slug) {
+                      <mat-option [value]="disease.slug">{{ disease.label }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <h4>Opis królika</h4>
+              <app-rich-text-editor [value]="rabbit.description ?? ''" (valueChange)="rabbit.description = $event" />
+              <div class="cms-section-heading">
+                <h4>Zdjęcia / slideshow</h4>
+                <button mat-stroked-button type="button" (click)="chooseRabbitImage(rabbit)">Dodaj z biblioteki</button>
+              </div>
+              <div class="cms-rabbit-images">
+                @for (image of rabbit.images; track $index; let imageIndex = $index) {
+                  <figure>
+                    <img [src]="image.src" [alt]="image.alt" />
+                    <figcaption>{{ image.alt }}</figcaption>
+                    <button mat-stroked-button type="button" (click)="removeRabbitImage(rabbit, imageIndex)">Usuń obraz</button>
+                  </figure>
+                }
+              </div>
+            </section>
           }
         </section>
       }

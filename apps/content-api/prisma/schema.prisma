@@ -89,6 +89,7 @@ model CmsAsset {
 
   folder    CmsAssetFolder? @relation(fields: [folderId], references: [id])
   sectionMedia CmsSectionMedia[]
+  adoptionRabbitMedia AdoptionRabbitMedia[]
 
   @@index([folderId])
 }
@@ -119,7 +120,90 @@ model Region {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  adoptionListings AdoptionListing[]
+
   @@index([position])
+}
+
+model AdoptionListing {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique
+  title        String
+  organization String
+  location     String?
+  regionSlug   String?
+  contactEmail String?
+  isPublished  Boolean  @default(true)
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  rabbits      AdoptionRabbit[]
+  region       Region?  @relation(fields: [regionSlug], references: [slug])
+
+  @@index([isPublished, position])
+  @@index([regionSlug])
+}
+
+model AdoptionRabbit {
+  id           Int       @id @default(autoincrement())
+  listingId    Int
+  name         String
+  birthDate    DateTime?
+  sex          RabbitSex @default(UNKNOWN)
+  isVaccinated Boolean   @default(false)
+  isCastrated  Boolean   @default(false)
+  description  String?   @db.LongText
+  position     Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  listing      AdoptionListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  diseases     AdoptionRabbitDisease[]
+  media        AdoptionRabbitMedia[]
+
+  @@index([listingId, position])
+}
+
+model RabbitDisease {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  label       String
+  description String?  @db.Text
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  rabbits     AdoptionRabbitDisease[]
+
+  @@index([position])
+}
+
+model AdoptionRabbitDisease {
+  rabbitId  Int
+  diseaseId Int
+
+  rabbit    AdoptionRabbit @relation(fields: [rabbitId], references: [id], onDelete: Cascade)
+  disease   RabbitDisease  @relation(fields: [diseaseId], references: [id], onDelete: Cascade)
+
+  @@id([rabbitId, diseaseId])
+  @@index([diseaseId])
+}
+
+model AdoptionRabbitMedia {
+  id        Int      @id @default(autoincrement())
+  rabbitId  Int
+  assetId   Int
+  alt       String?
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rabbit    AdoptionRabbit @relation(fields: [rabbitId], references: [id], onDelete: Cascade)
+  asset     CmsAsset       @relation(fields: [assetId], references: [id])
+
+  @@index([rabbitId, position])
+  @@index([assetId])
 }
 
 model ProductCategory {
@@ -503,4 +587,10 @@ enum CommentStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+enum RabbitSex {
+  FEMALE
+  MALE
+  UNKNOWN
 }

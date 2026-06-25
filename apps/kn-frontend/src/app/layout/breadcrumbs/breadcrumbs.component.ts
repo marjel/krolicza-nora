@@ -53,7 +53,7 @@ export class BreadcrumbsComponent {
 
   private resolveBreadcrumbs(url: string, navigation: NavigationContent): Observable<BreadcrumbItem[]> {
     const path = this.cleanPath(url);
-    const homeLabel = navigation.main[0]?.label ?? 'Krolicza Nora';
+    const homeLabel = navigation.main.find((item) => this.cleanPath(item.path) === '/')?.label ?? 'Kr\u00f3licza Nora';
 
     if (path === '/') {
       return of([{ label: homeLabel }]);
@@ -78,6 +78,7 @@ export class BreadcrumbsComponent {
 
   private findTrail(links: NavLink[], path: string): BreadcrumbItem[] | undefined {
     for (const link of links) {
+      if (link.path.startsWith('__')) continue;
       const linkPath = this.cleanPath(link.path);
 
       if (linkPath === path) {

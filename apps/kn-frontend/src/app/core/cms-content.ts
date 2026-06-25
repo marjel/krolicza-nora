@@ -1,11 +1,3 @@
-export interface CategoryNode {
-  label: string;
-  slug: string;
-  description?: string;
-  status?: 'active' | 'future';
-  children?: CategoryNode[];
-}
-
 export interface NavLink {
   label: string;
   path: string;
@@ -40,7 +32,7 @@ export interface CmsPageContent {
 
 export interface CmsContentBlock {
   body: string;
-  image?: (ProductImage & { description?: string | null }) | null;
+  image?: (CmsImage & { description?: string | null }) | null;
   imageDescription?: string | null;
   buttons?: Array<{ label: string; url: string }>;
   imageAlign?: 'left' | 'right' | 'top' | 'top_left' | 'top_right';
@@ -55,7 +47,7 @@ export interface CmsAsideContent {
   title: string;
   body: string;
   icon?: string | null;
-  image?: (ProductImage & { description?: string | null }) | null;
+  image?: (CmsImage & { description?: string | null }) | null;
   imageDescription?: string | null;
   linkLabel?: string;
   linkUrl?: string;
@@ -73,53 +65,12 @@ export interface CmsContentTag {
   group?: string | null;
 }
 
-export interface ShopContent {
-  eyebrow: string;
-  title: string;
-  body: string;
-  callout: CmsAsideContent | null;
-  categories: CategoryNode[];
-}
-
-export interface ProductSummary {
-  id: string;
-  name: string;
-  description: string;
-  priceCents: number;
-  stock?: number;
-  tags?: string[];
-  categorySlug: string;
-  image: ProductImage;
-  gallery: ProductImage[];
-}
-
-export interface ProductImage {
-  src: string;
-  alt: string;
-}
-
-export interface ProductDetail extends ProductSummary {
-  longDescription: string;
-  properties: string[];
-}
-
-export interface CategoryContent {
-  title: string;
-  body: string;
-  filters: string[];
-  products: ProductSummary[];
-}
-
-export interface CheckoutContent {
-  steps: string[];
-}
-
 export interface BlogArticleSummary {
   slug: string;
   eyebrow: string;
   title: string;
   excerpt: string;
-  image: (ProductImage & { description?: string | null }) | null;
+  image: (CmsImage & { description?: string | null }) | null;
   imagePosition: 'left' | 'right' | 'top' | 'bottom';
   imageSizeMode?: 'width' | 'height';
   imageMaxSize?: number | null;
@@ -162,4 +113,41 @@ export interface BlogArticleComment {
   downVotes: number;
   userVote: number | null;
   replies: BlogArticleComment[];
+}
+
+export interface AdoptionDisease {
+  slug: string;
+  label: string;
+  description?: string;
+}
+
+export interface AdoptionRabbit {
+  name: string;
+  birthDate?: string | null;
+  sex: 'female' | 'male' | 'unknown';
+  isVaccinated: boolean;
+  isCastrated: boolean;
+  hasDiseases: boolean;
+  diseases: AdoptionDisease[];
+  description: string;
+  images: CmsImage[];
+}
+
+export interface AdoptionListing {
+  slug: string;
+  title: string;
+  names: string[];
+  organization: string;
+  location?: string;
+  regionSlug?: string;
+  contactEmail?: string;
+  rabbits: AdoptionRabbit[];
+  updatedAt: string | null;
+}
+
+export interface AdoptionsContent {
+  eyebrow: string;
+  title: string;
+  body: string;
+  listings: AdoptionListing[];
 }
