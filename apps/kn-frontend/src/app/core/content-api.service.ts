@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthStore } from './auth.store';
-import { AdoptionListing, AdoptionsContent, BlogArticleContent, BlogContent, CmsPageContent, HomeContent, NavLink, NavigationContent } from './cms-content';
+import { AdoptionListing, AdoptionsContent, BlogArticleContent, BlogArticleSummary, BlogContent, CmsContentTag, CmsPageContent, HomeContent, NavLink, NavigationContent } from './cms-content';
 import {
   fallbackHomeContent,
   fallbackNavigation,
@@ -24,7 +24,9 @@ export class ContentApiService {
 
   getNavigation(): Observable<NavigationContent> {
     return this.getWithFallback<NavigationContent>('navigation', fallbackNavigation).pipe(
-      map((navigation) => this.normalizeNavigation(navigation)),
+      switchMap((navigation) => this.getBlog().pipe(
+        map((blog) => this.normalizeNavigation(navigation, blog.articles)),
+      )),
     );
   }
 
@@ -124,13 +126,13 @@ export class ContentApiService {
       .pipe(catchError(() => of(fallback)));
   }
 
-  private normalizeNavigation(navigation: NavigationContent): NavigationContent {
-    const main = this.normalizeContentNavigation(navigation.main);
+  private normalizeNavigation(navigation: NavigationContent, articles: BlogArticleSummary[] = []): NavigationContent {
+    const main = this.normalizeContentNavigation(navigation.main, articles);
 
     return { ...navigation, main, utility: navigation.utility };
   }
 
-  private normalizeContentNavigation(links: NavLink[]): NavLink[] {
+  private normalizeContentNavigation(links: NavLink[], articles: BlogArticleSummary[] = []): NavLink[] {
     const source = [...links];
     const fromAny = (path: string): NavLink | undefined => this.findLink(source, path) ?? this.findLink(fallbackNavigation.main, path);
     const withDefaults = (path: string, label: string, icon: string): NavLink => ({
@@ -158,7 +160,10 @@ export class ContentApiService {
         withDefaults('/kontakt', 'Kontakt', 'mail'),
       ],
     };
-    const blogArticles = this.collectLinks(source, (link) => link.path.startsWith('/blog/') && link.path !== '/blog');
+    const blogArticles = this.mergeBlogArticleLinks(
+      this.collectLinks(source, (link) => link.path.startsWith('/blog/') && link.path !== '/blog'),
+      articles,
+    );
     const blog = {
       ...withDefaults('/blog', 'Blog', 'article'),
       children: blogArticles.length ? blogArticles : undefined,
@@ -196,6 +201,42 @@ export class ContentApiService {
       ...(predicate(link) ? [{ ...link, children: link.children ? this.collectLinks(link.children, predicate) : undefined }] : []),
       ...(link.children ? this.collectLinks(link.children, predicate) : []),
     ]);
+  }
+
+  private mergeBlogArticleLinks(menuArticles: NavLink[], articles: BlogArticleSummary[]): NavLink[] {
+    const byPath = new Map<string, NavLink>();
+
+    for (const link of menuArticles) {
+      byPath.set(link.path, { ...link, icon: link.icon || 'article' });
+    }
+
+    for (const article of articles) {
+      const path = '/blog/' + article.slug;
+      if (!byPath.has(path)) {
+        byPath.set(path, { label: article.title || article.slug, path, icon: 'article' });
+      }
+    }
+
+    return [...byPath.values()];
+  }
+
+  private fallbackBlogTags(): CmsContentTag[] {
+    return [
+      'kr\u00f3liki', 'zwierz\u0119ta', 'ludzie', 'zdrowie', 'filozofia', 'prawo', 'adopcje',
+      'dieta', '\u0142\u0105czenie', 'kastracja', 'hodowle', 'prawa zwierz\u0105t', 'ptaki', 'papugi',
+      'kawie domowe', 'szynszyle', 'kr\u00f3lik', 'fundacja', 'maczu\u015b', 'siano', 'filmy',
+      'facebook', 'Polska', 'Europa',
+    ].map((label) => ({ slug: this.slugifyTag(label), label }));
+  }
+
+  private slugifyTag(label: string): string {
+    return label
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\u0142/g, 'l')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
 
   private placeholderImage(name: string): string {

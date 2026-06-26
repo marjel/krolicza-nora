@@ -52,6 +52,9 @@ export class SiteHeaderComponent {
     }
 
     const tags = new Map<string, { slug: string; label: string; group?: string | null }>();
+    for (const tag of this.blogContent().tags ?? []) {
+      tags.set(tag.slug, tag);
+    }
     for (const article of this.blogContent().articles) {
       for (const tag of article.tags ?? []) {
         tags.set(tag.slug, tag);

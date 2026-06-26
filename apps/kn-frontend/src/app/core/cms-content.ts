@@ -18,6 +18,23 @@ export interface HomeContent {
   sections: CmsAsideContent[];
 }
 
+export interface CmsImage {
+  id?: string;
+  src: string;
+  alt: string;
+  description?: string | null;
+  name?: string | null;
+  title?: string | null;
+  caption?: string | null;
+  width?: number | null;
+  height?: number | null;
+  mimeType?: string | null;
+  size?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+
 export interface CmsPageContent {
   slug: string;
   template: string;

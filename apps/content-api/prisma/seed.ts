@@ -5,6 +5,33 @@ import { CategoryNode, NavLink } from '../src/cms/cms.types';
 
 const prisma = new PrismaClient();
 
+const cmsTagSeed = [
+  { slug: 'kroliki', label: 'kr\u00f3liki', group: 'blog' },
+  { slug: 'zwierzeta', label: 'zwierz\u0119ta', group: 'blog' },
+  { slug: 'ludzie', label: 'ludzie', group: 'blog' },
+  { slug: 'zdrowie', label: 'zdrowie', group: 'blog' },
+  { slug: 'filozofia', label: 'filozofia', group: 'blog' },
+  { slug: 'prawo', label: 'prawo', group: 'blog' },
+  { slug: 'adopcje', label: 'adopcje', group: 'blog' },
+  { slug: 'dieta', label: 'dieta', group: 'blog' },
+  { slug: 'laczenie', label: '\u0142\u0105czenie', group: 'blog' },
+  { slug: 'kastracja', label: 'kastracja', group: 'blog' },
+  { slug: 'hodowle', label: 'hodowle', group: 'blog' },
+  { slug: 'prawa-zwierzat', label: 'prawa zwierz\u0105t', group: 'blog' },
+  { slug: 'ptaki', label: 'ptaki', group: 'blog' },
+  { slug: 'papugi', label: 'papugi', group: 'blog' },
+  { slug: 'kawie-domowe', label: 'kawie domowe', group: 'blog' },
+  { slug: 'szynszyle', label: 'szynszyle', group: 'blog' },
+  { slug: 'krolik', label: 'kr\u00f3lik', group: 'blog' },
+  { slug: 'fundacja', label: 'fundacja', group: 'blog' },
+  { slug: 'maczus', label: 'maczu\u015b', group: 'blog' },
+  { slug: 'siano', label: 'siano', group: 'blog' },
+  { slug: 'filmy', label: 'filmy', group: 'blog' },
+  { slug: 'facebook', label: 'facebook', group: 'blog' },
+  { slug: 'polska', label: 'Polska', group: 'region' },
+  { slug: 'europa', label: 'Europa', group: 'region' },
+];
+
 const categoryLabelsEn: Record<string, string> = {
   akcesoria: 'Accessories',
   bawelna: 'Cotton bedding',
@@ -149,6 +176,7 @@ const pageContent = [
         body: 'The article list will be managed from the CMS. Tags, ratings and comments will be added in later stages.',
       },
     },
+    tagSlugs: ['kroliki', 'zwierzeta', 'zdrowie', 'adopcje', 'fundacja'],
     sections: [],
   },
   {
@@ -268,6 +296,7 @@ const pageContent = [
         longBody: '<p>A rabbit does not need a cage as a home. It needs a safe, well-prepared space where it can move freely, rest and express natural behaviours.</p>',
       },
     },
+    tagSlugs: ['kroliki', 'zwierzeta', 'zdrowie', 'dieta'],
     sections: [],
   },
 ];
@@ -716,6 +745,15 @@ async function main(): Promise<void> {
       }
     }
   }
+  const savedCmsTags = new Map<string, number>();
+  for (const [position, tag] of cmsTagSeed.entries()) {
+    const savedTag = await prisma.cmsTag.upsert({
+      where: { slug: tag.slug },
+      update: { label: tag.label, group: tag.group, position },
+      create: { slug: tag.slug, label: tag.label, group: tag.group, position },
+    });
+    savedCmsTags.set(savedTag.slug, savedTag.id);
+  }
   for (const page of pageContent) {
     const savedPage = await prisma.cmsPage.upsert({
       where: { slug: page.slug },
@@ -748,6 +786,17 @@ async function main(): Promise<void> {
       });
     }
 
+    const pageTagSlugs = 'tagSlugs' in page ? page.tagSlugs : [];
+    await prisma.cmsPageTag.deleteMany({ where: { pageId: savedPage.id } });
+    if (pageTagSlugs?.length) {
+      await prisma.cmsPageTag.createMany({
+        data: pageTagSlugs
+          .map((slug) => savedCmsTags.get(slug))
+          .filter((tagId): tagId is number => Boolean(tagId))
+          .map((tagId) => ({ pageId: savedPage.id, tagId })),
+        skipDuplicates: true,
+      });
+    }
     for (const [position, section] of page.sections.entries()) {
       const savedSection = await prisma.cmsSection.upsert({
         where: { pageId_sectionKey: { pageId: savedPage.id, sectionKey: section.key } },
@@ -823,3 +872,4 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+

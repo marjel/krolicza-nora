@@ -56,6 +56,9 @@ export class BlogPage {
   protected readonly selectedTags = signal<string[]>(this.readSelectedTags());
   protected readonly availableTags = computed(() => {
     const tags = new Map<string, { slug: string; label: string; group?: string | null }>();
+    for (const tag of this.content().tags ?? []) {
+      tags.set(tag.slug, tag);
+    }
     for (const article of this.content().articles) {
       for (const tag of article.tags ?? []) {
         tags.set(tag.slug, tag);
