@@ -1,4 +1,5 @@
 .adoption-detail-heading {
+  position: relative;
   display: grid;
   gap: 0.75rem;
 }
@@ -10,18 +11,20 @@
 
 .rabbit-profile {
   display: grid;
-  grid-template-columns: minmax(18rem, 42rem) 1fr;
-  gap: 2rem;
+  grid-template-columns: minmax(16rem, 40%) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-items: start;
   padding: clamp(1rem, 2vw, 1.5rem);
   border: var(--line-card);
 }
 
 .rabbit-gallery {
   position: relative;
-  display: block;
+  grid-column: 1;
+  width: 100%;
   overflow: hidden;
   border: var(--line-card);
-  background: var(--color-surface-muted);
+  background: transparent;
 }
 
 .rabbit-gallery img,
@@ -37,19 +40,26 @@
   place-items: center;
 }
 
-.rabbit-gallery button {
+.gallery-control {
   position: absolute;
   top: 50%;
   z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  background: transparent;
   color: var(--color-text);
   transform: translateY(-50%);
+  cursor: pointer;
 }
 
-.rabbit-gallery button:first-of-type {
+.gallery-control.previous {
   left: 0.75rem;
 }
 
-.rabbit-gallery button:last-of-type {
+.gallery-control.next {
   right: 0.75rem;
 }
 
@@ -62,36 +72,53 @@
   transform: translateX(-50%);
 }
 
-.rabbit-gallery-dots span {
+.rabbit-gallery-dots button {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
   width: 2rem;
   height: 0.2rem;
   background: color-mix(in srgb, var(--color-card) 60%, transparent);
 }
 
-.rabbit-gallery-dots span.is-active {
+.rabbit-gallery-dots button.is-active {
   background: var(--color-card);
 }
 
 .rabbit-copy {
-  display: grid;
-  align-content: start;
-  gap: 1.25rem;
+  display: contents;
 }
 
-.rabbit-copy h2 {
+.rabbit-profile-title {
+  grid-column: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   margin: 0;
 }
 
-.rabbit-copy h2 mat-icon {
+.rabbit-profile-title mat-icon {
   color: var(--color-primary);
 }
 
-.rabbit-facts {
+.rabbit-profile-meta {
+  grid-column: 1;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.2rem;
+  margin: -0.35rem 0 0.35rem;
+  color: var(--color-text-muted);
+}
+
+.rabbit-profile-meta strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.rabbit-facts {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(10rem, 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -122,7 +149,13 @@
 }
 
 .rabbit-facts strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 700;
+}
+
+.rabbit-diseases {
+  grid-column: 2;
 }
 
 .rabbit-diseases h3 {
@@ -134,7 +167,82 @@
     grid-template-columns: 1fr;
   }
 
+  .rabbit-profile-title,
+  .rabbit-profile-meta,
+  .rabbit-gallery,
+  .rabbit-facts,
+  .rabbit-diseases,
+  .rabbit-description {
+    grid-column: 1;
+  }
+
   .rabbit-facts {
+    grid-row: auto;
     grid-template-columns: 1fr;
   }
+}
+
+.favorite-action {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.favorite-action mat-icon {
+  font-size: 1.9rem;
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.favorite-action.is-active {
+  color: var(--color-accent);
+}
+
+.detail-favorite {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  top: clamp(1rem, 3vw, 2rem);
+}
+
+.adoption-contact {
+  border: var(--line-card);
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.adoption-contact h2 {
+  margin-top: 0;
+}
+
+.adoption-contact ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adoption-contact li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.adoption-contact mat-icon {
+  color: var(--color-primary);
+}
+
+.rabbit-description {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  padding-top: 1.25rem;
+  border-top: var(--line-dashed);
+}
+
+.rabbit-description h3 {
+  margin: 0 0 0.75rem;
 }

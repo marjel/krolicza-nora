@@ -65,6 +65,12 @@
   <span class="header-separator actions-separator" aria-hidden="true"></span>
 
   <section class="site-actions" [attr.aria-label]="text().quickActions">
+    <button mat-icon-button type="button" class="favorites-header-button" aria-label="Obserwowane og?oszenia" title="Obserwowane" (click)="openFavorites()">
+      <mat-icon aria-hidden="true">favorite</mat-icon>
+      @if (favorites.count()) {
+        <strong>{{ favorites.count() }}</strong>
+      }
+    </button>
     @if (accountLink(); as account) {
       <a mat-icon-button [routerLink]="account.path" routerLinkActive="is-active" [attr.aria-label]="account.label" [title]="account.label">
         <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>

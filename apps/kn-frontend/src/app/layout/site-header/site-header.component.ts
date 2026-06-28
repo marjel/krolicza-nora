@@ -2,11 +2,13 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
+import { AdoptionFavoritesStore } from '../../core/adoption-favorites.store';
 import { ContentApiService } from '../../core/content-api.service';
 import { NavLink } from '../../core/cms-content';
 import { fallbackNavigation } from '../../core/cms-fallback.data';
@@ -14,11 +16,13 @@ import { LanguageStore } from '../../core/language.store';
 import { NavigationTreeComponent } from '../navigation-tree/navigation-tree.component';
 import { ShellTextService } from '../shell-text.service';
 import { ContentTagsComponent } from '@krolicza-nora/ui';
+import { AdoptionFavoritesDialogComponent } from '../../features/adoptions/adoption-favorites/adoption-favorites-dialog.component';
 
 @Component({
   selector: 'app-site-header',
   imports: [
     MatButtonModule,
+    MatDialogModule,
     MatIconModule,
     MatMenuModule,
     MatToolbarModule,
@@ -34,8 +38,10 @@ export class SiteHeaderComponent {
   private readonly document = inject(DOCUMENT);
   private readonly contentApi = inject(ContentApiService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
   protected readonly language = inject(LanguageStore);
   protected readonly text = inject(ShellTextService).text;
+  protected readonly favorites = inject(AdoptionFavoritesStore);
 
   protected readonly mobileMenuOpen = signal(false);
   protected readonly desktopPanelMode = signal<'menu' | 'search' | null>(null);
@@ -75,6 +81,13 @@ export class SiteHeaderComponent {
   constructor() {
     effect(() => {
       this.document.body.classList.toggle('mobile-menu-is-open', this.mobileMenuOpen());
+    });
+  }
+
+  protected openFavorites(): void {
+    this.dialog.open(AdoptionFavoritesDialogComponent, {
+      panelClass: 'app-dialog-panel',
+      autoFocus: false,
     });
   }
 

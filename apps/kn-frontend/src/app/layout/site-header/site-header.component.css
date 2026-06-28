@@ -481,3 +481,26 @@
     margin-left: 0;
   }
 }
+
+.favorites-header-button {
+  position: relative;
+}
+
+.favorites-header-button mat-icon {
+  color: var(--color-accent);
+}
+
+.favorites-header-button strong {
+  position: absolute;
+  right: -0.25rem;
+  top: -0.25rem;
+  display: grid;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border-radius: 50% !important;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.68rem;
+  line-height: 1;
+}

@@ -76,9 +76,9 @@
                   <button type="button" class="slide-control next" aria-label="Następne zdjęcie" (click)="moveSlide(listing.slug, images.length, 1)">
                     <mat-icon aria-hidden="true">chevron_right</mat-icon>
                   </button>
-                  <div class="slide-dots" aria-hidden="true">
+                  <div class="slide-dots">
                     @for (image of images; track image.src; let index = $index) {
-                      <span [class.is-active]="index === activeSlide(listing.slug)"></span>
+                      <button type="button" [class.is-active]="index === activeSlide(listing.slug)" [attr.aria-label]="'Pokaż zdjęcie ' + (index + 1)" (click)="setActiveSlide(listing.slug, index)"></button>
                     }
                   </div>
                 }
@@ -114,7 +114,9 @@
               </dl>
 
               <div class="adoption-actions">
-                <button type="button" class="secondary-action">Obserwuj</button>
+                <button type="button" class="favorite-action" [class.is-active]="isFavorite(listing.slug)" [attr.aria-label]="isFavorite(listing.slug) ? 'Usuń z obserwowanych' : 'Dodaj do obserwowanych'" (click)="toggleFavorite(listing.slug)">
+                  <mat-icon aria-hidden="true">{{ isFavorite(listing.slug) ? 'favorite' : 'favorite_border' }}</mat-icon>
+                </button>
                 <a class="secondary-action" [routerLink]="['/adopcje/kroliczki', listing.slug]">
                   <span>Zobacz ogłoszenie</span>
                   <mat-icon aria-hidden="true">chevron_right</mat-icon>

@@ -5,6 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
+import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
+import { AdoptionListing, AdoptionRabbit } from '../../../core/cms-content';
 import { ContentApiService } from '../../../core/content-api.service';
 
 @Component({
@@ -16,18 +18,34 @@ import { ContentApiService } from '../../../core/content-api.service';
 export class AdoptionDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly contentApi = inject(ContentApiService);
+  protected readonly favorites = inject(AdoptionFavoritesStore);
+  private readonly emptyListing: AdoptionListing = {
+    slug: '',
+    title: '',
+    names: [],
+    organization: '',
+    contactEmail: 'kroliczanora.poznan@gmail.com',
+    contactPhone: '+48 787 569 833',
+    rabbits: [],
+    updatedAt: null,
+  };
   protected readonly activeImageIndexes = signal<Record<string, number>>({});
   protected readonly listing = toSignal(
     this.route.paramMap.pipe(
       map((params) => params.get('slug') ?? ''),
       switchMap((slug) => this.contentApi.getAdoption(slug)),
     ),
-    { initialValue: { slug: '', title: '', names: [], organization: '', rabbits: [], updatedAt: null } },
+    { initialValue: this.emptyListing },
   );
-  protected readonly title = computed(() => this.listing().title || this.listing().names.join(', '));
+  protected readonly currentListing = computed(() => this.listing() ?? this.emptyListing);
+  protected readonly title = computed(() => this.currentListing().title || this.currentListing().names.join(', '));
 
   protected activeImage(name: string): number {
     return this.activeImageIndexes()[name] ?? 0;
+  }
+
+  protected setActiveImage(name: string, index: number): void {
+    this.activeImageIndexes.update((indexes) => ({ ...indexes, [name]: index }));
   }
 
   protected moveImage(name: string, count: number, step: number): void {
@@ -37,6 +55,47 @@ export class AdoptionDetailPage {
       ...indexes,
       [name]: (current + step + count) % count,
     }));
+  }
+
+  protected ageLabel(rabbit: AdoptionRabbit): string {
+    if (!rabbit.birthDate) return 'do ustalenia';
+    const birth = new Date(rabbit.birthDate);
+    if (Number.isNaN(birth.getTime())) return 'do ustalenia';
+    const now = new Date();
+    let years = now.getFullYear() - birth.getFullYear();
+    const monthDelta = now.getMonth() - birth.getMonth();
+    if (monthDelta < 0 || (monthDelta === 0 && now.getDate() < birth.getDate())) years -= 1;
+    if (years <= 0) return 'poniżej roku';
+    if (years === 1) return 'około 1 roku';
+    if (years < 5) return `około ${years} lata`;
+    return `około ${years} lat`;
+  }
+
+  protected homeLabel(rabbit: AdoptionRabbit): string {
+    const homeTypes = rabbit.homeTypes?.length ? rabbit.homeTypes : ['permanent'];
+    if (homeTypes.includes('temporary') && homeTypes.includes('permanent')) return 'tymczasowego lub stałego';
+    if (homeTypes.includes('temporary')) return 'tymczasowego';
+    return 'stałego';
+  }
+
+    protected seekingHomeLabel(rabbit: AdoptionRabbit): string {
+    const homeTypes = rabbit.homeTypes?.length ? rabbit.homeTypes : ['permanent'];
+    const prefix = this.currentListing().rabbits.length > 1 ? 'szukaj\u0105 domu' : 'szuka domu';
+    if (homeTypes.includes('temporary') && homeTypes.includes('permanent')) return prefix + ' sta\u0142ego lub tymczasowego';
+    if (homeTypes.includes('temporary')) return prefix + ' tymczasowego';
+    return prefix + ' sta\u0142ego';
+  }
+
+  protected healthLabel(rabbit: AdoptionRabbit): string {
+    return rabbit.hasDiseases ? 'wymaga uwagi' : 'brak znanych chorób';
+  }
+
+  protected toggleFavorite(): void {
+    this.favorites.toggle(this.currentListing().slug);
+  }
+
+  protected isFavorite(): boolean {
+    return this.favorites.isFavorite(this.currentListing().slug);
   }
 
   protected sexLabel(sex: string): string {

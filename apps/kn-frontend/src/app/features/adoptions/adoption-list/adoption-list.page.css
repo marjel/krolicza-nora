@@ -90,7 +90,7 @@
   width: 2rem;
   height: 2rem;
   border: 0;
-  background: color-mix(in srgb, var(--color-card) 78%, transparent);
+  background: transparent;
   color: var(--color-text);
   transform: translateY(-50%);
   cursor: pointer;
@@ -113,13 +113,16 @@
   transform: translateX(-50%);
 }
 
-.slide-dots span {
+.slide-dots button {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
   width: 1.5rem;
   height: 0.16rem;
   background: color-mix(in srgb, var(--color-card) 55%, transparent);
 }
 
-.slide-dots span.is-active {
+.slide-dots button.is-active {
   background: var(--color-card);
 }
 
@@ -250,4 +253,25 @@
     grid-template-columns: 1fr;
     gap: 0.15rem;
   }
+}
+
+.favorite-action {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.favorite-action mat-icon {
+  font-size: 1.7rem;
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.favorite-action.is-active {
+  color: var(--color-accent);
 }

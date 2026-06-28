@@ -1,0 +1,32 @@
+<header class="favorites-dialog-header">
+  <h2 mat-dialog-title>Obserwowane</h2>
+  <button mat-icon-button type="button" aria-label="Zamknij obserwowane" (click)="close()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="favorites-dialog-content">
+  @if (listings().length) {
+    <div class="favorites-list">
+      @for (listing of listings(); track listing.slug) {
+        <a class="favorite-item" [routerLink]="['/adopcje/kroliczki', listing.slug]" (click)="close()">
+          @if (imageSrc(listing.slug); as src) {
+            <img [src]="src" [alt]="names(listing)" />
+          } @else {
+            <span class="favorite-placeholder"><mat-icon aria-hidden="true">pets</mat-icon></span>
+          }
+          <span class="favorite-summary">
+            <strong>{{ names(listing) }}</strong>
+            <span class="favorite-meta">
+              <small><mat-icon aria-hidden="true">cake</mat-icon>{{ ageLabel(listing) }}</small>
+              <small><mat-icon aria-hidden="true">place</mat-icon>{{ listing.location || 'region do ustalenia' }}</small>
+              <small><mat-icon aria-hidden="true">home</mat-icon>szuka: {{ homeLabel(listing) }}</small>
+            </span>
+          </span>
+        </a>
+      }
+    </div>
+  } @else {
+    <p class="favorites-empty">Nie obserwujesz jeszcze żadnego ogłoszenia adopcyjnego.</p>
+  }
+</mat-dialog-content>

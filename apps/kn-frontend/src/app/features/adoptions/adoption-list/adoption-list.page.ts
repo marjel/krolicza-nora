@@ -8,6 +8,7 @@ import { RouterLink } from '@angular/router';
 
 import { SurfaceCardComponent } from '@krolicza-nora/ui';
 import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, CmsImage } from '../../../core/cms-content';
+import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { ContentApiService } from '../../../core/content-api.service';
 
 type SexFilter = 'all' | 'female' | 'male' | 'unknown';
@@ -24,6 +25,7 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 })
 export class AdoptionListPage {
   private readonly contentApi = inject(ContentApiService);
+  protected readonly favorites = inject(AdoptionFavoritesStore);
   protected readonly content = toSignal(this.contentApi.getAdoptions(), {
     initialValue: { eyebrow: 'Adopcje', title: 'Króliczki do adopcji', body: '', listings: [] },
   });
@@ -126,6 +128,10 @@ export class AdoptionListPage {
     return this.activeSlides()[slug] ?? 0;
   }
 
+  protected setActiveSlide(slug: string, index: number): void {
+    this.activeSlides.update((slides) => ({ ...slides, [slug]: index }));
+  }
+
   protected moveSlide(slug: string, count: number, step: number): void {
     if (count < 2) return;
     const current = this.activeSlide(slug);
@@ -133,6 +139,14 @@ export class AdoptionListPage {
       ...slides,
       [slug]: (current + step + count) % count,
     }));
+  }
+
+  protected toggleFavorite(slug: string): void {
+    this.favorites.toggle(slug);
+  }
+
+  protected isFavorite(slug: string): boolean {
+    return this.favorites.isFavorite(slug);
   }
 
   protected primaryRabbit(listing: AdoptionListing): AdoptionRabbit | null {

@@ -161,6 +161,7 @@ export interface AdoptionListing {
   location?: string;
   regionSlug?: string;
   contactEmail?: string;
+  contactPhone?: string | null;
   rabbits: AdoptionRabbit[];
   updatedAt: string | null;
 }

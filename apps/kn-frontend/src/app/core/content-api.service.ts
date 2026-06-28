@@ -267,6 +267,7 @@ export class ContentApiService {
       location: `${locations[index % locations.length]}, ${regions[index % regions.length]}`,
       regionSlug: regions[index % regions.length],
       contactEmail: 'kroliczanora.poznan@gmail.com',
+      contactPhone: '+48 787 569 833',
       updatedAt: new Date(Date.now() - index * 86400000).toISOString(),
       rabbits: rabbitNames.map((name, rabbitIndex) => ({
         name,
