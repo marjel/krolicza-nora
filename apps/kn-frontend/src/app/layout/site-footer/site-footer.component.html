@@ -2,7 +2,7 @@
   <a class="footer-brand" routerLink="/" aria-label="Królicza Nora">
     <img src="assets/brand/kn.svg" alt="Królicza Nora" />
   </a>
-  <p>{{ text().footerDescription }}</p>
+  <p class="footer-description">{{ text().footerDescription }}</p>
   <span class="footer-description-separator" aria-hidden="true"></span>
   <nav [attr.aria-label]="text().footerLabel">
     @for (link of mainNavLinks(); track link.path) {

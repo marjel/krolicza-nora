@@ -16,8 +16,8 @@ export class ShellTextService {
       close: english ? 'Close' : 'Zamknij',
       credits: '\u00a92026 designed and developed by Kr\u00f3liczaNora',
       footerDescription: english
-        ? 'Foundation, adoptions and animal welfare knowledge in one ecosystem.'
-        : 'Fundacja, adopcje i wiedza o dobrostanie zwierz\u0105t w jednym ekosystemie.',
+        ? 'Foundation, adoptions and information in one ecosystem.'
+        : 'Adopcje, ogłoszenia, blog, mapa fundacji, stowarzyszeń oraz domów tymczasowych a także aktualności i inne informacje o królikach i zapewnianiu im właściwej opieki - w jednym ekosystemie.',
       footerLabel: english ? 'Footer' : 'Stopka',
       privacy: english ? 'Privacy policy' : 'Polityka prywatno\u015bci',
       privacyContent: english

@@ -14,7 +14,7 @@
 
 .footer-brand img {
   display: block;
-  width: min(9rem, 70vw);
+  width: min(8rem, 64vw);
   height: auto;
 }
 
@@ -32,6 +32,11 @@
   font-family: var(--font-ui);
 }
 
+.footer-description {
+  font-size: 0.9rem;
+  font-weight: 300;
+}
+
 .footer-description-separator {
   width: 100%;
   border-top: var(--line-subtle);
@@ -44,7 +49,7 @@
   color: var(--color-text-muted);
   cursor: pointer;
   font-family: var(--font-ui);
-  font-size: inherit;
+  font-size: 0.8rem;
   font-weight: 400;
   padding: 0;
   text-decoration: none;
@@ -59,5 +64,6 @@
 
 .site-footer .credits {
   font-family: var(--font-ui);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 200;
 }
