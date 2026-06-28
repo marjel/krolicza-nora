@@ -1,4 +1,4 @@
-<section class="content-band page-intro adoption-detail-heading" aria-labelledby="adoption-detail-title">
+﻿<section class="content-band page-intro adoption-detail-heading" aria-labelledby="adoption-detail-title">
   <a class="text-link" routerLink="/adopcje/kroliczki">Powrót do adopcji</a>
   <p class="eyebrow">{{ listing().organization }}</p>
   <h1 id="adoption-detail-title">{{ title() }}</h1>
@@ -7,26 +7,18 @@
 
 <section class="content-band adoption-detail">
   @if (listing().rabbits.length) {
-    <mat-tab-group>
+    <div class="rabbit-profile-list">
       @for (rabbit of listing().rabbits; track rabbit.name) {
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <span class="rabbit-tab-label">
-              {{ rabbit.name }}
-              <mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon>
-              @if (rabbit.hasDiseases) {
-                <mat-icon aria-label="Choroby lub specjalne potrzeby zdrowotne">medical_services</mat-icon>
-              }
-            </span>
-          </ng-template>
-
-          <article class="rabbit-profile">
-            <div class="rabbit-gallery">
-              @if (rabbit.images.length) {
+        <article class="rabbit-profile" [attr.aria-labelledby]="'rabbit-' + rabbit.name">
+          <div class="rabbit-gallery">
+            @if (rabbit.images.length) {
+              @if (rabbit.images.length > 1) {
                 <button mat-icon-button type="button" aria-label="Poprzednie zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, -1)">
                   <mat-icon>chevron_left</mat-icon>
                 </button>
-                <img [src]="rabbit.images[activeImage(rabbit.name)].src" [alt]="rabbit.images[activeImage(rabbit.name)].alt" />
+              }
+              <img [src]="rabbit.images[activeImage(rabbit.name)].src" [alt]="rabbit.images[activeImage(rabbit.name)].alt" />
+              @if (rabbit.images.length > 1) {
                 <button mat-icon-button type="button" aria-label="Następne zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, 1)">
                   <mat-icon>chevron_right</mat-icon>
                 </button>
@@ -35,36 +27,44 @@
                     <span [class.is-active]="index === activeImage(rabbit.name)"></span>
                   }
                 </div>
-              } @else {
-                <div class="rabbit-gallery-placeholder"><mat-icon aria-hidden="true">pets</mat-icon></div>
               }
-            </div>
+            } @else {
+              <div class="rabbit-gallery-placeholder"><mat-icon aria-hidden="true">pets</mat-icon></div>
+            }
+          </div>
 
-            <div class="rabbit-copy">
-              <ul class="rabbit-facts" aria-label="Cechy kr?lika">
-                <li><mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon><span>P?e?</span><strong>{{ sexLabel(rabbit.sex) }}</strong></li>
-                <li><mat-icon aria-hidden="true">cake</mat-icon><span>Data urodzenia</span><strong>{{ rabbit.birthDate || 'do ustalenia' }}</strong></li>
-                <li><mat-icon aria-hidden="true">vaccines</mat-icon><span>Szczepienie</span><strong>{{ rabbit.isVaccinated ? 'tak' : 'do ustalenia' }}</strong></li>
-                <li><mat-icon aria-hidden="true">health_and_safety</mat-icon><span>Kastracja</span><strong>{{ rabbit.isCastrated ? 'tak' : 'do ustalenia' }}</strong></li>
-              </ul>
-
-              @if (rabbit.diseases.length) {
-                <section class="rabbit-diseases" aria-label="Choroby i specjalne potrzeby">
-                  <h2>Choroby i specjalne potrzeby</h2>
-                  <ul>
-                    @for (disease of rabbit.diseases; track disease.slug) {
-                      <li><strong>{{ disease.label }}</strong> {{ disease.description }}</li>
-                    }
-                  </ul>
-                </section>
+          <div class="rabbit-copy">
+            <h2 id="rabbit-{{ rabbit.name }}">
+              {{ rabbit.name }}
+              <mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon>
+              @if (rabbit.hasDiseases) {
+                <mat-icon aria-label="Choroby lub specjalne potrzeby zdrowotne">medical_services</mat-icon>
               }
+            </h2>
 
-              <div class="rich-content" [innerHTML]="rabbit.description"></div>
-            </div>
-          </article>
-        </mat-tab>
+            <ul class="rabbit-facts" aria-label="Cechy królika">
+              <li><mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon><span>Płeć</span><strong>{{ sexLabel(rabbit.sex) }}</strong></li>
+              <li><mat-icon aria-hidden="true">cake</mat-icon><span>Data urodzenia</span><strong>{{ rabbit.birthDate || 'do ustalenia' }}</strong></li>
+              <li><mat-icon aria-hidden="true">vaccines</mat-icon><span>Szczepienie</span><strong>{{ rabbit.isVaccinated ? 'tak' : 'do ustalenia' }}</strong></li>
+              <li><mat-icon aria-hidden="true">health_and_safety</mat-icon><span>Kastracja</span><strong>{{ rabbit.isCastrated ? 'tak' : 'do ustalenia' }}</strong></li>
+            </ul>
+
+            @if (rabbit.diseases.length) {
+              <section class="rabbit-diseases" aria-label="Choroby i specjalne potrzeby">
+                <h3>Choroby i specjalne potrzeby</h3>
+                <ul>
+                  @for (disease of rabbit.diseases; track disease.slug) {
+                    <li><strong>{{ disease.label }}</strong> {{ disease.description }}</li>
+                  }
+                </ul>
+              </section>
+            }
+
+            <div class="rich-content" [innerHTML]="rabbit.description"></div>
+          </div>
+        </article>
       }
-    </mat-tab-group>
+    </div>
   } @else {
     <p>Nie znaleziono królików w tym ogłoszeniu.</p>
   }

@@ -1,8 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+﻿import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
@@ -10,7 +9,7 @@ import { ContentApiService } from '../../../core/content-api.service';
 
 @Component({
   selector: 'app-adoption-detail-page',
-  imports: [MatButtonModule, MatIconModule, MatTabsModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, RouterLink],
   templateUrl: './adoption-detail.page.html',
   styleUrl: './adoption-detail.page.css',
 })
@@ -32,7 +31,7 @@ export class AdoptionDetailPage {
   }
 
   protected moveImage(name: string, count: number, step: number): void {
-    if (!count) return;
+    if (count < 2) return;
     const current = this.activeImage(name);
     this.activeImageIndexes.update((indexes) => ({
       ...indexes,

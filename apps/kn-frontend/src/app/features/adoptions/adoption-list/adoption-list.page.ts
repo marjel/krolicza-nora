@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+﻿import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -7,7 +7,14 @@ import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 
 import { SurfaceCardComponent } from '@krolicza-nora/ui';
+import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, CmsImage } from '../../../core/cms-content';
 import { ContentApiService } from '../../../core/content-api.service';
+
+type SexFilter = 'all' | 'female' | 'male' | 'unknown';
+type AgeFilter = 'all' | 'young' | 'adult' | 'senior' | 'unknown';
+type HealthFilter = 'all' | 'healthy' | 'treatment';
+type HomeFilter = 'all' | AdoptionHomeType;
+type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 
 @Component({
   selector: 'app-adoption-list-page',
@@ -23,15 +30,83 @@ export class AdoptionListPage {
   protected readonly pageSizeOptions = [6, 12, 20];
   protected readonly pageSize = signal(6);
   protected readonly pageIndex = signal(0);
+  protected readonly activeSlides = signal<Record<string, number>>({});
+  protected readonly sexFilter = signal<SexFilter>('all');
+  protected readonly ageFilter = signal<AgeFilter>('all');
+  protected readonly healthFilter = signal<HealthFilter>('all');
+  protected readonly homeFilter = signal<HomeFilter>('all');
+  protected readonly regionFilter = signal('all');
+  protected readonly sortMode = signal<SortMode>('newest');
   protected readonly listings = computed(() => this.content().listings);
-  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.listings().length / this.pageSize())));
+  protected readonly regionOptions = computed(() => {
+    const regions = new Map<string, string>();
+    for (const listing of this.listings()) {
+      const slug = listing.regionSlug || this.slugify(listing.location || '');
+      if (slug) {
+        regions.set(slug, this.regionLabel(listing));
+      }
+    }
+    return [...regions.entries()].map(([slug, label]) => ({ slug, label })).sort((a, b) => a.label.localeCompare(b.label));
+  });
+  protected readonly filteredListings = computed(() => {
+    const sex = this.sexFilter();
+    const age = this.ageFilter();
+    const health = this.healthFilter();
+    const region = this.regionFilter();
+    const home = this.homeFilter();
+    const filtered = this.listings().filter((listing) => {
+      const rabbits = listing.rabbits;
+      const matchesSex = sex === 'all' || rabbits.some((rabbit) => rabbit.sex === sex);
+      const matchesAge = age === 'all' || rabbits.some((rabbit) => this.ageBucket(rabbit) === age);
+      const matchesHealth = health === 'all'
+        || (health === 'healthy' ? rabbits.every((rabbit) => !rabbit.hasDiseases) : rabbits.some((rabbit) => rabbit.hasDiseases));
+      const matchesHome = home === 'all' || rabbits.some((rabbit) => this.homeTypes(rabbit).includes(home));
+      const listingRegion = listing.regionSlug || this.slugify(listing.location || '');
+      const matchesRegion = region === 'all' || listingRegion === region;
+      return matchesSex && matchesAge && matchesHealth && matchesHome && matchesRegion;
+    });
+
+    return filtered.sort((a, b) => this.compareListings(a, b));
+  });
+  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredListings().length / this.pageSize())));
   protected readonly pagedListings = computed(() => {
-    const start = this.pageIndex() * this.pageSize();
-    return this.listings().slice(start, start + this.pageSize());
+    const page = Math.min(this.pageIndex(), this.totalPages() - 1);
+    const start = page * this.pageSize();
+    return this.filteredListings().slice(start, start + this.pageSize());
   });
 
   protected setPageSize(size: number): void {
     this.pageSize.set(Number(size));
+    this.pageIndex.set(0);
+  }
+
+  protected setSexFilter(value: SexFilter): void {
+    this.sexFilter.set(value);
+    this.pageIndex.set(0);
+  }
+
+  protected setAgeFilter(value: AgeFilter): void {
+    this.ageFilter.set(value);
+    this.pageIndex.set(0);
+  }
+
+  protected setHealthFilter(value: HealthFilter): void {
+    this.healthFilter.set(value);
+    this.pageIndex.set(0);
+  }
+
+  protected setHomeFilter(value: HomeFilter): void {
+    this.homeFilter.set(value);
+    this.pageIndex.set(0);
+  }
+
+  protected setRegionFilter(value: string): void {
+    this.regionFilter.set(value);
+    this.pageIndex.set(0);
+  }
+
+  protected setSortMode(value: SortMode): void {
+    this.sortMode.set(value);
     this.pageIndex.set(0);
   }
 
@@ -43,15 +118,137 @@ export class AdoptionListPage {
     this.pageIndex.update((page) => Math.max(0, page - 1));
   }
 
+  protected slideImages(listing: AdoptionListing): CmsImage[] {
+    return listing.rabbits.flatMap((rabbit) => rabbit.images.map((image) => ({ ...image, alt: image.alt || rabbit.name })));
+  }
+
+  protected activeSlide(slug: string): number {
+    return this.activeSlides()[slug] ?? 0;
+  }
+
+  protected moveSlide(slug: string, count: number, step: number): void {
+    if (count < 2) return;
+    const current = this.activeSlide(slug);
+    this.activeSlides.update((slides) => ({
+      ...slides,
+      [slug]: (current + step + count) % count,
+    }));
+  }
+
+  protected primaryRabbit(listing: AdoptionListing): AdoptionRabbit | null {
+    return listing.rabbits[0] ?? null;
+  }
+
+  protected rabbitNames(listing: AdoptionListing): string {
+    return listing.names.length ? listing.names.join(', ') : listing.title;
+  }
+
   protected sexIcon(sex: string): string {
     return sex === 'female' ? 'female' : sex === 'male' ? 'male' : 'help';
   }
 
-  protected statusLine(listing: { rabbits: Array<{ isVaccinated: boolean; isCastrated: boolean; hasDiseases: boolean }> }): string {
-    const count = listing.rabbits.length;
-    const vaccinated = listing.rabbits.every((rabbit) => rabbit.isVaccinated) ? 'szczepione' : 'szczepienia do ustalenia';
-    const castrated = listing.rabbits.every((rabbit) => rabbit.isCastrated) ? 'po kastracji' : 'kastracja do ustalenia';
-    const health = listing.rabbits.some((rabbit) => rabbit.hasDiseases) ? 'specjalne potrzeby zdrowotne' : 'bez znanych chorób';
-    return `${count > 1 ? `${count} króliki` : '1 królik'} · ${vaccinated} · ${castrated} · ${health}`;
+  protected sexLabel(sex: string): string {
+    return sex === 'female' ? 'samiczka' : sex === 'male' ? 'samiec' : 'do ustalenia';
+  }
+
+  protected ageLabel(rabbit: AdoptionRabbit | null): string {
+    if (!rabbit?.birthDate) return 'do ustalenia';
+    const years = this.ageInYears(rabbit);
+    if (years === null) return 'do ustalenia';
+    if (years === 0) return 'poniżej roku';
+    if (years === 1) return 'około 1 roku';
+    if (years < 5) return `około ${years} lata`;
+    return `około ${years} lat`;
+  }
+
+  protected allCastrated(listing: AdoptionListing): string {
+    return listing.rabbits.every((rabbit) => rabbit.isCastrated) ? 'tak' : 'do ustalenia';
+  }
+
+  protected allVaccinated(listing: AdoptionListing): string {
+    return listing.rabbits.every((rabbit) => rabbit.isVaccinated) ? 'tak' : 'do ustalenia';
+  }
+
+  protected hasDiseases(listing: AdoptionListing): boolean {
+    return listing.rabbits.some((rabbit) => rabbit.hasDiseases);
+  }
+
+  protected healthLabel(listing: AdoptionListing): string {
+    return listing.rabbits.some((rabbit) => rabbit.hasDiseases) ? 'wymaga uwagi' : 'brak znanych chorób';
+  }
+
+  protected homeLabel(rabbit: AdoptionRabbit | null): string {
+    const homeTypes = this.homeTypes(rabbit);
+    if (homeTypes.includes('temporary') && homeTypes.includes('permanent')) {
+      return 'tymczasowego lub sta\u0142ego';
+    }
+    if (homeTypes.includes('temporary')) return 'tymczasowego';
+    return 'sta\u0142ego';
+  }
+
+  protected regionLabel(listing: AdoptionListing): string {
+    const region = listing.location?.split(',').at(-1)?.trim();
+    return region || listing.regionSlug || 'do ustalenia';
+  }
+
+  private homeTypes(rabbit: AdoptionRabbit | null): AdoptionHomeType[] {
+    return rabbit?.homeTypes?.length ? rabbit.homeTypes : ['permanent'];
+  }
+
+  private compareListings(a: AdoptionListing, b: AdoptionListing): number {
+    switch (this.sortMode()) {
+      case 'oldest':
+        return this.dateValue(a.updatedAt) - this.dateValue(b.updatedAt);
+      case 'age-asc':
+        return this.listingAgeValue(a) - this.listingAgeValue(b);
+      case 'age-desc':
+        return this.listingAgeValue(b) - this.listingAgeValue(a);
+      case 'newest':
+      default:
+        return this.dateValue(b.updatedAt) - this.dateValue(a.updatedAt);
+    }
+  }
+
+  private listingAgeValue(listing: AdoptionListing): number {
+    const ages = listing.rabbits.map((rabbit) => this.ageInYears(rabbit)).filter((age): age is number => age !== null);
+    return ages.length ? Math.min(...ages) : Number.MAX_SAFE_INTEGER;
+  }
+
+  private ageBucket(rabbit: AdoptionRabbit): AgeFilter {
+    const years = this.ageInYears(rabbit);
+    if (years === null) return 'unknown';
+    if (years < 2) return 'young';
+    if (years < 6) return 'adult';
+    return 'senior';
+  }
+
+  private ageInYears(rabbit: AdoptionRabbit): number | null {
+    if (!rabbit.birthDate) return null;
+    const birth = new Date(rabbit.birthDate);
+    if (Number.isNaN(birth.getTime())) return null;
+    const now = new Date();
+    let years = now.getFullYear() - birth.getFullYear();
+    const monthDelta = now.getMonth() - birth.getMonth();
+    if (monthDelta < 0 || (monthDelta === 0 && now.getDate() < birth.getDate())) {
+      years -= 1;
+    }
+    return Math.max(0, years);
+  }
+
+  private dateValue(value: string | null): number {
+    if (!value) return 0;
+    const date = new Date(value).getTime();
+    return Number.isNaN(date) ? 0 : date;
+  }
+
+  private slugify(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/ł/g, 'l')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
 }
+

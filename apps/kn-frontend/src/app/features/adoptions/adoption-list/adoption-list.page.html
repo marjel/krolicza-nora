@@ -1,18 +1,137 @@
-<section class="content-band page-intro" aria-labelledby="adoption-list-title">
+﻿<section class="content-band page-intro" aria-labelledby="adoption-list-title">
   <p class="eyebrow">{{ content().eyebrow }}</p>
   <h1 id="adoption-list-title">{{ content().title }}</h1>
   <p>{{ content().body }}</p>
 </section>
 
 <section class="content-band adoption-browser">
-  <div class="adoption-list-toolbar" aria-label="Stronicowanie ogłoszeń adopcyjnych">
-    <p>{{ listings().length }} ogłoszeń</p>
-    <mat-select aria-label="Liczba ogłoszeń na stronie" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
-      @for (size of pageSizeOptions; track size) {
-        <mat-option [value]="size">{{ size }} na stronie</mat-option>
+  <aside class="adoption-filters" aria-label="Filtry ogłoszeń adopcyjnych">
+    <h2>Filtry</h2>
+    <mat-select aria-label="Płeć" [ngModel]="sexFilter()" (ngModelChange)="setSexFilter($event)">
+      <mat-option value="all">Płeć: wszystkie</mat-option>
+      <mat-option value="female">Samiczki</mat-option>
+      <mat-option value="male">Samce</mat-option>
+      <mat-option value="unknown">Do ustalenia</mat-option>
+    </mat-select>
+    <mat-select aria-label="Wiek" [ngModel]="ageFilter()" (ngModelChange)="setAgeFilter($event)">
+      <mat-option value="all">Wiek: wszystkie</mat-option>
+      <mat-option value="young">Młode, do 2 lat</mat-option>
+      <mat-option value="adult">Dorosłe, 2-6 lat</mat-option>
+      <mat-option value="senior">Seniorki i seniorzy</mat-option>
+      <mat-option value="unknown">Wiek do ustalenia</mat-option>
+    </mat-select>
+    <mat-select aria-label="Zdrowie" [ngModel]="healthFilter()" (ngModelChange)="setHealthFilter($event)">
+      <mat-option value="all">Zdrowie: wszystkie</mat-option>
+      <mat-option value="healthy">Zdrowe</mat-option>
+      <mat-option value="treatment">W trakcie leczenia</mat-option>
+    </mat-select>
+    <mat-select aria-label="Szukany dom" [ngModel]="homeFilter()" (ngModelChange)="setHomeFilter($event)">
+      <mat-option value="all">Dom: wszystkie</mat-option>
+      <mat-option value="temporary">Dom tymczasowy</mat-option>
+      <mat-option value="permanent">Dom stały</mat-option>
+    </mat-select>
+    <mat-select aria-label="Województwo" [ngModel]="regionFilter()" (ngModelChange)="setRegionFilter($event)">
+      <mat-option value="all">Województwo: wszystkie</mat-option>
+      @for (region of regionOptions(); track region.slug) {
+        <mat-option [value]="region.slug">{{ region.label }}</mat-option>
       }
     </mat-select>
-    <div class="adoption-pagination">
+
+    <hr />
+
+    <h2>Sortowanie</h2>
+    <mat-select aria-label="Sortowanie" [ngModel]="sortMode()" (ngModelChange)="setSortMode($event)">
+      <mat-option value="newest">Najnowsze ogłoszenia</mat-option>
+      <mat-option value="oldest">Najstarsze ogłoszenia</mat-option>
+      <mat-option value="age-asc">Wiek królika rosnąco</mat-option>
+      <mat-option value="age-desc">Wiek królika malejąco</mat-option>
+    </mat-select>
+  </aside>
+
+  <div class="adoption-results">
+    <div class="adoption-list-summary" aria-live="polite">
+      <p>{{ filteredListings().length }} ogłoszeń</p>
+      <mat-select aria-label="Liczba ogłoszeń na stronie" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
+        @for (size of pageSizeOptions; track size) {
+          <mat-option [value]="size">{{ size }} na stronie</mat-option>
+        }
+      </mat-select>
+    </div>
+
+    <div class="adoption-grid">
+      @for (listing of pagedListings(); track listing.slug) {
+        @let rabbit = primaryRabbit(listing);
+        @let images = slideImages(listing);
+        <app-surface-card class="adoption-card">
+          <article class="adoption-short">
+            <div class="adoption-slideshow" aria-label="Zdjęcia królików">
+              @if (images.length) {
+                @if (images.length > 1) {
+                  <button type="button" class="slide-control previous" aria-label="Poprzednie zdjęcie" (click)="moveSlide(listing.slug, images.length, -1)">
+                    <mat-icon aria-hidden="true">chevron_left</mat-icon>
+                  </button>
+                }
+                <img [src]="images[activeSlide(listing.slug)].src" [alt]="images[activeSlide(listing.slug)].alt" />
+                @if (images.length > 1) {
+                  <button type="button" class="slide-control next" aria-label="Następne zdjęcie" (click)="moveSlide(listing.slug, images.length, 1)">
+                    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                  </button>
+                  <div class="slide-dots" aria-hidden="true">
+                    @for (image of images; track image.src; let index = $index) {
+                      <span [class.is-active]="index === activeSlide(listing.slug)"></span>
+                    }
+                  </div>
+                }
+              } @else {
+                <div class="adoption-image-placeholder"><mat-icon aria-hidden="true">pets</mat-icon></div>
+              }
+            </div>
+
+            <div class="adoption-copy">
+              <p class="eyebrow">{{ listing.location || listing.organization }}</p>
+              <h2>
+                <a [routerLink]="['/adopcje/kroliczki', listing.slug]">
+                  {{ rabbitNames(listing) }}
+                  @if (rabbit) {
+                    <mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon>
+                  }
+                  @if (hasDiseases(listing)) {
+                    <mat-icon aria-label="Choroby lub specjalne potrzeby zdrowotne">medical_services</mat-icon>
+                  }
+                </a>
+              </h2>
+
+              <hr />
+
+              <dl class="adoption-facts">
+                <div><dt>Wiek</dt><dd>{{ ageLabel(rabbit) }}</dd></div>
+                <div><dt>Płeć</dt><dd>{{ rabbit ? sexLabel(rabbit.sex) : 'do ustalenia' }}</dd></div>
+                <div><dt>Kastracja</dt><dd>{{ allCastrated(listing) }}</dd></div>
+                <div><dt>Szczepienie</dt><dd>{{ allVaccinated(listing) }}</dd></div>
+                <div><dt>Choroby</dt><dd><mat-icon aria-hidden="true">medical_services</mat-icon>{{ healthLabel(listing) }}</dd></div>
+                <div><dt>Dom</dt><dd>{{ homeLabel(rabbit) }}</dd></div>
+                <div><dt>Skąd</dt><dd>{{ listing.organization }}</dd></div>
+              </dl>
+
+              <div class="adoption-actions">
+                <button type="button" class="secondary-action">Obserwuj</button>
+                <a class="secondary-action" [routerLink]="['/adopcje/kroliczki', listing.slug]">
+                  <span>Zobacz ogłoszenie</span>
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </a>
+              </div>
+            </div>
+          </article>
+        </app-surface-card>
+      } @empty {
+        <app-surface-card>
+          <h2>Brak ogłoszeń</h2>
+          <p>Ogłoszenia adopcyjne pojawią się tutaj po dodaniu ich w CMS.</p>
+        </app-surface-card>
+      }
+    </div>
+
+    <nav class="adoption-pagination" aria-label="Stronicowanie ogłoszeń adopcyjnych">
       <button type="button" class="secondary-action" [disabled]="pageIndex() === 0" (click)="previousPage()">
         <mat-icon aria-hidden="true">chevron_left</mat-icon>
         <span>Poprzednia</span>
@@ -22,49 +141,7 @@
         <span>Następna</span>
         <mat-icon aria-hidden="true">chevron_right</mat-icon>
       </button>
-    </div>
-  </div>
-
-  <div class="adoption-grid">
-    @for (listing of pagedListings(); track listing.slug) {
-      <app-surface-card class="adoption-card">
-        <div class="adoption-short">
-          <div class="adoption-thumbnails" aria-label="Zdjęcia królików">
-            @for (rabbit of listing.rabbits; track rabbit.name) {
-              @if (rabbit.images[0]; as image) {
-                <img [src]="image.src" [alt]="image.alt" />
-              } @else {
-                <div class="adoption-image-placeholder"><mat-icon aria-hidden="true">pets</mat-icon></div>
-              }
-            }
-          </div>
-          <div class="adoption-copy">
-            <p class="eyebrow">{{ listing.location || listing.organization }}</p>
-            <h2>
-              <a [routerLink]="['/adopcje/kroliczki', listing.slug]">{{ listing.names.join(', ') || listing.title }}</a>
-            </h2>
-            <p class="adoption-status">
-              @for (rabbit of listing.rabbits; track rabbit.name) {
-                <span>
-                  <mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon>
-                  {{ rabbit.name }}
-                  @if (rabbit.hasDiseases) {
-                    <mat-icon aria-label="Choroby lub specjalne potrzeby zdrowotne">medical_services</mat-icon>
-                  }
-                </span>
-              }
-            </p>
-            <p>{{ statusLine(listing) }}</p>
-            <p>{{ listing.organization }}</p>
-            <a class="text-link" [routerLink]="['/adopcje/kroliczki', listing.slug]">Poznaj ogłoszenie</a>
-          </div>
-        </div>
-      </app-surface-card>
-    } @empty {
-      <app-surface-card>
-        <h2>Brak ogłoszeń</h2>
-        <p>Ogłoszenia adopcyjne pojawią się tutaj po dodaniu ich w CMS.</p>
-      </app-surface-card>
-    }
+    </nav>
   </div>
 </section>
+

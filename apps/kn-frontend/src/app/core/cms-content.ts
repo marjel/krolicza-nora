@@ -132,6 +132,8 @@ export interface BlogArticleComment {
   replies: BlogArticleComment[];
 }
 
+export type AdoptionHomeType = 'temporary' | 'permanent';
+
 export interface AdoptionDisease {
   slug: string;
   label: string;
@@ -146,6 +148,7 @@ export interface AdoptionRabbit {
   isCastrated: boolean;
   hasDiseases: boolean;
   diseases: AdoptionDisease[];
+  homeTypes?: AdoptionHomeType[];
   description: string;
   images: CmsImage[];
 }
