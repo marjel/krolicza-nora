@@ -1,84 +1,348 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
-import { Map, Marker, NavigationControl, Popup } from 'maplibre-gl';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Map, Marker, NavigationControl, Popup, StyleSpecification } from 'maplibre-gl';
 
-interface AdoptionMapPoint {
-  name: string;
-  city: string;
-  coordinates: [number, number];
+import { AdoptionListing, AnimalOrganization } from '../../../core/cms-content';
+import { ContentApiService } from '../../../core/content-api.service';
+
+type OrganizationType = AnimalOrganization['type'];
+
+interface ProvinceOption {
+  label: string;
+  value: string;
+  center: [number, number];
+  zoom: number;
+}
+
+type MapStyleKey = 'street' | 'terrain' | 'light';
+
+interface MapStyleOption {
+  label: string;
+  value: MapStyleKey;
 }
 
 @Component({
   selector: 'app-adoption-map-page',
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
   templateUrl: './adoption-map.page.html',
 })
 export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   @ViewChild('mapContainer', { static: true }) private readonly mapContainer!: ElementRef<HTMLDivElement>;
 
+  private readonly contentApi = inject(ContentApiService);
+  private readonly polandCenter: [number, number] = [19.1451, 52.05];
+  private readonly polandBounds: [[number, number], [number, number]] = [[13.0, 48.5], [25.3, 55.4]];
+
   protected readonly mapStatus = signal('Ładowanie mapy...');
-  private map?: Map;
-  private readonly points: AdoptionMapPoint[] = [
-    { name: 'Pola i Tola', city: 'Warszawa', coordinates: [21.0122, 52.2297] },
-    { name: 'Mietek', city: 'Kraków', coordinates: [19.9445, 50.0497] },
-    { name: 'Luna', city: 'Poznań', coordinates: [16.9252, 52.4064] },
+  protected readonly selectedProvince = signal('polska');
+  protected readonly selectedMapStyle = signal<MapStyleKey>('street');
+  protected readonly cityQuery = signal('');
+  protected readonly acceptsRabbitsOnly = signal(true);
+  protected readonly showAdoptions = signal(true);
+  protected readonly showAssociations = signal(true);
+  protected readonly showFoundations = signal(true);
+  protected readonly showFosterHomes = signal(true);
+  protected readonly adoptions = toSignal(this.contentApi.getAdoptions(), {
+    initialValue: { eyebrow: 'Adopcje', title: 'Adopcje', body: '', listings: [] },
+  });
+  protected readonly organizations = toSignal(this.contentApi.getOrganizations(), {
+    initialValue: [] as AnimalOrganization[],
+  });
+
+  protected readonly mapStyles: MapStyleOption[] = [
+    { label: 'Street', value: 'street' },
+    { label: 'Terrain', value: 'terrain' },
+    { label: 'Light', value: 'light' },
   ];
+
+  protected readonly provinces: ProvinceOption[] = [
+    { label: 'Cała Polska', value: 'polska', center: this.polandCenter, zoom: 4.8 },
+    { label: 'Dolnośląskie', value: 'dolnoslaskie', center: [16.939, 51.108], zoom: 7.4 },
+    { label: 'Kujawsko-pomorskie', value: 'kujawsko-pomorskie', center: [18.604, 53.013], zoom: 7.2 },
+    { label: 'Lubelskie', value: 'lubelskie', center: [22.568, 51.246], zoom: 7.2 },
+    { label: 'Lubuskie', value: 'lubuskie', center: [15.506, 52.227], zoom: 7.3 },
+    { label: 'Łódzkie', value: 'lodzkie', center: [19.456, 51.759], zoom: 7.3 },
+    { label: 'Małopolskie', value: 'malopolskie', center: [20.005, 50.061], zoom: 7.4 },
+    { label: 'Mazowieckie', value: 'mazowieckie', center: [21.012, 52.23], zoom: 7 },
+    { label: 'Opolskie', value: 'opolskie', center: [17.921, 50.675], zoom: 7.6 },
+    { label: 'Podkarpackie', value: 'podkarpackie', center: [22.004, 50.041], zoom: 7.3 },
+    { label: 'Podlaskie', value: 'podlaskie', center: [23.168, 53.132], zoom: 7.1 },
+    { label: 'Pomorskie', value: 'pomorskie', center: [18.646, 54.352], zoom: 7.2 },
+    { label: 'Śląskie', value: 'slaskie', center: [19.023, 50.264], zoom: 7.5 },
+    { label: 'Świętokrzyskie', value: 'swietokrzyskie', center: [20.628, 50.866], zoom: 7.6 },
+    { label: 'Warmińsko-mazurskie', value: 'warminsko-mazurskie', center: [20.48, 53.778], zoom: 7.1 },
+    { label: 'Wielkopolskie', value: 'wielkopolskie', center: [16.925, 52.406], zoom: 7.2 },
+    { label: 'Zachodniopomorskie', value: 'zachodniopomorskie', center: [14.553, 53.428], zoom: 7.2 },
+  ];
+
+  private readonly cityCoordinates: Record<string, [number, number]> = {
+    bialystok: [23.1688, 53.1325], bydgoszcz: [18.0084, 53.1235], gdansk: [18.6466, 54.352], gorzow: [15.2369, 52.7368], katowice: [19.0238, 50.2649], kielce: [20.6286, 50.8661], krakow: [19.9445, 50.0497], lodz: [19.455, 51.7592], lublin: [22.5684, 51.2465], olsztyn: [20.4801, 53.7784], opole: [17.9213, 50.6751], poznan: [16.9252, 52.4064], rzeszow: [22.0047, 50.0412], szczecin: [14.5528, 53.4285], torun: [18.5984, 53.0138], warszawa: [21.0122, 52.2297], wroclaw: [17.0385, 51.1079], zielona: [15.5062, 51.9356],
+  };
+
+  private map?: Map;
+  private mapResizeObserver?: ResizeObserver;
+  private readonly markers: Marker[] = [];
+  private mapLoaded = false;
+
+  protected readonly markerCount = computed(() => this.filteredOrganizations().length + this.filteredAdoptions().length);
+
+  private readonly filteredOrganizations = computed(() => this.organizations().filter((organization) => {
+    if (this.acceptsRabbitsOnly() && !organization.acceptsRabbits) return false;
+    if (organization.type === 'foundation' && !this.showFoundations()) return false;
+    if (organization.type === 'association' && !this.showAssociations()) return false;
+    if (organization.type === 'foster-home' && !this.showFosterHomes()) return false;
+    return true;
+  }));
+
+  private readonly filteredAdoptions = computed(() => this.showAdoptions() ? this.adoptions().listings : []);
+
+  constructor() {
+    effect(() => {
+      this.acceptsRabbitsOnly();
+      this.showAdoptions();
+      this.showAssociations();
+      this.showFoundations();
+      this.showFosterHomes();
+      this.adoptions().listings.length;
+      this.organizations().length;
+      this.renderMarkers();
+    });
+  }
 
   ngAfterViewInit(): void {
     this.map = new Map({
       container: this.mapContainer.nativeElement,
-      center: [19.1451, 51.9194],
-      zoom: 5.2,
+      center: this.polandCenter,
+      zoom: 5,
+      minZoom: 4.35,
+      maxBounds: this.polandBounds,
       style: {
         version: 8,
-        sources: {
-          openStreetMap: {
-            type: 'raster',
-            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-            tileSize: 256,
-            attribution: '© OpenStreetMap contributors',
-          },
-        },
-        layers: [
-          {
-            id: 'openStreetMap',
-            type: 'raster',
-            source: 'openStreetMap',
-          },
-        ],
+        sources: { openStreetMap: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap contributors' } },
+        layers: [{ id: 'openStreetMap', type: 'raster', source: 'openStreetMap' }],
       },
     });
 
     this.map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    this.mapResizeObserver = new ResizeObserver(() => this.map?.resize());
+    this.mapResizeObserver.observe(this.mapContainer.nativeElement);
+    requestAnimationFrame(() => this.map?.resize());
     this.map.once('load', () => {
+      this.mapLoaded = true;
       this.mapStatus.set('');
-      this.addMarkers();
+      this.fitPoland();
+      this.renderMarkers();
     });
-    this.map.on('error', () => {
-      this.mapStatus.set('Nie udało się pobrać kafelków mapy. Sprawdź połączenie z internetem.');
-    });
+    this.map.on('error', () => this.mapStatus.set('Nie udało się pobrać kafelków mapy. Sprawdź połączenie z internetem.'));
   }
 
   ngOnDestroy(): void {
+    this.clearMarkers();
+    this.mapResizeObserver?.disconnect();
     this.map?.remove();
   }
 
-  private addMarkers(): void {
-    if (!this.map) {
+  protected selectProvince(value: string): void {
+    this.selectedProvince.set(value);
+    const province = this.provinces.find((entry) => entry.value === value);
+    if (!province) return;
+    if (province.value === 'polska') {
+      this.fitPoland(700);
       return;
     }
+    this.map?.flyTo({ center: province.center, zoom: province.zoom, duration: 700 });
+  }
 
-    this.points.forEach((point) => {
-      const popupContent = document.createElement('div');
-      const title = document.createElement('strong');
-      const city = document.createElement('span');
-      title.textContent = point.name;
-      city.textContent = point.city;
-      popupContent.className = 'adoption-map-popup';
-      popupContent.append(title, city);
+  protected showAll(): void {
+    this.selectedProvince.set('polska');
+    this.map?.easeTo({ pitch: 0, bearing: 0, duration: 350 });
+    this.fitPoland(700);
+  }
 
-      new Marker({ color: '#1f7a3f' })
-        .setLngLat(point.coordinates)
-        .setPopup(new Popup({ offset: 22 }).setDOMContent(popupContent))
-        .addTo(this.map!);
-    });
+  protected setMapStyle(value: MapStyleKey): void {
+    this.selectedMapStyle.set(value);
+    if (!this.map) return;
+    this.map.setStyle(this.mapStyleDefinition(value));
+  }
+
+  protected searchCity(): void {
+    const query = this.slug(this.cityQuery());
+    const coordinates = this.cityCoordinates[query] ?? this.cityCoordinates[query.split('-')[0]];
+    if (coordinates) { this.map?.flyTo({ center: coordinates, zoom: 11, duration: 700 }); this.mapStatus.set(''); return; }
+    this.mapStatus.set('Nie znaleziono miasta w prototypowej liście. Wybierz województwo albo wpisz miasto wojewódzkie.');
+  }
+
+  private renderMarkers(): void {
+    if (!this.map || !this.mapLoaded) return;
+    this.clearMarkers();
+    this.filteredOrganizations().forEach((organization) => this.addOrganizationMarker(organization));
+    this.filteredAdoptions().forEach((listing) => this.addAdoptionMarker(listing));
+  }
+
+  private addOrganizationMarker(organization: AnimalOrganization): void {
+    const marker = new Marker({ element: this.markerElement('organization', organization.type), anchor: 'center' })
+      .setLngLat(this.coordinatesForOrganization(organization))
+      .setPopup(new Popup({ offset: 30, closeButton: false }).setDOMContent(this.organizationPopup(organization)))
+      .addTo(this.map!);
+    this.markers.push(marker);
+  }
+
+  private addAdoptionMarker(listing: AdoptionListing): void {
+    const marker = new Marker({ element: this.markerElement('adoption'), anchor: 'center' })
+      .setLngLat(this.coordinatesForListing(listing))
+      .setPopup(new Popup({ offset: 30, closeButton: false }).setDOMContent(this.adoptionPopup(listing)))
+      .addTo(this.map!);
+    this.markers.push(marker);
+  }
+
+  private clearMarkers(): void { while (this.markers.length) this.markers.pop()?.remove(); }
+
+  private markerElement(kind: 'adoption' | 'organization', type?: OrganizationType): HTMLElement {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.className = 'adoption-map-marker ' + kind + ' ' + (type ?? '');
+    element.setAttribute('aria-label', kind === 'adoption' ? 'Ogłoszenie adopcyjne' : 'Organizacja');
+    const icon = this.markerIcon(kind, type);
+    element.innerHTML = '<span class="adoption-map-marker-bubble">' + icon + '</span>'; 
+    return element;
+  }
+
+  private markerIcon(kind: 'adoption' | 'organization', type?: OrganizationType): string {
+    if (kind === 'adoption') {
+      return '<img class="adoption-map-marker-icon" src="/assets/icons/bunny.svg" alt="" />';
+    }
+    if (type === 'association') return '<span class="material-icons">volunteer_activism</span>';
+    if (type === 'foster-home') return '<span class="material-icons">home</span>';
+    return '<span class="material-icons">pets</span>';
+  }
+
+  private organizationPopup(organization: AnimalOrganization): HTMLElement {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'adoption-map-popup';
+    wrapper.innerHTML = [
+      '<strong>' + organization.name + '</strong>',
+      '<span>' + this.organizationTypeLabel(organization.type) + '</span>',
+      '<span>' + this.addressLabel(organization) + '</span>',
+      '<span>Przyjmuje króliki: ' + (organization.acceptsRabbits ? 'tak' : 'nie') + '</span>',
+      organization.phone ? '<a href="tel:' + organization.phone + '">' + organization.phone + '</a>' : '',
+      organization.email ? '<a href="mailto:' + organization.email + '">' + organization.email + '</a>' : '',
+      organization.website ? '<a href="' + organization.website + '" target="_blank" rel="noopener noreferrer">strona / media społecznościowe</a>' : '',
+    ].join('');
+    return wrapper;
+  }
+
+  private adoptionPopup(listing: AdoptionListing): HTMLElement {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'adoption-map-popup';
+    wrapper.innerHTML = [
+      '<strong>' + (listing.names.join(', ') || listing.title) + '</strong>',
+      '<span>Króliki do adopcji</span>',
+      '<span>' + (listing.location || listing.organization) + '</span>',
+      '<a href="/adopcje/kroliczki/' + listing.slug + '">zobacz ogłoszenie</a>',
+    ].join('');
+    return wrapper;
+  }
+
+  private coordinatesForOrganization(organization: AnimalOrganization): [number, number] {
+    const fallback = this.coordinatesFromPlace(organization.city, organization.region, organization.slug);
+    if (typeof organization.longitude === 'number' && typeof organization.latitude === 'number') {
+      const coordinates: [number, number] = [organization.longitude, organization.latitude];
+      if (this.isWithinPolandBounds(coordinates)) return coordinates;
+    }
+
+    return fallback;
+  }
+
+  private coordinatesForListing(listing: AdoptionListing): [number, number] {
+    return this.coordinatesFromPlace(listing.location, listing.regionSlug, listing.slug);
+  }
+
+  private coordinatesFromPlace(cityOrLocation: string | null | undefined, region: string | null | undefined, seed: string): [number, number] {
+    const city = this.slug((cityOrLocation ?? '').split(',')[0] ?? '');
+    const known = this.cityCoordinates[city] ?? this.cityCoordinates[city.split('-')[0]];
+    const regionCenter = this.provinceCenter(region ?? cityOrLocation);
+    const center = known ?? regionCenter ?? this.polandCenter;
+    return this.withOffsetInsideBounds(center, seed);
+  }
+
+  private provinceCenter(value: string | null | undefined): [number, number] | null {
+    const key = this.slug(value ?? '');
+    const province = this.provinces.find((entry) => entry.value === key || this.slug(entry.label) === key);
+    return province?.center ?? null;
+  }
+
+  private withOffsetInsideBounds(center: [number, number], seed: string): [number, number] {
+    const coordinates: [number, number] = [center[0] + this.offset(seed, 0), center[1] + this.offset(seed, 1)];
+    return this.clampToPolandBounds(coordinates);
+  }
+
+  private isWithinPolandBounds([longitude, latitude]: [number, number]): boolean {
+    const [[minLongitude, minLatitude], [maxLongitude, maxLatitude]] = this.polandBounds;
+    return longitude >= minLongitude && longitude <= maxLongitude && latitude >= minLatitude && latitude <= maxLatitude;
+  }
+
+  private clampToPolandBounds([longitude, latitude]: [number, number]): [number, number] {
+    const [[minLongitude, minLatitude], [maxLongitude, maxLatitude]] = this.polandBounds;
+    return [
+      Math.min(maxLongitude, Math.max(minLongitude, longitude)),
+      Math.min(maxLatitude, Math.max(minLatitude, latitude)),
+    ];
+  }
+
+  private fitPoland(duration = 0): void {
+    this.map?.fitBounds(this.polandBounds, { padding: 34, duration, maxZoom: 5.35 });
+  }
+
+  private mapStyleDefinition(style: MapStyleKey): StyleSpecification {
+    const styleDefinitions: Record<MapStyleKey, { source: string; tiles: string[]; attribution: string }> = {
+      street: {
+        source: 'openStreetMap',
+        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+        attribution: '? OpenStreetMap contributors',
+      },
+      terrain: {
+        source: 'openTopoMap',
+        tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
+        attribution: '? OpenStreetMap contributors, SRTM | OpenTopoMap',
+      },
+      light: {
+        source: 'cartoLight',
+        tiles: ['https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', 'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'],
+        attribution: '? OpenStreetMap contributors ? CARTO',
+      },
+    };
+    const selected = styleDefinitions[style];
+    return {
+      version: 8,
+      sources: { [selected.source]: { type: 'raster', tiles: selected.tiles, tileSize: 256, attribution: selected.attribution } },
+      layers: [{ id: selected.source, type: 'raster', source: selected.source }],
+    };
+  }
+
+  private offset(seed: string, index: number): number {
+    const code = seed.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0) + index * 17;
+    return ((code % 9) - 4) * 0.015;
+  }
+
+  private organizationTypeLabel(type: OrganizationType): string {
+    if (type === 'foundation') return 'Fundacja';
+    if (type === 'association') return 'Stowarzyszenie';
+    return 'Dom tymczasowy';
+  }
+
+  private addressLabel(organization: AnimalOrganization): string {
+    const street = [organization.street, organization.buildingNo, organization.apartmentNo ? '/' + organization.apartmentNo : ''].filter(Boolean).join(' ');
+    return [organization.postalCode, organization.city, street, organization.region].filter(Boolean).join(', ');
+  }
+
+  private slug(value: string): string {
+    return value.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   }
 }

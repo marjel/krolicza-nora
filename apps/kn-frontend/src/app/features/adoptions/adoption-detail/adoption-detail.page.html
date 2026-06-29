@@ -40,7 +40,9 @@
                   <mat-icon>chevron_left</mat-icon>
                 </button>
               }
-              <img [src]="rabbit.images[activeImage(rabbit.name)].src" [alt]="rabbit.images[activeImage(rabbit.name)].alt" />
+              @for (image of activeRabbitImages(rabbit); track image.src) {
+                <img [src]="image.src" [alt]="image.alt" />
+              }
               @if (rabbit.images.length > 1) {
                 <button type="button" class="gallery-control next" aria-label="Następne zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, 1)">
                   <mat-icon>chevron_right</mat-icon>

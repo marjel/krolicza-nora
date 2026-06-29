@@ -5,6 +5,7 @@
     <p class="eyebrow">{{ article().eyebrow }}</p>
     <h1>{{ article().title }}</h1>
     <div class="content-title-separator" aria-hidden="true"></div>
+    <p class="blog-article-meta">{{ articleMeta() }}</p>
     <app-content-tags [tags]="article().tags ?? []" />
   </section>
 

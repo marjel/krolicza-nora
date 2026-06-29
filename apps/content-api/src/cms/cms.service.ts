@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { navigation, products, shopCategories } from './cms.seed';
 import { CategoryNode, NavLink, ProductDetail, ProductSummary } from './cms.types';
+import { ORGANIZATION_IMPORT } from './organization-import.data';
 
 const NON_EDITABLE_PAGE_SLUGS = new Set(['dostepnosc', 'koszyk', 'konto', 'checkout']);
 
@@ -427,6 +428,17 @@ export class CmsService {
     }));
   }
 
+  async getOrganizations() {
+    return this.withFallback(async () => {
+      const organizations = await (this.prisma as any).animalOrganization.findMany({
+        where: { isVisible: true },
+        orderBy: [{ position: 'asc' }, { name: 'asc' }],
+      });
+
+      return organizations.map((organization: any) => this.mapOrganization(organization));
+    }, () => ORGANIZATION_IMPORT.filter((organization) => organization.isVisible).map((organization) => this.mapOrganization(organization)));
+  }
+
   async getAdoption(slug: string, language: string) {
     return this.withFallback(async () => {
       const prisma = this.prisma as any;
@@ -567,6 +579,36 @@ export class CmsService {
     await (this.prisma as any).adoptionListing.delete({ where: { slug } });
     return { ok: true, slug };
   }
+
+  async createOrganization(body: unknown) {
+    const data = this.prepareOrganizationData(body);
+    if (!data.slug || !data.name) {
+      throw new Error('Organization name and slug are required.');
+    }
+
+    const saved = await (this.prisma as any).animalOrganization.upsert({
+      where: { slug: data.slug },
+      update: data,
+      create: data,
+    });
+
+    return { ok: true, organization: this.mapOrganization(saved) };
+  }
+
+  async updateOrganization(slug: string, body: unknown) {
+    const data = this.prepareOrganizationData(body, slug);
+    const saved = await (this.prisma as any).animalOrganization.update({
+      where: { slug },
+      data,
+    });
+
+    return { ok: true, organization: this.mapOrganization(saved) };
+  }
+
+  async deleteOrganization(slug: string) {
+    await (this.prisma as any).animalOrganization.delete({ where: { slug } });
+    return { ok: true, slug };
+  }
   async getShop(language: string) {
     return this.withFallback(async () => {
       const page = await this.findPage('shop', language);
@@ -653,7 +695,7 @@ export class CmsService {
   async getAdminSnapshot() {
     return this.withFallback(async () => {
       const prisma = this.prisma as any;
-      const [pages, categories, products, assets, assetFolders, articleComments, menuItems, cmsTags, regions, adoptionListings, rabbitDiseases] = await Promise.all([
+      const [pages, categories, products, assets, assetFolders, articleComments, menuItems, cmsTags, regions, adoptionListings, animalOrganizations, rabbitDiseases] = await Promise.all([
         this.prisma.cmsPage.findMany({
           include: {
             translations: true,
@@ -714,6 +756,9 @@ export class CmsService {
             },
           },
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        }) ?? [],
+        prisma.animalOrganization?.findMany({
+          orderBy: [{ position: 'asc' }, { name: 'asc' }],
         }) ?? [],
         prisma.rabbitDisease?.findMany({
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
@@ -848,6 +893,7 @@ export class CmsService {
           position: region.position,
         })),
         adoptionListings: adoptionListings.map((listing: any) => this.mapAdoptionListing(listing, true)),
+        organizations: animalOrganizations.map((organization: any) => this.mapOrganization(organization)),
         rabbitDiseases: rabbitDiseases.map((disease: any) => ({
           id: disease.id,
           slug: disease.slug,
@@ -869,6 +915,7 @@ export class CmsService {
       regions: [],
       adoptionListings: [],
       rabbitDiseases: [],
+      organizations: [],
       error: 'CMS database is not available. Configure DATABASE_URL, run migrations and seed.',
     }));
   }
@@ -1670,6 +1717,62 @@ export class CmsService {
       gallery: gallery.length
         ? gallery.map((entry) => ({ src: this.publicAssetSrc(entry.src), alt: entry.alt }))
         : [{ src: this.publicAssetSrc(image.src), alt: image.alt }],
+    };
+  }
+
+  private mapOrganization(organization: any) {
+    const type = String(organization.type ?? 'ASSOCIATION');
+
+    return {
+      slug: organization.slug,
+      name: organization.name,
+      shortName: organization.shortName ?? null,
+      type: type === 'FOUNDATION' ? 'foundation' : type === 'FOSTER_HOME' ? 'foster-home' : 'association',
+      acceptsRabbits: Boolean(organization.acceptsRabbits),
+      phone: organization.phone ?? null,
+      email: organization.email ?? null,
+      website: organization.website ?? null,
+      street: organization.street ?? null,
+      buildingNo: organization.buildingNo ?? null,
+      apartmentNo: organization.apartmentNo ?? null,
+      postalCode: organization.postalCode ?? null,
+      city: organization.city ?? null,
+      region: organization.region ?? null,
+      country: organization.country ?? 'Polska',
+      latitude: organization.latitude == null ? null : Number(organization.latitude),
+      longitude: organization.longitude == null ? null : Number(organization.longitude),
+      isVisible: organization.isVisible ?? true,
+      position: organization.position ?? 0,
+    };
+  }
+
+  private prepareOrganizationData(body: unknown, fallbackSlug = '') {
+    const data = body as any;
+    const name = String(data.name ?? '').trim();
+    const slug = String(data.slug ?? fallbackSlug).trim() || this.slugify(name);
+    const type = String(data.type ?? 'association').toUpperCase().replace('-', '_');
+
+    return {
+      slug,
+      name,
+      shortName: data.shortName ? String(data.shortName).trim() : null,
+      krs: data.krs ? String(data.krs).trim() : null,
+      type: ['FOUNDATION', 'ASSOCIATION', 'FOSTER_HOME'].includes(type) ? type : 'ASSOCIATION',
+      acceptsRabbits: Boolean(data.acceptsRabbits),
+      phone: data.phone ? String(data.phone).trim() : null,
+      email: data.email ? String(data.email).trim() : null,
+      website: data.website ? String(data.website).trim() : null,
+      street: data.street ? String(data.street).trim() : null,
+      buildingNo: data.buildingNo ? String(data.buildingNo).trim() : null,
+      apartmentNo: data.apartmentNo ? String(data.apartmentNo).trim() : null,
+      postalCode: data.postalCode ? String(data.postalCode).trim() : null,
+      city: data.city ? String(data.city).trim() : null,
+      region: data.region ? String(data.region).trim() : null,
+      country: data.country ? String(data.country).trim() : 'Polska',
+      latitude: data.latitude === null || data.latitude === undefined || data.latitude === '' ? null : Number(data.latitude),
+      longitude: data.longitude === null || data.longitude === undefined || data.longitude === '' ? null : Number(data.longitude),
+      isVisible: data.isVisible !== false,
+      position: Number(data.position ?? 0),
     };
   }
 

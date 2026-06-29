@@ -93,6 +93,7 @@ export interface BlogArticleSummary {
   imageMaxSize?: number | null;
   tags?: CmsContentTag[];
   updatedAt: string;
+  author?: string | null;
 }
 
 export interface BlogContent {
@@ -115,6 +116,7 @@ export interface BlogArticleContent {
   main?: CmsContentBlock;
   rightBlock?: CmsAsideContent | null;
   updatedAt: string | null;
+  author?: string | null;
   sections: CmsAsideContent[];
   comments: BlogArticleComment[];
   rating: { average: number; count: number; userValue: number | null };
@@ -171,4 +173,26 @@ export interface AdoptionsContent {
   title: string;
   body: string;
   listings: AdoptionListing[];
+}
+
+export type AnimalOrganizationType = 'foundation' | 'association' | 'foster-home';
+
+export interface AnimalOrganization {
+  slug: string;
+  name: string;
+  shortName?: string | null;
+  type: AnimalOrganizationType;
+  acceptsRabbits: boolean;
+  phone?: string | null;
+  email?: string | null;
+  website?: string | null;
+  street?: string | null;
+  buildingNo?: string | null;
+  apartmentNo?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  region?: string | null;
+  country?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }

@@ -71,7 +71,9 @@
                     <mat-icon aria-hidden="true">chevron_left</mat-icon>
                   </button>
                 }
-                <img [src]="images[activeSlide(listing.slug)].src" [alt]="images[activeSlide(listing.slug)].alt" />
+                @for (image of activeSlideImages(listing); track image.src) {
+                  <img [src]="image.src" [alt]="image.alt" />
+                }
                 @if (images.length > 1) {
                   <button type="button" class="slide-control next" aria-label="Następne zdjęcie" (click)="moveSlide(listing.slug, images.length, 1)">
                     <mat-icon aria-hidden="true">chevron_right</mat-icon>

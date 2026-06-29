@@ -197,6 +197,57 @@
           }
         </section>
       }
+
+      @case ('organization') {
+        <section class="cms-dialog-form">
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Slug</mat-label><input matInput [(ngModel)]="$any(entity).slug" [disabled]="data.mode === 'edit'" /></mat-form-field>
+            <mat-form-field><mat-label>Nazwa</mat-label><input matInput [(ngModel)]="$any(entity).name" /></mat-form-field>
+            <mat-form-field><mat-label>Nazwa kr?tka</mat-label><input matInput [(ngModel)]="$any(entity).shortName" /></mat-form-field>
+          </div>
+          <div class="cms-dialog-grid">
+            <mat-form-field>
+              <mat-label>Typ</mat-label>
+              <mat-select [(ngModel)]="$any(entity).type">
+                <mat-option value="foundation">Fundacja</mat-option>
+                <mat-option value="association">Stowarzyszenie</mat-option>
+                <mat-option value="foster-home">Dom tymczasowy</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field><mat-label>Pozycja</mat-label><input matInput type="number" [(ngModel)]="$any(entity).position" /></mat-form-field>
+            <mat-checkbox [(ngModel)]="$any(entity).isVisible">Widoczna</mat-checkbox>
+            <mat-checkbox [(ngModel)]="$any(entity).acceptsRabbits">Przyjmuje kr?liki</mat-checkbox>
+          </div>
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Telefon</mat-label><input matInput [(ngModel)]="$any(entity).phone" /></mat-form-field>
+            <mat-form-field><mat-label>Email</mat-label><input matInput type="email" [(ngModel)]="$any(entity).email" /></mat-form-field>
+            <mat-form-field><mat-label>WWW / media spo?eczno?ciowe</mat-label><input matInput [(ngModel)]="$any(entity).website" /></mat-form-field>
+          </div>
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Ulica</mat-label><input matInput [(ngModel)]="$any(entity).street" /></mat-form-field>
+            <mat-form-field><mat-label>Numer budynku</mat-label><input matInput [(ngModel)]="$any(entity).buildingNo" /></mat-form-field>
+            <mat-form-field><mat-label>Numer lokalu</mat-label><input matInput [(ngModel)]="$any(entity).apartmentNo" /></mat-form-field>
+          </div>
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Kod pocztowy</mat-label><input matInput [(ngModel)]="$any(entity).postalCode" /></mat-form-field>
+            <mat-form-field><mat-label>Miasto</mat-label><input matInput [(ngModel)]="$any(entity).city" /></mat-form-field>
+            <mat-form-field>
+              <mat-label>Wojew?dztwo</mat-label>
+              <mat-select [(ngModel)]="$any(entity).region">
+                <mat-option value="">Brak</mat-option>
+                @for (region of snapshot()?.regions ?? []; track region.slug) {
+                  <mat-option [value]="region.slug">{{ region.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field><mat-label>Kraj</mat-label><input matInput [(ngModel)]="$any(entity).country" /></mat-form-field>
+          </div>
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Szeroko?? geograficzna</mat-label><input matInput type="number" step="0.000001" [(ngModel)]="$any(entity).latitude" /></mat-form-field>
+            <mat-form-field><mat-label>D?ugo?? geograficzna</mat-label><input matInput type="number" step="0.000001" [(ngModel)]="$any(entity).longitude" /></mat-form-field>
+          </div>
+        </section>
+      }
       @case ('adoption') {
         <section class="cms-dialog-form">
           <div class="cms-dialog-grid">

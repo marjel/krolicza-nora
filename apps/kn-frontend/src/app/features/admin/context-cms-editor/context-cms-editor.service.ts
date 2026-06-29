@@ -4,7 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationService } from '../../../core/confirmation.service';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { NotificationService } from '../../../core/notification.service';
-import { AdminAdoptionListing, AdminApiService, AdminMenuItem, AdminPage } from '../admin/admin-api.service';
+import { AdminAdoptionListing, AdminApiService, AdminMenuItem, AdminOrganization, AdminPage } from '../admin/admin-api.service';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 
 @Injectable({ providedIn: 'root' })
@@ -70,7 +70,9 @@ export class ContextCmsEditorService {
 
           const request = entity.kind === 'adoption'
             ? this.adminApi.deleteAdoptionListing((entity.value as AdminAdoptionListing).slug)
-            : this.adminApi.deletePage((entity.value as AdminPage).slug);
+            : entity.kind === 'organization'
+              ? this.adminApi.deleteOrganization((entity.value as AdminOrganization).slug)
+              : this.adminApi.deletePage((entity.value as AdminPage).slug);
 
           request.subscribe({
             next: () => {
@@ -105,8 +107,9 @@ export class ContextCmsEditorService {
     });
   }
 
-  private entityLabel(entity: AdminPage | AdminAdoptionListing): string {
+  private entityLabel(entity: AdminPage | AdminAdoptionListing | AdminOrganization): string {
     if ('rabbits' in entity) return entity.title || entity.slug;
+    if ('name' in entity) return entity.name || entity.slug;
     return entity.translations['pl']?.title || entity.slug;
   }
 

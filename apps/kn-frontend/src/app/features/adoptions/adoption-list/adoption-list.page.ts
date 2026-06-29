@@ -124,6 +124,12 @@ export class AdoptionListPage {
     return listing.rabbits.flatMap((rabbit) => rabbit.images.map((image) => ({ ...image, alt: image.alt || rabbit.name })));
   }
 
+  protected activeSlideImages(listing: AdoptionListing): CmsImage[] {
+    const images = this.slideImages(listing);
+    if (!images.length) return [];
+    return [images[this.activeSlide(listing.slug) % images.length]];
+  }
+
   protected activeSlide(slug: string): number {
     return this.activeSlides()[slug] ?? 0;
   }

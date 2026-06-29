@@ -64,6 +64,10 @@ export class AdoptionFavoritesDialogComponent {
     return 'DS';
   }
 
+  protected remove(slug: string): void {
+    this.favorites.toggle(slug);
+  }
+
   protected close(): void {
     this.dialogRef.close();
   }

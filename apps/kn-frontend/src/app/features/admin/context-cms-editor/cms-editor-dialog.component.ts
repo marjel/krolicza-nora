@@ -15,7 +15,7 @@ import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { NotificationService } from '../../../core/notification.service';
 import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
 import { ImageLibraryService } from '../../../shared/image-library-dialog/image-library.service';
-import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
+import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminOrganization, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
 import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.component';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 import { buildCmsHierarchy } from './cms-hierarchy';
@@ -42,7 +42,7 @@ export class CmsEditorDialogComponent {
   protected readonly saving = signal(false);
   protected readonly snapshot = signal<AdminSnapshot | null>(null);
   protected readonly kind = signal<CmsEntityKind>(this.data.kind ?? defaultKindForPath(this.data.path));
-  protected readonly draft = signal<AdminPage | AdminAdoptionListing | null>(null);
+  protected readonly draft = signal<AdminPage | AdminAdoptionListing | AdminOrganization | null>(null);
   protected readonly parentPath = signal<string>('root');
   protected readonly menuOptions = computed(() => {
     const currentPath = this.kind() === 'page' && this.data.mode === 'edit' ? cleanCmsPath(this.data.path) : null;
@@ -200,13 +200,19 @@ export class CmsEditorDialogComponent {
     const cleanPath = cleanCmsPath(this.data.path);
     if (this.kind() === 'adoption') {
       this.draft.set(this.emptyAdoption());
+    } else if (this.kind() === 'organization') {
+      this.draft.set(this.emptyOrganization());
     } else {
       this.parentPath.set(cleanPath === '/blog' || cleanPath.startsWith('/blog/') ? '/blog' : cleanPath);
       this.draft.set(this.emptyPage(cleanPath === '/blog' || cleanPath.startsWith('/blog/') ? 'article' : 'page'));
     }
   }
 
-  private requestFor(draft: AdminPage | AdminAdoptionListing) {
+  private requestFor(draft: AdminPage | AdminAdoptionListing | AdminOrganization) {
+    if (this.kind() === 'organization') {
+      return this.data.mode === 'add' ? this.adminApi.createOrganization(draft as AdminOrganization) : this.adminApi.saveOrganization(draft as AdminOrganization);
+    }
+
     if (this.kind() === 'adoption') {
       return this.data.mode === 'add' ? this.adminApi.createAdoptionListing(draft as AdminAdoptionListing) : this.adminApi.saveAdoptionListing(draft as AdminAdoptionListing);
     }
@@ -217,7 +223,20 @@ export class CmsEditorDialogComponent {
       : this.adminApi.savePage({ ...page, parentPath: this.parentPath() });
   }
 
-  private prepareDraft(draft: AdminPage | AdminAdoptionListing): boolean {
+  private prepareDraft(draft: AdminPage | AdminAdoptionListing | AdminOrganization): boolean {
+    if (this.kind() === 'organization') {
+      const organization = draft as AdminOrganization;
+      organization.name = organization.name.trim();
+      organization.slug = organization.slug.trim() || this.slugify(organization.name);
+      organization.type = organization.type || 'association';
+      organization.country = organization.country || 'Polska';
+      if (!organization.slug || !organization.name) {
+        this.notifications.warning('Podaj nazw? organizacji. Slug zostanie utworzony automatycznie.');
+        return false;
+      }
+      return true;
+    }
+
     if (this.kind() === 'adoption') {
       const listing = draft as AdminAdoptionListing;
       listing.title = listing.title.trim();
@@ -342,13 +361,38 @@ export class CmsEditorDialogComponent {
     };
   }
 
-  private label(draft: AdminPage | AdminAdoptionListing): string {
+  private label(draft: AdminPage | AdminAdoptionListing | AdminOrganization): string {
     if ('rabbits' in draft) return draft.title || draft.slug;
+    if ('name' in draft) return draft.name || draft.slug;
     return draft.translations['pl']?.title || draft.slug;
   }
 
+  private emptyOrganization(): AdminOrganization {
+    return {
+      slug: '',
+      name: '',
+      shortName: null,
+      type: 'foundation',
+      acceptsRabbits: true,
+      phone: null,
+      email: null,
+      website: null,
+      street: null,
+      buildingNo: null,
+      apartmentNo: null,
+      postalCode: null,
+      city: '',
+      region: 'wielkopolskie',
+      country: 'Polska',
+      latitude: null,
+      longitude: null,
+      isVisible: true,
+      position: this.snapshot()?.organizations?.length ?? 0,
+    };
+  }
+
   private kindLabel(kind: CmsEntityKind): string {
-    return kind === 'adoption' ? 'og\u0142oszenie adopcyjne' : 'stron\u0119 / artyku\u0142';
+    return kind === 'adoption' ? 'og?oszenie adopcyjne' : kind === 'organization' ? 'organizacj?' : 'stron? / artyku?';
   }
 }
 

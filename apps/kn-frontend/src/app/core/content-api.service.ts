@@ -3,7 +3,7 @@ import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthStore } from './auth.store';
-import { AdoptionListing, AdoptionsContent, BlogArticleContent, BlogArticleSummary, BlogContent, CmsContentTag, CmsPageContent, HomeContent, NavLink, NavigationContent } from './cms-content';
+import { AdoptionListing, AdoptionsContent, AnimalOrganization, BlogArticleContent, BlogArticleSummary, BlogContent, CmsContentTag, CmsPageContent, HomeContent, NavLink, NavigationContent } from './cms-content';
 import {
   fallbackHomeContent,
   fallbackNavigation,
@@ -79,6 +79,10 @@ export class ContentApiService {
       body: 'Profile królików szukających odpowiedzialnych domów.',
       listings: this.fallbackAdoptionListings(),
     });
+  }
+
+  getOrganizations(): Observable<AnimalOrganization[]> {
+    return this.getWithFallback<AnimalOrganization[]>('organizations', this.fallbackOrganizations());
   }
 
   getAdoption(slug: string): Observable<AdoptionListing> {
@@ -241,6 +245,13 @@ export class ContentApiService {
 
   private placeholderImage(name: string): string {
     return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'%3E%3Crect width='800' height='500' fill='%23f6efe5'/%3E%3Ccircle cx='380' cy='250' r='140' fill='%23d7c3aa'/%3E%3Cellipse cx='300' cy='145' rx='42' ry='120' fill='%23bfa489'/%3E%3Cellipse cx='460' cy='145' rx='42' ry='120' fill='%23bfa489'/%3E%3Ccircle cx='330' cy='235' r='12' fill='%23211d18'/%3E%3Ccircle cx='430' cy='235' r='12' fill='%23211d18'/%3E%3Cpath d='M380 255 l-16 18 h32 z' fill='%236b5b4b'/%3E%3Ctext x='400' y='430' text-anchor='middle' font-family='Arial' font-size='32' fill='%23476f43'%3E${name}%3C/text%3E%3C/svg%3E`;
+  }
+
+  private fallbackOrganizations(): AnimalOrganization[] {
+    return [
+      { slug: 'fundacja-kroliczej-nory', name: 'Fundacja Kr?liczej Nory im. Maczka', type: 'foundation', acceptsRabbits: true, phone: '+48 787 569 833', email: 'kroliczanora.poznan@gmail.com', website: 'https://www.facebook.com/kroliczanora', street: 'Bli?ni?t', buildingNo: '14d/9', postalCode: '61-244', city: 'Pozna?', region: 'wielkopolskie', country: 'Polska' },
+      { slug: 'dom-tymczasowy-nori', name: 'Dom tymczasowy Nori', type: 'foster-home', acceptsRabbits: true, phone: '+48 600 000 111', city: 'Wroc?aw', region: 'dolnoslaskie', country: 'Polska' },
+    ];
   }
 
   private fallbackAdoptionListings(): AdoptionListing[] {

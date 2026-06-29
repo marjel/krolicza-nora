@@ -1,6 +1,6 @@
-import { AdminAdoptionListing, AdminPage, AdminSnapshot } from '../admin/admin-api.service';
+import { AdminAdoptionListing, AdminOrganization, AdminPage, AdminSnapshot } from '../admin/admin-api.service';
 
-export type CmsEntityKind = 'page' | 'adoption';
+export type CmsEntityKind = 'page' | 'adoption' | 'organization';
 export type CmsEditorMode = 'add' | 'edit';
 
 export interface CmsEditorDialogData {
@@ -11,7 +11,7 @@ export interface CmsEditorDialogData {
 
 export interface ResolvedCmsEntity {
   kind: CmsEntityKind;
-  value: AdminPage | AdminAdoptionListing | null;
+  value: AdminPage | AdminAdoptionListing | AdminOrganization | null;
 }
 
 export function cleanCmsPath(path: string): string {
@@ -20,6 +20,7 @@ export function cleanCmsPath(path: string): string {
 
 export function defaultKindForPath(path: string): CmsEntityKind {
   const cleanPath = cleanCmsPath(path);
+  if (cleanPath === '/adopcje/mapa') return 'organization';
   return cleanPath === '/adopcje/kroliczki' || cleanPath.startsWith('/adopcje/kroliczki/') ? 'adoption' : 'page';
 }
 

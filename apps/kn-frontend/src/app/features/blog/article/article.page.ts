@@ -127,6 +127,21 @@ export class ArticlePage {
     });
   }
 
+  protected articleMeta(): string {
+    const parts = [
+      'Autor: ' + (this.article().author || 'Kr\u00f3licza Nora'),
+      this.article().updatedAt ? 'Aktualizacja: ' + this.formatDate(this.article().updatedAt) : '',
+    ].filter(Boolean);
+    return parts.join(' \u00b7 ');
+  }
+
+  protected formatDate(value: string | null | undefined): string {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' }).format(date);
+  }
+
   protected normalizedImageAlign(): string {
     const alignment = this.article().main?.imageAlign;
     return alignment === 'top_right' ? 'top-right' : alignment === 'left' || alignment === 'right' ? alignment : 'top-left';

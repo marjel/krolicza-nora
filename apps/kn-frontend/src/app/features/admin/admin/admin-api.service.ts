@@ -61,6 +61,28 @@ export interface AdminAdoptionRabbit {
   images: AdminMedia[];
 }
 
+export interface AdminOrganization {
+  slug: string;
+  name: string;
+  shortName?: string | null;
+  type: 'foundation' | 'association' | 'foster-home';
+  acceptsRabbits: boolean;
+  phone?: string | null;
+  email?: string | null;
+  website?: string | null;
+  street?: string | null;
+  buildingNo?: string | null;
+  apartmentNo?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  region?: string | null;
+  country?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  isVisible?: boolean;
+  position?: number;
+}
+
 export interface AdminAdoptionListing {
   slug: string;
   title: string;
@@ -176,6 +198,7 @@ export interface AdminSnapshot {
   regions: AdminRegion[];
   adoptionListings: AdminAdoptionListing[];
   rabbitDiseases: AdminRabbitDisease[];
+  organizations: AdminOrganization[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -217,6 +240,18 @@ export class AdminApiService {
 
   deleteAdoptionListing(slug: string) {
     return this.http.delete(`${this.baseUrl}/admin/adoptions/${slug}`);
+  }
+
+  saveOrganization(organization: AdminOrganization) {
+    return this.http.put(`${this.baseUrl}/admin/organizations/${organization.slug}`, organization);
+  }
+
+  createOrganization(organization: Partial<AdminOrganization> & { slug: string; name: string }) {
+    return this.http.post(`${this.baseUrl}/admin/organizations`, organization);
+  }
+
+  deleteOrganization(slug: string) {
+    return this.http.delete(`${this.baseUrl}/admin/organizations/${slug}`);
   }
   createArticle(article: Partial<AdminPage> & { slug: string }) {
     return this.http.post(`${this.baseUrl}/admin/articles`, article);

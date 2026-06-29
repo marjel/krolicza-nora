@@ -1,26 +1,82 @@
 <section class="content-band page-intro" aria-labelledby="adoption-map-title">
   <p class="eyebrow">Adopcje</p>
   <h1 id="adoption-map-title">Wyszukiwarka na mapie.</h1>
-  <p>Mapa pokaże króliczki, fundacje i domy tymczasowe w wybranym promieniu, bez publikowania dokładnych adresów prywatnych.</p>
+  <p>Mapa pokazuje kr&oacute;liki do adopcji, fundacje, stowarzyszenia i domy tymczasowe. Granice widoku s&#261; ograniczone do Polski.</p>
 </section>
 
 <section class="content-band adoption-map-layout">
-  <aside class="adoption-map-search">
-    <h2>Szukaj w pobliżu</h2>
-    <label for="adoption-location">Miejscowość lub kod pocztowy</label>
-    <input id="adoption-location" type="search" placeholder="np. Warszawa" />
-    <label for="adoption-radius">Promień wyszukiwania</label>
-    <select id="adoption-radius">
-      <option>25 km</option>
-      <option>50 km</option>
-      <option>100 km</option>
-      <option>Cała Polska</option>
-    </select>
+  <aside class="adoption-map-search" aria-label="Filtry mapy">
+    <h2>Mapa adopcji</h2>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Wojew&oacute;dztwo</mat-label>
+      <mat-select [value]="selectedProvince()" (selectionChange)="selectProvince($event.value)">
+        @for (province of provinces; track province.value) {
+          <mat-option [value]="province.value">{{ province.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <form class="adoption-map-city" (submit)="$event.preventDefault(); searchCity()">
+      <mat-form-field appearance="outline">
+        <mat-label>Miasto</mat-label>
+        <input
+          matInput
+          type="search"
+          name="city"
+          [ngModel]="cityQuery()"
+          (ngModelChange)="cityQuery.set($event)"
+          placeholder="np. Pozna&#324;"
+        />
+      </mat-form-field>
+      <button mat-stroked-button type="submit">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <span>Poka&#380;</span>
+      </button>
+    </form>
+
+    <div class="adoption-map-filter-group" aria-label="Widoczno&#347;&#263; punkt&oacute;w na mapie">
+      <h3>Widoczno&#347;&#263;</h3>
+      <mat-checkbox [checked]="showAdoptions()" (change)="showAdoptions.set($event.checked)">kr&oacute;liki do adopcji</mat-checkbox>
+      <mat-checkbox [checked]="showAssociations()" (change)="showAssociations.set($event.checked)">stowarzyszenia</mat-checkbox>
+      <mat-checkbox [checked]="showFoundations()" (change)="showFoundations.set($event.checked)">fundacje</mat-checkbox>
+      <mat-checkbox [checked]="showFosterHomes()" (change)="showFosterHomes.set($event.checked)">domy tymczasowe</mat-checkbox>
+    </div>
+
+    <mat-checkbox [checked]="acceptsRabbitsOnly()" (change)="acceptsRabbitsOnly.set($event.checked)">przyjmuje kr&oacute;liki</mat-checkbox>
+
+    <p class="adoption-map-counter">{{ markerCount() }} punkt&oacute;w na mapie</p>
   </aside>
+
   <div class="adoption-map-shell">
     <div #mapContainer class="adoption-map-canvas" aria-label="Interaktywna mapa adopcji"></div>
     @if (mapStatus()) {
       <p class="adoption-map-status" role="status">{{ mapStatus() }}</p>
     }
+
+    <section class="adoption-map-controls" aria-label="Panel sterowania map&#261;">
+      <div class="adoption-map-control-actions">
+        <button mat-stroked-button type="button" (click)="showAll()">
+          <mat-icon aria-hidden="true">fullscreen</mat-icon>
+          <span>Poka&#380; wszystko</span>
+        </button>
+
+        <mat-form-field appearance="outline" class="adoption-map-style-select">
+          <mat-label>Styl mapy</mat-label>
+          <mat-select [value]="selectedMapStyle()" (selectionChange)="setMapStyle($event.value)">
+            @for (style of mapStyles; track style.value) {
+              <mat-option [value]="style.value">{{ style.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="adoption-map-legend" aria-label="Legenda mapy">
+        <span class="adoption-map-legend-item"><span class="adoption-map-legend-marker adoption"><img src="/assets/icons/bunny.svg" alt="" /></span> kr&oacute;liki do adopcji</span>
+        <span class="adoption-map-legend-item"><span class="adoption-map-legend-marker foundation"><mat-icon aria-hidden="true">pets</mat-icon></span> fundacje</span>
+        <span class="adoption-map-legend-item"><span class="adoption-map-legend-marker association"><mat-icon aria-hidden="true">volunteer_activism</mat-icon></span> stowarzyszenia</span>
+        <span class="adoption-map-legend-item"><span class="adoption-map-legend-marker foster-home"><mat-icon aria-hidden="true">home</mat-icon></span> domy tymczasowe</span>
+      </div>
+    </section>
   </div>
 </section>

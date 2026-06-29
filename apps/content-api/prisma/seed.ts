@@ -2,6 +2,7 @@ import { PrismaClient } from '../src/generated/prisma';
 
 import { navigation, products, shopCategories } from '../src/cms/cms.seed';
 import { CategoryNode, NavLink } from '../src/cms/cms.types';
+import { ORGANIZATION_IMPORT } from '../src/cms/organization-import.data';
 
 const prisma = new PrismaClient();
 
@@ -860,7 +861,15 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log(`Seeded CMS data: ${shopCategories.length} root categories, ${products.length} products, ${pageContent.length + 1} pages.`);
+  for (const organization of ORGANIZATION_IMPORT) {
+    await (prisma as any).animalOrganization.upsert({
+      where: { slug: organization.slug },
+      update: organization,
+      create: organization,
+    });
+  }
+
+  console.log(`Seeded CMS data: ${shopCategories.length} root categories, ${products.length} products, ${pageContent.length + 1} pages, ${ORGANIZATION_IMPORT.length} organizations.`);
   console.log(`Checkout steps: ${checkoutSteps.pl.join(' > ')} / ${checkoutSteps.en.join(' > ')}`);
 }
 

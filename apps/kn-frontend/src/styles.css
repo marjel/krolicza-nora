@@ -1452,27 +1452,47 @@ label {
 
 .adoption-map-layout {
   display: grid;
-  grid-template-columns: minmax(15rem, 0.24fr) minmax(0, 1fr);
+  grid-template-columns: minmax(16rem, 0.26fr) minmax(0, 1fr);
   gap: 1rem;
+  align-items: stretch;
 }
 
 .adoption-map-search {
   display: grid;
-  gap: 0.65rem;
+  gap: 0.85rem;
   align-content: start;
   border: var(--line-card);
   background: var(--color-card);
   padding: 1rem;
 }
 
-.adoption-map-search input,
-.adoption-map-search select {
-  width: 100%;
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  color: var(--color-text);
-  font: inherit;
-  padding: 0.75rem;
+.adoption-map-search h2,
+.adoption-map-filter-group h3,
+.adoption-map-counter {
+  margin: 0;
+}
+
+.adoption-map-city {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.adoption-map-city button {
+  justify-self: start;
+}
+
+.adoption-map-filter-group {
+  display: grid;
+  gap: 0.35rem;
+  border-top: var(--line-major);
+  padding-top: 0.85rem;
+}
+
+.adoption-map-counter {
+  border-top: var(--line-major);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  padding-top: 0.85rem;
 }
 
 .adoption-map-shell {
@@ -1484,7 +1504,7 @@ label {
 
 .adoption-map-canvas {
   width: 100%;
-  min-height: 30rem;
+  min-height: 36rem;
 }
 
 .adoption-map-status {
@@ -1522,7 +1542,52 @@ label {
 
 .adoption-map-popup {
   display: grid;
-  gap: 0.2rem;
+  gap: 0.35rem;
+  max-width: 18rem;
+}
+
+.adoption-map-popup strong {
+  font-size: 1rem;
+}
+
+.adoption-map-popup a {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.adoption-map-marker {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border: var(--line-card);
+  background: var(--color-card);
+  color: var(--color-primary);
+  cursor: pointer;
+  padding: 0;
+}
+
+.adoption-map-marker.adoption {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.adoption-map-marker.foundation {
+  color: var(--color-accent);
+}
+
+.adoption-map-marker.association {
+  color: var(--color-forest);
+}
+
+.adoption-map-marker.foster-home {
+  color: var(--color-primary);
+}
+
+.adoption-map-marker .material-icons {
+  font-family: 'Material Icons' !important;
+  font-size: 1.35rem;
+  line-height: 1;
 }
 
 .guardian-creator {
@@ -2168,4 +2233,523 @@ label {
 .blog-tag-clear:hover {
   background: color-mix(in srgb, var(--color-primary) 12%, transparent);
   border-color: var(--color-primary);
+}
+
+
+.maplibregl-popup-tip,
+.maplibregl-popup-close-button {
+  display: none !important;
+}
+
+.maplibregl-popup-content {
+  padding: 0.85rem 1rem !important;
+}
+
+.adoption-map-marker {
+  position: relative;
+  width: 2.55rem;
+  height: 2.55rem;
+  border: var(--line-card) !important;
+  border-radius: 50% !important;
+  background: var(--color-card);
+  color: var(--color-accent);
+  overflow: visible;
+}
+
+.adoption-map-marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.34rem;
+  width: 0.72rem;
+  height: 0.72rem;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+  border-right: var(--line-card);
+  border-bottom: var(--line-card);
+  z-index: -1;
+}
+
+.adoption-map-marker.adoption {
+  background: var(--color-card);
+  color: var(--color-primary);
+}
+
+.adoption-map-marker.organization,
+.adoption-map-marker.foundation,
+.adoption-map-marker.association,
+.adoption-map-marker.foster-home {
+  background: var(--color-card);
+  color: var(--color-accent);
+}
+
+.adoption-map-marker-icon {
+  width: 1.45rem;
+  height: 1.45rem;
+  object-fit: contain;
+  display: block;
+}
+
+
+/* Map marker positioning fixes */
+.maplibregl-popup-tip,
+.maplibregl-popup-close-button {
+  display: none !important;
+}
+
+.maplibregl-popup-content {
+  padding: 0.85rem 1rem !important;
+}
+
+.adoption-map-marker {
+  position: relative !important;
+  display: grid !important;
+  width: 2.55rem !important;
+  height: 2.55rem !important;
+  min-width: 2.55rem !important;
+  min-height: 2.55rem !important;
+  place-items: center !important;
+  border: var(--line-card) !important;
+  border-radius: 50% !important;
+  background: var(--color-card) !important;
+  color: var(--color-accent) !important;
+  overflow: visible !important;
+  transform-origin: 50% 100% !important;
+}
+
+.adoption-map-marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.31rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--color-card);
+  border-right: var(--line-card);
+  border-bottom: var(--line-card);
+}
+
+.adoption-map-marker > * {
+  position: relative;
+  z-index: 1;
+}
+
+.adoption-map-marker.adoption {
+  color: var(--color-primary) !important;
+}
+
+.adoption-map-marker.organization,
+.adoption-map-marker.foundation,
+.adoption-map-marker.association,
+.adoption-map-marker.foster-home {
+  color: var(--color-accent) !important;
+}
+
+.adoption-map-marker-icon {
+  width: 1.45rem !important;
+  height: 1.45rem !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+
+/* Stable MapLibre pins and popup alignment */
+.maplibregl-popup-tip,
+.maplibregl-popup-close-button {
+  display: none !important;
+}
+
+.maplibregl-popup-content {
+  padding: 0.85rem 1rem !important;
+}
+
+.adoption-map-marker {
+  position: relative !important;
+  display: grid !important;
+  width: 2.7rem !important;
+  height: 3.15rem !important;
+  min-width: 2.7rem !important;
+  min-height: 3.15rem !important;
+  place-items: start center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  cursor: pointer !important;
+  transform-origin: 50% 100% !important;
+}
+
+.adoption-map-marker::after {
+  content: none !important;
+}
+
+.adoption-map-marker-bubble {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.45rem;
+  height: 2.45rem;
+  border: var(--line-card);
+  border-radius: 50% !important;
+  background: var(--color-card);
+  color: var(--color-accent);
+}
+
+.adoption-map-marker-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 0.23rem;
+  z-index: 1;
+  width: 0.72rem;
+  height: 0.72rem;
+  transform: translateX(-50%) rotate(45deg);
+  border-right: var(--line-card);
+  border-bottom: var(--line-card);
+  background: var(--color-card);
+}
+
+.adoption-map-marker.adoption .adoption-map-marker-bubble,
+.adoption-map-marker.adoption .adoption-map-marker-tip {
+  color: var(--color-primary) !important;
+}
+
+.adoption-map-marker.organization .adoption-map-marker-bubble,
+.adoption-map-marker.organization .adoption-map-marker-tip,
+.adoption-map-marker.foundation .adoption-map-marker-bubble,
+.adoption-map-marker.foundation .adoption-map-marker-tip,
+.adoption-map-marker.association .adoption-map-marker-bubble,
+.adoption-map-marker.association .adoption-map-marker-tip,
+.adoption-map-marker.foster-home .adoption-map-marker-bubble,
+.adoption-map-marker.foster-home .adoption-map-marker-tip {
+  color: var(--color-accent) !important;
+}
+
+.adoption-map-marker > * {
+  pointer-events: none;
+}
+
+.adoption-map-marker .material-icons {
+  font-family: 'Material Icons' !important;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.adoption-map-marker-icon {
+  display: block !important;
+  width: 1.45rem !important;
+  height: 1.45rem !important;
+  object-fit: contain !important;
+}
+
+.blog-article-meta,
+.blog-card-meta {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.adoption-slideshow img,
+.rabbit-gallery img {
+  animation: slideshow-slide-x 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slideshow-slide-x {
+  from {
+    opacity: 0.78;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+/* Final map stability and slideshow/favorites fixes */
+.adoption-map-layout {
+  align-items: start !important;
+}
+
+.adoption-map-shell {
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+.adoption-map-canvas {
+  width: 100% !important;
+  height: clamp(24rem, 58vh, 36rem) !important;
+  min-height: 0 !important;
+  max-height: 36rem !important;
+  overflow: hidden !important;
+}
+
+.maplibregl-marker .adoption-map-marker {
+  appearance: none !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 2.55rem !important;
+  height: 2.55rem !important;
+  min-width: 2.55rem !important;
+  min-height: 2.55rem !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  line-height: 1 !important;
+  overflow: visible !important;
+  cursor: pointer !important;
+}
+
+.maplibregl-marker .adoption-map-marker::after,
+.maplibregl-marker .adoption-map-marker-tip {
+  content: none !important;
+  display: none !important;
+}
+
+.maplibregl-marker .adoption-map-marker-bubble {
+  box-sizing: border-box !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 2.55rem !important;
+  height: 2.55rem !important;
+  border: var(--line-card) !important;
+  border-radius: 50% !important;
+  background: var(--color-card) !important;
+}
+
+.maplibregl-marker .adoption-map-marker.adoption .adoption-map-marker-bubble {
+  color: var(--color-primary) !important;
+}
+
+.maplibregl-marker .adoption-map-marker.organization .adoption-map-marker-bubble,
+.maplibregl-marker .adoption-map-marker.foundation .adoption-map-marker-bubble,
+.maplibregl-marker .adoption-map-marker.association .adoption-map-marker-bubble,
+.maplibregl-marker .adoption-map-marker.foster-home .adoption-map-marker-bubble {
+  color: var(--color-accent) !important;
+}
+
+.maplibregl-popup-content {
+  border: var(--line-card) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.adoption-slideshow img,
+.rabbit-gallery img {
+  animation: slideshow-slide-x 0.42s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 760px) {
+  .adoption-map-canvas {
+    height: min(62vh, 28rem) !important;
+    max-height: 28rem !important;
+  }
+}
+
+
+/* MapLibre owns marker geometry; app styles only marker appearance. */
+.adoption-map-canvas {
+  height: clamp(34rem, 72vh, 48rem) !important;
+  max-height: 48rem !important;
+}
+
+.maplibregl-marker.adoption-map-marker {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  will-change: transform !important;
+  appearance: none !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 2.55rem !important;
+  height: 2.55rem !important;
+  min-width: 2.55rem !important;
+  min-height: 2.55rem !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  line-height: 1 !important;
+  overflow: visible !important;
+  cursor: pointer !important;
+}
+
+.maplibregl-marker.adoption-map-marker::after,
+.maplibregl-marker.adoption-map-marker .adoption-map-marker-tip {
+  content: none !important;
+  display: none !important;
+}
+
+.maplibregl-marker.adoption-map-marker .adoption-map-marker-bubble {
+  position: static !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 2.55rem !important;
+  height: 2.55rem !important;
+  border: var(--line-card) !important;
+  border-radius: 50% !important;
+  background: var(--color-card) !important;
+  z-index: auto !important;
+}
+
+.maplibregl-marker.adoption-map-marker.adoption .adoption-map-marker-bubble {
+  color: var(--color-primary) !important;
+}
+
+.maplibregl-marker.adoption-map-marker.organization .adoption-map-marker-bubble,
+.maplibregl-marker.adoption-map-marker.foundation .adoption-map-marker-bubble,
+.maplibregl-marker.adoption-map-marker.association .adoption-map-marker-bubble,
+.maplibregl-marker.adoption-map-marker.foster-home .adoption-map-marker-bubble {
+  color: var(--color-accent) !important;
+}
+
+@media (max-width: 760px) {
+  .adoption-map-canvas {
+    height: min(68vh, 34rem) !important;
+    max-height: 34rem !important;
+  }
+}
+
+
+/* Adoption map control panel */
+.adoption-map-shell {
+  display: grid !important;
+  gap: 1rem !important;
+}
+
+.adoption-map-controls {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.9fr) minmax(18rem, 1.4fr);
+  gap: 1rem;
+  align-items: end;
+  border: var(--line-card);
+  background: var(--color-card);
+  padding: 1rem;
+}
+
+.adoption-map-control-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.adoption-map-style-select {
+  min-width: 13rem;
+}
+
+.adoption-map-legend {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.adoption-map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.adoption-map-legend-marker {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: var(--line-card);
+  border-radius: 50% !important;
+  background: var(--color-card);
+}
+
+.adoption-map-legend-marker img {
+  width: 1.15rem;
+  height: 1.15rem;
+  object-fit: contain;
+}
+
+.adoption-map-legend-marker mat-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: 1.15rem;
+}
+
+.adoption-map-legend-marker.adoption {
+  color: var(--color-primary);
+}
+
+.adoption-map-legend-marker.foundation,
+.adoption-map-legend-marker.association,
+.adoption-map-legend-marker.foster-home {
+  color: var(--color-accent);
+}
+
+.maplibregl-marker.adoption-map-marker.association .adoption-map-marker-bubble {
+  color: var(--color-forest) !important;
+}
+
+.maplibregl-marker.adoption-map-marker.foster-home .adoption-map-marker-bubble {
+  color: var(--color-primary) !important;
+}
+
+@media (max-width: 980px) {
+  .adoption-map-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .adoption-map-legend {
+    justify-content: flex-start;
+  }
+}
+
+
+/* Adoption map column alignment */
+.adoption-map-layout {
+  align-items: stretch !important;
+}
+
+.adoption-map-search,
+.adoption-map-shell {
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.adoption-map-shell {
+  display: grid !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  gap: 0 !important;
+  border: 0 !important;
+}
+
+.adoption-map-canvas {
+  border: var(--line-card) !important;
+  border-bottom: 0 !important;
+}
+
+.adoption-map-controls {
+  border-top: var(--line-card) !important;
+}
+
+.adoption-map-canvas canvas:focus,
+.adoption-map-canvas .maplibregl-canvas:focus {
+  outline: none !important;
+}
+
+@media (max-width: 980px) {
+  .adoption-map-search,
+  .adoption-map-shell {
+    height: auto !important;
+  }
 }

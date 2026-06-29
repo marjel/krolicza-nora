@@ -6,7 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
-import { AdoptionListing, AdoptionRabbit } from '../../../core/cms-content';
+import { AdoptionListing, AdoptionRabbit, CmsImage } from '../../../core/cms-content';
 import { ContentApiService } from '../../../core/content-api.service';
 
 @Component({
@@ -39,6 +39,11 @@ export class AdoptionDetailPage {
   );
   protected readonly currentListing = computed(() => this.listing() ?? this.emptyListing);
   protected readonly title = computed(() => this.currentListing().title || this.currentListing().names.join(', '));
+
+  protected activeRabbitImages(rabbit: AdoptionRabbit): CmsImage[] {
+    if (!rabbit.images.length) return [];
+    return [rabbit.images[this.activeImage(rabbit.name) % rabbit.images.length]];
+  }
 
   protected activeImage(name: string): number {
     return this.activeImageIndexes()[name] ?? 0;

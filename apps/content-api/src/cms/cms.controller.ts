@@ -70,6 +70,11 @@ export class CmsController {
     return this.cmsService.getAdoption(slug, language);
   }
 
+  @Get('organizations')
+  getOrganizations() {
+    return this.cmsService.getOrganizations();
+  }
+
   @Get('shop')
   getShop(@Query('lang') language = 'pl') {
     return this.cmsService.getShop(language);

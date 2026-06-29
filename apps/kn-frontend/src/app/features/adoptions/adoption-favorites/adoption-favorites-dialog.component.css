@@ -10,8 +10,10 @@
 }
 
 .favorites-dialog-content {
-  width: min(54rem, 86vw);
+  width: min(66rem, 90vw);
   max-width: 100%;
+  max-height: min(70vh, 44rem);
+  overflow-y: auto;
   overflow-x: hidden;
 }
 
@@ -22,26 +24,34 @@
 
 .favorite-item {
   display: grid;
-  grid-template-columns: clamp(6rem, 16vw, 8rem) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
   width: 100%;
   box-sizing: border-box;
   border: var(--line-card);
+  color: inherit;
+}
+
+.favorite-link {
+  display: grid;
+  grid-template-columns: clamp(7rem, 14vw, 9rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  min-width: 0;
   padding: 0.85rem;
   color: inherit;
   text-decoration: none;
 }
 
 .favorite-item:hover,
-.favorite-item:focus-visible {
+.favorite-item:focus-within {
   background: var(--color-surface-muted);
 }
 
 .favorite-item img,
 .favorite-placeholder {
-  width: clamp(6rem, 16vw, 8rem);
-  height: clamp(6rem, 16vw, 8rem);
+  width: clamp(7rem, 14vw, 9rem);
+  height: clamp(7rem, 14vw, 9rem);
   object-fit: cover;
 }
 
@@ -58,7 +68,7 @@
 }
 
 .favorite-summary strong {
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
 }
 
 .favorite-meta {
@@ -79,6 +89,12 @@
   color: var(--color-primary);
 }
 
+.favorite-remove {
+  align-self: start;
+  margin: 0.5rem;
+  color: var(--color-primary);
+}
+
 .favorite-item small,
 .favorites-empty {
   color: var(--color-text-muted);
@@ -87,9 +103,10 @@
 @media (max-width: 640px) {
   .favorites-dialog-content {
     width: 88vw;
+    max-height: 68vh;
   }
 
-  .favorite-item {
+  .favorite-link {
     grid-template-columns: 5.5rem minmax(0, 1fr);
   }
 
@@ -97,5 +114,41 @@
   .favorite-placeholder {
     width: 5.5rem;
     height: 5.5rem;
+  }
+}
+
+
+:host {
+  display: block;
+  max-height: min(86vh, 54rem);
+  overflow: hidden;
+}
+
+.favorites-dialog-content.mat-mdc-dialog-content,
+.favorites-dialog-content {
+  width: min(72rem, 92vw);
+  max-width: 100%;
+  max-height: min(72vh, 46rem) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding-right: 0.5rem;
+  box-sizing: border-box;
+}
+
+.favorites-list {
+  width: 100%;
+  min-width: 0;
+}
+
+.favorite-item {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .favorites-dialog-content.mat-mdc-dialog-content,
+  .favorites-dialog-content {
+    width: 90vw;
+    max-height: 70vh !important;
   }
 }

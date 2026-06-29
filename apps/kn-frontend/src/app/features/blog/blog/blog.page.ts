@@ -97,7 +97,7 @@ export class BlogPage {
     return {
       key: article.slug,
       title: article.title,
-      body: article.excerpt,
+      body: this.articleSummaryBody(article),
       image: article.image,
       imageDescription: article.image?.description ?? null,
       imageAlign: 'left' as const,
@@ -108,6 +108,21 @@ export class BlogPage {
       tags: article.tags ?? [],
       buttonsAlign: 'right' as const,
     };
+  }
+
+  protected articleSummaryBody(article: BlogArticleSummary): string {
+    const meta = [
+      'Autor: ' + (article.author || 'Kr\u00f3licza Nora'),
+      article.updatedAt ? 'Aktualizacja: ' + this.formatDate(article.updatedAt) : '',
+    ].filter(Boolean).join(' \u00b7 ');
+    return '<p class="blog-card-meta">' + meta + '</p>' + (article.excerpt || '');
+  }
+
+  protected formatDate(value: string | null | undefined): string {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' }).format(date);
   }
 
   private setSelectedTags(tags: string[]): void {
