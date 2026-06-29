@@ -44,6 +44,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   protected readonly selectedProvince = signal('polska');
   protected readonly selectedMapStyle = signal<MapStyleKey>('street');
   protected readonly cityQuery = signal('');
+  protected readonly searchQuery = signal('');
   protected readonly acceptsRabbitsOnly = signal(true);
   protected readonly showAdoptions = signal(true);
   protected readonly showAssociations = signal(true);
@@ -92,20 +93,22 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   private mapLoaded = false;
 
   protected readonly markerCount = computed(() => this.filteredOrganizations().length + this.filteredAdoptions().length);
+  protected readonly searchResultsCount = computed(() => this.markerCount());
 
   private readonly filteredOrganizations = computed(() => this.organizations().filter((organization) => {
     if (this.acceptsRabbitsOnly() && !organization.acceptsRabbits) return false;
     if (organization.type === 'foundation' && !this.showFoundations()) return false;
     if (organization.type === 'association' && !this.showAssociations()) return false;
     if (organization.type === 'foster-home' && !this.showFosterHomes()) return false;
-    return true;
+    return this.matchesOrganizationSearch(organization);
   }));
 
-  private readonly filteredAdoptions = computed(() => this.showAdoptions() ? this.adoptions().listings : []);
+  private readonly filteredAdoptions = computed(() => this.showAdoptions() ? this.adoptions().listings.filter((listing) => this.matchesAdoptionSearch(listing)) : []);
 
   constructor() {
     effect(() => {
       this.acceptsRabbitsOnly();
+      this.searchQuery();
       this.showAdoptions();
       this.showAssociations();
       this.showFoundations();
@@ -121,7 +124,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
       container: this.mapContainer.nativeElement,
       center: this.polandCenter,
       zoom: 5,
-      minZoom: 4.35,
+      minZoom: 3.6,
       maxBounds: this.polandBounds,
       style: {
         version: 8,
@@ -179,6 +182,37 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
     this.mapStatus.set('Nie znaleziono miasta w prototypowej liście. Wybierz województwo albo wpisz miasto wojewódzkie.');
   }
 
+  protected searchMap(): void {
+    const query = this.slug(this.searchQuery());
+    if (!query) {
+      this.showAll();
+      return;
+    }
+
+    const cityCoordinates = this.cityCoordinates[query] ?? this.cityCoordinates[query.split('-')[0]];
+    if (cityCoordinates) {
+      this.map?.flyTo({ center: cityCoordinates, zoom: 11, duration: 700 });
+      this.mapStatus.set('');
+      return;
+    }
+
+    const organization = this.filteredOrganizations()[0];
+    if (organization) {
+      this.map?.flyTo({ center: this.coordinatesForOrganization(organization), zoom: 11, duration: 700 });
+      this.mapStatus.set('');
+      return;
+    }
+
+    const adoption = this.filteredAdoptions()[0];
+    if (adoption) {
+      this.map?.flyTo({ center: this.coordinatesForListing(adoption), zoom: 11, duration: 700 });
+      this.mapStatus.set('');
+      return;
+    }
+
+    this.mapStatus.set('Nie znaleziono punktu na mapie dla podanej frazy.');
+  }
+
   private renderMarkers(): void {
     if (!this.map || !this.mapLoaded) return;
     this.clearMarkers();
@@ -187,17 +221,17 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   }
 
   private addOrganizationMarker(organization: AnimalOrganization): void {
-    const marker = new Marker({ element: this.markerElement('organization', organization.type), anchor: 'center' })
+    const marker = new Marker({ element: this.markerElement('organization', organization.type), anchor: 'bottom' })
       .setLngLat(this.coordinatesForOrganization(organization))
-      .setPopup(new Popup({ offset: 30, closeButton: false }).setDOMContent(this.organizationPopup(organization)))
+      .setPopup(new Popup({ offset: 32, closeButton: false }).setDOMContent(this.organizationPopup(organization)))
       .addTo(this.map!);
     this.markers.push(marker);
   }
 
   private addAdoptionMarker(listing: AdoptionListing): void {
-    const marker = new Marker({ element: this.markerElement('adoption'), anchor: 'center' })
+    const marker = new Marker({ element: this.markerElement('adoption'), anchor: 'bottom' })
       .setLngLat(this.coordinatesForListing(listing))
-      .setPopup(new Popup({ offset: 30, closeButton: false }).setDOMContent(this.adoptionPopup(listing)))
+      .setPopup(new Popup({ offset: 32, closeButton: false }).setDOMContent(this.adoptionPopup(listing)))
       .addTo(this.map!);
     this.markers.push(marker);
   }
@@ -297,7 +331,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   }
 
   private fitPoland(duration = 0): void {
-    this.map?.fitBounds(this.polandBounds, { padding: 34, duration, maxZoom: 5.35 });
+    this.map?.fitBounds(this.polandBounds, { padding: 18, duration, maxZoom: 4.75 });
   }
 
   private mapStyleDefinition(style: MapStyleKey): StyleSpecification {
@@ -329,6 +363,32 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   private offset(seed: string, index: number): number {
     const code = seed.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0) + index * 17;
     return ((code % 9) - 4) * 0.015;
+  }
+
+  private matchesOrganizationSearch(organization: AnimalOrganization): boolean {
+    const query = this.slug(this.searchQuery());
+    if (!query) return true;
+    return [
+      organization.name,
+      organization.city,
+      organization.region,
+      organization.street,
+      organization.email,
+      organization.website,
+      this.organizationTypeLabel(organization.type),
+    ].some((value) => this.slug(value ?? '').includes(query));
+  }
+
+  private matchesAdoptionSearch(listing: AdoptionListing): boolean {
+    const query = this.slug(this.searchQuery());
+    if (!query) return true;
+    return [
+      listing.title,
+      listing.location,
+      listing.organization,
+      listing.regionSlug,
+      ...listing.names,
+    ].some((value) => this.slug(value ?? '').includes(query));
   }
 
   private organizationTypeLabel(type: OrganizationType): string {

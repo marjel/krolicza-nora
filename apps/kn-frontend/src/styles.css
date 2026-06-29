@@ -2753,3 +2753,93 @@ label {
     height: auto !important;
   }
 }
+
+/* Final adoption map: single-shape pins and dashed popup tails */
+.maplibregl-marker.adoption-map-marker {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 3rem !important;
+  height: 3rem !important;
+  min-width: 3rem !important;
+  min-height: 3rem !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  line-height: 1 !important;
+  transform-origin: 50% 100% !important;
+  will-change: transform !important;
+}
+
+.maplibregl-marker.adoption-map-marker .adoption-map-marker-bubble {
+  position: relative !important;
+  z-index: 1 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 2.75rem !important;
+  height: 2.75rem !important;
+  border: var(--line-card) !important;
+  border-radius: 50% 50% 50% 0 !important;
+  background: var(--color-card) !important;
+  box-sizing: border-box !important;
+  transform: rotate(-45deg) !important;
+  transform-origin: 50% 50% !important;
+}
+
+.maplibregl-marker.adoption-map-marker .adoption-map-marker-bubble::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0.36rem !important;
+  border: var(--line-card) !important;
+  border-radius: 50% 50% 50% 0 !important;
+  pointer-events: none !important;
+}
+
+.maplibregl-marker.adoption-map-marker .adoption-map-marker-bubble > * {
+  transform: rotate(45deg) !important;
+}
+
+.maplibregl-marker.adoption-map-marker.adoption .adoption-map-marker-bubble {
+  color: var(--color-primary) !important;
+}
+
+.maplibregl-marker.adoption-map-marker.organization .adoption-map-marker-bubble,
+.maplibregl-marker.adoption-map-marker.foundation .adoption-map-marker-bubble,
+.maplibregl-marker.adoption-map-marker.association .adoption-map-marker-bubble,
+.maplibregl-marker.adoption-map-marker.foster-home .adoption-map-marker-bubble {
+  color: var(--color-accent) !important;
+}
+
+.maplibregl-popup-tip,
+.maplibregl-popup-close-button {
+  display: none !important;
+}
+
+.maplibregl-popup-content {
+  position: relative !important;
+  border: var(--line-card) !important;
+  border-radius: 0 !important;
+  background: var(--color-card) !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.maplibregl-popup-content::before {
+  content: '' !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: -0.54rem !important;
+  display: block !important;
+  width: 0.95rem !important;
+  height: 0.95rem !important;
+  border-right: var(--line-card) !important;
+  border-bottom: var(--line-card) !important;
+  background: var(--color-card) !important;
+  transform: translateX(-50%) rotate(45deg) !important;
+  box-sizing: border-box !important;
+}
+

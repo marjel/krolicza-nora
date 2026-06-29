@@ -17,21 +17,21 @@
       </mat-select>
     </mat-form-field>
 
-    <form class="adoption-map-city" (submit)="$event.preventDefault(); searchCity()">
+    <form class="adoption-map-city" (submit)="$event.preventDefault(); searchMap()">
       <mat-form-field appearance="outline">
-        <mat-label>Miasto</mat-label>
+        <mat-label>Szukaj</mat-label>
         <input
           matInput
           type="search"
-          name="city"
-          [ngModel]="cityQuery()"
-          (ngModelChange)="cityQuery.set($event)"
-          placeholder="np. Pozna&#324;"
+          name="mapSearch"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="miasto, organizacja, imi&#281; kr&oacute;lika"
         />
       </mat-form-field>
       <button mat-stroked-button type="submit">
         <mat-icon aria-hidden="true">search</mat-icon>
-        <span>Poka&#380;</span>
+        <span>Szukaj</span>
       </button>
     </form>
 
@@ -45,7 +45,7 @@
 
     <mat-checkbox [checked]="acceptsRabbitsOnly()" (change)="acceptsRabbitsOnly.set($event.checked)">przyjmuje kr&oacute;liki</mat-checkbox>
 
-    <p class="adoption-map-counter">{{ markerCount() }} punkt&oacute;w na mapie</p>
+    <p class="adoption-map-counter">{{ searchResultsCount() }} punkt&oacute;w na mapie</p>
   </aside>
 
   <div class="adoption-map-shell">
