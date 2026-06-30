@@ -197,7 +197,7 @@
   min-width: 2.65rem;
   height: 8rem;
   border: var(--line-card);
-  border-left: 0 !important;
+  border-left: 0;
   background-color: var(--color-card);
   color: var(--color-text-muted);
   writing-mode: vertical-rl;
@@ -389,6 +389,10 @@
     min-height: var(--header-height-mobile, 5.5rem);
   }
 
+  .panel-toggle {
+    border: var(--line-card);
+  }
+
   .brand-mark {
     grid-column: 1;
     grid-row: 1;
@@ -462,6 +466,10 @@
   .site-header {
     gap: 0.45rem;
     padding-inline: 0.75rem;
+  }
+
+  .panel-toggle {
+    border: var(--line-card);
   }
 
   .site-actions {
