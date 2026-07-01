@@ -17,6 +17,8 @@ import { NavigationTreeComponent } from '../navigation-tree/navigation-tree.comp
 import { ShellTextService } from '../shell-text.service';
 import { ContentTagsComponent } from '@krolicza-nora/ui';
 import { AdoptionFavoritesDialogComponent } from '../../features/adoptions/adoption-favorites/adoption-favorites-dialog.component';
+import { AccountDialogComponent, AccountDialogData } from '../../features/account/account/account-dialog.component';
+import { AuthStore } from '../../core/auth.store';
 
 interface SearchResult {
   title: string;
@@ -46,6 +48,7 @@ export class SiteHeaderComponent {
   private readonly contentApi = inject(ContentApiService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
+  protected readonly auth = inject(AuthStore);
   protected readonly language = inject(LanguageStore);
   protected readonly text = inject(ShellTextService).text;
   protected readonly favorites = inject(AdoptionFavoritesStore);
@@ -161,6 +164,16 @@ export class SiteHeaderComponent {
     this.dialog.open(AdoptionFavoritesDialogComponent, {
       panelClass: 'app-dialog-panel',
       autoFocus: false,
+    });
+  }
+
+  protected openAccountDialog(mode: AccountDialogData['mode']): void {
+    this.dialog.open<AccountDialogComponent, AccountDialogData>(AccountDialogComponent, {
+      data: { mode },
+      width: 'min(42rem, calc(100vw - 2rem))',
+      maxWidth: 'calc(100vw - 2rem)',
+      maxHeight: 'none',
+      panelClass: 'app-dialog-panel',
     });
   }
 

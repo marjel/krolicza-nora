@@ -1,12 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 
 import { AuthStore } from '../../../core/auth.store';
+
+export interface AccountDialogData {
+  mode?: 'login' | 'register';
+}
 
 @Component({
   selector: 'app-account-dialog',
@@ -16,9 +20,10 @@ import { AuthStore } from '../../../core/auth.store';
 })
 export class AccountDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<AccountDialogComponent>);
+  private readonly data = inject<AccountDialogData | null>(MAT_DIALOG_DATA, { optional: true });
   private readonly auth = inject(AuthStore);
 
-  protected readonly mode = signal<'login' | 'register'>('login');
+  protected readonly mode = signal<'login' | 'register'>(this.data?.mode ?? 'login');
   protected readonly loginUsername = signal('');
   protected readonly loginPassword = signal('');
   protected readonly registerUsername = signal('');

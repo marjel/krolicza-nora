@@ -72,15 +72,47 @@
       }
     </button>
     @if (accountLink(); as account) {
+      @if (auth.isLoggedIn()) {
       <a mat-icon-button [routerLink]="account.path" routerLinkActive="is-active" [attr.aria-label]="account.label" [title]="account.label">
         <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
       </a>
+      } @else {
+        <button
+          mat-icon-button
+          type="button"
+          [matMenuTriggerFor]="accountMenu"
+          [attr.aria-label]="account.label"
+          [title]="account.label"
+        >
+          <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
+        </button>
+        <mat-menu
+          #accountMenu="matMenu"
+          class="account-menu-panel"
+          xPosition="before"
+          yPosition="below"
+          [overlapTrigger]="false"
+        >
+          <button mat-menu-item type="button" (click)="openAccountDialog('login')">
+            <span>Logowanie</span>
+          </button>
+          <button mat-menu-item type="button" (click)="openAccountDialog('register')">
+            <span>Rejestracja</span>
+          </button>
+        </mat-menu>
+      }
     }
     <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="header-nav-button language-menu-button" [attr.aria-label]="text().language">
       <span>{{ activeLanguage().label }}</span>
       <mat-icon aria-hidden="true">expand_more</mat-icon>
     </button>
-    <mat-menu #languageMenu="matMenu" class="language-menu-panel">
+    <mat-menu
+      #languageMenu="matMenu"
+      class="language-menu-panel"
+      xPosition="before"
+      yPosition="below"
+      [overlapTrigger]="false"
+    >
       @for (entry of language.languages; track entry.code) {
         <button mat-menu-item type="button" (click)="language.setLanguage(entry.code)">
           <span>{{ entry.label }}</span>

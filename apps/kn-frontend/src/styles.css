@@ -552,20 +552,65 @@ body:has(.cms-fullscreen-dialog) {
 }
 
 .mat-mdc-menu-panel {
-  border: 1px solid var(--color-border);
+  border: var(--line-card);
   background: var(--color-card) !important;
 }
 
-.language-menu-panel.mat-mdc-menu-panel {
-  border: 1px solid var(--color-border);
-  background: #ffffff !important;
+.language-menu-panel.mat-mdc-menu-panel,
+.account-menu-panel.mat-mdc-menu-panel {
+  position: relative;
+  overflow: visible !important;
+  margin-top: 0.75rem;
+  border: var(--line-card);
+  background: var(--color-card) !important;
   box-shadow: none !important;
 }
 
-.language-menu-panel .mat-mdc-menu-item {
+.language-menu-panel.mat-mdc-menu-panel::before,
+.account-menu-panel.mat-mdc-menu-panel::before {
+  position: absolute;
+  top: -0.52rem;
+  right: var(--menu-bubble-tail-right, 1.25rem);
+  z-index: 0;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-top: var(--line-card);
+  border-left: var(--line-card);
+  background: var(--color-card);
+  content: '';
+  transform: rotate(45deg);
+}
+
+.language-menu-panel.mat-mdc-menu-panel {
+  --menu-bubble-tail-right: 1.15rem;
+  transform: translateX(0.55rem);
+}
+
+.account-menu-panel.mat-mdc-menu-panel {
+  --menu-bubble-tail-right: 1.3rem;
+  transform: translateX(1.35rem);
+}
+
+.language-menu-panel .mat-mdc-menu-content,
+.account-menu-panel .mat-mdc-menu-content {
+  position: relative;
+  z-index: 1;
+  background: var(--color-card);
+}
+
+.language-menu-panel .mat-mdc-menu-item,
+.account-menu-panel .mat-mdc-menu-item {
   min-height: 2.35rem;
   color: var(--color-text);
   font-family: var(--font-ui);
+}
+
+.language-menu-panel .mat-mdc-menu-item:hover,
+.language-menu-panel .mat-mdc-menu-item:focus-visible,
+.account-menu-panel .mat-mdc-menu-item:hover,
+.account-menu-panel .mat-mdc-menu-item:focus-visible {
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
 }
 
 .cdk-overlay-container,
@@ -2842,4 +2887,3 @@ label {
   transform: translateX(-50%) rotate(45deg) !important;
   box-sizing: border-box !important;
 }
-
