@@ -15,12 +15,12 @@ type MailTransport = 'api' | 'smtp' | 'log';
 @Injectable()
 export class MailService {
   async send(message: MailMessage): Promise<{ ok: true; transport: MailTransport }> {
-    if (process.env.SMTP_HOST) {
+    if (this.env('SMTP_HOST')) {
       await this.sendSmtp(message);
       return { ok: true, transport: 'smtp' };
     }
 
-    const endpoint = process.env.MAIL_API_URL;
+    const endpoint = this.env('MAIL_API_URL');
     if (!endpoint) {
       console.info('[mail:content-api]', JSON.stringify(message, null, 2));
       return { ok: true, transport: 'log' };
@@ -30,7 +30,7 @@ export class MailService {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        ...(process.env.MAIL_API_TOKEN ? { authorization: `Bearer ${process.env.MAIL_API_TOKEN}` } : {}),
+        ...(this.env('MAIL_API_TOKEN') ? { authorization: `Bearer ${this.env('MAIL_API_TOKEN')}` } : {}),
       },
       body: JSON.stringify({
         from: this.fromHeader(),
@@ -46,23 +46,23 @@ export class MailService {
   }
 
   private async sendSmtp(message: MailMessage): Promise<void> {
-    const host = process.env.SMTP_HOST ?? '';
-    const port = Number(process.env.SMTP_PORT ?? (process.env.SMTP_SECURE === 'true' ? 465 : 587));
-    const user = process.env.SMTP_USER ?? '';
-    const pass = process.env.SMTP_PASS ?? '';
-    const secure = process.env.SMTP_SECURE === 'true';
+    const host = this.env('SMTP_HOST') ?? '';
+    const port = Number(this.env('SMTP_PORT') ?? (this.env('SMTP_SECURE') === 'true' ? 465 : 587));
+    const user = this.env('SMTP_USER') ?? '';
+    const pass = this.env('SMTP_PASS') ?? '';
+    const secure = this.env('SMTP_SECURE') === 'true';
     const socket = secure ? await this.openTls(host, port) : await this.openPlain(host, port);
     const smtp = new SmtpSession(socket);
 
     try {
       await smtp.expect(220);
-      await smtp.command(`EHLO ${process.env.SMTP_HELO ?? 'krolicza-nora.local'}`, 250);
+      await smtp.command(`EHLO ${this.env('SMTP_HELO') ?? 'krolicza-nora.local'}`, 250);
 
-      if (!secure && process.env.SMTP_STARTTLS !== 'false') {
+      if (!secure && this.env('SMTP_STARTTLS') !== 'false') {
         await smtp.command('STARTTLS', 220);
         const upgraded = await this.upgradeTls(socket, host);
         smtp.replaceSocket(upgraded);
-        await smtp.command(`EHLO ${process.env.SMTP_HELO ?? 'krolicza-nora.local'}`, 250);
+        await smtp.command(`EHLO ${this.env('SMTP_HELO') ?? 'krolicza-nora.local'}`, 250);
       }
 
       if (user && pass) {
@@ -139,7 +139,11 @@ export class MailService {
   }
 
   private fromHeader(): string {
-    return process.env.MAIL_FROM ?? 'Królicza Nora <noreply@krolicza-nora.com.pl>';
+    return process.env.CONTENT_MAIL_FROM ?? process.env.MAIL_FROM ?? 'Królicza Nora <formularz@krolicza-nora.com.pl>';
+  }
+
+  private env(name: string): string | undefined {
+    return process.env[`CONTENT_${name}`] ?? process.env[name];
   }
 
   private fromAddress(): string {

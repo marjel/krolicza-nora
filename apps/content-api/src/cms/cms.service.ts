@@ -85,7 +85,7 @@ export class CmsService {
     }
 
     await this.mail.send({
-      to: process.env.CONTACT_MAIL_TO ?? 'kroliczanora.poznan@gmail.com',
+        to: process.env.CONTACT_MAIL_TO ?? 'formularz@krolicza-nora.com.pl',
       replyTo: email,
       subject: `[Królicza Nora] ${topic}: ${title}`,
       text: [
