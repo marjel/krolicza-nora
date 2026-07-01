@@ -29,6 +29,19 @@
   font-size: clamp(1.25rem, 3vw, 1.7rem);
 }
 
+.account-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.account-mode-switch span {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
 .account-dialog-form {
   display: grid;
   gap: 1rem;
@@ -83,13 +96,28 @@ mat-dialog-actions {
 }
 
 @media (max-width: 560px) {
+  :host {
+    width: min(100vw - 2rem, 42rem);
+  }
+
+  :host ::ng-deep [mat-dialog-title],
+  :host ::ng-deep .mat-mdc-dialog-title {
+    padding: 1rem 1rem 0.35rem;
+  }
+
   .account-dialog-content {
-    padding-inline: 1rem;
+    padding: 0.35rem 1.5rem 0.25rem 1rem;
+    box-sizing: border-box;
   }
 
   .account-dialog-heading {
-    align-items: stretch;
-    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .account-mode-switch {
+    justify-content: flex-start;
+    gap: 0.55rem;
   }
 
   .account-form-actions {
@@ -98,5 +126,9 @@ mat-dialog-actions {
 
   .account-form-actions .kn-form-action {
     flex: 1 1 8rem;
+  }
+
+  mat-dialog-actions {
+    padding: 0.35rem 1.5rem 1rem 1rem;
   }
 }

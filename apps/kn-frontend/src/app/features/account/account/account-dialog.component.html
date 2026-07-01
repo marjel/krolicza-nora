@@ -3,7 +3,10 @@
   @if (mode() === 'login') {
     <div class="account-dialog-heading">
       <h3>Logowanie</h3>
-      <button class="kn-form-action" type="button" (click)="showRegister()">Rejestracja</button>
+      <div class="account-mode-switch">
+        <span>Nie masz konta?</span>
+        <button class="kn-form-action" type="button" (click)="showRegister()">Utwórz konto</button>
+      </div>
     </div>
 
     <form class="account-dialog-form" (ngSubmit)="login()">
@@ -28,7 +31,10 @@
   } @else {
     <div class="account-dialog-heading">
       <h3>Rejestracja</h3>
-      <button class="kn-form-action" type="button" (click)="showLogin()">Logowanie</button>
+      <div class="account-mode-switch">
+        <span>Masz już konto?</span>
+        <button class="kn-form-action" type="button" (click)="showLogin()">Zaloguj się</button>
+      </div>
     </div>
 
     <form class="account-dialog-form" (ngSubmit)="register()">

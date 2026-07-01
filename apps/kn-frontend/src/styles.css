@@ -583,12 +583,10 @@ body:has(.cms-fullscreen-dialog) {
 
 .language-menu-panel.mat-mdc-menu-panel {
   --menu-bubble-tail-right: 1.15rem;
-  transform: translateX(0.55rem);
 }
 
 .account-menu-panel.mat-mdc-menu-panel {
   --menu-bubble-tail-right: 1.3rem;
-  transform: translateX(1.35rem);
 }
 
 .language-menu-panel .mat-mdc-menu-content,
