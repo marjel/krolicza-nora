@@ -1,0 +1,212 @@
+import { Injectable } from '@nestjs/common';
+import { Socket, connect as connectNet } from 'node:net';
+import { TLSSocket, connect as connectTls } from 'node:tls';
+
+export interface MailMessage {
+  to: string;
+  replyTo?: string;
+  subject: string;
+  text: string;
+  html?: string;
+}
+
+type MailTransport = 'api' | 'smtp' | 'log';
+
+@Injectable()
+export class MailService {
+  async send(message: MailMessage): Promise<{ ok: true; transport: MailTransport }> {
+    if (process.env.SMTP_HOST) {
+      await this.sendSmtp(message);
+      return { ok: true, transport: 'smtp' };
+    }
+
+    const endpoint = process.env.MAIL_API_URL;
+    if (!endpoint) {
+      console.info('[mail:content-api]', JSON.stringify(message, null, 2));
+      return { ok: true, transport: 'log' };
+    }
+
+    const response = await globalThis.fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...(process.env.MAIL_API_TOKEN ? { authorization: `Bearer ${process.env.MAIL_API_TOKEN}` } : {}),
+      },
+      body: JSON.stringify({
+        from: this.fromHeader(),
+        ...message,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Mail API responded with ${response.status}`);
+    }
+
+    return { ok: true, transport: 'api' };
+  }
+
+  private async sendSmtp(message: MailMessage): Promise<void> {
+    const host = process.env.SMTP_HOST ?? '';
+    const port = Number(process.env.SMTP_PORT ?? (process.env.SMTP_SECURE === 'true' ? 465 : 587));
+    const user = process.env.SMTP_USER ?? '';
+    const pass = process.env.SMTP_PASS ?? '';
+    const secure = process.env.SMTP_SECURE === 'true';
+    const socket = secure ? await this.openTls(host, port) : await this.openPlain(host, port);
+    const smtp = new SmtpSession(socket);
+
+    try {
+      await smtp.expect(220);
+      await smtp.command(`EHLO ${process.env.SMTP_HELO ?? 'krolicza-nora.local'}`, 250);
+
+      if (!secure && process.env.SMTP_STARTTLS !== 'false') {
+        await smtp.command('STARTTLS', 220);
+        const upgraded = await this.upgradeTls(socket, host);
+        smtp.replaceSocket(upgraded);
+        await smtp.command(`EHLO ${process.env.SMTP_HELO ?? 'krolicza-nora.local'}`, 250);
+      }
+
+      if (user && pass) {
+        await smtp.command('AUTH LOGIN', 334);
+        await smtp.command(Buffer.from(user).toString('base64'), 334);
+        await smtp.command(Buffer.from(pass).toString('base64'), 235);
+      }
+
+      const from = this.fromAddress();
+      await smtp.command(`MAIL FROM:<${from}>`, 250);
+      await smtp.command(`RCPT TO:<${message.to}>`, [250, 251]);
+      await smtp.command('DATA', 354);
+      await smtp.writeData(this.mimeMessage(message, from));
+      await smtp.expect(250);
+      await smtp.command('QUIT', 221);
+    } finally {
+      socket.destroy();
+    }
+  }
+
+  private openPlain(host: string, port: number): Promise<Socket> {
+    return new Promise((resolve, reject) => {
+      const socket = connectNet({ host, port }, () => resolve(socket));
+      socket.once('error', reject);
+    });
+  }
+
+  private openTls(host: string, port: number): Promise<TLSSocket> {
+    return new Promise((resolve, reject) => {
+      const socket = connectTls({ host, port, servername: host }, () => resolve(socket));
+      socket.once('error', reject);
+    });
+  }
+
+  private upgradeTls(socket: Socket, host: string): Promise<TLSSocket> {
+    return new Promise((resolve, reject) => {
+      const upgraded = connectTls({ socket, servername: host }, () => resolve(upgraded));
+      upgraded.once('error', reject);
+    });
+  }
+
+  private mimeMessage(message: MailMessage, from: string): string {
+    const boundary = `kn-${Date.now().toString(36)}`;
+    const headers = [
+      `From: ${this.fromHeader()}`,
+      `To: <${message.to}>`,
+      `Subject: ${this.encodeHeader(message.subject)}`,
+      'MIME-Version: 1.0',
+      message.replyTo ? `Reply-To: <${message.replyTo}>` : '',
+      message.html ? `Content-Type: multipart/alternative; boundary="${boundary}"` : 'Content-Type: text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding: 8bit',
+      `Return-Path: <${from}>`,
+    ].filter(Boolean);
+
+    if (!message.html) {
+      return `${headers.join('\r\n')}\r\n\r\n${this.escapeData(message.text)}\r\n.`;
+    }
+
+    const body = [
+      `--${boundary}`,
+      'Content-Type: text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding: 8bit',
+      '',
+      message.text,
+      `--${boundary}`,
+      'Content-Type: text/html; charset=UTF-8',
+      'Content-Transfer-Encoding: 8bit',
+      '',
+      message.html,
+      `--${boundary}--`,
+    ].join('\r\n');
+
+    return `${headers.join('\r\n')}\r\n\r\n${this.escapeData(body)}\r\n.`;
+  }
+
+  private fromHeader(): string {
+    return process.env.MAIL_FROM ?? 'Królicza Nora <noreply@krolicza-nora.com.pl>';
+  }
+
+  private fromAddress(): string {
+    const from = this.fromHeader();
+    return from.match(/<([^>]+)>/)?.[1] ?? from;
+  }
+
+  private encodeHeader(value: string): string {
+    return /[^\x00-\x7F]/.test(value) ? `=?UTF-8?B?${Buffer.from(value, 'utf8').toString('base64')}?=` : value;
+  }
+
+  private escapeData(value: string): string {
+    return value.replace(/\r?\n\./g, '\r\n..');
+  }
+}
+
+class SmtpSession {
+  private buffer = '';
+  private waiters: Array<(line: string) => void> = [];
+
+  constructor(private socket: Socket | TLSSocket) {
+    this.bindSocket(socket);
+  }
+
+  replaceSocket(socket: Socket | TLSSocket): void {
+    this.socket = socket;
+    this.buffer = '';
+    this.bindSocket(socket);
+  }
+
+  command(command: string, expected: number | number[]): Promise<void> {
+    this.socket.write(`${command}\r\n`);
+    return this.expect(expected);
+  }
+
+  writeData(data: string): void {
+    this.socket.write(`${data}\r\n`);
+  }
+
+  async expect(expected: number | number[]): Promise<void> {
+    const allowed = Array.isArray(expected) ? expected : [expected];
+    const line = await this.nextResponse();
+    const code = Number(line.slice(0, 3));
+    if (!allowed.includes(code)) {
+      throw new Error(`SMTP expected ${allowed.join('/')} but received: ${line}`);
+    }
+  }
+
+  private bindSocket(socket: Socket | TLSSocket): void {
+    socket.on('data', (chunk) => this.push(chunk.toString('utf8')));
+  }
+
+  private push(chunk: string): void {
+    this.buffer += chunk;
+    let index = this.buffer.indexOf('\n');
+    while (index >= 0) {
+      const raw = this.buffer.slice(0, index + 1);
+      this.buffer = this.buffer.slice(index + 1);
+      const line = raw.trimEnd();
+      if (/^\d{3} /.test(line)) {
+        this.waiters.shift()?.(line);
+      }
+      index = this.buffer.indexOf('\n');
+    }
+  }
+
+  private nextResponse(): Promise<string> {
+    return new Promise((resolve) => this.waiters.push(resolve));
+  }
+}

@@ -75,6 +75,11 @@ export class CmsController {
     return this.cmsService.getOrganizations();
   }
 
+  @Post('contact')
+  sendContact(@Body() body: unknown) {
+    return this.cmsService.sendContactMessage(body);
+  }
+
   @Get('shop')
   getShop(@Query('lang') language = 'pl') {
     return this.cmsService.getShop(language);

@@ -235,23 +235,55 @@
   }
 
   .adoption-list-summary,
-  .adoption-pagination,
-  .adoption-actions {
+  .adoption-pagination {
     flex-direction: column;
   }
 
   .adoption-short {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
   }
 
   .adoption-slideshow {
-    width: min(250px, 100%);
-    justify-self: center;
+    order: 2;
+    width: 100%;
+    aspect-ratio: 1;
+    justify-self: stretch;
+  }
+
+  .adoption-copy {
+    display: contents;
+  }
+
+  .adoption-copy .eyebrow {
+    order: 0;
+  }
+
+  .adoption-copy h2 {
+    order: 1;
+  }
+
+  .adoption-copy > hr {
+    display: none;
+  }
+
+  .adoption-facts {
+    order: 3;
   }
 
   .adoption-facts div {
-    grid-template-columns: 1fr;
-    gap: 0.15rem;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .adoption-facts dt::after {
+    content: ':';
+  }
+
+  .adoption-actions {
+    order: 4;
+    justify-content: flex-end;
+    flex-direction: row;
   }
 }
 

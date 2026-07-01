@@ -66,10 +66,17 @@
       <textarea matInput name="message" rows="7" [ngModel]="message()" (ngModelChange)="message.set($event)"></textarea>
     </mat-form-field>
 
-    <button mat-flat-button type="submit">
-      <mat-icon aria-hidden="true">send</mat-icon>
-      <span>Wyślij wiadomość</span>
-    </button>
+    <div class="contact-actions">
+      <button class="kn-form-action" type="button" (click)="clearContact()">Wyczyść</button>
+      <button class="kn-form-action" type="submit" [disabled]="isSending()">
+        <mat-icon aria-hidden="true">send</mat-icon>
+        <span>Wyślij wiadomość</span>
+      </button>
+    </div>
+
+    @if (contactStatus()) {
+      <p class="contact-status" aria-live="polite">{{ contactStatus() }}</p>
+    }
   </form>
 
   <aside class="contact-address" aria-label="Dane teleadresowe">

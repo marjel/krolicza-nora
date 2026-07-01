@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 
+import { MailService } from '../mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { navigation, products, shopCategories } from './cms.seed';
 import { CategoryNode, NavLink, ProductDetail, ProductSummary } from './cms.types';
@@ -58,10 +59,52 @@ type AssetInput = {
   alt?: string | null;
   kind?: 'IMAGE' | 'VIDEO';
 };
+type ContactMessageInput = {
+  email?: string;
+  title?: string;
+  topic?: string;
+  message?: string;
+};
 
 @Injectable()
 export class CmsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mail: MailService,
+  ) {}
+
+  async sendContactMessage(body: unknown) {
+    const input = body as ContactMessageInput;
+    const email = input.email?.trim();
+    const title = input.title?.trim();
+    const topic = input.topic?.trim() || 'zapytanie';
+    const message = input.message?.trim();
+
+    if (!title || !message) {
+      throw new BadRequestException('Tytuł i treść wiadomości są wymagane.');
+    }
+
+    await this.mail.send({
+      to: process.env.CONTACT_MAIL_TO ?? 'kroliczanora.poznan@gmail.com',
+      replyTo: email,
+      subject: `[Królicza Nora] ${topic}: ${title}`,
+      text: [
+        `Temat: ${topic}`,
+        `Tytuł: ${title}`,
+        email ? `E-mail nadawcy: ${email}` : 'E-mail nadawcy: użytkownik zalogowany',
+        '',
+        message,
+      ].join('\n'),
+      html: [
+        `<p><strong>Temat:</strong> ${this.escapeHtml(topic)}</p>`,
+        `<p><strong>Tytuł:</strong> ${this.escapeHtml(title)}</p>`,
+        `<p><strong>E-mail nadawcy:</strong> ${email ? this.escapeHtml(email) : 'użytkownik zalogowany'}</p>`,
+        `<p>${this.escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
+      ].join(''),
+    });
+
+    return { ok: true };
+  }
 
   async getNavigation(language: string) {
     return this.withFallback(async () => {
@@ -2216,5 +2259,14 @@ export class CmsService {
       icon: category.status === 'future' ? 'schedule' : 'chevron_right',
       children: category.children ? this.categoriesToNavLinks(category.children) : undefined,
     }));
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 }

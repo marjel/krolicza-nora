@@ -18,6 +18,13 @@ import { ShellTextService } from '../shell-text.service';
 import { ContentTagsComponent } from '@krolicza-nora/ui';
 import { AdoptionFavoritesDialogComponent } from '../../features/adoptions/adoption-favorites/adoption-favorites-dialog.component';
 
+interface SearchResult {
+  title: string;
+  type: 'article' | 'page';
+  path: string;
+  excerpt: string;
+}
+
 @Component({
   selector: 'app-site-header',
   imports: [
@@ -48,6 +55,7 @@ export class SiteHeaderComponent {
   protected readonly activeDesktopMenuPath = signal<string | null>(null);
   protected readonly desktopPanelCollapsed = signal(false);
   protected readonly searchQuery = signal('');
+  protected readonly submittedSearchQuery = signal('');
   protected readonly panelSelectedTags = signal<string[]>([]);
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
   protected readonly blogContent = toSignal(this.contentApi.getBlog(), { initialValue: { eyebrow: 'Blog', title: 'Blog', body: '', sections: [], articles: [] } });
@@ -73,10 +81,75 @@ export class SiteHeaderComponent {
   protected readonly activeDesktopMenu = computed(() =>
     this.contentNavLinks().find((link) => link.path === this.activeDesktopMenuPath()),
   );
+  protected readonly panelBlogArticleLinks = computed(() => {
+    const selected = this.panelSelectedTags();
+    const allTagsSelected = selected.length === this.panelTags().length;
+    const articles = !selected.length || allTagsSelected
+      ? this.blogContent().articles
+      : this.blogContent().articles.filter((article) =>
+          article.tags?.some((tag) => selected.includes(tag.slug)),
+        );
+
+    return articles.map((article) => ({
+      label: article.title || article.slug,
+      path: '/blog/' + article.slug,
+      icon: 'article',
+    }));
+  });
+  protected readonly activeDesktopMenuChildren = computed(() =>
+    this.activeDesktopMenu()?.path === '/blog'
+      ? this.panelBlogArticleLinks()
+      : this.activeDesktopMenu()?.children ?? [],
+  );
+  protected readonly activeDesktopMenuChildrenKey = computed(() =>
+    this.activeDesktopMenuChildren().map((link) => link.path).join('|'),
+  );
   protected readonly accountLink = computed(() => this.navigation().utility.find((link) => link.path === '/konto'));
   protected readonly activeLanguage = computed(() =>
     this.language.languages.find((entry) => entry.code === this.language.activeLanguage()) ?? this.language.languages[0],
   );
+  protected readonly searchResults = computed(() => {
+    const query = this.normalizeSearchText(this.submittedSearchQuery());
+
+    if (!query) {
+      return [];
+    }
+
+    const results = new Map<string, SearchResult>();
+    for (const link of this.searchableNavigationLinks()) {
+      const haystack = this.normalizeSearchText([link.label, link.path].join(' '));
+      if (haystack.includes(query)) {
+        results.set(link.path, {
+          title: link.label,
+          type: link.path.startsWith('/blog/') ? 'article' : 'page',
+          path: link.path,
+          excerpt: link.path,
+        });
+      }
+    }
+
+    for (const article of this.blogContent().articles) {
+      const path = '/blog/' + article.slug;
+      const haystack = this.normalizeSearchText([
+        article.title,
+        article.eyebrow,
+        article.excerpt,
+        article.author,
+        ...(article.tags ?? []).flatMap((tag) => [tag.label, tag.slug]),
+      ].filter(Boolean).join(' '));
+
+      if (haystack.includes(query)) {
+        results.set(path, {
+          title: article.title || article.slug,
+          type: 'article',
+          path,
+          excerpt: this.stripHtml(article.excerpt || article.eyebrow || path),
+        });
+      }
+    }
+
+    return [...results.values()].slice(0, 12);
+  });
 
   constructor() {
     effect(() => {
@@ -138,6 +211,11 @@ export class SiteHeaderComponent {
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
 
+  protected submitSearch(event: Event): void {
+    event.preventDefault();
+    this.submittedSearchQuery.set(this.searchQuery().trim());
+  }
+
   protected routePath(path: string): string {
     return path.split('#')[0] || '/';
   }
@@ -170,17 +248,15 @@ export class SiteHeaderComponent {
       : [...this.panelSelectedTags(), slug];
 
     this.panelSelectedTags.set(selected);
-    void this.router.navigate(['/blog'], {
-      queryParams: { tags: selected.length ? selected.join(',') : null },
-    });
   }
 
   protected selectAllPanelTags(): void {
     const selected = this.panelTags().map((tag) => tag.slug);
     this.panelSelectedTags.set(selected);
-    void this.router.navigate(['/blog'], {
-      queryParams: { tags: selected.length ? selected.join(',') : null },
-    });
+  }
+
+  protected searchResultTypeLabel(result: SearchResult): string {
+    return result.type === 'article' ? 'Artykuł' : 'Strona';
   }
 
   private isRouteActive(path: string): boolean {
@@ -201,5 +277,31 @@ export class SiteHeaderComponent {
 
   private isNavRouteActive(link: NavLink): boolean {
     return this.isRouteActive(link.path) || Boolean(link.children?.some((child) => this.isNavRouteActive(child)));
+  }
+
+  private searchableNavigationLinks(): NavLink[] {
+    const flatten = (links: NavLink[]): NavLink[] =>
+      links.flatMap((link) => [
+        ...(link.path.startsWith('__') ? [] : [link]),
+        ...(link.children ? flatten(link.children) : []),
+      ]);
+
+    return flatten(this.contentNavLinks());
+  }
+
+  private stripHtml(value: string): string {
+    return value
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  private normalizeSearchText(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/ł/g, 'l')
+      .replace(/Ł/g, 'l')
+      .toLowerCase();
   }
 }

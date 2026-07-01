@@ -42,6 +42,7 @@ export class AccountPage {
     this.dialog.open(AccountDialogComponent, {
       width: 'min(42rem, calc(100vw - 2rem))',
       maxWidth: 'calc(100vw - 2rem)',
+      maxHeight: 'none',
       panelClass: 'app-dialog-panel',
     }).afterClosed().subscribe(() => this.fillProfile());
   }

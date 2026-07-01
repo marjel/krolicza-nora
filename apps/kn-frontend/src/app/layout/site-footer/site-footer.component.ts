@@ -19,8 +19,8 @@ export class SiteFooterComponent {
   private readonly dialog = inject(MatDialog);
   protected readonly text = inject(ShellTextService).text;
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
-  protected readonly mainNavLinks = computed(() => this.navigation().main);
-  protected readonly utilityLinks = computed(() => this.navigation().utility.filter((link) => link.path !== '/dostepnosc'));
+  protected readonly mainNavLinks = computed(() => this.navigation().main.filter((link) => link.path !== '__search'));
+  protected readonly utilityLinks = computed(() => this.navigation().utility.filter((link) => link.path !== '/dostepnosc' && link.path !== '__search'));
 
   protected openPrivacyPolicy(): void {
     const text = this.text();

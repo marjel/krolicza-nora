@@ -267,14 +267,26 @@
   gap: 1rem;
 }
 
+.search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
 .search-field {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.6rem;
   align-items: center;
-  border: 1px solid var(--color-border);
+  border: var(--line-card);
   background: var(--color-surface);
   padding: 0.7rem 0.85rem;
+}
+
+.search-field:focus-within {
+  border: 3px solid var(--color-primary);
+  padding: calc(0.7rem - 2px) calc(0.85rem - 2px);
 }
 
 .search-field input {
@@ -286,10 +298,75 @@
   outline: 0;
 }
 
+.search-submit-button {
+  display: inline-grid !important;
+  place-items: center;
+  width: 3.25rem;
+  height: 100%;
+  min-height: 3.05rem;
+  border: var(--line-card) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-primary) !important;
+  padding: 0 !important;
+}
+
+.search-submit-button:hover,
+.search-submit-button:focus-visible {
+  border: 3px solid var(--color-primary) !important;
+  background: var(--color-surface-muted) !important;
+}
+
+.search-submit-button mat-icon {
+  display: block;
+  margin: 0;
+  line-height: 1;
+}
+
 .product-search p {
   margin: 0;
   color: var(--color-text-muted);
   font-size: 0.92rem;
+}
+
+.search-results {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: var(--line-major);
+}
+
+.search-result-link {
+  display: grid;
+  gap: 0.25rem;
+  border: var(--line-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0.75rem;
+  text-decoration: none;
+}
+
+.search-result-link:hover,
+.search-result-link:focus-visible {
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
+}
+
+.search-result-type {
+  color: var(--color-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.search-result-link strong {
+  font-size: 0.98rem;
+}
+
+.search-result-link small {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 .panel-tags-separator {

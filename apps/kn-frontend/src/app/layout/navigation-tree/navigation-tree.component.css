@@ -13,20 +13,29 @@
   font-family: var(--font-ui);
 }
 
-.tree-row a {
+.tree-row a,
+.tree-action-link {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
   gap: 0.45rem;
   align-items: center;
+  border: 0;
+  background: transparent;
   color: var(--color-text-muted);
   font-family: var(--font-ui);
   font-weight: 400;
+  font-size: inherit;
   text-decoration: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
 }
 
 .tree-row a:hover,
-.tree-row a:focus-visible {
+.tree-row a:focus-visible,
+.tree-action-link:hover,
+.tree-action-link:focus-visible {
   color: var(--color-primary);
 }
 

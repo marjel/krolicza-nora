@@ -1,16 +1,102 @@
+:host {
+  display: block;
+  width: min(42rem, calc(100vw - 2rem));
+}
+
+:host ::ng-deep .mat-mdc-dialog-content {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.account-dialog-content {
+  display: grid;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem 0.5rem;
+  overflow: visible;
+}
+
+.account-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: var(--line-dashed);
+  padding-bottom: 0.9rem;
+}
+
+.account-dialog-heading h3 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+}
+
 .account-dialog-form {
   display: grid;
   gap: 1rem;
-  padding-top: 1.5rem;
+  padding-top: 0.25rem;
 }
 
-mat-dialog-content {
-  max-height: none;
-  overflow: visible;
+.account-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.kn-form-action {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: auto;
+  min-width: 8rem;
+  min-height: 3rem;
+  padding: 0.65rem 1rem;
+  border: var(--line-card) !important;
+  background: transparent !important;
+  color: var(--color-primary) !important;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kn-form-action:hover,
+.kn-form-action:focus-visible {
+  background: transparent !important;
+  border-color: var(--color-primary) !important;
+  outline: none;
+}
+
+.kn-form-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .account-dialog-status {
   border: var(--line-card);
-  margin: 1rem 0 0;
+  margin: 0;
   padding: 0.85rem;
+}
+
+mat-dialog-actions {
+  padding: 0.5rem 1.5rem 1.25rem;
+}
+
+@media (max-width: 560px) {
+  .account-dialog-content {
+    padding-inline: 1rem;
+  }
+
+  .account-dialog-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .account-form-actions {
+    justify-content: stretch;
+  }
+
+  .account-form-actions .kn-form-action {
+    flex: 1 1 8rem;
+  }
 }

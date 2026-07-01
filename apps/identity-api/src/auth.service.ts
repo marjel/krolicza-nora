@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { MailService } from './mail.service';
 import { PrismaService } from './prisma.service';
 
 interface RegisterUserDto {
@@ -18,15 +19,18 @@ interface UpdateProfileDto {
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mail: MailService,
+  ) {}
 
   async login(username: string, password: string) {
     const user = await this.prisma.user.findUnique({ where: { username }, include: { scopes: true } });
     if (!user || !user.isActive || !this.matches(password, user.passwordHash)) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Nieprawidłowa nazwa użytkownika lub hasło.');
     }
     if (!user.emailConfirmedAt && user.role !== 'ADMIN') {
-      throw new UnauthorizedException('Confirm email before login');
+      throw new UnauthorizedException('Potwierdź adres e-mail przed logowaniem.');
     }
     return {
       id: user.id,
@@ -49,17 +53,56 @@ export class AuthService {
     const password = body.password ?? '';
 
     if (!username || !email || password.length < 6) {
-      throw new BadRequestException('Username, email and password with at least 6 characters are required');
-    }
-
-    const existing = await this.prisma.user.findFirst({
-      where: { OR: [{ username }, { email }] },
-    });
-    if (existing) {
-      throw new BadRequestException('Username or email already exists');
+      throw new BadRequestException('Podaj nazwę użytkownika, e-mail i hasło o długości co najmniej 6 znaków.');
     }
 
     const confirmationToken = randomBytes(24).toString('hex');
+    const existing = await this.prisma.user.findFirst({
+      where: { OR: [{ username }, { email }] },
+      include: { scopes: true },
+    });
+
+    if (existing) {
+      if (existing.emailConfirmedAt || existing.role === 'ADMIN') {
+        if (existing.email === email) {
+          throw new BadRequestException('Konto z tym adresem e-mail już istnieje.');
+        }
+        throw new BadRequestException('Ta nazwa użytkownika jest już zajęta.');
+      }
+
+      if (existing.email !== email) {
+        throw new BadRequestException('Ta nazwa użytkownika jest już zajęta.');
+      }
+
+      const usernameTaken = existing.username !== username
+        ? await this.prisma.user.findUnique({ where: { username } })
+        : null;
+      if (usernameTaken) {
+        throw new BadRequestException('Ta nazwa użytkownika jest już zajęta.');
+      }
+
+      const user = await this.prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          username,
+          passwordHash: this.hash(password),
+          emailConfirmationToken: confirmationToken,
+        },
+        include: { scopes: true },
+      });
+
+      await this.sendConfirmationEmail(user.email, user.username, confirmationToken);
+
+      return {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        requiresEmailConfirmation: true,
+        resent: true,
+        confirmationToken: process.env.MAIL_DEV_EXPOSE_TOKEN === 'true' ? confirmationToken : undefined,
+      };
+    }
+
     const user = await this.prisma.user.create({
       data: {
         username,
@@ -76,23 +119,25 @@ export class AuthService {
       include: { scopes: true },
     });
 
+    await this.sendConfirmationEmail(user.email, user.username, confirmationToken);
+
     return {
       id: user.id,
       username: user.username,
       email: user.email,
       requiresEmailConfirmation: true,
-      confirmationToken,
+      confirmationToken: process.env.MAIL_DEV_EXPOSE_TOKEN === 'true' ? confirmationToken : undefined,
     };
   }
 
   async confirmEmail(token: string) {
     if (!token) {
-      throw new BadRequestException('Confirmation token is required');
+      throw new BadRequestException('Token potwierdzający jest wymagany.');
     }
 
     const user = await this.prisma.user.findUnique({ where: { emailConfirmationToken: token } });
     if (!user) {
-      throw new BadRequestException('Invalid confirmation token');
+      throw new BadRequestException('Nieprawidłowy token potwierdzający.');
     }
 
     await this.prisma.user.update({
@@ -118,7 +163,7 @@ export class AuthService {
     if (nextUsername !== user.username) {
       const existing = await this.prisma.user.findUnique({ where: { username: nextUsername } });
       if (existing) {
-        throw new BadRequestException('Username already exists');
+        throw new BadRequestException('Ta nazwa użytkownika jest już zajęta.');
       }
     }
 
@@ -140,7 +185,7 @@ export class AuthService {
   private async requireUser(username: string) {
     const user = await this.prisma.user.findUnique({ where: { username }, include: { scopes: true } });
     if (!user) {
-      throw new UnauthorizedException('Invalid session');
+      throw new UnauthorizedException('Nieprawidłowa sesja.');
     }
 
     return user;
@@ -171,5 +216,41 @@ export class AuthService {
     const [salt, hash] = stored.split(':');
     if (!salt || !hash) return false;
     return timingSafeEqual(Buffer.from(hash, 'hex'), scryptSync(password, salt, 64));
+  }
+
+  private confirmationUrl(token: string): string {
+    const publicUrl = (process.env.APP_PUBLIC_URL ?? process.env.PUBLIC_APP_URL ?? 'http://localhost:4300').replace(/\/$/, '');
+    return `${publicUrl}/api/auth/confirm-email/${token}`;
+  }
+
+  private async sendConfirmationEmail(email: string, username: string, token: string): Promise<void> {
+    const confirmationUrl = this.confirmationUrl(token);
+    await this.mail.send({
+      to: email,
+      subject: 'Potwierdź rejestrację w Króliczej Norze',
+      text: [
+        `Cześć ${username},`,
+        '',
+        'dziękujemy za rejestrację w Króliczej Norze.',
+        `Potwierdź adres e-mail, klikając w link: ${confirmationUrl}`,
+        '',
+        'Jeśli to nie Ty zakładasz konto, zignoruj tę wiadomość.',
+      ].join('\n'),
+      html: [
+        `<p>Cześć ${this.escapeHtml(username)},</p>`,
+        '<p>Dziękujemy za rejestrację w Króliczej Norze.</p>',
+        `<p><a href="${confirmationUrl}">Potwierdź adres e-mail</a></p>`,
+        '<p>Jeśli to nie Ty zakładasz konto, zignoruj tę wiadomość.</p>',
+      ].join(''),
+    });
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 }

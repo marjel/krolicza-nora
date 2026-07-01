@@ -51,6 +51,10 @@ export class NavigationTreeComponent {
     this.action.emit(node.path);
   }
 
+  protected isActionNode(node: NavLink): boolean {
+    return node.path.startsWith('__');
+  }
+
   protected addKind(node: NavLink): 'page' | 'adoption' {
     return node.path === '/adopcje/kroliczki' || node.path.startsWith('/adopcje/kroliczki/') ? 'adoption' : 'page';
   }
