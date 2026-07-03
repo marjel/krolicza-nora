@@ -288,7 +288,7 @@ body.mobile-menu-is-open {
 .mat-mdc-form-field .mat-mdc-form-field-infix {
   display: flex;
   align-items: center;
-  min-height: 3.6rem;
+  min-height: 3.2rem;
   padding: 0.85rem 1rem !important;
 }
 

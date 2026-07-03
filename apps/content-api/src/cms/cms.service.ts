@@ -1010,7 +1010,7 @@ export class CmsService {
       },
     });
 
-    await this.syncPageTags(page.id, data.tagSlugs);
+    await this.syncPageTags(page.id, data.tagSlugs, data.tags);
 
     for (const language of ['pl', 'en']) {
       const translation = data.translations?.[language];
@@ -2038,14 +2038,36 @@ export class CmsService {
       .sort((first, second) => first.label.localeCompare(second.label));
   }
 
-  private async syncPageTags(pageId: number, tagSlugs: unknown) {
+  private async syncPageTags(pageId: number, tagSlugs: unknown, submittedTags: unknown = []) {
     if (!Array.isArray(tagSlugs)) {
       return;
     }
 
     const slugs = [...new Set(tagSlugs.map((slug) => String(slug)).filter(Boolean))];
+    const tagLabels = new Map<string, string>();
+    if (Array.isArray(submittedTags)) {
+      for (const tag of submittedTags as Array<{ slug?: unknown; label?: unknown }>) {
+        const slug = String(tag?.slug ?? '').trim();
+        const label = String(tag?.label ?? '').trim();
+        if (slug && label) {
+          tagLabels.set(slug, label);
+        }
+      }
+    }
+
     const tags = slugs.length
-      ? await this.prisma.cmsTag.findMany({ where: { slug: { in: slugs } } })
+      ? await Promise.all(slugs.map((slug, position) => this.prisma.cmsTag.upsert({
+          where: { slug },
+          update: {
+            label: tagLabels.get(slug) ?? slug,
+          },
+          create: {
+            slug,
+            label: tagLabels.get(slug) ?? slug,
+            group: null,
+            position,
+          },
+        })))
       : [];
 
     await this.prisma.cmsPageTag.deleteMany({ where: { pageId } });

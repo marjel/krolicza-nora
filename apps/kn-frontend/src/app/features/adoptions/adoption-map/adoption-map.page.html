@@ -1,15 +1,16 @@
 <section class="content-band page-intro" aria-labelledby="adoption-map-title">
   <p class="eyebrow">Adopcje</p>
   <h1 id="adoption-map-title">Wyszukiwarka na mapie.</h1>
-  <p>Mapa pokazuje kr&oacute;liki do adopcji, fundacje, stowarzyszenia i domy tymczasowe. Granice widoku s&#261; ograniczone do Polski.</p>
+  <p>Mapa pokazuje króliki do adopcji, fundacje, stowarzyszenia i domy tymczasowe. Granice widoku są ograniczone do Polski. Niedługo zmigrujemy na mapę wektorową, o wiele wygodnieszą w użytkowaniu i umożliwiającą implementację różnych funkcjonalności.</p>
+  <p><br>Mapa jest w fazie testów, uzupełniania danych, wprowadzania prawidłowych koordynatów geolokacyjnych, dodawania kolejnych rekordów do bazy danych. Wkrótce każda oraganiazacja publiczna, której dane tutaj wprowadzimy (oraz prywatna, która zgodzi się na współpracę), będzie miała swoją osobną stronę z możliwością edycji (między innymi zarządzania swoimi ogłoszeniami adopcyjnymi)</p>
+  <p><br>Moduł ten będzie stopniowo uzupełniany o kolejne funkcjonalności i narzędzia. A wszystkie uwagi i pomysły są na wagę złota, więc zapraszamy do kontaktu.</p>
 </section>
 
 <section class="content-band adoption-map-layout">
   <aside class="adoption-map-search" aria-label="Filtry mapy">
-    <h2>Mapa adopcji</h2>
-
+    <h2>Znajdź na mapie</h2>
     <mat-form-field appearance="outline">
-      <mat-label>Wojew&oacute;dztwo</mat-label>
+      <mat-label>Województwo</mat-label>
       <mat-select [value]="selectedProvince()" (selectionChange)="selectProvince($event.value)">
         @for (province of provinces; track province.value) {
           <mat-option [value]="province.value">{{ province.label }}</mat-option>

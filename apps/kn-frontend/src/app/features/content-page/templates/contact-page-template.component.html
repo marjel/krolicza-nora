@@ -35,7 +35,7 @@
   <form class="contact-form" (ngSubmit)="submitContact()">
     <h2>Napisz do nas</h2>
     <p class="contact-caption">
-      Odpowiadamy w sprawach adopcji, interwencji, współpracy i pytań o działalność Króliczej Nory.
+      Odpowiadamy w sprawach adopcji, interwencji, współpracy i pytań o działalność Króliczej Nory (wybierz z listy temat wiadomości).
     </p>
 
     @if (!isLoggedIn()) {
@@ -69,8 +69,8 @@
     <div class="contact-actions">
       <button class="kn-form-action" type="button" (click)="clearContact()">Wyczyść</button>
       <button class="kn-form-action" type="submit" [disabled]="isSending()">
-        <mat-icon aria-hidden="true">send</mat-icon>
         <span>Wyślij wiadomość</span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
       </button>
     </div>
 
@@ -83,8 +83,8 @@
     <h2>Fundacja Króliczej Nory</h2>
     <p>61-244 Poznań</p>
     <p>ul. Bliźniąt 14d/9</p>
-    <p><a href="mailto:kroliczanora.poznan@gmail.com">kroliczanora.poznan@gmail.com</a></p>
-    <p><a href="tel:+48787569833">+48 787 569 833</a></p>
+    <p><a href="mailto:fundacja@krolicza-nora.com.pl">fundacja@krolicza-nora.com.pl</a></p>
+    <p><a href="tel:+48600043942">+48 600 043 942</a></p>
   </aside>
 </section>
 

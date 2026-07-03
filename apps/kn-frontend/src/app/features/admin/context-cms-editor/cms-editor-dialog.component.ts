@@ -44,6 +44,7 @@ export class CmsEditorDialogComponent {
   protected readonly kind = signal<CmsEntityKind>(this.data.kind ?? defaultKindForPath(this.data.path));
   protected readonly draft = signal<AdminPage | AdminAdoptionListing | AdminOrganization | null>(null);
   protected readonly parentPath = signal<string>('root');
+  protected readonly newTagLabel = signal('');
   protected readonly menuOptions = computed(() => {
     const currentPath = this.kind() === 'page' && this.data.mode === 'edit' ? cleanCmsPath(this.data.path) : null;
     return (this.snapshot()?.menuItems ?? []).filter((item) => item.area === 'MAIN' && item.path !== currentPath);
@@ -159,6 +160,41 @@ export class CmsEditorDialogComponent {
     page.shortImageAlt = null;
   }
 
+  protected addTag(page: AdminPage): void {
+    const label = this.newTagLabel().trim();
+    if (!label) {
+      this.notifications.warning('Podaj nazwę nowego tagu.');
+      return;
+    }
+
+    const slug = this.slugify(label);
+    if (!slug) {
+      this.notifications.warning('Nie udało się utworzyć sluga dla tagu.');
+      return;
+    }
+
+    const snapshot = this.snapshot();
+    const existingTag = snapshot?.tags.find((tag) => tag.slug === slug);
+    const tag = existingTag ?? {
+      id: -Date.now(),
+      slug,
+      label,
+      group: null,
+      position: snapshot?.tags.length ?? 0,
+    };
+
+    if (!existingTag && snapshot) {
+      this.snapshot.set({
+        ...snapshot,
+        tags: [...snapshot.tags, tag].sort((first, second) => first.label.localeCompare(second.label)),
+      });
+    }
+
+    page.tagSlugs = [...new Set([...(page.tagSlugs ?? []), slug])];
+    page.tags = [...new Map([...(page.tags ?? []), tag].map((entry) => [entry.slug, entry])).values()];
+    this.newTagLabel.set('');
+  }
+
   protected removeSection(page: AdminPage, index: number): void {
     page.sections.splice(index, 1);
   }
@@ -231,7 +267,7 @@ export class CmsEditorDialogComponent {
       organization.type = organization.type || 'association';
       organization.country = organization.country || 'Polska';
       if (!organization.slug || !organization.name) {
-        this.notifications.warning('Podaj nazw? organizacji. Slug zostanie utworzony automatycznie.');
+        this.notifications.warning('Podaj nazwę organizacji. Slug zostanie utworzony automatycznie.');
         return false;
       }
       return true;
@@ -392,7 +428,6 @@ export class CmsEditorDialogComponent {
   }
 
   private kindLabel(kind: CmsEntityKind): string {
-    return kind === 'adoption' ? 'og?oszenie adopcyjne' : kind === 'organization' ? 'organizacj?' : 'stron? / artyku?';
+    return kind === 'adoption' ? 'ogłoszenie adopcyjne' : kind === 'organization' ? 'organizację' : 'stronę / artykuł';
   }
 }
-

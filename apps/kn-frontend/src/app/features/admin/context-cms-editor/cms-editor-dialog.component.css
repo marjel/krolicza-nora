@@ -66,6 +66,7 @@
   gap: 1rem;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 1rem;
 }
 
 .cms-nested-section {
@@ -122,6 +123,22 @@
   margin-bottom: 1rem;
 }
 
+.cms-full-row {
+  grid-column: 1 / -1;
+}
+
+.cms-tag-editor {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1.2fr) minmax(12rem, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+}
+
+.cms-add-tag-button {
+  min-height: 3.2rem;
+  white-space: nowrap;
+}
+
 .cms-dialog-grid > *,
 .cms-dialog-form > *,
 .cms-language-form > * {
@@ -144,6 +161,14 @@
 
   .cms-dialog-grid {
     grid-template-columns: 1fr;
+  }
+
+  .cms-tag-editor {
+    grid-template-columns: 1fr;
+  }
+
+  .cms-add-tag-button {
+    width: 100%;
   }
 
   .cms-dialog-content {
