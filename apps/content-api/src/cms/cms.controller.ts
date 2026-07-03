@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Put, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Headers, Param, Post, Put, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'node:path';
@@ -41,23 +41,23 @@ export class CmsController {
   }
 
   @Post('blog/articles/:slug/comments')
-  createArticleComment(@Param('slug') slug: string, @Body() body: unknown) {
-    return this.cmsService.createArticleComment(slug, body);
+  createArticleComment(@Param('slug') slug: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    return this.cmsService.createArticleComment(slug, body, authorization);
   }
 
   @Put('blog/articles/:slug/rating')
-  rateArticle(@Param('slug') slug: string, @Body() body: unknown) {
-    return this.cmsService.rateArticle(slug, body);
+  rateArticle(@Param('slug') slug: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    return this.cmsService.rateArticle(slug, body, authorization);
   }
 
   @Put('blog/comments/:id/vote')
-  voteArticleComment(@Param('id') id: string, @Body() body: unknown) {
-    return this.cmsService.voteArticleComment(Number(id), body);
+  voteArticleComment(@Param('id') id: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    return this.cmsService.voteArticleComment(Number(id), body, authorization);
   }
 
   @Delete('blog/comments/:id')
-  deleteOwnArticleComment(@Param('id') id: string, @Body() body: unknown) {
-    return this.cmsService.deleteArticleCommentForUser(Number(id), body);
+  deleteOwnArticleComment(@Param('id') id: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    return this.cmsService.deleteArticleCommentForUser(Number(id), body, authorization);
   }
 
   @Get('adoptions')

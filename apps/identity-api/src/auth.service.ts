@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
-import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { MailService } from './mail.service';
 import { PrismaService } from './prisma.service';
 
@@ -36,6 +36,12 @@ export class AuthService {
       id: user.id,
       username: user.username,
       email: user.email,
+      token: this.createSessionToken({
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+      }),
       role: user.role === 'ADMIN' ? 'admin' : 'user',
       scopes: user.scopes.map(({ scope }) => scope),
       profile: {
@@ -205,6 +211,28 @@ export class AuthService {
         city: user.city,
       },
     };
+  }
+
+  private createSessionToken(user: { id: string; username: string; email: string; role: string }): string {
+    const payload = Buffer.from(JSON.stringify({
+      sub: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
+    })).toString('base64url');
+    const signature = createHmac('sha256', this.sessionSecret()).update(payload).digest('base64url');
+
+    return `${payload}.${signature}`;
+  }
+
+  private sessionSecret(): string {
+    const secret = process.env.IDENTITY_SESSION_SECRET ?? process.env.AUTH_SESSION_SECRET;
+    if (!secret) {
+      throw new Error('IDENTITY_SESSION_SECRET or AUTH_SESSION_SECRET is required');
+    }
+
+    return secret;
   }
 
   private hash(password: string): string {

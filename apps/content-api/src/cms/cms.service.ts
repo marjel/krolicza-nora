@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
 import { MailService } from '../mail.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -24,6 +25,14 @@ type Translation = {
   linkUrl?: string | null;
   buttons?: unknown;
 };
+
+interface SessionTokenPayload {
+  sub?: string;
+  username?: string;
+  email?: string;
+  role?: string;
+  exp?: number;
+}
 type CmsTagDto = {
   slug: string;
   label: string;
@@ -316,9 +325,9 @@ export class CmsService {
     }));
   }
 
-  async createArticleComment(slug: string, body: unknown) {
+  async createArticleComment(slug: string, body: unknown, authorization = '') {
     const data = body as any;
-    const user = await this.requireUser(String(data.username ?? ''));
+    const user = await this.requireUser(String(data.username ?? ''), authorization);
     const article = await this.requireArticle(slug);
     const commentBody = String(data.body ?? '').trim();
 
@@ -349,9 +358,9 @@ export class CmsService {
     return { ok: true, id: comment.id, status: comment.status };
   }
 
-  async rateArticle(slug: string, body: unknown) {
+  async rateArticle(slug: string, body: unknown, authorization = '') {
     const data = body as any;
-    const user = await this.requireUser(String(data.username ?? ''));
+    const user = await this.requireUser(String(data.username ?? ''), authorization);
     const article = await this.requireArticle(slug);
     const value = Number(data.value);
 
@@ -379,9 +388,9 @@ export class CmsService {
     };
   }
 
-  async voteArticleComment(id: number, body: unknown) {
+  async voteArticleComment(id: number, body: unknown, authorization = '') {
     const data = body as any;
-    const user = await this.requireUser(String(data.username ?? ''));
+    const user = await this.requireUser(String(data.username ?? ''), authorization);
     const value = Number(data.value);
 
     if (![1, -1].includes(value)) {
@@ -421,9 +430,9 @@ export class CmsService {
     };
   }
 
-  async deleteArticleCommentForUser(id: number, body: unknown) {
+  async deleteArticleCommentForUser(id: number, body: unknown, authorization = '') {
     const data = body as any;
-    const user = await this.requireUser(String(data.username ?? ''));
+    const user = await this.requireUser(String(data.username ?? ''), authorization);
     const comment = await this.prisma.articleComment.findUnique({ where: { id } });
 
     if (!comment) {
@@ -1734,10 +1743,56 @@ export class CmsService {
     return article;
   }
 
-  private async requireUser(username: string) {
-    const user = await this.prisma.user.findUnique({ where: { email: username } });
-    if (!user) throw new Error('Logged-in user is required');
-    return user;
+  private async requireUser(username: string, authorization = '') {
+    const session = this.verifySessionToken(authorization);
+    const email = (session?.email ?? username).trim().toLowerCase();
+
+    if (!session || !email || (username && username.trim().toLowerCase() !== email)) {
+      throw new Error('Logged-in user is required');
+    }
+
+    return this.prisma.user.upsert({
+      where: { email },
+      update: {},
+      create: {
+        email,
+        password: 'identity-managed',
+        role: session.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER',
+      },
+    });
+  }
+
+  private verifySessionToken(authorization: string): SessionTokenPayload | null {
+    const token = authorization.startsWith('Bearer ') ? authorization.slice('Bearer '.length).trim() : '';
+    const [payload, signature] = token.split('.');
+
+    if (!payload || !signature) {
+      return null;
+    }
+
+    const expected = createHmac('sha256', this.sessionSecret()).update(payload).digest('base64url');
+    const expectedBuffer = Buffer.from(expected);
+    const signatureBuffer = Buffer.from(signature);
+
+    if (expectedBuffer.length !== signatureBuffer.length || !timingSafeEqual(expectedBuffer, signatureBuffer)) {
+      return null;
+    }
+
+    try {
+      const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as SessionTokenPayload;
+      return decoded.exp && decoded.exp > Date.now() ? decoded : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private sessionSecret(): string {
+    const secret = process.env.IDENTITY_SESSION_SECRET ?? process.env.AUTH_SESSION_SECRET;
+    if (!secret) {
+      throw new Error('IDENTITY_SESSION_SECRET or AUTH_SESSION_SECRET is required');
+    }
+
+    return secret;
   }
 
   private mapProduct(product: any, language: string): ProductSummary {

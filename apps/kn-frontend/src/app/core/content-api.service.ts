@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
@@ -46,7 +46,7 @@ export class ContentApiService {
     return this.http.get<BlogArticleContent>(`${this.baseUrl}/blog/articles/${slug}`, {
       params: {
         lang: this.language.activeLanguage(),
-        username: this.auth.user()?.username ?? '',
+        username: this.authIdentifier(),
         revision: String(Date.now()),
       },
     }).pipe(catchError(() => of({
@@ -93,29 +93,30 @@ export class ContentApiService {
 
   addArticleComment(slug: string, body: string, parentId: number | null = null) {
     return this.http.post(`${this.baseUrl}/blog/articles/${slug}/comments`, {
-      username: this.auth.user()?.username ?? '',
+      username: this.authIdentifier(),
       body,
       parentId,
-    });
+    }, { headers: this.authHeaders() });
   }
 
   rateArticle(slug: string, value: number) {
     return this.http.put(`${this.baseUrl}/blog/articles/${slug}/rating`, {
-      username: this.auth.user()?.username ?? '',
+      username: this.authIdentifier(),
       value,
-    });
+    }, { headers: this.authHeaders() });
   }
 
   voteArticleComment(id: number, value: 1 | -1) {
     return this.http.put(`${this.baseUrl}/blog/comments/${id}/vote`, {
-      username: this.auth.user()?.username ?? '',
+      username: this.authIdentifier(),
       value,
-    });
+    }, { headers: this.authHeaders() });
   }
 
   deleteArticleComment(id: number) {
     return this.http.request('delete', `${this.baseUrl}/blog/comments/${id}`, {
-      body: { username: this.auth.user()?.username ?? '' },
+      body: { username: this.authIdentifier() },
+      headers: this.authHeaders(),
     });
   }
 
@@ -128,6 +129,16 @@ export class ContentApiService {
         },
       })
       .pipe(catchError(() => of(fallback)));
+  }
+
+  private authIdentifier(): string {
+    const user = this.auth.user();
+    return user?.email || user?.username || '';
+  }
+
+  private authHeaders(): HttpHeaders {
+    const token = this.auth.user()?.token;
+    return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
   }
 
   private normalizeNavigation(navigation: NavigationContent, articles: BlogArticleSummary[] = []): NavigationContent {

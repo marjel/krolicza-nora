@@ -11,6 +11,7 @@ export interface SessionUser {
   id: string;
   username: string;
   email?: string;
+  token?: string;
   role: UserRole;
   scopes: UserScope[];
   profile?: {

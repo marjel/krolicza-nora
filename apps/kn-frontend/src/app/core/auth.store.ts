@@ -41,7 +41,7 @@ export class AuthStore {
   }) {
     return this.http.put<SessionUser>('/api/auth/me', profile, {
       params: { username: this.session()?.username ?? '' },
-    }).pipe(tap((user) => this.setSession(user)));
+    }).pipe(tap((user) => this.setSession({ ...user, token: user.token ?? this.session()?.token })));
   }
 
   logout(): void {
