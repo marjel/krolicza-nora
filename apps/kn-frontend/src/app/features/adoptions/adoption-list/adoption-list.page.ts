@@ -2,12 +2,13 @@
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 
 import { SurfaceCardComponent } from '@krolicza-nora/ui';
-import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, CmsImage } from '../../../core/cms-content';
+import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, CmsImage } from '../../../core/cms-content';
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { ContentApiService } from '../../../core/content-api.service';
 
@@ -19,7 +20,7 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 
 @Component({
   selector: 'app-adoption-list-page',
-  imports: [FormsModule, MatCheckboxModule, MatIconModule, MatSelectModule, RouterLink, SurfaceCardComponent],
+  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatSelectModule, RouterLink, SurfaceCardComponent],
   templateUrl: './adoption-list.page.html',
   styleUrl: './adoption-list.page.css',
 })
@@ -41,6 +42,9 @@ export class AdoptionListPage {
   protected readonly sortMode = signal<SortMode>('newest');
   protected readonly listings = computed(() => this.content().listings);
   protected readonly regionOptions = computed(() => {
+    if (this.content().regions?.length) {
+      return [...(this.content().regions ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.label.localeCompare(b.label));
+    }
     const regions = new Map<string, string>();
     for (const listing of this.listings()) {
       const slug = listing.regionSlug || this.slugify(listing.location || '');
@@ -48,7 +52,9 @@ export class AdoptionListPage {
         regions.set(slug, this.regionLabel(listing));
       }
     }
-    return [...regions.entries()].map(([slug, label]) => ({ slug, label })).sort((a, b) => a.label.localeCompare(b.label));
+    return [...regions.entries()]
+      .map(([slug, label]) => ({ slug, label } satisfies AdoptionRegion))
+      .sort((a, b) => a.label.localeCompare(b.label));
   });
   protected readonly filteredListings = computed(() => {
     const sex = this.sexFilter();
@@ -200,10 +206,10 @@ export class AdoptionListPage {
   protected homeLabel(rabbit: AdoptionRabbit | null): string {
     const homeTypes = this.homeTypes(rabbit);
     if (homeTypes.includes('temporary') && homeTypes.includes('permanent')) {
-      return 'tymczasowego lub sta\u0142ego';
+      return 'domu tymczasowego lub stałego';
     }
-    if (homeTypes.includes('temporary')) return 'tymczasowego';
-    return 'sta\u0142ego';
+    if (homeTypes.includes('temporary')) return 'domu tymczasowego';
+    return 'domu stałego';
   }
 
   protected regionLabel(listing: AdoptionListing): string {

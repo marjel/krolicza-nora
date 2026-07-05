@@ -450,7 +450,8 @@ export class CmsService {
   async getAdoptions(language: string) {
     return this.withFallback(async () => {
       const prisma = this.prisma as any;
-      const listings = await prisma.adoptionListing.findMany({
+      const [listings, regions] = await Promise.all([
+        prisma.adoptionListing.findMany({
         where: { isPublished: true },
         include: {
           rabbits: {
@@ -461,8 +462,10 @@ export class CmsService {
             orderBy: [{ position: 'asc' }, { id: 'asc' }],
           },
         },
-        orderBy: [{ position: 'asc' }, { updatedAt: 'desc' }, { id: 'desc' }],
-      });
+          orderBy: [{ position: 'asc' }, { updatedAt: 'desc' }, { id: 'desc' }],
+        }),
+        prisma.region.findMany({ orderBy: [{ position: 'asc' }, { label: 'asc' }] }),
+      ]);
 
       return {
         eyebrow: 'Adopcje',
@@ -470,12 +473,14 @@ export class CmsService {
         body: this.isEnglish(language)
           ? 'Adoption announcements can include one rabbit or bonded groups looking for one home.'
           : 'Ogłoszenie adopcyjne może zawierać jednego królika albo kilka królików szukających wspólnego domu.',
+        regions: regions.map((region: any) => ({ slug: region.slug, label: region.label, position: region.position })),
         listings: listings.map((listing: any) => this.mapAdoptionListing(listing, false)),
       };
     }, () => ({
       eyebrow: 'Adopcje',
       title: this.isEnglish(language) ? 'Rabbits looking for homes' : 'Króliczki do adopcji',
       body: '',
+      regions: this.fallbackAdoptionRegions(),
       listings: this.fallbackAdoptions(),
     }));
   }
@@ -1910,6 +1915,27 @@ export class CmsService {
       rabbits,
       updatedAt: listing.updatedAt,
     };
+  }
+
+  private fallbackAdoptionRegions() {
+    return [
+      { slug: 'dolnoslaskie', label: 'Dolnośląskie', position: 10 },
+      { slug: 'kujawsko-pomorskie', label: 'Kujawsko-pomorskie', position: 20 },
+      { slug: 'lubelskie', label: 'Lubelskie', position: 30 },
+      { slug: 'lubuskie', label: 'Lubuskie', position: 40 },
+      { slug: 'lodzkie', label: 'Łódzkie', position: 50 },
+      { slug: 'malopolskie', label: 'Małopolskie', position: 60 },
+      { slug: 'mazowieckie', label: 'Mazowieckie', position: 70 },
+      { slug: 'opolskie', label: 'Opolskie', position: 80 },
+      { slug: 'podkarpackie', label: 'Podkarpackie', position: 90 },
+      { slug: 'podlaskie', label: 'Podlaskie', position: 100 },
+      { slug: 'pomorskie', label: 'Pomorskie', position: 110 },
+      { slug: 'slaskie', label: 'Śląskie', position: 120 },
+      { slug: 'swietokrzyskie', label: 'Świętokrzyskie', position: 130 },
+      { slug: 'warminsko-mazurskie', label: 'Warmińsko-mazurskie', position: 140 },
+      { slug: 'wielkopolskie', label: 'Wielkopolskie', position: 150 },
+      { slug: 'zachodniopomorskie', label: 'Zachodniopomorskie', position: 160 },
+    ];
   }
 
   private fallbackAdoptions() {

@@ -168,10 +168,17 @@ export interface AdoptionListing {
   updatedAt: string | null;
 }
 
+export interface AdoptionRegion {
+  slug: string;
+  label: string;
+  position?: number;
+}
+
 export interface AdoptionsContent {
   eyebrow: string;
   title: string;
   body: string;
+  regions?: AdoptionRegion[];
   listings: AdoptionListing[];
 }
 

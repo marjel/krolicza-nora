@@ -349,11 +349,29 @@ pageContent.push(
     sections: [],
   },
   {
+    slug: 'cel',
+    template: 'page',
+    translations: {
+      pl: { eyebrow: 'Fundacja', title: 'Cel fundacji', body: 'Cele Fundacji Króliczej Nory i kierunki jej działań.' },
+      en: { eyebrow: 'Foundation', title: 'Foundation purpose', body: 'The goals of the Rabbit Burrow Foundation and the direction of its work.' },
+    },
+    sections: [],
+  },
+  {
     slug: 'statut',
     template: 'page',
     translations: {
       pl: { eyebrow: 'Fundacja', title: 'Statut', body: 'Statut oraz dokumenty określające zasady działania fundacji.' },
       en: { eyebrow: 'Foundation', title: 'Statute', body: 'The statute and documents defining how the foundation operates.' },
+    },
+    sections: [],
+  },
+  {
+    slug: 'dane',
+    template: 'page',
+    translations: {
+      pl: { eyebrow: 'Fundacja', title: 'Dane fundacji', body: 'Dane rejestrowe i kontaktowe Fundacji Króliczej Nory.' },
+      en: { eyebrow: 'Foundation', title: 'Foundation details', body: 'Registration and contact details of the Rabbit Burrow Foundation.' },
     },
     sections: [],
   },
@@ -670,11 +688,31 @@ async function main(): Promise<void> {
     });
     diseaseMap.set(slug, disease);
   }
-  await prisma.region.upsert({
-    where: { slug: 'wielkopolskie' },
-    update: { label: 'Wielkopolskie', position: 14 },
-    create: { slug: 'wielkopolskie', label: 'Wielkopolskie', position: 14 },
-  });
+  const regionInputs = [
+    ['dolnoslaskie', 'Dolnośląskie'],
+    ['kujawsko-pomorskie', 'Kujawsko-pomorskie'],
+    ['lubelskie', 'Lubelskie'],
+    ['lubuskie', 'Lubuskie'],
+    ['lodzkie', 'Łódzkie'],
+    ['malopolskie', 'Małopolskie'],
+    ['mazowieckie', 'Mazowieckie'],
+    ['opolskie', 'Opolskie'],
+    ['podkarpackie', 'Podkarpackie'],
+    ['podlaskie', 'Podlaskie'],
+    ['pomorskie', 'Pomorskie'],
+    ['slaskie', 'Śląskie'],
+    ['swietokrzyskie', 'Świętokrzyskie'],
+    ['warminsko-mazurskie', 'Warmińsko-mazurskie'],
+    ['wielkopolskie', 'Wielkopolskie'],
+    ['zachodniopomorskie', 'Zachodniopomorskie'],
+  ];
+  for (const [position, [slug, label]] of regionInputs.entries()) {
+    await prisma.region.upsert({
+      where: { slug },
+      update: { label, position: (position + 1) * 10 },
+      create: { slug, label, position: (position + 1) * 10 },
+    });
+  }
 
   const adoptionAssets = await Promise.all([
     ['rabbit-adoption-1', 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=1200&q=80'],

@@ -221,14 +221,19 @@ export class CmsEditorDialogComponent {
   private initializeDraft(snapshot: AdminSnapshot): void {
     if (this.data.mode === 'edit') {
       const resolved = resolveCmsEntity(snapshot, this.data.path);
+      const cleanPath = cleanCmsPath(this.data.path);
+      const currentItem = snapshot.menuItems.find((item) => cleanCmsPath(item.path) === cleanPath);
       this.kind.set(resolved.kind);
-      this.draft.set(resolved.value ? structuredClone(resolved.value) : null);
+      this.draft.set(resolved.value
+        ? structuredClone(resolved.value)
+        : resolved.kind === 'page'
+          ? this.pageFromPath(cleanPath, currentItem)
+          : null);
       if (resolved.kind === 'page') {
-        const currentItem = snapshot.menuItems.find((item) => item.path === cleanCmsPath(this.data.path));
         const parentItem = currentItem?.parentId
           ? snapshot.menuItems.find((item) => item.id === currentItem.parentId)
           : null;
-        this.parentPath.set(parentItem?.path ?? 'root');
+        this.parentPath.set(parentItem?.path ?? this.parentPathFromRoute(cleanPath));
       }
       return;
     }
@@ -368,6 +373,46 @@ export class CmsEditorDialogComponent {
       translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() },
       sections: [],
     };
+  }
+
+  private pageFromPath(path: string, item?: { path: string; label: string; translations: Record<string, AdminTranslation> }): AdminPage {
+    const page = this.emptyPage('site');
+    const cleanPath = cleanCmsPath(item?.path ?? path);
+    const labels = this.fallbackPageLabels(cleanPath);
+    const fallbackTitle = item?.translations['pl']?.label || item?.label || labels.title;
+    page.slug = cleanPath === '/' ? 'home' : cleanPath.split('/').filter(Boolean).at(-1) ?? '';
+    page.translations = {
+      pl: { ...this.emptyTranslation(), eyebrow: labels.eyebrow, title: fallbackTitle, body: '' },
+      en: { ...this.emptyTranslation(), eyebrow: labels.enEyebrow, title: item?.translations['en']?.label || labels.enTitle || fallbackTitle, body: '' },
+    };
+    return page;
+  }
+
+  private fallbackPageLabels(path: string): { eyebrow: string; title: string; enEyebrow: string; enTitle: string } {
+    const labels: Record<string, { eyebrow: string; title: string; enEyebrow: string; enTitle: string }> = {
+      '/fundacja/cel': { eyebrow: 'Fundacja', title: 'Cel', enEyebrow: 'Foundation', enTitle: 'Goal' },
+      '/fundacja/dane': { eyebrow: 'Fundacja', title: 'Dane', enEyebrow: 'Foundation', enTitle: 'Details' },
+      '/fundacja/statut': { eyebrow: 'Fundacja', title: 'Statut', enEyebrow: 'Foundation', enTitle: 'Statute' },
+      '/fundacja': { eyebrow: 'Fundacja', title: 'Fundacja', enEyebrow: 'Foundation', enTitle: 'Foundation' },
+      '/kontakt': { eyebrow: 'Kontakt', title: 'Skontaktuj si\u0119 z nami', enEyebrow: 'Contact', enTitle: 'Contact us' },
+      '/blog': { eyebrow: 'Blog', title: 'Blog', enEyebrow: 'Blog', enTitle: 'Blog' },
+    };
+    const fallbackTitle = path === '/' ? 'Kr\u00f3licza Nora' : this.humanizeSlug(path.split('/').filter(Boolean).at(-1) ?? '');
+    return labels[path] ?? { eyebrow: '', title: fallbackTitle, enEyebrow: '', enTitle: fallbackTitle };
+  }
+
+  private humanizeSlug(slug: string): string {
+    return slug
+      .split('-')
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  }
+
+  private parentPathFromRoute(path: string): string {
+    const parts = path.split('/').filter(Boolean);
+    if (parts.length <= 1) return 'root';
+    return `/${parts.slice(0, -1).join('/')}`;
   }
 
   private emptyAdoption(): AdminAdoptionListing {

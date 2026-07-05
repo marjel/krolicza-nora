@@ -223,7 +223,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   private addOrganizationMarker(organization: AnimalOrganization): void {
     const marker = new Marker({ element: this.markerElement('organization', organization.type), anchor: 'bottom' })
       .setLngLat(this.coordinatesForOrganization(organization))
-      .setPopup(new Popup({ offset: 32, closeButton: false }).setDOMContent(this.organizationPopup(organization)))
+      .setPopup(new Popup({ anchor: 'bottom', offset: 14, closeButton: false }).setDOMContent(this.organizationPopup(organization)))
       .addTo(this.map!);
     this.markers.push(marker);
   }
@@ -231,7 +231,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   private addAdoptionMarker(listing: AdoptionListing): void {
     const marker = new Marker({ element: this.markerElement('adoption'), anchor: 'bottom' })
       .setLngLat(this.coordinatesForListing(listing))
-      .setPopup(new Popup({ offset: 32, closeButton: false }).setDOMContent(this.adoptionPopup(listing)))
+      .setPopup(new Popup({ anchor: 'bottom', offset: 14, closeButton: false }).setDOMContent(this.adoptionPopup(listing)))
       .addTo(this.map!);
     this.markers.push(marker);
   }

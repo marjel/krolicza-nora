@@ -77,6 +77,7 @@ export class ContentApiService {
       eyebrow: 'Adopcje',
       title: 'Króliczki do adopcji',
       body: 'Profile królików szukających odpowiedzialnych domów.',
+      regions: this.fallbackRegions(),
       listings: this.fallbackAdoptionListings(),
     });
   }
@@ -262,6 +263,27 @@ export class ContentApiService {
     return [
       { slug: 'fundacja-kroliczej-nory', name: 'Fundacja Kr?liczej Nory im. Maczka', type: 'foundation', acceptsRabbits: true, phone: '+48 787 569 833', email: 'kroliczanora.poznan@gmail.com', website: 'https://www.facebook.com/kroliczanora', street: 'Bli?ni?t', buildingNo: '14d/9', postalCode: '61-244', city: 'Pozna?', region: 'wielkopolskie', country: 'Polska' },
       { slug: 'dom-tymczasowy-nori', name: 'Dom tymczasowy Nori', type: 'foster-home', acceptsRabbits: true, phone: '+48 600 000 111', city: 'Wroc?aw', region: 'dolnoslaskie', country: 'Polska' },
+    ];
+  }
+
+  private fallbackRegions() {
+    return [
+      { slug: 'dolnoslaskie', label: 'Dolnośląskie', position: 10 },
+      { slug: 'kujawsko-pomorskie', label: 'Kujawsko-pomorskie', position: 20 },
+      { slug: 'lubelskie', label: 'Lubelskie', position: 30 },
+      { slug: 'lubuskie', label: 'Lubuskie', position: 40 },
+      { slug: 'lodzkie', label: 'Łódzkie', position: 50 },
+      { slug: 'malopolskie', label: 'Małopolskie', position: 60 },
+      { slug: 'mazowieckie', label: 'Mazowieckie', position: 70 },
+      { slug: 'opolskie', label: 'Opolskie', position: 80 },
+      { slug: 'podkarpackie', label: 'Podkarpackie', position: 90 },
+      { slug: 'podlaskie', label: 'Podlaskie', position: 100 },
+      { slug: 'pomorskie', label: 'Pomorskie', position: 110 },
+      { slug: 'slaskie', label: 'Śląskie', position: 120 },
+      { slug: 'swietokrzyskie', label: 'Świętokrzyskie', position: 130 },
+      { slug: 'warminsko-mazurskie', label: 'Warmińsko-mazurskie', position: 140 },
+      { slug: 'wielkopolskie', label: 'Wielkopolskie', position: 150 },
+      { slug: 'zachodniopomorskie', label: 'Zachodniopomorskie', position: 160 },
     ];
   }
 
