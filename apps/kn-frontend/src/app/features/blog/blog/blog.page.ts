@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { switchMap } from 'rxjs';
@@ -12,6 +12,8 @@ import {
   ContentMediaComponent,
   ContentTagsComponent,
 } from '@krolicza-nora/ui';
+
+const BLOG_SELECTED_TAGS_STORAGE_KEY = 'krolicza-nora-blog-selected-tags';
 
 @Component({
   selector: 'app-blog-page',
@@ -29,6 +31,7 @@ export class BlogPage {
   private readonly router = inject(Router);
   private readonly contentApi = inject(ContentApiService);
   private readonly cmsRefresh = inject(CmsRefreshService);
+  private tagsInitialized = false;
 
   protected readonly content = toSignal(toObservable(this.cmsRefresh.revision).pipe(
     switchMap(() => this.contentApi.getBlog()),
@@ -73,8 +76,26 @@ export class BlogPage {
 
     return selected.length && !allTagsSelected
       ? this.content().articles.filter((article) => selected.some((slug) => article.tags?.some((tag) => tag.slug === slug)))
-      : this.content().articles;
+      : selected.length
+        ? this.content().articles
+        : [];
   });
+
+  constructor() {
+    effect(() => {
+      const allSlugs = this.allTagSlugs();
+      if (this.tagsInitialized || !allSlugs.length) {
+        return;
+      }
+
+      const routeTags = this.parseTags(this.route.snapshot.queryParamMap.get('tags') ?? '');
+      const storedTags = routeTags.length ? routeTags : this.readStoredSelectedTags();
+      const selected = storedTags === null ? allSlugs : storedTags.filter((slug) => allSlugs.includes(slug));
+
+      this.tagsInitialized = true;
+      this.setSelectedTags(selected);
+    });
+  }
 
   protected toggleTag(slug: string): void {
     const selected = this.selectedTags().includes(slug)
@@ -97,6 +118,7 @@ export class BlogPage {
     return {
       key: article.slug,
       title: article.title,
+      meta: this.articleSummaryMeta(article),
       body: this.articleSummaryBody(article),
       image: article.image,
       imageDescription: article.image?.description ?? null,
@@ -111,11 +133,15 @@ export class BlogPage {
   }
 
   protected articleSummaryBody(article: BlogArticleSummary): string {
+    return article.excerpt || '';
+  }
+
+  protected articleSummaryMeta(article: BlogArticleSummary): string {
     const meta = [
       'Autor: ' + (article.author || 'Kr\u00f3licza Nora'),
       article.updatedAt ? 'Aktualizacja: ' + this.formatDate(article.updatedAt) : '',
     ].filter(Boolean).join(' \u00b7 ');
-    return '<p class="blog-card-meta">' + meta + '</p>' + (article.excerpt || '');
+    return meta;
   }
 
   protected formatDate(value: string | null | undefined): string {
@@ -127,6 +153,7 @@ export class BlogPage {
 
   private setSelectedTags(tags: string[]): void {
     this.selectedTags.set(tags);
+    this.storage?.setItem(BLOG_SELECTED_TAGS_STORAGE_KEY, JSON.stringify(tags));
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tags: tags.length ? tags.join(',') : null },
@@ -136,9 +163,32 @@ export class BlogPage {
   }
 
   private readSelectedTags(): string[] {
-    return (this.route.snapshot.queryParamMap.get('tags') ?? '')
+    return this.parseTags(this.route.snapshot.queryParamMap.get('tags') ?? '');
+  }
+
+  private readStoredSelectedTags(): string[] | null {
+    const rawTags = this.storage?.getItem(BLOG_SELECTED_TAGS_STORAGE_KEY);
+    if (rawTags === null || rawTags === undefined) {
+      return null;
+    }
+
+    try {
+      const tags = JSON.parse(rawTags);
+      return Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === 'string') : null;
+    } catch {
+      this.storage?.removeItem(BLOG_SELECTED_TAGS_STORAGE_KEY);
+      return null;
+    }
+  }
+
+  private parseTags(value: string): string[] {
+    return value
       .split(',')
       .map((tag) => tag.trim())
       .filter(Boolean);
+  }
+
+  private get storage(): Storage | null {
+    return typeof localStorage === 'undefined' ? null : localStorage;
   }
 }

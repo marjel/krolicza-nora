@@ -4,6 +4,9 @@
       <mat-icon aria-hidden="true">{{ content().icon }}</mat-icon>
     }
     <h2>{{ content().title }}</h2>
+    @if (content().meta) {
+      <p class="content-aside-meta">{{ content().meta }}</p>
+    }
   </header>
   <div class="content-title-separator" aria-hidden="true"></div>
   <app-content-tags [tags]="content().tags ?? []" />

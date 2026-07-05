@@ -25,6 +25,14 @@
   padding: 0;
 }
 
+.blog-list {
+  align-items: stretch;
+}
+
+.blog-list app-content-aside {
+  height: 100%;
+}
+
 .page-content {
   max-width: none;
   padding-top: 2rem;

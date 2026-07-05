@@ -421,7 +421,7 @@ body.mobile-menu-is-open {
 
 .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
   color: var(--color-text) !important;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .mat-mdc-tab-group .mdc-tab-indicator__content--underline {
@@ -746,10 +746,12 @@ button:focus-visible,
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1rem, 2vw, 2rem);
+  align-items: stretch;
 }
 
 .content-aside-grid > app-content-aside {
   min-width: 0;
+  height: 100%;
 }
 
 @media (max-width: 720px) {
@@ -783,7 +785,7 @@ button:focus-visible,
   margin: 0 0 0.75rem;
   color: var(--color-eyebrow);
   font-size: 0.78rem;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -915,7 +917,7 @@ label {
   background: var(--color-surface-muted);
   color: var(--color-text-muted);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 0.3rem 0.55rem;
   white-space: nowrap;
 }
@@ -928,7 +930,7 @@ label {
 .category-tree a,
 .product-grid a {
   color: var(--color-primary);
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .split-layout,
@@ -1017,7 +1019,7 @@ label {
 .product-detail-actions button {
   min-height: 2.75rem;
   font-family: var(--font-ui);
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .product-card-actions a {
@@ -1033,7 +1035,7 @@ label {
 .product-back-link {
   justify-self: start;
   font-family: var(--font-ui);
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .product-detail {
@@ -1133,7 +1135,7 @@ label {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .product-grid .mat-mdc-unelevated-button:not(:disabled),
@@ -1159,7 +1161,7 @@ label {
 .checkout-steps li {
   border: var(--line-card);
   background: var(--color-card);
-  font-weight: 900;
+  font-weight: 600;
   padding: 0.8rem 1rem;
 }
 
@@ -1294,7 +1296,7 @@ label {
 }
 
 .admin-list button.is-root {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .admin-list button.is-active {
@@ -1434,7 +1436,7 @@ label {
   cursor: pointer;
   font-family: var(--font-ui);
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 0.55rem 0.75rem;
 }
 
@@ -1595,7 +1597,7 @@ label {
 
 .adoption-map-popup a {
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .adoption-map-marker {
@@ -1650,7 +1652,7 @@ label {
 .creator-step > span {
   color: var(--color-accent);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .creator-step > div {
@@ -1756,7 +1758,7 @@ label {
 .rich-content h3,
 .rich-content h4 {
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.15;
 }
 
@@ -2259,7 +2261,7 @@ label {
   display: inline-flex;
   font-family: var(--font-ui);
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.03em;
   padding: 0.3rem 0.425rem;
   text-transform: uppercase;
@@ -2491,7 +2493,7 @@ label {
 .blog-card-meta {
   color: var(--color-text-muted);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .adoption-slideshow img,
@@ -2704,7 +2706,7 @@ label {
   gap: 0.45rem;
   color: var(--color-text-muted);
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .adoption-map-legend-marker {

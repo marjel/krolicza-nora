@@ -7,6 +7,7 @@
 
 .content-aside {
   display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   gap: clamp(0.5rem, 0.5vw, 0.5rem);
   align-content: start;
   min-width: 0;
@@ -15,6 +16,7 @@
   border: var(--line-card);
   background: transparent;
   padding: clamp(0.75rem, 1vw, 1rem);
+  height: 100%;
 }
 
 .content-aside-heading {
@@ -32,6 +34,13 @@
   margin: 0;
 }
 
+.content-aside-meta {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: -0.25rem 0 0;
+}
+
 .content-title-separator {
   border-top: var(--line-major);
   height: 0;
@@ -40,6 +49,7 @@
 .content-aside-body {
   display: grid;
   gap: clamp(0.6rem, 1vw, 0.6rem);
+  align-content: start;
   min-width: 0;
 }
 

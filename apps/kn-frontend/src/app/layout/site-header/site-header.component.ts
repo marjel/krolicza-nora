@@ -204,6 +204,11 @@ export class SiteHeaderComponent {
     this.desktopPanelCollapsed.set(false);
   }
 
+  protected openDesktopMenuRoot(link: NavLink): void {
+    this.toggleDesktopMenu(link.path);
+    void this.router.navigate([this.routePath(link.path)], { fragment: this.routeFragment(link.path) ?? undefined });
+  }
+
   protected toggleDesktopPanel(): void {
     this.desktopPanelCollapsed.update((isCollapsed) => !isCollapsed);
   }

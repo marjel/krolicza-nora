@@ -1,6 +1,6 @@
 <mat-toolbar class="site-header" [attr.aria-label]="text().headerLabel">
   <a class="brand-mark" routerLink="/" aria-label="Królicza Nora" (click)="closeMobileMenu(); closeDesktopMenu()">
-    <img src="assets/brand/kn-ftr.svg" alt="Królicza Nora" />
+    <img src="assets/brand/kn.svg" alt="Królicza Nora" />
   </a>
   <span class="header-separator brand-separator" aria-hidden="true"></span>
 
@@ -29,7 +29,7 @@
             [class.is-active]="isNavActive(link)"
             [attr.aria-expanded]="activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed()"
             aria-controls="desktop-side-panel"
-            (click)="toggleDesktopMenu(link.path)"
+            (click)="openDesktopMenuRoot(link)"
           >
             <span class="nav-button-content" [class.is-adoptions]="link.path === '/adopcje'">
               @if (link.path === '/adopcje') {
