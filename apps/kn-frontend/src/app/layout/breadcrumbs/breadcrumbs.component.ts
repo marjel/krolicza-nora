@@ -65,6 +65,11 @@ export class BreadcrumbsComponent {
       return of(this.finalizeTrail(this.ensureHome(navigationTrail, homeLabel)));
     }
 
+    const adoptionTrail = this.resolveAdoptionTrail(path, navigation, homeLabel);
+    if (adoptionTrail) {
+      return adoptionTrail;
+    }
+
     const manualTrail = this.manualTrail(path);
 
     return of(this.finalizeTrail(this.ensureHome(manualTrail, homeLabel)));
@@ -107,6 +112,44 @@ export class BreadcrumbsComponent {
 
   private finalizeTrail(trail: BreadcrumbItem[]): BreadcrumbItem[] {
     return trail.map((item, index) => (index === trail.length - 1 ? { label: item.label } : item));
+  }
+
+  private resolveAdoptionTrail(path: string, navigation: NavigationContent, homeLabel: string): Observable<BreadcrumbItem[]> | null {
+    if (!path.startsWith('/adopcje/kroliczki/')) {
+      return null;
+    }
+
+    const slug = path.split('/').filter(Boolean).at(-1);
+    if (!slug) {
+      return null;
+    }
+
+    const links = [...navigation.main, ...navigation.utility];
+    const adoptionsLabel = this.findLabel(links, '/adopcje') ?? 'Adopcje/Pomoc';
+    const listingsLabel = this.findLabel(links, '/adopcje/kroliczki') ?? 'Kr\u00f3liczki do adopcji';
+
+    return this.contentApi.getAdoption(slug).pipe(
+      map((listing) => this.finalizeTrail(this.ensureHome([
+        { label: adoptionsLabel, path: '/adopcje' },
+        { label: listingsLabel, path: '/adopcje/kroliczki' },
+        { label: listing.names?.length ? listing.names.join(', ') : listing.title },
+      ], homeLabel))),
+    );
+  }
+
+  private findLabel(links: NavLink[], path: string): string | undefined {
+    for (const link of links) {
+      if (this.cleanPath(link.path) === path) {
+        return link.label;
+      }
+
+      const childLabel = link.children ? this.findLabel(link.children, path) : undefined;
+      if (childLabel) {
+        return childLabel;
+      }
+    }
+
+    return undefined;
   }
 
   private manualTrail(path: string): BreadcrumbItem[] {
