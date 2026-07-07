@@ -157,12 +157,16 @@ export class ContentApiService {
   private normalizeContentNavigation(links: NavLink[], articles: BlogArticleSummary[] = []): NavLink[] {
     const source = [...links];
     const fromAny = (path: string): NavLink | undefined => this.findLink(source, path) ?? this.findLink(fallbackNavigation.main, path);
-    const withDefaults = (path: string, label: string, icon: string): NavLink => ({
-      ...(fromAny(path) ?? {}),
-      label,
-      path,
-      icon,
-    });
+    const withDefaults = (path: string, label: string, icon: string): NavLink => {
+      const existing = fromAny(path);
+
+      return {
+        ...(existing ?? {}),
+        label: existing?.label ?? label,
+        path,
+        icon: existing?.icon ?? icon,
+      };
+    };
 
     const search = fromAny('__search') ?? { label: 'Szukaj', path: '__search', icon: 'search' };
     const foundation = {
@@ -192,7 +196,6 @@ export class ContentApiService {
     };
     const adoptions = {
       ...withDefaults('/adopcje', 'Adopcje/Pomoc', 'favorite'),
-      label: 'Adopcje/Pomoc',
       children: [
         withDefaults('/adopcje/kroliczki', 'Króliczki do adopcji', 'pets'),
         withDefaults('/adopcje/mapa', 'Wyszukiwarka na mapie', 'map'),

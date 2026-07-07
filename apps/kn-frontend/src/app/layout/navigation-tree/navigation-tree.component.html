@@ -20,7 +20,7 @@
       @if (auth.isAdmin() && cmsEditor.canManage(node.path)) {
         <span class="tree-admin-actions">
           @if (editingPath() === node.path) {
-            <button mat-icon-button type="button" title="Zapisz" aria-label="Zapisz" (pointerdown)="saveLabel(node, $event)" (click)="stopAdminAction($event)"><mat-icon>check</mat-icon></button>
+            <button mat-icon-button type="button" title="Zapisz" aria-label="Zapisz" (click)="saveLabel(node, $event)"><mat-icon>check</mat-icon></button>
             <button mat-icon-button type="button" title="Anuluj" aria-label="Anuluj" (click)="cancelLabelEdit($event)"><mat-icon>close</mat-icon></button>
           } @else {
             <button mat-icon-button type="button" title="Edytuj nazwę" aria-label="Edytuj nazwę" (click)="startLabelEdit(node, $event)"><mat-icon>edit</mat-icon></button>
@@ -57,7 +57,7 @@
       @if (auth.isAdmin() && cmsEditor.canManage(node.path)) {
         <span class="tree-admin-actions">
           @if (editingPath() === node.path) {
-            <button mat-icon-button type="button" title="Zapisz" aria-label="Zapisz" (pointerdown)="saveLabel(node, $event)" (click)="stopAdminAction($event)"><mat-icon>check</mat-icon></button>
+            <button mat-icon-button type="button" title="Zapisz" aria-label="Zapisz" (click)="saveLabel(node, $event)"><mat-icon>check</mat-icon></button>
             <button mat-icon-button type="button" title="Anuluj" aria-label="Anuluj" (click)="cancelLabelEdit($event)"><mat-icon>close</mat-icon></button>
           } @else {
             <button mat-icon-button type="button" title="Edytuj nazwę" aria-label="Edytuj nazwę" (click)="startLabelEdit(node, $event)"><mat-icon>edit</mat-icon></button>

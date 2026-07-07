@@ -29,6 +29,7 @@ export class NavigationTreeComponent {
   @Input() toggleLabel = 'Przełącz kategorię';
   @Output() navigate = new EventEmitter<void>();
   @Output() action = new EventEmitter<string>();
+  @Output() rename = new EventEmitter<{ path: string; label: string }>();
 
   protected readonly childrenAccessor = (node: NavLink) => node.children ?? [];
   protected readonly hasChild = (_: number, node: NavLink) => Boolean(node.children?.length);
@@ -90,9 +91,9 @@ export class NavigationTreeComponent {
         node.label = label;
         this.editingPath.set(null);
         this.cmsRefresh.notifyContentChanged();
-        this.notifications.success('Zaktualizowano nazwę elementu menu.');
+        this.notifications.success('Zaktualizowano nazw\u0119 elementu menu.');
       },
-      error: () => this.notifications.error('Nie udało się zaktualizować nazwy elementu menu.'),
+      error: () => this.notifications.error('Nie uda\u0142o si\u0119 zaktualizowa\u0107 nazwy elementu menu.'),
     });
   }
 

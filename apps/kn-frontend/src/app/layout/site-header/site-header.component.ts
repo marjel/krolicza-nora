@@ -20,6 +20,9 @@ import { ContentTagsComponent } from '@krolicza-nora/ui';
 import { AdoptionFavoritesDialogComponent } from '../../features/adoptions/adoption-favorites/adoption-favorites-dialog.component';
 import { AccountDialogComponent, AccountDialogData } from '../../features/account/account/account-dialog.component';
 import { AuthStore } from '../../core/auth.store';
+import { AdminApiService } from '../../features/admin/admin/admin-api.service';
+import { CmsRefreshService } from '../../core/cms-refresh.service';
+import { NotificationService } from '../../core/notification.service';
 
 interface SearchResult {
   title: string;
@@ -53,6 +56,9 @@ export class SiteHeaderComponent {
   protected readonly language = inject(LanguageStore);
   protected readonly text = inject(ShellTextService).text;
   protected readonly favorites = inject(AdoptionFavoritesStore);
+  private readonly adminApi = inject(AdminApiService);
+  private readonly cmsRefresh = inject(CmsRefreshService);
+  private readonly notifications = inject(NotificationService);
 
   protected readonly mobileMenuOpen = signal(false);
   protected readonly desktopPanelMode = signal<'menu' | 'search' | null>(null);
@@ -271,6 +277,16 @@ export class SiteHeaderComponent {
     if (path === '__search') {
       this.toggleSearchPanel();
     }
+  }
+
+  protected renameTreeItem(event: { path: string; label: string }): void {
+    this.adminApi.updateMenuItemLabel(event.path, event.label).subscribe({
+      next: () => {
+        this.cmsRefresh.notifyContentChanged();
+        this.notifications.success('Zaktualizowano nazw\u0119 elementu menu.');
+      },
+      error: () => this.notifications.error('Nie uda\u0142o si\u0119 zaktualizowa\u0107 nazwy elementu menu.'),
+    });
   }
 
   protected togglePanelTag(slug: string): void {

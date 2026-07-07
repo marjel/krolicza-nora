@@ -212,6 +212,7 @@
             [toggleLabel]="text().toggleCategory"
             (navigate)="collapseDesktopPanel()"
             (action)="handleTreeAction($event)"
+            (rename)="renameTreeItem($event)"
           />
         }
         @if (panelTags().length) {
@@ -239,6 +240,7 @@
       [toggleLabel]="text().toggleCategory"
       (navigate)="closeMobileMenu()"
       (action)="handleTreeAction($event)"
+      (rename)="renameTreeItem($event)"
     />
   </nav>
 }
