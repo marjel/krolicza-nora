@@ -62,7 +62,6 @@
             <ul class="rabbit-facts" aria-label="Cechy królika">
               <li><mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon><span>Płeć</span><strong>{{ sexLabel(rabbit.sex) }}</strong></li>
               <li><mat-icon aria-hidden="true">cake</mat-icon><span>Wiek</span><strong>{{ ageLabel(rabbit) }}</strong></li>
-              <li><mat-icon aria-hidden="true">event</mat-icon><span>Data urodzenia</span><strong>{{ rabbit.birthDate || 'do ustalenia' }}</strong></li>
               <li><mat-icon aria-hidden="true">vaccines</mat-icon><span>Szczepienie</span><strong>{{ rabbit.isVaccinated ? 'tak' : 'do ustalenia' }}</strong></li>
               <li><mat-icon aria-hidden="true">health_and_safety</mat-icon><span>Kastracja</span><strong>{{ rabbit.isCastrated ? 'tak' : 'do ustalenia' }}</strong></li>
               <li><mat-icon aria-hidden="true">business</mat-icon><span>Skąd</span><strong>{{ currentListing().organization }}</strong></li>
@@ -85,7 +84,7 @@
               </section>
             }
 
-            <section class="rabbit-description" aria-label="Opis kr?lika">
+            <section class="rabbit-description" aria-label="Opis królika">
               <h3>Opis</h3>
               <div class="rich-content" [innerHTML]="rabbit.description"></div>
             </section>

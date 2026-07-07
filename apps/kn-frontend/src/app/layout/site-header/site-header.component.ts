@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { tap } from 'rxjs';
 
 import { AdoptionFavoritesStore } from '../../core/adoption-favorites.store';
 import { ContentApiService } from '../../core/content-api.service';
@@ -60,8 +61,13 @@ export class SiteHeaderComponent {
   protected readonly searchQuery = signal('');
   protected readonly submittedSearchQuery = signal('');
   protected readonly panelSelectedTags = signal<string[]>([]);
+  private readonly adoptionsLoaded = signal(false);
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
   protected readonly blogContent = toSignal(this.contentApi.getBlog(), { initialValue: { eyebrow: 'Blog', title: 'Blog', body: '', sections: [], articles: [] } });
+  private readonly adoptionsContent = toSignal(
+    this.contentApi.getAdoptions().pipe(tap(() => this.adoptionsLoaded.set(true))),
+    { initialValue: { eyebrow: 'Adopcje', title: 'Adopcje', body: '', regions: [], listings: [] } },
+  );
   protected readonly contentNavLinks = computed(() => this.navigation().main);
   protected readonly panelTags = computed(() => {
     if (this.activeDesktopMenu()?.path !== '/blog') {
@@ -157,6 +163,13 @@ export class SiteHeaderComponent {
   constructor() {
     effect(() => {
       this.document.body.classList.toggle('mobile-menu-is-open', this.mobileMenuOpen());
+    });
+    effect(() => {
+      if (!this.adoptionsLoaded()) {
+        return;
+      }
+
+      this.favorites.syncAvailableSlugs(this.adoptionsContent().listings.map((listing) => listing.slug));
     });
   }
 

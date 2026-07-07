@@ -91,6 +91,7 @@ export interface AdminAdoptionListing {
   location?: string | null;
   regionSlug?: string | null;
   contactEmail?: string | null;
+  contactPhone?: string | null;
   isPublished?: boolean;
   position?: number;
   rabbits: AdminAdoptionRabbit[];

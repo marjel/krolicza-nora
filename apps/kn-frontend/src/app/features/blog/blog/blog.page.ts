@@ -1,6 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
 import { switchMap } from 'rxjs';
 
 import { BlogArticleSummary } from '../../../core/cms-content';
@@ -13,7 +12,12 @@ import {
   ContentTagsComponent,
 } from '@krolicza-nora/ui';
 
-const BLOG_SELECTED_TAGS_STORAGE_KEY = 'krolicza-nora-blog-selected-tags';
+const BLOG_SELECTED_TAGS_STORAGE_KEY = 'krolicza-nora-blog-selected-tags-v3';
+
+interface StoredBlogTagSelection {
+  selected: string[];
+  known: string[];
+}
 
 @Component({
   selector: 'app-blog-page',
@@ -27,8 +31,6 @@ const BLOG_SELECTED_TAGS_STORAGE_KEY = 'krolicza-nora-blog-selected-tags';
   styleUrl: './blog.page.css',
 })
 export class BlogPage {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly contentApi = inject(ContentApiService);
   private readonly cmsRefresh = inject(CmsRefreshService);
   private tagsInitialized = false;
@@ -72,13 +74,16 @@ export class BlogPage {
   protected readonly allTagSlugs = computed(() => this.availableTags().map((tag) => tag.slug));
   protected readonly filteredArticles = computed(() => {
     const selected = this.selectedTags();
-    const allTagsSelected = selected.length === this.allTagSlugs().length;
+    const allSlugs = this.allTagSlugs();
+    const allTagsSelected = allSlugs.length > 0 && allSlugs.every((slug) => selected.includes(slug));
 
-    return selected.length && !allTagsSelected
+    if (!selected.length || allTagsSelected) {
+      return this.content().articles;
+    }
+
+    return selected.length
       ? this.content().articles.filter((article) => selected.some((slug) => article.tags?.some((tag) => tag.slug === slug)))
-      : selected.length
-        ? this.content().articles
-        : [];
+      : [];
   });
 
   constructor() {
@@ -88,9 +93,8 @@ export class BlogPage {
         return;
       }
 
-      const routeTags = this.parseTags(this.route.snapshot.queryParamMap.get('tags') ?? '');
-      const storedTags = routeTags.length ? routeTags : this.readStoredSelectedTags();
-      const selected = storedTags === null ? allSlugs : storedTags.filter((slug) => allSlugs.includes(slug));
+      const storedTags = this.readStoredSelectedTags();
+      const selected = storedTags === null ? allSlugs : this.mergeKnownTags(storedTags, allSlugs);
 
       this.tagsInitialized = true;
       this.setSelectedTags(selected);
@@ -152,21 +156,20 @@ export class BlogPage {
   }
 
   private setSelectedTags(tags: string[]): void {
+    const allSlugs = this.allTagSlugs();
+
     this.selectedTags.set(tags);
-    this.storage?.setItem(BLOG_SELECTED_TAGS_STORAGE_KEY, JSON.stringify(tags));
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { tags: tags.length ? tags.join(',') : null },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.storage?.setItem(BLOG_SELECTED_TAGS_STORAGE_KEY, JSON.stringify({
+      selected: tags,
+      known: allSlugs,
+    } satisfies StoredBlogTagSelection));
   }
 
   private readSelectedTags(): string[] {
-    return this.parseTags(this.route.snapshot.queryParamMap.get('tags') ?? '');
+    return [];
   }
 
-  private readStoredSelectedTags(): string[] | null {
+  private readStoredSelectedTags(): StoredBlogTagSelection | null {
     const rawTags = this.storage?.getItem(BLOG_SELECTED_TAGS_STORAGE_KEY);
     if (rawTags === null || rawTags === undefined) {
       return null;
@@ -174,18 +177,34 @@ export class BlogPage {
 
     try {
       const tags = JSON.parse(rawTags);
-      return Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === 'string') : null;
+      if (Array.isArray(tags)) {
+        const selected = tags.filter((tag): tag is string => typeof tag === 'string');
+        return { selected, known: selected };
+      }
+
+      if (tags && typeof tags === 'object') {
+        const selected = Array.isArray(tags.selected)
+          ? tags.selected.filter((tag: unknown): tag is string => typeof tag === 'string')
+          : [];
+        const known = Array.isArray(tags.known)
+          ? tags.known.filter((tag: unknown): tag is string => typeof tag === 'string')
+          : selected;
+        return { selected, known };
+      }
+
+      return null;
     } catch {
       this.storage?.removeItem(BLOG_SELECTED_TAGS_STORAGE_KEY);
       return null;
     }
   }
 
-  private parseTags(value: string): string[] {
-    return value
-      .split(',')
-      .map((tag) => tag.trim())
-      .filter(Boolean);
+  private mergeKnownTags(storedTags: StoredBlogTagSelection, allSlugs: string[]): string[] {
+    const selected = storedTags.selected.filter((slug) => allSlugs.includes(slug));
+    const known = storedTags.known.filter((slug) => allSlugs.includes(slug));
+    const newSlugs = allSlugs.filter((slug) => !known.includes(slug));
+
+    return [...new Set([...selected, ...newSlugs])];
   }
 
   private get storage(): Storage | null {

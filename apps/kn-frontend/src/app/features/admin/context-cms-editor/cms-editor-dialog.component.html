@@ -136,7 +136,7 @@
                         <mat-label>Strona docelowa</mat-label>
                         <mat-select [(ngModel)]="button.url">
                           <mat-option value="">Brak linku</mat-option>
-                          @for (option of menuHierarchyOptions(); track option.item.id) {
+                          @for (option of linkHierarchyOptions(); track option.item.id) {
                             <mat-option [value]="option.item.path">
                               <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">
                                 {{ menuLabel(option.item.path, option.item.translations['pl']?.label || option.item.label) }}
@@ -201,7 +201,7 @@
             <app-cms-aside-editor
               [section]="section"
               [languages]="languages"
-              [linkOptions]="menuHierarchyOptions()"
+              [linkOptions]="linkHierarchyOptions()"
               (remove)="removeSection($any(entity), sectionIndex)"
             />
           }
@@ -277,6 +277,7 @@
               </mat-select>
             </mat-form-field>
             <mat-form-field><mat-label>Email kontaktowy</mat-label><input matInput [(ngModel)]="$any(entity).contactEmail" /></mat-form-field>
+            <mat-form-field><mat-label>Telefon kontaktowy</mat-label><input matInput [(ngModel)]="$any(entity).contactPhone" /></mat-form-field>
           </div>
           <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowane</mat-checkbox>
           <div class="cms-section-heading">

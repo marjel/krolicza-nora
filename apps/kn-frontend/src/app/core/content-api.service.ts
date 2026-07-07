@@ -78,7 +78,7 @@ export class ContentApiService {
       title: 'Króliczki do adopcji',
       body: 'Profile królików szukających odpowiedzialnych domów.',
       regions: this.fallbackRegions(),
-      listings: this.fallbackAdoptionListings(),
+      listings: [],
     });
   }
 
@@ -87,9 +87,15 @@ export class ContentApiService {
   }
 
   getAdoption(slug: string): Observable<AdoptionListing> {
-    const listings = this.fallbackAdoptionListings();
-
-    return this.getWithFallback<AdoptionListing>(`adoptions/${slug}`, listings.find((listing) => listing.slug === slug) ?? listings[0]);
+    return this.getWithFallback<AdoptionListing>(`adoptions/${slug}`, {
+      slug,
+      title: '',
+      names: [],
+      organization: '',
+      contactEmail: '',
+      rabbits: [],
+      updatedAt: null,
+    });
   }
 
   addArticleComment(slug: string, body: string, parentId: number | null = null) {
@@ -288,46 +294,6 @@ export class ContentApiService {
   }
 
   private fallbackAdoptionListings(): AdoptionListing[] {
-    const names = [
-      ['Pola', 'Tola'], ['Maczek'], ['Luna'], ['Figa', 'Mika'], ['Bruno'],
-      ['Klara'], ['Tofik'], ['Nela', 'Nuta'], ['Bazyli'], ['Szelka'],
-      ['Hugo'], ['Malina'], ['R\u00f3\u017ca', 'Ruta'], ['Pixel'], ['Mela'],
-      ['Fenek'], ['Karmel'], ['\u0141atka'], ['Nori', 'Nana'], ['Gucio'],
-    ];
-    const regions = ['wielkopolskie', 'mazowieckie', 'malopolskie', 'dolnoslaskie', 'pomorskie'];
-    const locations = ['Pozna\u0144', 'Warszawa', 'Krak\u00f3w', 'Wroc\u0142aw', 'Gda\u0144sk'];
-    const images = [
-      this.placeholderImage('rabbit-1'),
-      this.placeholderImage('rabbit-2'),
-      this.placeholderImage('rabbit-3'),
-      this.placeholderImage('rabbit-4'),
-    ];
-
-    return names.map((rabbitNames, index) => ({
-      slug: `adopcja-${index + 1}-${rabbitNames.join('-').toLowerCase()}`,
-      title: `${rabbitNames.join(' i ')} szuka${rabbitNames.length > 1 ? 'j\u0105' : ''} domu`,
-      names: rabbitNames,
-      organization: index % 3 === 0 ? 'Fundacja Kr\u00f3liczej Nory im. Maczka' : 'Dom tymczasowy Kr\u00f3liczej Nory',
-      location: `${locations[index % locations.length]}, ${regions[index % regions.length]}`,
-      regionSlug: regions[index % regions.length],
-      contactEmail: 'kroliczanora.poznan@gmail.com',
-      contactPhone: '+48 787 569 833',
-      updatedAt: new Date(Date.now() - index * 86400000).toISOString(),
-      rabbits: rabbitNames.map((name, rabbitIndex) => ({
-        name,
-        birthDate: `${2018 + (index % 6)}-${String((index % 12) + 1).padStart(2, '0')}-15`,
-        sex: rabbitIndex % 2 === 0 ? 'female' as const : 'male' as const,
-        isVaccinated: index % 2 === 0,
-        isCastrated: index % 3 !== 0,
-        hasDiseases: index % 5 === 0,
-        diseases: index % 5 === 0 ? [{ slug: 'kontrola-stomatologiczna', label: 'Kontrola stomatologiczna', description: 'wymaga okresowych kontroli z\u0119b\u00f3w' }] : [],
-        homeTypes: index % 4 === 0 ? ['temporary', 'permanent'] : index % 2 === 0 ? ['permanent'] : ['temporary'],
-        description: `<p>${name} czeka na spokojny, \u015bwiadomy dom bez klatki, z przestrzeni\u0105 do ruchu i opiek\u0105 weterynaryjn\u0105.</p>`,
-        images: [
-          { src: images[(index + rabbitIndex) % images.length], alt: `${name} do adopcji` },
-          { src: images[(index + rabbitIndex + 1) % images.length], alt: `${name} w domu tymczasowym` },
-        ],
-      })),
-    }));
+    return [];
   }
 }

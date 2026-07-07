@@ -162,27 +162,6 @@ export const navigation: { main: NavLink[]; utility: NavLink[] } = {
         { label: 'Kontakt', path: '/kontakt', icon: 'mail' },
       ],
     },
-    {
-      label: 'Sklep w Króliczej Norze',
-      path: '/sklep',
-      icon: 'storefront',
-      featured: true,
-      children: shopCategories.map((category) => ({
-        label: category.label,
-        path: `/sklep/kategoria/${category.slug}`,
-        icon: category.status === 'future' ? 'schedule' : 'chevron_right',
-        children: category.children?.map((child) => ({
-          label: child.label,
-          path: `/sklep/kategoria/${child.slug}`,
-          icon: 'subdirectory_arrow_right',
-          children: child.children?.map((subChild) => ({
-            label: subChild.label,
-            path: `/sklep/kategoria/${subChild.slug}`,
-            icon: 'keyboard_arrow_right',
-          })),
-        })),
-      })),
-    },
     { label: 'Blog', path: '/blog', icon: 'article' },
     {
       label: 'Adopcje',

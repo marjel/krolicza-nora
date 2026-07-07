@@ -549,8 +549,11 @@ export class CmsService {
         title,
         organization: String(data.organization ?? '').trim() || 'Fundacja Króliczej Nory',
         location: String(data.location ?? '').trim() || null,
-        regionSlug: String(data.regionSlug ?? '').trim() || null,
+        ...(String(data.regionSlug ?? '').trim()
+          ? { region: { connect: { slug: String(data.regionSlug ?? '').trim() } } }
+          : {}),
         contactEmail: String(data.contactEmail ?? '').trim() || null,
+        contactPhone: String(data.contactPhone ?? '').trim() || null,
         isPublished: data.isPublished ?? true,
         position: Number(data.position ?? 0),
       },
@@ -559,8 +562,11 @@ export class CmsService {
         title,
         organization: String(data.organization ?? '').trim() || 'Fundacja Króliczej Nory',
         location: String(data.location ?? '').trim() || null,
-        regionSlug: String(data.regionSlug ?? '').trim() || null,
+        ...(String(data.regionSlug ?? '').trim()
+          ? { region: { connect: { slug: String(data.regionSlug ?? '').trim() } } }
+          : {}),
         contactEmail: String(data.contactEmail ?? '').trim() || null,
+        contactPhone: String(data.contactPhone ?? '').trim() || null,
         isPublished: data.isPublished ?? true,
         position: Number(data.position ?? 0),
       },
@@ -1912,6 +1918,7 @@ export class CmsService {
       location: listing.location ?? '',
       regionSlug: listing.regionSlug ?? '',
       contactEmail: listing.contactEmail ?? '',
+      contactPhone: listing.contactPhone ?? '',
       rabbits,
       updatedAt: listing.updatedAt,
     };
@@ -1938,43 +1945,8 @@ export class CmsService {
     ];
   }
 
-  private fallbackAdoptions() {
-    return [
-      {
-        slug: 'pola-i-tola',
-        title: 'Pola i Tola szukają wspólnego domu',
-        names: ['Pola', 'Tola'],
-        organization: 'Fundacja Króliczej Nory',
-        location: 'Poznań',
-        regionSlug: 'wielkopolskie',
-        contactEmail: 'kroliczanora.poznan@gmail.com',
-        updatedAt: new Date(0),
-        rabbits: [
-          {
-            name: 'Pola',
-            birthDate: null,
-            sex: 'female',
-            isVaccinated: true,
-            isCastrated: true,
-            hasDiseases: false,
-            diseases: [],
-            description: '<p>Pola jest spokojna i ciekawska. Najlepiej odnajdzie się w domu, który rozumie potrzeby pary królików.</p>',
-            images: [{ src: '/assets/products/realistic/rabbit-probiotic.png', alt: 'Pola' }],
-          },
-          {
-            name: 'Tola',
-            birthDate: null,
-            sex: 'female',
-            isVaccinated: true,
-            isCastrated: true,
-            hasDiseases: false,
-            diseases: [],
-            description: '<p>Tola jest odważniejsza i dodaje Poli pewności. Dziewczyny są nierozłączne.</p>',
-            images: [{ src: '/assets/products/realistic/rabbit-herbs.png', alt: 'Tola' }],
-          },
-        ],
-      },
-    ];
+  private fallbackAdoptions(): any[] {
+    return [];
   }
 
   private productProperties(product: any, language: string): string[] {

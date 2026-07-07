@@ -15,7 +15,7 @@ import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { NotificationService } from '../../../core/notification.service';
 import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
 import { ImageLibraryService } from '../../../shared/image-library-dialog/image-library.service';
-import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminOrganization, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
+import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminMenuItem, AdminOrganization, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
 import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.component';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 import { buildCmsHierarchy } from './cms-hierarchy';
@@ -46,10 +46,16 @@ export class CmsEditorDialogComponent {
   protected readonly parentPath = signal<string>('root');
   protected readonly newTagLabel = signal('');
   protected readonly menuOptions = computed(() => {
+    const items = this.snapshot()?.menuItems ?? [];
     const currentPath = this.kind() === 'page' && this.data.mode === 'edit' ? cleanCmsPath(this.data.path) : null;
-    return (this.snapshot()?.menuItems ?? []).filter((item) => item.area === 'MAIN' && item.path !== currentPath);
+    const shopIds = this.shopMenuItemIds(items);
+    return items.filter((item) => item.area === 'MAIN' && item.path !== currentPath && !shopIds.has(item.id));
   });
   protected readonly menuHierarchyOptions = computed(() => buildCmsHierarchy(this.menuOptions()));
+  protected readonly linkHierarchyOptions = computed(() => {
+    const snapshot = this.snapshot();
+    return snapshot ? buildCmsHierarchy(this.linkMenuItems(snapshot)) : [];
+  });
   protected readonly title = computed(() => `${this.data.mode === 'add' ? 'Dodaj' : 'Edytuj'}: ${this.kindLabel(this.kind())}`);
 
   constructor() {
@@ -423,6 +429,7 @@ export class CmsEditorDialogComponent {
       location: 'Poznań',
       regionSlug: 'wielkopolskie',
       contactEmail: 'kroliczanora.poznan@gmail.com',
+      contactPhone: '+48 787 569 833',
       isPublished: true,
       position: 0,
       rabbits: [this.emptyRabbit(1)],
@@ -470,6 +477,84 @@ export class CmsEditorDialogComponent {
       isVisible: true,
       position: this.snapshot()?.organizations?.length ?? 0,
     };
+  }
+
+  private linkMenuItems(snapshot: AdminSnapshot): AdminMenuItem[] {
+    const shopIds = this.shopMenuItemIds(snapshot.menuItems);
+    const items = snapshot.menuItems
+      .filter((item) => item.area === 'MAIN' && !shopIds.has(item.id))
+      .map((item) => ({ ...item }));
+    const paths = new Set(items.map((item) => cleanCmsPath(item.path)));
+    const blogParent = items.find((item) => cleanCmsPath(item.path) === '/blog');
+    const adoptionsParent = items.find((item) => cleanCmsPath(item.path) === '/adopcje/kroliczki')
+      ?? items.find((item) => cleanCmsPath(item.path) === '/adopcje');
+    let syntheticId = -1;
+
+    const addSynthetic = (path: string, label: string, parentId: number | null, position: number, icon = 'link') => {
+      const cleanPath = cleanCmsPath(path);
+      if (paths.has(cleanPath)) return;
+      paths.add(cleanPath);
+      items.push({
+        id: syntheticId--,
+        parentId,
+        area: 'MAIN',
+        label,
+        path: cleanPath,
+        icon,
+        position,
+        translations: {
+          pl: { label },
+          en: { label },
+        },
+      });
+    };
+
+    snapshot.pages
+      .filter((page) => page.template === 'article')
+      .forEach((page, index) => {
+        const label = page.translations['pl']?.title || page.slug;
+        addSynthetic(`/blog/${page.slug}`, label, blogParent?.id ?? null, 1000 + index, 'article');
+      });
+
+    snapshot.adoptionListings
+      .filter((listing) => listing.isPublished !== false)
+      .forEach((listing, index) => {
+        const label = listing.title || listing.names?.join(', ') || listing.slug;
+        addSynthetic(`/adopcje/kroliczki/${listing.slug}`, label, adoptionsParent?.id ?? null, 1000 + index, 'pets');
+      });
+
+    addSynthetic('/konto', 'Konto', null, 9000, 'account_circle');
+
+    return items;
+  }
+
+  private isShopMenuItem(item: AdminMenuItem): boolean {
+    const label = `${item.label} ${item.translations['pl']?.label ?? ''}`.toLowerCase();
+    const path = cleanCmsPath(item.path);
+    return path.startsWith('/sklep')
+      || path.startsWith('/koszyk')
+      || path.startsWith('/checkout')
+      || label.includes('sklep w króliczej norze')
+      || label.includes('sklep w krĂłliczej norze')
+      || label.includes('siano')
+      || label.includes('gałązki')
+      || label.includes('gaĹ‚Ä…zki');
+  }
+
+  private shopMenuItemIds(items: AdminMenuItem[]): Set<number> {
+    const ids = new Set<number>();
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const item of items) {
+        if (ids.has(item.id)) continue;
+        if (this.isShopMenuItem(item) || (item.parentId != null && ids.has(item.parentId))) {
+          ids.add(item.id);
+          changed = true;
+        }
+      }
+    }
+    return ids;
   }
 
   private kindLabel(kind: CmsEntityKind): string {

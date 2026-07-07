@@ -165,6 +165,7 @@ model AdoptionListing {
   location     String?
   regionSlug   String?
   contactEmail String?
+  contactPhone String?
   isPublished  Boolean  @default(true)
   position     Int      @default(0)
   createdAt    DateTime @default(now())

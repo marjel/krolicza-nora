@@ -31,10 +31,20 @@ export class AdoptionFavoritesStore {
   toggle(slug: string): void {
     const next = this.isFavorite(slug)
       ? this.favoriteSlugs().filter((favoriteSlug) => favoriteSlug !== slug)
-      : [...this.favoriteSlugs(), slug];
+      : [...new Set([...this.favoriteSlugs(), slug])];
 
     this.favoriteSlugs.set(next);
     this.persist(next);
+  }
+
+  syncAvailableSlugs(availableSlugs: readonly string[]): void {
+    const available = new Set(availableSlugs);
+    const next = this.favoriteSlugs().filter((slug) => available.has(slug));
+
+    if (next.length !== this.favoriteSlugs().length) {
+      this.favoriteSlugs.set(next);
+      this.persist(next);
+    }
   }
 
   private persist(slugs: string[]): void {
@@ -49,7 +59,7 @@ export class AdoptionFavoritesStore {
     try {
       const raw = this.storage?.getItem(key);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
+      return Array.isArray(parsed) ? [...new Set(parsed.filter((value): value is string => typeof value === 'string'))] : [];
     } catch {
       this.storage?.removeItem(key);
       return [];

@@ -1,4 +1,12 @@
-﻿.adoption-browser {
+.page-intro {
+  padding-bottom: clamp(1rem, 2.25vw, 2rem);
+}
+
+.adoption-browser {
+  padding-top: clamp(1rem, 2.25vw, 2rem);
+}
+
+.adoption-browser {
   display: grid;
   grid-template-columns: 1fr;
   gap: clamp(1rem, 2vw, 1.5rem);

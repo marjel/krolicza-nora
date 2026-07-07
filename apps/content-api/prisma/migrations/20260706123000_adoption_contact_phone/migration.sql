@@ -1,0 +1,2 @@
+-- This migration is intentionally empty.
+-- The adoption contact phone column is introduced by 20260705120000_adoption_contact_home_types.

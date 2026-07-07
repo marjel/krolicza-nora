@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
+import { tap } from 'rxjs';
 
 import { SurfaceCardComponent } from '@krolicza-nora/ui';
 import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, CmsImage } from '../../../core/cms-content';
@@ -27,7 +28,8 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 export class AdoptionListPage {
   private readonly contentApi = inject(ContentApiService);
   protected readonly favorites = inject(AdoptionFavoritesStore);
-  protected readonly content = toSignal(this.contentApi.getAdoptions(), {
+  protected readonly adoptionsLoaded = signal(false);
+  protected readonly content = toSignal(this.contentApi.getAdoptions().pipe(tap(() => this.adoptionsLoaded.set(true))), {
     initialValue: { eyebrow: 'Adopcje', title: 'Króliczki do adopcji', body: '', listings: [] },
   });
   protected readonly pageSizeOptions = [6, 12, 20];

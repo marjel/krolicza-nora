@@ -1,18 +1,25 @@
-import { Component } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 
-import { SurfaceCardComponent } from '@krolicza-nora/ui';
+import { ContentApiService } from '../../../core/content-api.service';
+import { SitePageTemplateComponent } from '../../content-page/templates/site-page-template.component';
 
 @Component({
   selector: 'app-adoptions-home-page',
-  imports: [MatIconModule, RouterLink, SurfaceCardComponent],
+  imports: [SitePageTemplateComponent],
   templateUrl: './adoptions-home.page.html',
 })
 export class AdoptionsHomePage {
-  protected readonly sections = [
-    { icon: 'pets', title: 'Króliczki do adopcji', body: 'Przeglądaj profile i filtruj je według potrzeb oraz warunków przyszłego domu.', path: '/adopcje/kroliczki' },
-    { icon: 'map', title: 'Wyszukiwarka na mapie', body: 'Znajdź fundacje, domy tymczasowe i króliczki w wybranym regionie.', path: '/adopcje/mapa' },
-    { icon: 'favorite', title: 'Kreator opiekuna', body: 'Opowiedz o domu i możliwościach opieki, aby znaleźć najlepiej dopasowane profile.', path: '/adopcje/kreator-opiekuna' },
-  ];
+  private readonly contentApi = inject(ContentApiService);
+
+  protected readonly content = toSignal(this.contentApi.getPage('adopcje'), {
+    initialValue: {
+      slug: 'adopcje',
+      template: 'site',
+      eyebrow: 'Adopcje/Pomoc',
+      title: 'Adopcje i pomoc',
+      body: '',
+      sections: [],
+    },
+  });
 }
