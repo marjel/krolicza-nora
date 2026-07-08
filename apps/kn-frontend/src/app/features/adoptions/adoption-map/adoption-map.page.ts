@@ -28,6 +28,20 @@ interface MapStyleOption {
   value: MapStyleKey;
 }
 
+type MapMarkerPoint =
+  | {
+      kind: 'organization';
+      key: string;
+      coordinates: [number, number];
+      organization: AnimalOrganization;
+    }
+  | {
+      kind: 'adoption';
+      key: string;
+      coordinates: [number, number];
+      listing: AdoptionListing;
+    };
+
 @Component({
   selector: 'app-adoption-map-page',
   imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
@@ -216,22 +230,52 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   private renderMarkers(): void {
     if (!this.map || !this.mapLoaded) return;
     this.clearMarkers();
-    this.filteredOrganizations().forEach((organization) => this.addOrganizationMarker(organization));
-    this.filteredAdoptions().forEach((listing) => this.addAdoptionMarker(listing));
+
+    const points: MapMarkerPoint[] = [
+      ...this.filteredOrganizations().map((organization) => ({
+        kind: 'organization' as const,
+        key: `organization:${organization.slug}`,
+        coordinates: this.coordinatesForOrganization(organization),
+        organization,
+      })),
+      ...this.filteredAdoptions().map((listing) => ({
+        kind: 'adoption' as const,
+        key: `adoption:${listing.slug}`,
+        coordinates: this.coordinatesForListing(listing),
+        listing,
+      })),
+    ];
+
+    const groups = new globalThis.Map<string, MapMarkerPoint[]>();
+    for (const point of points) {
+      const groupKey = this.markerGroupKey(point.coordinates);
+      groups.set(groupKey, [...(groups.get(groupKey) ?? []), point]);
+    }
+
+    for (const group of groups.values()) {
+      group.forEach((point, index) => {
+        const coordinates = this.displacedCoordinates(point.coordinates, index, group.length);
+        if (point.kind === 'organization') {
+          this.addOrganizationMarker(point.organization, coordinates);
+        } else {
+          this.addAdoptionMarker(point.listing, coordinates);
+        }
+      });
+    }
   }
 
-  private addOrganizationMarker(organization: AnimalOrganization): void {
+  private addOrganizationMarker(organization: AnimalOrganization, coordinates: [number, number]): void {
     const marker = new Marker({ element: this.markerElement('organization', organization.type), anchor: 'bottom' })
-      .setLngLat(this.coordinatesForOrganization(organization))
-      .setPopup(new Popup({ anchor: 'bottom', offset: 14, closeButton: false }).setDOMContent(this.organizationPopup(organization)))
+      .setLngLat(coordinates)
+      .setPopup(new Popup({ anchor: 'bottom', offset: 8, closeButton: false }).setDOMContent(this.organizationPopup(organization)))
       .addTo(this.map!);
     this.markers.push(marker);
   }
 
-  private addAdoptionMarker(listing: AdoptionListing): void {
+  private addAdoptionMarker(listing: AdoptionListing, coordinates: [number, number]): void {
     const marker = new Marker({ element: this.markerElement('adoption'), anchor: 'bottom' })
-      .setLngLat(this.coordinatesForListing(listing))
-      .setPopup(new Popup({ anchor: 'bottom', offset: 14, closeButton: false }).setDOMContent(this.adoptionPopup(listing)))
+      .setLngLat(coordinates)
+      .setPopup(new Popup({ anchor: 'bottom', offset: 8, closeButton: false }).setDOMContent(this.adoptionPopup(listing)))
       .addTo(this.map!);
     this.markers.push(marker);
   }
@@ -303,18 +347,13 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
     const known = this.cityCoordinates[city] ?? this.cityCoordinates[city.split('-')[0]];
     const regionCenter = this.provinceCenter(region ?? cityOrLocation);
     const center = known ?? regionCenter ?? this.polandCenter;
-    return this.withOffsetInsideBounds(center, seed);
+    return this.clampToPolandBounds(center);
   }
 
   private provinceCenter(value: string | null | undefined): [number, number] | null {
     const key = this.slug(value ?? '');
     const province = this.provinces.find((entry) => entry.value === key || this.slug(entry.label) === key);
     return province?.center ?? null;
-  }
-
-  private withOffsetInsideBounds(center: [number, number], seed: string): [number, number] {
-    const coordinates: [number, number] = [center[0] + this.offset(seed, 0), center[1] + this.offset(seed, 1)];
-    return this.clampToPolandBounds(coordinates);
   }
 
   private isWithinPolandBounds([longitude, latitude]: [number, number]): boolean {
@@ -360,9 +399,22 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
     };
   }
 
-  private offset(seed: string, index: number): number {
-    const code = seed.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0) + index * 17;
-    return ((code % 9) - 4) * 0.015;
+  private markerGroupKey([longitude, latitude]: [number, number]): string {
+    return `${longitude.toFixed(3)}:${latitude.toFixed(3)}`;
+  }
+
+  private displacedCoordinates(center: [number, number], index: number, total: number): [number, number] {
+    if (total <= 1) return center;
+
+    const pointsPerRing = 8;
+    const ring = Math.floor(index / pointsPerRing);
+    const position = index % pointsPerRing;
+    const angle = (Math.PI * 2 * position) / Math.min(total, pointsPerRing);
+    const radius = 0.018 + ring * 0.012;
+    const longitudeOffset = Math.cos(angle) * radius;
+    const latitudeOffset = Math.sin(angle) * radius * 0.65;
+
+    return this.clampToPolandBounds([center[0] + longitudeOffset, center[1] + latitudeOffset]);
   }
 
   private matchesOrganizationSearch(organization: AnimalOrganization): boolean {

@@ -5,7 +5,6 @@ import { MailService } from '../mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { navigation, products, shopCategories } from './cms.seed';
 import { CategoryNode, NavLink, ProductDetail, ProductSummary } from './cms.types';
-import { ORGANIZATION_IMPORT } from './organization-import.data';
 
 const NON_EDITABLE_PAGE_SLUGS = new Set(['dostepnosc', 'koszyk', 'konto', 'checkout']);
 
@@ -493,7 +492,7 @@ export class CmsService {
       });
 
       return organizations.map((organization: any) => this.mapOrganization(organization));
-    }, () => ORGANIZATION_IMPORT.filter((organization) => organization.isVisible).map((organization) => this.mapOrganization(organization)));
+    }, () => []);
   }
 
   async getAdoption(slug: string, language: string) {
