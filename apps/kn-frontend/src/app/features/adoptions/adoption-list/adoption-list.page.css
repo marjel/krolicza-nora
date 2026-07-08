@@ -18,6 +18,7 @@
   gap: 1.25rem;
   border: var(--line-card);
   padding: 1rem;
+  align-content: start;
 }
 
 .adoption-filter-section,
@@ -44,7 +45,39 @@
 }
 
 .adoption-sort-section {
-  max-width: min(28rem, 100%);
+  grid-template-columns: repeat(2, minmax(14rem, 22rem));
+  align-items: start;
+}
+
+.adoption-sort-control {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.adoption-sort-control mat-form-field {
+  width: 100%;
+}
+
+.adoption-page-size-field {
+  width: 100%;
+}
+
+:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mat-mdc-text-field-wrapper,
+:host ::ng-deep .adoption-page-size-field .mat-mdc-select-disabled {
+  background: color-mix(in srgb, var(--color-text-muted) 8%, var(--color-card)) !important;
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent) !important;
+}
+
+:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mdc-notched-outline__leading,
+:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mdc-notched-outline__notch,
+:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mdc-notched-outline__trailing {
+  border-color: color-mix(in srgb, var(--color-text-muted) 35%, transparent) !important;
+}
+
+:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mat-mdc-floating-label,
+:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mat-mdc-select-arrow {
+  color: color-mix(in srgb, var(--color-text-muted) 65%, transparent) !important;
 }
 
 .adoption-controls h2,
@@ -54,10 +87,8 @@
   font-weight: 700;
 }
 
-.adoption-copy hr,
-.adoption-actions,
-.adoption-list-summary {
-  border: 0;
+.adoption-copy hr {
+  border: var(--line-card);
   border-top: var(--line-dashed);
 }
 
@@ -66,19 +97,14 @@
   gap: clamp(1rem, 2vw, 1.5rem);
 }
 
-.adoption-list-summary {
-  padding-top: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
 .adoption-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+:host ::ng-deep .adoption-controls .mat-mdc-form-field-subscript-wrapper {
+  display: none;
 }
 
 .adoption-short {
@@ -126,6 +152,17 @@
   height: 100%;
   min-height: 0;
   object-fit: cover;
+}
+
+.slide-image-trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
 }
 
 .adoption-image-placeholder {
@@ -252,6 +289,8 @@
 .adoption-actions {
   margin-top: 0;
   padding-top: 0.85rem;
+  border: 0;
+  border-top: var(--line-dashed);
   display: flex;
   justify-content: flex-start;
   gap: 0.75rem;
@@ -294,15 +333,17 @@
 @media (max-width: 760px) {
   .adoption-controls,
   .adoption-filter-row,
-  .adoption-list-summary,
   .adoption-pagination {
     grid-template-columns: 1fr;
     align-items: stretch;
   }
 
-  .adoption-list-summary,
   .adoption-pagination {
     flex-direction: column;
+  }
+
+  .adoption-sort-section {
+    grid-template-columns: 1fr;
   }
 
   .adoption-short {
@@ -370,4 +411,76 @@
 
 .favorite-action.is-active {
   color: var(--color-accent);
+}
+
+.image-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: color-mix(in srgb, var(--color-text) 55%, transparent);
+  cursor: zoom-out;
+}
+
+.image-preview {
+  --preview-frame-padding: clamp(0.6rem, 1.4vw, 1rem);
+  --preview-close-padding: 0.28rem;
+  --preview-close-icon-size: 1.25rem;
+  position: relative;
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  max-width: calc(100vw - clamp(2rem, 8vw, 6rem));
+  max-height: calc(100dvh - clamp(2rem, 8vw, 6rem));
+  padding: var(--preview-frame-padding);
+  border: var(--line-card);
+  background: var(--color-card);
+  cursor: default;
+}
+
+.image-preview img {
+  display: block;
+  max-width: calc(100vw - clamp(2rem, 8vw, 6rem) - (2 * var(--preview-frame-padding)));
+  max-height: calc(100dvh - clamp(2rem, 8vw, 6rem) - (2 * var(--preview-frame-padding)) - 3rem);
+  width: auto;
+  height: auto;
+  border: 0;
+  outline: var(--line-card);
+  outline-offset: -2px;
+  object-fit: contain;
+}
+
+.image-preview-close {
+  position: absolute;
+  top: calc(var(--preview-frame-padding) - var(--preview-close-padding));
+  right: calc(var(--preview-frame-padding) - var(--preview-close-padding));
+  display: grid;
+  place-items: center;
+  width: calc(var(--preview-close-icon-size) + (2 * var(--preview-close-padding)));
+  height: calc(var(--preview-close-icon-size) + (2 * var(--preview-close-padding)));
+  padding: var(--preview-close-padding);
+  border: 0;
+  border-left: var(--line-card);
+  border-bottom: var(--line-card);
+  background: var(--color-card);
+  color: var(--color-primary);
+  box-sizing: border-box;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.image-preview-close mat-icon {
+  font-size: var(--preview-close-icon-size);
+  width: var(--preview-close-icon-size);
+  height: var(--preview-close-icon-size);
+  line-height: var(--preview-close-icon-size);
+}
+
+.image-preview figcaption {
+  max-width: calc(100vw - clamp(2rem, 8vw, 6rem) - (2 * var(--preview-frame-padding)));
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
 }

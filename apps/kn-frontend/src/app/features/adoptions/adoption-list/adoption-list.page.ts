@@ -30,12 +30,13 @@ export class AdoptionListPage {
   protected readonly favorites = inject(AdoptionFavoritesStore);
   protected readonly adoptionsLoaded = signal(false);
   protected readonly content = toSignal(this.contentApi.getAdoptions().pipe(tap(() => this.adoptionsLoaded.set(true))), {
-    initialValue: { eyebrow: 'Adopcje', title: 'Króliczki do adopcji', body: '', listings: [] },
+    initialValue: { eyebrow: '', title: '', body: '', regions: [], listings: [] },
   });
   protected readonly pageSizeOptions = [6, 12, 20];
   protected readonly pageSize = signal(6);
   protected readonly pageIndex = signal(0);
   protected readonly activeSlides = signal<Record<string, number>>({});
+  protected readonly previewImage = signal<CmsImage | null>(null);
   protected readonly sexFilter = signal<SexFilter>('all');
   protected readonly ageFilter = signal<AgeFilter>('all');
   protected readonly healthFilter = signal<HealthFilter>('all');
@@ -79,6 +80,7 @@ export class AdoptionListPage {
     return filtered.sort((a, b) => this.compareListings(a, b));
   });
   protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredListings().length / this.pageSize())));
+  protected readonly pageSizeDisabled = computed(() => this.filteredListings().length <= this.pageSizeOptions[0]);
   protected readonly pagedListings = computed(() => {
     const page = Math.min(this.pageIndex(), this.totalPages() - 1);
     const start = page * this.pageSize();
@@ -153,6 +155,14 @@ export class AdoptionListPage {
       ...slides,
       [slug]: (current + step + count) % count,
     }));
+  }
+
+  protected openImagePreview(image: CmsImage): void {
+    this.previewImage.set(image);
+  }
+
+  protected closeImagePreview(): void {
+    this.previewImage.set(null);
   }
 
   protected toggleFavorite(slug: string): void {
@@ -279,4 +289,3 @@ export class AdoptionListPage {
       .replace(/^-+|-+$/g, '');
   }
 }
-

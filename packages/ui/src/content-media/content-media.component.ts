@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 
 export interface ContentImageModel {
   src: string;
@@ -16,8 +16,17 @@ export class ContentMediaComponent {
   readonly imageSizeMode = input<'width' | 'height'>('width');
   readonly imageMaxSize = input<number | null | undefined>(null);
   readonly imageDescription = input<string | null | undefined>(null);
+  protected readonly isPreviewOpen = signal(false);
 
   protected description(): string {
     return this.imageDescription() || this.image().description || '';
+  }
+
+  protected openPreview(): void {
+    this.isPreviewOpen.set(true);
+  }
+
+  protected closePreview(): void {
+    this.isPreviewOpen.set(false);
   }
 }

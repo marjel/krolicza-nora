@@ -77,7 +77,7 @@ export class ContentApiService {
       eyebrow: 'Adopcje',
       title: 'Króliczki do adopcji',
       body: 'Profile królików szukających odpowiedzialnych domów.',
-      regions: this.fallbackRegions(),
+      regions: [],
       listings: [],
     });
   }

@@ -2,7 +2,7 @@
   <a class="text-link" routerLink="/adopcje/kroliczki">Powrót do adopcji</a>
   <p class="eyebrow">{{ currentListing().organization }}</p>
   <h1 id="adoption-detail-title">{{ title() }}</h1>
-  <p>{{ currentListing().location }}</p>
+  <h3>{{ currentListing().location }}</h3>
   <button type="button" class="favorite-action detail-favorite" [class.is-active]="isFavorite()" [attr.aria-label]="isFavorite() ? 'Usuń z obserwowanych' : 'Dodaj do obserwowanych'" (click)="toggleFavorite()">
     <mat-icon aria-hidden="true">{{ isFavorite() ? 'favorite' : 'favorite_border' }}</mat-icon>
   </button>
@@ -41,7 +41,9 @@
                 </button>
               }
               @for (image of activeRabbitImages(rabbit); track image.src) {
-                <img [src]="image.src" [alt]="image.alt" />
+                <button type="button" class="rabbit-gallery-image" [attr.aria-label]="'Powiększ zdjęcie: ' + image.alt" (click)="openImagePreview(image)">
+                  <img [src]="image.src" [alt]="image.alt" />
+                </button>
               }
               @if (rabbit.images.length > 1) {
                 <button type="button" class="gallery-control next" aria-label="Następne zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, 1)">
@@ -96,3 +98,17 @@
     <p>Nie znaleziono królików w tym ogłoszeniu.</p>
   }
 </section>
+
+@if (previewImage(); as image) {
+  <div class="image-preview-backdrop" role="dialog" aria-modal="true" aria-label="Podgląd zdjęcia" (click)="closeImagePreview()">
+    <figure class="image-preview" (click)="$event.stopPropagation()">
+      <button type="button" class="image-preview-close" aria-label="Zamknij podgląd zdjęcia" (click)="closeImagePreview()">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+      <img [src]="image.src" [alt]="image.alt" />
+      @if (image.alt) {
+        <figcaption>{{ image.alt }}</figcaption>
+      }
+    </figure>
+  </div>
+}

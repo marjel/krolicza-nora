@@ -48,6 +48,7 @@ export class AdoptionDetailPage {
     updatedAt: null,
   };
   protected readonly activeImageIndexes = signal<Record<string, number>>({});
+  protected readonly previewImage = signal<CmsImage | null>(null);
   protected readonly listing = toSignal(
     this.route.paramMap.pipe(
       map((params) => params.get('slug') ?? ''),
@@ -78,6 +79,14 @@ export class AdoptionDetailPage {
       ...indexes,
       [name]: (current + step + count) % count,
     }));
+  }
+
+  protected openImagePreview(image: CmsImage): void {
+    this.previewImage.set(image);
+  }
+
+  protected closeImagePreview(): void {
+    this.previewImage.set(null);
   }
 
   protected ageLabel(rabbit: AdoptionRabbit): string {
