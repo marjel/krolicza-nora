@@ -19,6 +19,24 @@ export class AdoptionDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly contentApi = inject(ContentApiService);
   protected readonly favorites = inject(AdoptionFavoritesStore);
+  private readonly regionLabels: Record<string, string> = {
+    dolnoslaskie: 'Dolnośląskie',
+    'kujawsko-pomorskie': 'Kujawsko-pomorskie',
+    lubelskie: 'Lubelskie',
+    lubuskie: 'Lubuskie',
+    lodzkie: 'Łódzkie',
+    malopolskie: 'Małopolskie',
+    mazowieckie: 'Mazowieckie',
+    opolskie: 'Opolskie',
+    podkarpackie: 'Podkarpackie',
+    podlaskie: 'Podlaskie',
+    pomorskie: 'Pomorskie',
+    slaskie: 'Śląskie',
+    swietokrzyskie: 'Świętokrzyskie',
+    'warminsko-mazurskie': 'Warmińsko-mazurskie',
+    wielkopolskie: 'Wielkopolskie',
+    zachodniopomorskie: 'Zachodniopomorskie',
+  };
   private readonly emptyListing: AdoptionListing = {
     slug: '',
     title: '',
@@ -93,6 +111,11 @@ export class AdoptionDetailPage {
 
   protected healthLabel(rabbit: AdoptionRabbit): string {
     return rabbit.hasDiseases ? 'wymaga uwagi' : 'brak znanych chorób';
+  }
+
+  protected regionLabel(): string {
+    const slug = this.currentListing().regionSlug;
+    return slug ? this.regionLabels[slug] ?? slug : 'do ustalenia';
   }
 
   protected toggleFavorite(): void {

@@ -8,7 +8,6 @@
     "start:prod": "node dist/src/main.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "ts-node prisma/seed.ts",
     "test": "jest --passWithNoTests"
   },
   "dependencies": {

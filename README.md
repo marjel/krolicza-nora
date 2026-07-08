@@ -1,25 +1,25 @@
-# Królicza Nora
+﻿# KrĂłlicza Nora
 
-Monorepo dwóch niezależnych serwisów internetowych korzystających ze wspólnego
-systemu wizualnego i jednej bazy użytkowników.
+Monorepo dwĂłch niezaleĹĽnych serwisĂłw internetowych korzystajÄ…cych ze wspĂłlnego
+systemu wizualnego i jednej bazy uĹĽytkownikĂłw.
 
 ## Aplikacje i domeny
 
-- `apps/kn-frontend` - serwis Królicza Nora, docelowo `krolicza-nora.com.pl`.
-- `apps/wkn-frontend` - sklep W Króliczej Norze, docelowo `wkroliczejnorze.pl`.
-- `apps/content-api` - CMS, strony, blog, fundacja, adopcje, menu, tłumaczenia i media.
-- `apps/commerce-api` - produkty, koszyk, zamówienia i płatności.
-- `apps/identity-api` - wspólni użytkownicy, role i uprawnienia.
+- `apps/kn-frontend` - serwis KrĂłlicza Nora, docelowo `krolicza-nora.com.pl`.
+- `apps/wkn-frontend` - sklep W KrĂłliczej Norze, docelowo `wkroliczejnorze.pl`.
+- `apps/content-api` - CMS, strony, blog, fundacja, adopcje, menu, tĹ‚umaczenia i media.
+- `apps/commerce-api` - produkty, koszyk, zamĂłwienia i pĹ‚atnoĹ›ci.
+- `apps/identity-api` - wspĂłlni uĹĽytkownicy, role i uprawnienia.
 
-Wspólne elementy znajdują się w `packages`:
+WspĂłlne elementy znajdujÄ… siÄ™ w `packages`:
 
-- `ui` - komponenty Angular używane przez oba frontendy,
+- `ui` - komponenty Angular uĹĽywane przez oba frontendy,
 - `theme` - kolory, typografia i globalne style,
-- `auth` - frontendowa obsługa sesji i uprawnień,
+- `auth` - frontendowa obsĹ‚uga sesji i uprawnieĹ„,
 - `contracts` - stabilne kontrakty transportowe.
 - `utilities` - bezstanowe funkcje pomocnicze.
 
-Więcej informacji: [docs/architecture.md](docs/architecture.md).
+WiÄ™cej informacji: [docs/architecture.md](docs/architecture.md).
 
 ## Wymagania
 
@@ -27,16 +27,16 @@ Więcej informacji: [docs/architecture.md](docs/architecture.md).
 - Node.js 22 i npm
 - Git
 
-W PowerShell używaj `npm.cmd` oraz `npx.cmd`, aby uniknąć błędów polityki
-uruchamiania skryptów `npm.ps1`.
+W PowerShell uĹĽywaj `npm.cmd` oraz `npx.cmd`, aby uniknÄ…Ä‡ bĹ‚Ä™dĂłw polityki
+uruchamiania skryptĂłw `npm.ps1`.
 
-W VS Code otwieraj katalog główny `C:\ws\krolicza-nora`. Zadania dostępne przez
-`Terminal > Run Task...` korzystają bezpośrednio z `npm.cmd`, więc nie wymagają
+W VS Code otwieraj katalog gĹ‚Ăłwny `C:\ws\krolicza-nora`. Zadania dostÄ™pne przez
+`Terminal > Run Task...` korzystajÄ… bezpoĹ›rednio z `npm.cmd`, wiÄ™c nie wymagajÄ…
 zmiany PowerShell Execution Policy.
 
 ## Pierwsze uruchomienie lokalne
 
-### 1. Instalacja zależności
+### 1. Instalacja zaleĹĽnoĹ›ci
 
 ```powershell
 cd C:\ws\krolicza-nora
@@ -52,7 +52,7 @@ npm.cmd run infra:status
 
 Lokalne bazy i Adminery:
 
-| Domena | MySQL | Adminer | Użytkownik | Hasło |
+| Domena | MySQL | Adminer | UĹĽytkownik | HasĹ‚o |
 |---|---:|---:|---|---|
 | content | `3306` | `http://localhost:8080` | `appuser` | `apppassword` |
 | commerce | `3307` | `http://localhost:8081` | `commerce` | `commerce_dev` |
@@ -61,9 +61,9 @@ Lokalne bazy i Adminery:
 W Adminerze jako serwer podaj odpowiednio `content-db`, `commerce-db` albo
 `identity-db`.
 
-### 3. Utworzenie lokalnych plików konfiguracyjnych
+### 3. Utworzenie lokalnych plikĂłw konfiguracyjnych
 
-Pliki `.env` są lokalne i nie trafiają do repozytorium. Utwórz je jednorazowo:
+Pliki `.env` sÄ… lokalne i nie trafiajÄ… do repozytorium. UtwĂłrz je jednorazowo:
 
 ```powershell
 Copy-Item apps/content-api/.env.example apps/content-api/.env
@@ -71,46 +71,35 @@ Copy-Item apps/commerce-api/.env.example apps/commerce-api/.env
 Copy-Item apps/identity-api/.env.example apps/identity-api/.env
 ```
 
-Każde API podczas uruchamiania automatycznie wczytuje własny plik `.env`.
+KaĹĽde API podczas uruchamiania automatycznie wczytuje wĹ‚asny plik `.env`.
 
-### 4. Wygenerowanie klientów Prisma
+### 4. Wygenerowanie klientĂłw Prisma
 
-Po pierwszym pobraniu repozytorium oraz po zmianach schematów Prisma uruchom:
+Po pierwszym pobraniu repozytorium oraz po zmianach schematĂłw Prisma uruchom:
 
 ```powershell
 cd C:\ws\krolicza-nora
 npm.cmd run db:prepare
 ```
 
-Komenda generuje osobnego klienta Prisma dla każdego API.
-Brak wygenerowanego klienta powoduje serię pozornie niezwiązanych błędów TypeScript,
-na przykład brak właściwości `cmsPage`, `product` albo `user` w `PrismaService`.
+Komenda generuje osobnego klienta Prisma dla kaĹĽdego API.
+Brak wygenerowanego klienta powoduje seriÄ™ pozornie niezwiÄ…zanych bĹ‚Ä™dĂłw TypeScript,
+na przykĹ‚ad brak wĹ‚aĹ›ciwoĹ›ci `cmsPage`, `product` albo `user` w `PrismaService`.
 
-### 5. Inicjalizacja całkiem pustych baz
+### 5. Inicjalizacja caĹ‚kiem pustych baz
 
-Dla nowych, pustych baz możesz jednorazowo wykonać migracje i seed:
+Dla nowych, pustych baz uruchom migracje:
 
 ```powershell
 npm.cmd run db:setup
 ```
 
-Jeżeli lokalna baza ma już tabele, ale nie ma kompletnej historii migracji, Prisma
-może zwrócić `P3005`. Nie uruchamiaj wtedy `db:setup` ani `db:migrate` podczas
+JeĹĽeli lokalna baza ma juĹĽ tabele, ale nie ma kompletnej historii migracji, Prisma
+moĹĽe zwrĂłciÄ‡ `P3005`. Nie uruchamiaj wtedy `db:setup` ani `db:migrate` podczas
 codziennego startu. Do uruchomienia API wystarczy `db:prepare`.
 
-### 6. Ręczne wprowadzenie danych startowych
-
-```powershell
-npm.cmd run db:seed
-```
-
-Seed wykonuj przy pierwszym uruchomieniu lub świadomie, gdy chcesz odtworzyć dane
-startowe. Nie jest potrzebny podczas codziennego uruchamiania.
-
-Seed identity tworzy konta testowe:
-
-- administrator: `admin` / `admin`
-- użytkownik: `user` / `user`
+Dane treści, ogłoszeń, organizacji, kont i sklepowe są zarządzane przez bazy oraz CMS.
+Projekt nie ma już seeda odtwarzającego dane startowe.
 
 ## Codzienna praca
 
@@ -120,10 +109,10 @@ Uruchom bazy:
 npm.cmd run local:prepare
 ```
 
-`local:prepare` uruchamia trzy bazy, czeka na ich healthcheck, generuje klientów
-Prisma i wykonuje oczekujące migracje. Nie uruchamia seeda ani nie usuwa danych.
+`local:prepare` uruchamia trzy bazy, czeka na ich healthcheck, generuje klientĂłw
+Prisma i wykonuje oczekujące migracje. Nie usuwa danych.
 
-Następnie uruchom usługi w osobnych terminalach z katalogu głównego:
+NastÄ™pnie uruchom usĹ‚ugi w osobnych terminalach z katalogu gĹ‚Ăłwnego:
 
 ```powershell
 npm.cmd run start:content
@@ -135,14 +124,14 @@ npm.cmd run start:wkn
 
 Adresy lokalne:
 
-- Królicza Nora: `http://localhost:4300`
-- Sklep W Króliczej Norze: `http://localhost:4400`
+- KrĂłlicza Nora: `http://localhost:4300`
+- Sklep W KrĂłliczej Norze: `http://localhost:4400`
 - content-api: `http://localhost:3000`
 - commerce-api: `http://localhost:3001`
 - identity-api: `http://localhost:3002`
 
-Frontendy używają względnych ścieżek `/api/...`. Lokalnie ruch przekazują pliki
-proxy Angulara, a na produkcji Caddy kieruje go do właściwego API.
+Frontendy uĹĽywajÄ… wzglÄ™dnych Ĺ›cieĹĽek `/api/...`. Lokalnie ruch przekazujÄ… pliki
+proxy Angulara, a na produkcji Caddy kieruje go do wĹ‚aĹ›ciwego API.
 
 ## Build i testy
 
@@ -155,20 +144,20 @@ docker compose -f infra/docker-compose.yml config --quiet
 
 ## Produkcja
 
-Skopiuj `infra/.env.prod.example` do `infra/.env.prod`, ustaw bezpieczne hasła,
-a następnie:
+Skopiuj `infra/.env.prod.example` do `infra/.env.prod`, ustaw bezpieczne hasĹ‚a,
+a nastÄ™pnie:
 
 ```powershell
 docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod up -d --build
 ```
 
-Caddy publikuje osobne buildy frontendów i kieruje:
+Caddy publikuje osobne buildy frontendĂłw i kieruje:
 
 - `/api/cms` do content-api,
 - `/api/commerce` do commerce-api,
-- `/api/auth` do wspólnego identity-api.
+- `/api/auth` do wspĂłlnego identity-api.
 
 ## Uwagi
 
-Seed może nadpisywać dane startowe. Nie uruchamiaj go automatycznie na bazie,
-na której administrator wprowadził już właściwą treść.
+Seed moĹĽe nadpisywaÄ‡ dane startowe. Nie uruchamiaj go automatycznie na bazie,
+na ktĂłrej administrator wprowadziĹ‚ juĹĽ wĹ‚aĹ›ciwÄ… treĹ›Ä‡.

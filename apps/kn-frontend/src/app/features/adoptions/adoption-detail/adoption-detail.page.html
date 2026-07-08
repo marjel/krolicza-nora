@@ -65,7 +65,7 @@
               <li><mat-icon aria-hidden="true">vaccines</mat-icon><span>Szczepienie</span><strong>{{ rabbit.isVaccinated ? 'tak' : 'do ustalenia' }}</strong></li>
               <li><mat-icon aria-hidden="true">health_and_safety</mat-icon><span>Kastracja</span><strong>{{ rabbit.isCastrated ? 'tak' : 'do ustalenia' }}</strong></li>
               <li><mat-icon aria-hidden="true">business</mat-icon><span>Skąd</span><strong>{{ currentListing().organization }}</strong></li>
-              <li><mat-icon aria-hidden="true">place</mat-icon><span>Województwo</span><strong>{{ currentListing().location || 'do ustalenia' }}</strong></li>
+              <li><mat-icon aria-hidden="true">place</mat-icon><span>Województwo</span><strong>{{ regionLabel() }}</strong></li>
               <li><mat-icon aria-hidden="true">medical_services</mat-icon><span>Choroby</span><strong>{{ healthLabel(rabbit) }}</strong></li>
               <li><mat-icon aria-hidden="true">mail</mat-icon><span>Email</span><strong><a [href]="'mailto:' + (currentListing().contactEmail || 'kroliczanora.poznan@gmail.com')">{{ currentListing().contactEmail || 'kroliczanora.poznan@gmail.com' }}</a></strong></li>
               @if (currentListing().contactPhone) {
