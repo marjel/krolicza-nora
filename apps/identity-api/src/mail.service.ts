@@ -15,34 +15,41 @@ type MailTransport = 'api' | 'smtp' | 'log';
 @Injectable()
 export class MailService {
   async send(message: MailMessage): Promise<{ ok: true; transport: MailTransport }> {
+    const endpoint = this.env('MAIL_API_URL');
+    const token = this.env('MAIL_API_TOKEN') ?? process.env.BREVO_API_KEY;
+    if (endpoint && token) {
+      await this.sendApi(endpoint, token, message);
+      return { ok: true, transport: 'api' };
+    }
+
     if (this.env('SMTP_HOST')) {
       await this.sendSmtp(message);
       return { ok: true, transport: 'smtp' };
     }
 
-    const endpoint = this.env('MAIL_API_URL');
     if (!endpoint) {
       console.info('[mail:identity-api]', JSON.stringify(message, null, 2));
       return { ok: true, transport: 'log' };
     }
 
+    throw new Error('Mail API token is required when MAIL_API_URL is configured');
+  }
+
+  private async sendApi(endpoint: string, token: string, message: MailMessage): Promise<void> {
+    const payload = this.apiPayload(endpoint, message);
     const response = await globalThis.fetch(endpoint, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        ...(this.env('MAIL_API_TOKEN') ? { authorization: `Bearer ${this.env('MAIL_API_TOKEN')}` } : {}),
+        ...(this.isBrevoEndpoint(endpoint) ? { 'api-key': token } : { authorization: `Bearer ${token}` }),
       },
-      body: JSON.stringify({
-        from: this.fromHeader(),
-        ...message,
-      }),
+      body: JSON.stringify(payload),
     });
 
     if (!response.ok) {
-      throw new Error(`Mail API responded with ${response.status}`);
+      const details = await response.text().catch(() => '');
+      throw new Error(`Mail API responded with ${response.status}${details ? `: ${details}` : ''}`);
     }
-
-    return { ok: true, transport: 'api' };
   }
 
   private async sendSmtp(message: MailMessage): Promise<void> {
@@ -178,6 +185,48 @@ export class MailService {
   private fromAddress(): string {
     const from = this.fromHeader();
     return from.match(/<([^>]+)>/)?.[1] ?? from;
+  }
+
+  private fromName(): string {
+    const from = this.fromHeader();
+    return from.match(/^(.+?)\s*</)?.[1]?.trim().replace(/^"|"$/g, '') ?? 'Królicza Nora';
+  }
+
+  private apiPayload(endpoint: string, message: MailMessage): unknown {
+    if (this.isBrevoEndpoint(endpoint)) {
+      return {
+        sender: { name: this.fromName(), email: this.fromAddress() },
+        to: [{ email: message.to }],
+        replyTo: message.replyTo ? { email: message.replyTo } : undefined,
+        subject: message.subject,
+        textContent: message.text,
+        htmlContent: message.html ?? message.text.replace(/\n/g, '<br>'),
+      };
+    }
+
+    if (this.isResendEndpoint(endpoint)) {
+      return {
+        from: this.fromHeader(),
+        to: [message.to],
+        reply_to: message.replyTo,
+        subject: message.subject,
+        text: message.text,
+        html: message.html ?? message.text.replace(/\n/g, '<br>'),
+      };
+    }
+
+    return {
+      from: this.fromHeader(),
+      ...message,
+    };
+  }
+
+  private isBrevoEndpoint(endpoint: string): boolean {
+    return endpoint.includes('brevo.com') || endpoint.includes('/v3/smtp/email');
+  }
+
+  private isResendEndpoint(endpoint: string): boolean {
+    return endpoint.includes('resend.com') || endpoint.includes('/emails');
   }
 
   private encodeHeader(value: string): string {
