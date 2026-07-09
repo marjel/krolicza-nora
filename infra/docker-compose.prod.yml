@@ -1,5 +1,7 @@
 services:
   content-db:
+    ports:
+      - "127.0.0.1:3306:3306"
     image: mysql:8.0
     container_name: krolicza_nora_content_db_prod
     restart: unless-stopped
@@ -17,6 +19,8 @@ services:
       - krolicza_nora_net
 
   commerce-db:
+    ports:
+      - "127.0.0.1:3307:3306"
     image: mysql:8.0
     container_name: krolicza_nora_commerce_db_prod
     restart: unless-stopped
@@ -37,6 +41,8 @@ services:
       - krolicza_nora_net
 
   identity-db:
+    ports:
+      - "127.0.0.1:3308:3306"
     image: mysql:8.0
     container_name: krolicza_nora_identity_db_prod
     restart: unless-stopped
