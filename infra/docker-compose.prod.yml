@@ -20,7 +20,7 @@ services:
 
   commerce-db:
     ports:
-      - "127.0.0.1:3307:3307"
+      - "127.0.0.1:3307:3306"
     image: mysql:8.0
     container_name: krolicza_nora_commerce_db_prod
     restart: unless-stopped
@@ -42,7 +42,7 @@ services:
 
   identity-db:
     ports:
-      - "127.0.0.1:3308:3308"
+      - "127.0.0.1:3308:3306"
     image: mysql:8.0
     container_name: krolicza_nora_identity_db_prod
     restart: unless-stopped
