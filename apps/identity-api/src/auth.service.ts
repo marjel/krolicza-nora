@@ -97,7 +97,7 @@ export class AuthService {
         include: { scopes: true },
       });
 
-      await this.sendConfirmationEmail(user.email, user.username, confirmationToken);
+      await this.deliverConfirmationEmail(user.email, user.username, confirmationToken);
 
       return {
         id: user.id,
@@ -125,7 +125,7 @@ export class AuthService {
       include: { scopes: true },
     });
 
-    await this.sendConfirmationEmail(user.email, user.username, confirmationToken);
+    await this.deliverConfirmationEmail(user.email, user.username, confirmationToken);
 
     return {
       id: user.id,
@@ -249,6 +249,15 @@ export class AuthService {
   private confirmationUrl(token: string): string {
     const publicUrl = (process.env.APP_PUBLIC_URL ?? process.env.PUBLIC_APP_URL ?? 'http://localhost:4300').replace(/\/$/, '');
     return `${publicUrl}/api/auth/confirm-email/${token}`;
+  }
+
+  private async deliverConfirmationEmail(email: string, username: string, token: string): Promise<void> {
+    try {
+      await this.sendConfirmationEmail(email, username, token);
+    } catch (error) {
+      console.error('[identity-api] confirmation email failed', error);
+      throw new BadRequestException('Nie udało się wysłać maila potwierdzającego rejestrację. Spróbuj ponownie za chwilę.');
+    }
   }
 
   private async sendConfirmationEmail(email: string, username: string, token: string): Promise<void> {

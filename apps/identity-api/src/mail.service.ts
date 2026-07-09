@@ -51,8 +51,10 @@ export class MailService {
     const user = this.env('SMTP_USER') ?? '';
     const pass = this.env('SMTP_PASS') ?? '';
     const secure = this.env('SMTP_SECURE') === 'true';
+    const timeoutMs = Number(this.env('SMTP_TIMEOUT_MS') ?? 15000);
     const socket = secure ? await this.openTls(host, port) : await this.openPlain(host, port);
-    const smtp = new SmtpSession(socket);
+    socket.setTimeout(timeoutMs);
+    const smtp = new SmtpSession(socket, timeoutMs);
 
     try {
       await smtp.expect(220);
@@ -84,16 +86,34 @@ export class MailService {
   }
 
   private openPlain(host: string, port: number): Promise<Socket> {
+    const timeoutMs = Number(this.env('SMTP_TIMEOUT_MS') ?? 15000);
     return new Promise((resolve, reject) => {
       const socket = connectNet({ host, port }, () => resolve(socket));
-      socket.once('error', reject);
+      const timer = setTimeout(() => {
+        socket.destroy();
+        reject(new Error(`SMTP connection timed out after ${timeoutMs}ms`));
+      }, timeoutMs);
+      socket.once('connect', () => clearTimeout(timer));
+      socket.once('error', (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
     });
   }
 
   private openTls(host: string, port: number): Promise<TLSSocket> {
+    const timeoutMs = Number(this.env('SMTP_TIMEOUT_MS') ?? 15000);
     return new Promise((resolve, reject) => {
       const socket = connectTls({ host, port, servername: host }, () => resolve(socket));
-      socket.once('error', reject);
+      const timer = setTimeout(() => {
+        socket.destroy();
+        reject(new Error(`SMTP TLS connection timed out after ${timeoutMs}ms`));
+      }, timeoutMs);
+      socket.once('secureConnect', () => clearTimeout(timer));
+      socket.once('error', (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
     });
   }
 
@@ -162,9 +182,16 @@ export class MailService {
 
 class SmtpSession {
   private buffer = '';
-  private waiters: Array<(line: string) => void> = [];
+  private waiters: Array<{
+    resolve: (line: string) => void;
+    reject: (error: Error) => void;
+    timer: NodeJS.Timeout;
+  }> = [];
 
-  constructor(private socket: Socket | TLSSocket) {
+  constructor(
+    private socket: Socket | TLSSocket,
+    private readonly timeoutMs: number,
+  ) {
     this.bindSocket(socket);
   }
 
@@ -194,6 +221,9 @@ class SmtpSession {
 
   private bindSocket(socket: Socket | TLSSocket): void {
     socket.on('data', (chunk) => this.push(chunk.toString('utf8')));
+    socket.on('timeout', () => this.failAll(new Error(`SMTP response timed out after ${this.timeoutMs}ms`)));
+    socket.on('error', (error) => this.failAll(error));
+    socket.on('end', () => this.failAll(new Error('SMTP connection ended before response')));
   }
 
   private push(chunk: string): void {
@@ -204,13 +234,32 @@ class SmtpSession {
       this.buffer = this.buffer.slice(index + 1);
       const line = raw.trimEnd();
       if (/^\d{3} /.test(line)) {
-        this.waiters.shift()?.(line);
+        const waiter = this.waiters.shift();
+        if (waiter) {
+          clearTimeout(waiter.timer);
+          waiter.resolve(line);
+        }
       }
       index = this.buffer.indexOf('\n');
     }
   }
 
   private nextResponse(): Promise<string> {
-    return new Promise((resolve) => this.waiters.push(resolve));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error(`SMTP response timed out after ${this.timeoutMs}ms`));
+      }, this.timeoutMs);
+      this.waiters.push({ resolve, reject, timer });
+    });
+  }
+
+  private failAll(error: Error): void {
+    while (this.waiters.length) {
+      const waiter = this.waiters.shift();
+      if (waiter) {
+        clearTimeout(waiter.timer);
+        waiter.reject(error);
+      }
+    }
   }
 }
