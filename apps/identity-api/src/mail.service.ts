@@ -118,9 +118,18 @@ export class MailService {
   }
 
   private upgradeTls(socket: Socket, host: string): Promise<TLSSocket> {
+    const timeoutMs = Number(this.env('SMTP_TIMEOUT_MS') ?? 15000);
     return new Promise((resolve, reject) => {
       const upgraded = connectTls({ socket, servername: host }, () => resolve(upgraded));
-      upgraded.once('error', reject);
+      const timer = setTimeout(() => {
+        upgraded.destroy();
+        reject(new Error(`SMTP STARTTLS upgrade timed out after ${timeoutMs}ms`));
+      }, timeoutMs);
+      upgraded.once('secureConnect', () => clearTimeout(timer));
+      upgraded.once('error', (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
     });
   }
 
