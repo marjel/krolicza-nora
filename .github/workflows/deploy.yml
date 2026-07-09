@@ -26,8 +26,8 @@ jobs:
             cd /opt/krolicza-nora
 
             git fetch origin
-            git checkout ${{ github.ref_name }}
-            git pull --rebase origin ${{ github.ref_name }}
+            git checkout -f ${{ github.ref_name }}
+            git reset --hard origin/${{ github.ref_name }}
 
             docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod down --remove-orphans
             docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod up -d --build
