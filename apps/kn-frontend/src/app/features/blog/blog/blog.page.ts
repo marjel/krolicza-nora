@@ -1,4 +1,8 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 
@@ -13,6 +17,7 @@ import {
 } from '@krolicza-nora/ui';
 
 const BLOG_SELECTED_TAGS_STORAGE_KEY = 'krolicza-nora-blog-selected-tags-v3';
+type BlogSortMode = 'newest' | 'oldest';
 
 interface StoredBlogTagSelection {
   selected: string[];
@@ -22,6 +27,10 @@ interface StoredBlogTagSelection {
 @Component({
   selector: 'app-blog-page',
   imports: [
+    FormsModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatSelectModule,
     ContentActionBarComponent,
     ContentAsideComponent,
     ContentMediaComponent,
@@ -59,6 +68,10 @@ export class BlogPage {
     },
   });
   protected readonly selectedTags = signal<string[]>(this.readSelectedTags());
+  protected readonly sortMode = signal<BlogSortMode>('newest');
+  protected readonly pageSizeOptions = [6, 12, 20];
+  protected readonly pageSize = signal(6);
+  protected readonly pageIndex = signal(0);
   protected readonly availableTags = computed(() => {
     const tags = new Map<string, { slug: string; label: string; group?: string | null }>();
     for (const tag of this.content().tags ?? []) {
@@ -78,12 +91,22 @@ export class BlogPage {
     const allTagsSelected = allSlugs.length > 0 && allSlugs.every((slug) => selected.includes(slug));
 
     if (!selected.length || allTagsSelected) {
-      return this.content().articles;
+      return this.sortArticles(this.content().articles);
     }
 
-    return selected.length
+    const articles = selected.length
       ? this.content().articles.filter((article) => selected.some((slug) => article.tags?.some((tag) => tag.slug === slug)))
       : [];
+
+    return this.sortArticles(articles);
+  });
+  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredArticles().length / this.pageSize())));
+  protected readonly hasMultiplePages = computed(() => this.totalPages() > 1);
+  protected readonly pageSizeDisabled = computed(() => this.filteredArticles().length <= this.pageSizeOptions[0]);
+  protected readonly pagedArticles = computed(() => {
+    const page = Math.min(this.pageIndex(), this.totalPages() - 1);
+    const start = page * this.pageSize();
+    return this.filteredArticles().slice(start, start + this.pageSize());
   });
 
   constructor() {
@@ -107,10 +130,30 @@ export class BlogPage {
       : [...this.selectedTags(), slug];
 
     this.setSelectedTags(selected);
+    this.pageIndex.set(0);
   }
 
   protected selectAllTags(): void {
     this.setSelectedTags(this.allTagSlugs());
+    this.pageIndex.set(0);
+  }
+
+  protected setSortMode(value: BlogSortMode): void {
+    this.sortMode.set(value);
+    this.pageIndex.set(0);
+  }
+
+  protected setPageSize(size: number): void {
+    this.pageSize.set(Number(size));
+    this.pageIndex.set(0);
+  }
+
+  protected nextPage(): void {
+    this.pageIndex.update((page) => Math.min(this.totalPages() - 1, page + 1));
+  }
+
+  protected previousPage(): void {
+    this.pageIndex.update((page) => Math.max(0, page - 1));
   }
 
   protected normalizedImageAlign(): string {
@@ -205,6 +248,19 @@ export class BlogPage {
     const newSlugs = allSlugs.filter((slug) => !known.includes(slug));
 
     return [...new Set([...selected, ...newSlugs])];
+  }
+
+  private sortArticles(articles: BlogArticleSummary[]): BlogArticleSummary[] {
+    return [...articles].sort((first, second) => {
+      const newestFirst = this.dateValue(second.updatedAt) - this.dateValue(first.updatedAt);
+      return this.sortMode() === 'oldest' ? -newestFirst : newestFirst;
+    });
+  }
+
+  private dateValue(value: string | null | undefined): number {
+    if (!value) return 0;
+    const date = new Date(value).getTime();
+    return Number.isNaN(date) ? 0 : date;
   }
 
   private get storage(): Storage | null {

@@ -1,5 +1,5 @@
 @if (availableTags().length) {
-  <section class="content-band blog-tags blog-tags-top" aria-label="Filtry tagów">
+  <section class="content-band blog-tags blog-tags-top" aria-label="Filtry tag&oacute;w">
     <app-content-tags
       [tags]="availableTags()"
       [selectable]="true"
@@ -54,10 +54,54 @@
 }
 
 <div class="blog-list-separator" aria-hidden="true"></div>
-<section class="content-band blog-list content-aside-grid" aria-label="Artykuły">
-  @for (article of filteredArticles(); track article.slug) {
-    <app-content-aside [content]="articleAside(article)" />
-  } @empty {
-    <p>Brak opublikowanych artykułów.</p>
-  }
+<section class="content-band blog-browser" aria-label="Lista artyku&#322;&oacute;w">
+  <aside class="blog-controls" aria-label="Sortowanie i liczba artyku&#322;&oacute;w">
+    <section class="blog-sort-section" aria-label="Sortowanie">
+      <div class="blog-sort-control">
+        <h4>Sortowanie</h4>
+        <mat-form-field appearance="outline">
+          <mat-label>Sortowanie</mat-label>
+          <mat-select [ngModel]="sortMode()" (ngModelChange)="setSortMode($event)">
+            <mat-option value="newest">Najnowsze artyku&#322;y</mat-option>
+            <mat-option value="oldest">Najstarsze artyku&#322;y</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="blog-sort-control">
+        <h4>Liczba wszystkich artyku&#322;&oacute;w: {{ filteredArticles().length }}</h4>
+        <mat-form-field appearance="outline" class="blog-page-size-field">
+          <mat-label>Artyku&#322;&oacute;w na stronie</mat-label>
+          <mat-select aria-label="Liczba artyku&#322;&oacute;w na stronie" [disabled]="pageSizeDisabled()" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
+            @for (size of pageSizeOptions; track size) {
+              <mat-option [value]="size">{{ size }} na stronie</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </section>
+  </aside>
+
+  <div class="blog-results">
+    <section class="blog-list content-aside-grid" aria-label="Artyku&#322;y">
+      @for (article of pagedArticles(); track article.slug) {
+        <app-content-aside [content]="articleAside(article)" />
+      } @empty {
+        <p>Brak opublikowanych artyku&#322;&oacute;w.</p>
+      }
+    </section>
+
+    @if (hasMultiplePages()) {
+      <nav class="blog-pagination" aria-label="Stronicowanie artyku&#322;&oacute;w">
+        <button type="button" class="secondary-action" [disabled]="pageIndex() === 0" (click)="previousPage()">
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+          <span>Poprzednia</span>
+        </button>
+        <span>Strona {{ pageIndex() + 1 }} / {{ totalPages() }}</span>
+        <button type="button" class="secondary-action" [disabled]="pageIndex() + 1 >= totalPages()" (click)="nextPage()">
+          <span>Nast&#281;pna</span>
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      </nav>
+    }
+  </div>
 </section>

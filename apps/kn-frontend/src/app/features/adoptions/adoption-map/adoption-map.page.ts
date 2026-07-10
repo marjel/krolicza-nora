@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { MAT_AUTOCOMPLETE_DEFAULT_OPTIONS, MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -54,6 +54,14 @@ type MapMarkerPoint =
 @Component({
   selector: 'app-adoption-map-page',
   imports: [FormsModule, MatAutocompleteModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
+  providers: [
+    {
+      provide: MAT_AUTOCOMPLETE_DEFAULT_OPTIONS,
+      useValue: {
+        overlayPanelClass: 'adoption-map-autocomplete-overlay',
+      },
+    },
+  ],
   templateUrl: './adoption-map.page.html',
 })
 export class AdoptionMapPage implements AfterViewInit, OnDestroy {
@@ -322,7 +330,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
 
     return this.adoptions().listings.map((listing) => ({
       kind: 'adoption' as const,
-      label: listing.names.join(', ') || listing.title,
+      label: this.readableText(listing.names.join(', ') || listing.title),
       description: this.suggestionDetails('kr\u00f3liki do adopcji', listing.location, listing.organization).join(' '),
       details: this.suggestionDetails('kr\u00f3liki do adopcji', listing.location, listing.organization),
       value: listing.slug,
@@ -340,23 +348,23 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
       })
       .map((organization) => ({
         kind: 'organization' as const,
-        label: organization.name,
-        description: this.suggestionDetails(this.organizationTypeLabel(organization.type), organization.city, organization.region).join(' '),
-        details: this.suggestionDetails(this.organizationTypeLabel(organization.type), organization.city, organization.region),
+        label: this.readableText(organization.name),
+        description: this.suggestionDetails(this.organizationTypeLabel(organization.type), organization.city, this.regionLabel(organization.region)).join(' '),
+        details: this.suggestionDetails(this.organizationTypeLabel(organization.type), organization.city, this.regionLabel(organization.region)),
         value: organization.slug,
       }));
   }
 
   private suggestionDetails(...values: Array<string | null | undefined>): string[] {
-    return values.map((value) => String(value ?? '').trim()).filter((value) => value.length > 0);
+    return values.map((value) => this.readableText(value)).filter((value) => value.length > 0);
   }
 
   private provinceSearchSuggestions(): SearchSuggestion[] {
     return this.provinces.map((province) => ({
       kind: 'province' as const,
       label: this.provinceLabel(province.value),
-      description: 'wojew\u00f3dztwo',
-      details: ['wojew\u00f3dztwo'],
+      description: this.provinceLabel(province.value),
+      details: [],
       value: province.value,
     }));
   }
@@ -365,13 +373,13 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
     return this.cityOptions.map((city) => ({
       kind: 'city' as const,
       label: city.label,
-      description: 'miasto',
-      details: ['miasto'],
+      description: city.label,
+      details: [],
       value: city.value,
     }));
   }
 
-  private provinceLabel(value: string): string {
+  protected provinceLabel(value: string): string {
     const labels: Record<string, string> = {
       polska: 'Ca\u0142a Polska',
       dolnoslaskie: 'Dolno\u015bl\u0105skie',
@@ -660,12 +668,49 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
     return 'Dom tymczasowy';
   }
 
+  private readableText(value: string | null | undefined): string {
+    let text = String(value ?? '').trim();
+    const replacements: Array<[string, string]> = [
+      ['\u0139\u0081', '\u0141'],
+      ['\u0139\u201a', '\u0142'],
+      ['\u0139\u0161', '\u015a'],
+      ['\u0139\u203a', '\u015b'],
+      ['\u0139\u201e', '\u0144'],
+      ['\u0102\u0142', '\u00f3'],
+      ['\u00c4\u2026', '\u0105'],
+      ['\u00c4\u2122', '\u0119'],
+      ['\u00c4\u2021', '\u0107'],
+      ['\u00c5\u0081', '\u0141'],
+      ['\u00c5\u201a', '\u0142'],
+      ['\u00c5\u0161', '\u015a'],
+      ['\u00c5\u203a', '\u015b'],
+      ['\u00c5\u201e', '\u0144'],
+      ['\u00c3\u00b3', '\u00f3'],
+      ['\u00c5\u00ba', '\u017a'],
+      ['\u00c5\u00bc', '\u017c'],
+    ];
+
+    for (const [from, to] of replacements) {
+      text = text.split(from).join(to);
+    }
+
+    return text;
+  }
+
+  private regionLabel(value: string | null | undefined): string {
+    const text = this.readableText(value);
+    const key = this.slug(text);
+    const province = this.provinces.find((entry) => entry.value === text || entry.value === key || this.slug(entry.label) === key);
+
+    return province ? this.provinceLabel(province.value) : text;
+  }
+
   private addressLabel(organization: AnimalOrganization): string {
     const street = [organization.street, organization.buildingNo, organization.apartmentNo ? '/' + organization.apartmentNo : ''].filter(Boolean).join(' ');
     return [organization.postalCode, organization.city, street, organization.region].filter(Boolean).join(', ');
   }
 
   private slug(value: string): string {
-    return value.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return this.readableText(value).toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   }
 }

@@ -33,6 +33,76 @@
   height: 100%;
 }
 
+.blog-browser,
+.blog-results {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.blog-controls {
+  display: grid;
+  gap: 1.25rem;
+  border: var(--line-card);
+  padding: 1rem;
+  align-content: start;
+}
+
+.blog-sort-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(14rem, 22rem));
+  gap: 1rem;
+  align-items: start;
+  min-width: 0;
+}
+
+.blog-sort-control {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.blog-sort-control h4 {
+  line-height: 1;
+  margin: -0.15rem 0 0;
+  font-weight: 700;
+}
+
+.blog-sort-control mat-form-field,
+.blog-page-size-field {
+  width: 100%;
+}
+
+:host ::ng-deep .blog-controls .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+:host ::ng-deep .blog-page-size-field.mat-form-field-disabled .mat-mdc-text-field-wrapper,
+:host ::ng-deep .blog-page-size-field .mat-mdc-select-disabled {
+  background: color-mix(in srgb, var(--color-text-muted) 8%, var(--color-card)) !important;
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent) !important;
+}
+
+:host ::ng-deep .blog-page-size-field.mat-form-field-disabled .mdc-notched-outline__leading,
+:host ::ng-deep .blog-page-size-field.mat-form-field-disabled .mdc-notched-outline__notch,
+:host ::ng-deep .blog-page-size-field.mat-form-field-disabled .mdc-notched-outline__trailing {
+  border-color: color-mix(in srgb, var(--color-text-muted) 35%, transparent) !important;
+}
+
+:host ::ng-deep .blog-page-size-field.mat-form-field-disabled .mat-mdc-floating-label,
+:host ::ng-deep .blog-page-size-field.mat-form-field-disabled .mat-mdc-select-arrow {
+  color: color-mix(in srgb, var(--color-text-muted) 65%, transparent) !important;
+}
+
+.blog-pagination {
+  border-top: var(--line-dashed);
+  padding-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
 .page-content {
   max-width: none;
   padding-top: 2rem;
@@ -99,6 +169,15 @@
   .page-main-block.image-left,
   .page-main-block.image-right {
     grid-template-columns: 1fr;
+  }
+
+  .blog-sort-section {
+    grid-template-columns: 1fr;
+  }
+
+  .blog-pagination {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .page-main-block.image-left .content-image-frame,

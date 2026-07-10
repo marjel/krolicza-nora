@@ -13,7 +13,7 @@
       <mat-label>Województwo</mat-label>
       <mat-select [value]="selectedProvince()" (selectionChange)="selectProvince($event.value)">
         @for (province of provinces; track province.value) {
-          <mat-option [value]="province.value">{{ province.label }}</mat-option>
+          <mat-option [value]="province.value">{{ provinceLabel(province.value) }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
@@ -38,11 +38,13 @@
           (optionSelected)="selectSearchSuggestion($event)"
         >
           @for (option of searchSuggestions(); track option.kind + ':' + option.value) {
-            <mat-option [value]="option">
-              <span class="adoption-map-autocomplete-label">{{ option.label }}</span>
-              @for (detail of option.details; track detail) {
-                <small>{{ detail }}</small>
-              }
+            <mat-option class="adoption-map-autocomplete-option" [value]="option">
+              <span class="adoption-map-autocomplete-content">
+                <span class="adoption-map-autocomplete-label">{{ option.label }}</span>
+                @for (detail of option.details; track detail) {
+                  <small class="adoption-map-autocomplete-detail">{{ detail }}</small>
+                }
+              </span>
             </mat-option>
           }
         </mat-autocomplete>
