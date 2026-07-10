@@ -2889,3 +2889,41 @@ label {
   transform: translateX(-50%) rotate(45deg) !important;
   box-sizing: border-box !important;
 }
+
+.adoption-map-controls {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 0.85rem !important;
+  align-items: stretch !important;
+}
+
+.adoption-map-control-actions {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 0.75rem !important;
+  flex-wrap: wrap !important;
+}
+
+.adoption-map-control-actions > button,
+.adoption-map-style-select .mat-mdc-text-field-wrapper {
+  min-height: 3.5rem !important;
+}
+
+.adoption-map-control-actions > button {
+  height: 3.5rem !important;
+}
+
+.adoption-map-style-select {
+  width: min(16rem, 100%) !important;
+  min-width: 13rem !important;
+}
+
+.adoption-map-style-select .mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
+
+.adoption-map-legend {
+  justify-content: flex-start !important;
+  border-top: 1px dashed color-mix(in srgb, var(--color-text-muted) 36%, transparent) !important;
+  padding-top: 0.85rem !important;
+}

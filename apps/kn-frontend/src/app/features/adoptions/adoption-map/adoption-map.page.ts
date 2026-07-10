@@ -59,7 +59,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   protected readonly selectedMapStyle = signal<MapStyleKey>('street');
   protected readonly cityQuery = signal('');
   protected readonly searchQuery = signal('');
-  protected readonly acceptsRabbitsOnly = signal(true);
+  protected readonly acceptsRabbitsOnly = signal(false);
   protected readonly showAdoptions = signal(true);
   protected readonly showAssociations = signal(true);
   protected readonly showFoundations = signal(true);
@@ -140,6 +140,8 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
       zoom: 5,
       minZoom: 3.6,
       maxBounds: this.polandBounds,
+      dragRotate: false,
+      pitchWithRotate: false,
       style: {
         version: 8,
         sources: { openStreetMap: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap contributors' } },
@@ -147,6 +149,8 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
       },
     });
 
+    this.map.dragRotate.disable();
+    this.map.touchZoomRotate.disableRotation();
     this.map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
     this.mapResizeObserver = new ResizeObserver(() => this.map?.resize());
     this.mapResizeObserver.observe(this.mapContainer.nativeElement);
@@ -265,22 +269,65 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   }
 
   private addOrganizationMarker(organization: AnimalOrganization, coordinates: [number, number]): void {
+    const popup = this.mapPopup().setDOMContent(this.organizationPopup(organization));
     const marker = new Marker({ element: this.markerElement('organization', organization.type), anchor: 'bottom' })
       .setLngLat(coordinates)
-      .setPopup(new Popup({ anchor: 'bottom', offset: 8, closeButton: false }).setDOMContent(this.organizationPopup(organization)))
+      .setPopup(popup)
       .addTo(this.map!);
+    popup.on('open', () => this.keepPopupInView(popup));
     this.markers.push(marker);
   }
 
   private addAdoptionMarker(listing: AdoptionListing, coordinates: [number, number]): void {
+    const popup = this.mapPopup().setDOMContent(this.adoptionPopup(listing));
     const marker = new Marker({ element: this.markerElement('adoption'), anchor: 'bottom' })
       .setLngLat(coordinates)
-      .setPopup(new Popup({ anchor: 'bottom', offset: 8, closeButton: false }).setDOMContent(this.adoptionPopup(listing)))
+      .setPopup(popup)
       .addTo(this.map!);
+    popup.on('open', () => this.keepPopupInView(popup));
     this.markers.push(marker);
   }
 
   private clearMarkers(): void { while (this.markers.length) this.markers.pop()?.remove(); }
+
+  private mapPopup(): Popup {
+    return new Popup({
+      anchor: 'bottom',
+      closeButton: false,
+      focusAfterOpen: false,
+      maxWidth: '20rem',
+      offset: [0, -49],
+    });
+  }
+
+  private keepPopupInView(popup: Popup): void {
+    requestAnimationFrame(() => {
+      const popupElement = popup.getElement();
+      if (!this.map || !popupElement) return;
+
+      const padding = 12;
+      const mapRect = this.mapContainer.nativeElement.getBoundingClientRect();
+      const popupRect = popupElement.getBoundingClientRect();
+      let horizontalOffset = 0;
+      let verticalOffset = 0;
+
+      if (popupRect.left < mapRect.left + padding) {
+        horizontalOffset = popupRect.left - mapRect.left - padding;
+      } else if (popupRect.right > mapRect.right - padding) {
+        horizontalOffset = popupRect.right - mapRect.right + padding;
+      }
+
+      if (popupRect.top < mapRect.top + padding) {
+        verticalOffset = popupRect.top - mapRect.top - padding;
+      } else if (popupRect.bottom > mapRect.bottom - padding) {
+        verticalOffset = popupRect.bottom - mapRect.bottom + padding;
+      }
+
+      if (horizontalOffset || verticalOffset) {
+        this.map.panBy([horizontalOffset, verticalOffset], { duration: 250 });
+      }
+    });
+  }
 
   private markerElement(kind: 'adoption' | 'organization', type?: OrganizationType): HTMLElement {
     const element = document.createElement('button');
