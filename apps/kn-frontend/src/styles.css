@@ -2927,3 +2927,9 @@ label {
   border-top: 1px dashed color-mix(in srgb, var(--color-text-muted) 36%, transparent) !important;
   padding-top: 0.85rem !important;
 }
+
+.adoption-map-canvas {
+  align-self: stretch !important;
+  height: 100% !important;
+  min-height: 36rem !important;
+}
