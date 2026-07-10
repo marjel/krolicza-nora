@@ -1,0 +1,85 @@
+<section class="content-band admin-page search-console-page" aria-labelledby="search-console-title">
+  <p class="eyebrow">Administracja</p>
+  <h1 id="search-console-title">Google Search Console</h1>
+
+  <form class="filters" (ngSubmit)="load()">
+    <mat-form-field>
+      <mat-label>Od</mat-label>
+      <input matInput type="date" name="startDate" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Do</mat-label>
+      <input matInput type="date" name="endDate" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Grupowanie</mat-label>
+      <mat-select name="dimensions" multiple [ngModel]="dimensions()" (ngModelChange)="dimensions.set($event)">
+        @for (option of dimensionOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Liczba wierszy</mat-label>
+      <input matInput type="number" min="1" max="250" name="rowLimit" [ngModel]="rowLimit()" (ngModelChange)="rowLimit.set(+$event)" />
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" [disabled]="loading()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      <span>Odśwież</span>
+    </button>
+  </form>
+
+  @if (error()) {
+    <p class="admin-status is-error">{{ error() }}</p>
+  }
+
+  @if (stats(); as data) {
+    <div class="summary">
+      <article>
+        <span>Kliknięcia</span>
+        <strong>{{ data.totals.clicks | number:'1.0-0' }}</strong>
+      </article>
+      <article>
+        <span>Wyświetlenia</span>
+        <strong>{{ data.totals.impressions | number:'1.0-0' }}</strong>
+      </article>
+      <article>
+        <span>CTR</span>
+        <strong>{{ data.totals.ctr | percent:'1.1-2' }}</strong>
+      </article>
+      <article>
+        <span>Zakres</span>
+        <strong>{{ data.startDate }} - {{ data.endDate }}</strong>
+      </article>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ data.dimensions.join(' / ') }}</th>
+            <th>Kliknięcia</th>
+            <th>Wyświetlenia</th>
+            <th>CTR</th>
+            <th>Pozycja</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track keyLabel(row.keys)) {
+            <tr>
+              <td>{{ keyLabel(row.keys) }}</td>
+              <td>{{ row.clicks | number:'1.0-0' }}</td>
+              <td>{{ row.impressions | number:'1.0-0' }}</td>
+              <td>{{ row.ctr | percent:'1.1-2' }}</td>
+              <td>{{ row.position | number:'1.1-1' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

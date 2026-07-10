@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/admin.guard';
 
 export const routes: Routes = [
   { path: '', title: 'Królicza Nora', loadComponent: () => import('./features/home/home/home.page').then((m) => m.HomePage) },
@@ -21,6 +22,7 @@ export const routes: Routes = [
   { path: 'fundacja/adopcje', title: 'Króliczki do adopcji', data: { cmsSlug: 'adopcje' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'kontakt', title: 'Kontakt', data: { cmsSlug: 'kontakt' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'konto', title: 'Konto', loadComponent: () => import('./features/account/account/account.page').then((m) => m.AccountPage) },
+  { path: 'admin/search-console', title: 'Google Search Console', canActivate: [adminGuard], loadComponent: () => import('./features/admin/search-console/search-console.page').then((m) => m.SearchConsolePage) },
   { path: 'potwierdzenie-rejestracji', title: 'Potwierdzenie rejestracji', loadComponent: () => import('./features/registration-confirmation/registration-confirmation.page').then((m) => m.RegistrationConfirmationPage) },
   { path: 'dostepnosc', title: 'Dostępność', loadComponent: () => import('./features/accessibility/accessibility/accessibility.page').then((m) => m.AccessibilityPage) },
   { path: '**', title: 'Królicza Nora', loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },

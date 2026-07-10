@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { map, throwError } from 'rxjs';
 
+import { AuthStore } from '../../../core/auth.store';
 import { CMS_API_BASE_URL } from '../../../core/content-api.service';
 
 export interface AdminTranslation {
@@ -202,13 +203,52 @@ export interface AdminSnapshot {
   organizations: AdminOrganization[];
 }
 
+export interface SearchConsoleStatsRow {
+  keys: string[];
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
+
+export interface SearchConsoleStats {
+  siteUrl: string;
+  startDate: string;
+  endDate: string;
+  dimensions: string[];
+  rows: SearchConsoleStatsRow[];
+  totals: {
+    clicks: number;
+    impressions: number;
+    ctr: number;
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthStore);
   private readonly baseUrl = inject(CMS_API_BASE_URL);
 
   getSnapshot() {
     return this.http.get<AdminSnapshot>(`${this.baseUrl}/admin/snapshot`);
+  }
+
+  getSearchConsoleStats(params: {
+    startDate?: string;
+    endDate?: string;
+    dimensions?: string[];
+    rowLimit?: number;
+  }) {
+    return this.http.get<SearchConsoleStats>(`${this.baseUrl}/admin/search-console`, {
+      headers: this.authHeaders(),
+      params: {
+        ...(params.startDate ? { startDate: params.startDate } : {}),
+        ...(params.endDate ? { endDate: params.endDate } : {}),
+        dimensions: (params.dimensions?.length ? params.dimensions : ['query']).join(','),
+        rowLimit: String(params.rowLimit ?? 25),
+      },
+    });
   }
 
   updateMenuItemLabel(path: string, label: string, language = 'pl') {
@@ -292,4 +332,8 @@ export class AdminApiService {
     return this.http.post(`${this.baseUrl}/admin/asset-folders`, folder);
   }
 
+  private authHeaders(): HttpHeaders {
+    const token = this.auth.user()?.token;
+    return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
+  }
 }

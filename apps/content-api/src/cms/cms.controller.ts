@@ -4,7 +4,9 @@ import { diskStorage } from 'multer';
 import { extname } from 'node:path';
 
 import { uploadsPath } from '../uploads-path';
+import { AdminAuthService } from './admin-auth.service';
 import { CmsService } from './cms.service';
+import { SearchConsoleService } from './search-console.service';
 
 interface UploadedImageFile {
   filename: string;
@@ -13,7 +15,11 @@ interface UploadedImageFile {
 
 @Controller('api/cms')
 export class CmsController {
-  constructor(private readonly cmsService: CmsService) {}
+  constructor(
+    private readonly cmsService: CmsService,
+    private readonly adminAuth: AdminAuthService,
+    private readonly searchConsole: SearchConsoleService,
+  ) {}
 
   @Get('navigation')
   getNavigation(@Query('lang') language = 'pl') {
@@ -103,6 +109,24 @@ export class CmsController {
   @Get('admin/snapshot')
   getAdminSnapshot() {
     return this.cmsService.getAdminSnapshot();
+  }
+
+  @Get('admin/search-console')
+  getSearchConsoleStats(
+    @Headers('authorization') authorization = '',
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('dimensions') dimensions = 'query',
+    @Query('rowLimit') rowLimit = '25',
+  ) {
+    this.adminAuth.requireAdmin(authorization);
+
+    return this.searchConsole.getStats({
+      startDate,
+      endDate,
+      dimensions: dimensions.split(',').map((dimension) => dimension.trim()).filter(Boolean),
+      rowLimit: Number(rowLimit),
+    });
   }
 
   @Post('admin/adoptions')
