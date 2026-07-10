@@ -10,5 +10,6 @@ export const routes: Routes = [
   { path: 'konto', title: 'Konto zakupowe', loadComponent: () => import('./features/account/account/account.page').then((m) => m.AccountPage) },
   { path: 'kontakt', title: 'Kontakt', loadComponent: () => import('./features/contact/contact.page').then((m) => m.ContactPage) },
   { path: 'dostepnosc', title: 'Dostępność', loadComponent: () => import('./features/accessibility/accessibility/accessibility.page').then((m) => m.AccessibilityPage) },
+  { path: 'potwierdzenie-rejestracji', title: 'Potwierdzenie rejestracji', loadComponent: () => import('./features/registration-confirmation/registration-confirmation.page').then((m) => m.RegistrationConfirmationPage) },
   { path: '**', redirectTo: 'sklep' },
 ];

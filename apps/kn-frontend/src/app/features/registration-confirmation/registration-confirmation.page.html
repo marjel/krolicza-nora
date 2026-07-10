@@ -1,0 +1,12 @@
+<section class="registration-confirmation" aria-live="polite">
+  @if (loading()) {
+    <p class="eyebrow">Rejestracja</p>
+    <h1>Chwileczkę...</h1>
+  } @else {
+    <p class="eyebrow">Rejestracja</p>
+    <h1>{{ heading() }}</h1>
+    @if (status() !== 'error') {
+      <p class="supporting">Możesz komentować, oceniać artykuły i komentarze.</p>
+    }
+  }
+</section>

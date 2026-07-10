@@ -6,6 +6,7 @@
     "build": "nest build",
     "start:dev": "node --env-file-if-exists=.env ../../node_modules/@nestjs/cli/bin/nest.js start --watch",
     "start:prod": "node dist/src/main.js",
+    "resend:confirmations": "ts-node src/scripts/resend-confirmations.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "test": "jest --passWithNoTests"

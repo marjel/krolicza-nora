@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Post, Put, Query, UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 
 @Controller('api/auth')
@@ -21,6 +21,19 @@ export class AuthController {
   @Get('confirm-email/:token')
   confirmEmail(@Param('token') token: string) {
     return this.auth.confirmEmail(token);
+  }
+
+  @Post('resend-confirmation-emails')
+  resendConfirmationEmails(
+    @Headers('x-resend-confirmation-secret') secret: string | undefined,
+    @Body() body: { limit?: number },
+  ) {
+    const expectedSecret = process.env.IDENTITY_RESEND_CONFIRMATION_SECRET ?? process.env.RESEND_CONFIRMATION_SECRET;
+    if (!expectedSecret || secret !== expectedSecret) {
+      throw new UnauthorizedException('Nieprawidłowy sekret wysyłki potwierdzeń.');
+    }
+
+    return this.auth.resendUnconfirmedConfirmationEmails(body.limit);
   }
 
   @Get('me')

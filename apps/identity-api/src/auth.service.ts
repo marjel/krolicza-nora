@@ -146,15 +146,69 @@ export class AuthService {
       throw new BadRequestException('Nieprawidłowy token potwierdzający.');
     }
 
+    const name = user.firstName?.trim() || user.username;
+
+    if (user.emailConfirmedAt) {
+      return {
+        status: 'already-confirmed',
+        name,
+      };
+    }
+
     await this.prisma.user.update({
       where: { id: user.id },
       data: {
         emailConfirmedAt: new Date(),
-        emailConfirmationToken: null,
       },
     });
 
-    return { ok: true };
+    return {
+      status: 'confirmed',
+      name,
+    };
+  }
+
+  async resendUnconfirmedConfirmationEmails(limit?: number) {
+    const users = await this.prisma.user.findMany({
+      where: {
+        emailConfirmedAt: null,
+        role: 'USER',
+      },
+      orderBy: { createdAt: 'asc' },
+      take: this.normalizeLimit(limit),
+    });
+
+    const result = {
+      total: users.length,
+      sent: 0,
+      failed: 0,
+      failures: [] as Array<{ userId: string; email: string; error: string }>,
+    };
+
+    for (const user of users) {
+      const confirmationToken = user.emailConfirmationToken ?? randomBytes(24).toString('hex');
+
+      try {
+        if (!user.emailConfirmationToken) {
+          await this.prisma.user.update({
+            where: { id: user.id },
+            data: { emailConfirmationToken: confirmationToken },
+          });
+        }
+
+        await this.deliverConfirmationEmail(user.email, user.username, confirmationToken);
+        result.sent += 1;
+      } catch (error) {
+        result.failed += 1;
+        result.failures.push({
+          userId: user.id,
+          email: user.email,
+          error: error instanceof Error ? error.message : 'Nieznany błąd wysyłki.',
+        });
+      }
+    }
+
+    return result;
   }
 
   async profile(username: string) {
@@ -248,7 +302,16 @@ export class AuthService {
 
   private confirmationUrl(token: string): string {
     const publicUrl = (process.env.APP_PUBLIC_URL ?? process.env.PUBLIC_APP_URL ?? 'http://localhost:4300').replace(/\/$/, '');
-    return `${publicUrl}/api/auth/confirm-email/${token}`;
+    return `${publicUrl}/potwierdzenie-rejestracji?token=${encodeURIComponent(token)}`;
+  }
+
+  private normalizeLimit(limit?: number): number | undefined {
+    if (limit === undefined || limit === null) {
+      return undefined;
+    }
+
+    const parsedLimit = Number(limit);
+    return Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.floor(parsedLimit) : undefined;
   }
 
   private async deliverConfirmationEmail(email: string, username: string, token: string): Promise<void> {
