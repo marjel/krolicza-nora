@@ -26,14 +26,27 @@
           type="search"
           name="mapSearch"
           [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event)"
+          (ngModelChange)="onSearchInputChange($event)"
+          [matAutocomplete]="mapSearchAutocomplete"
           placeholder="miasto, organizacja, imi&#281; kr&oacute;lika"
         />
+        <span matSuffix class="material-icons adoption-map-search-icon" aria-hidden="true">search</span>
+        <mat-autocomplete
+          #mapSearchAutocomplete="matAutocomplete"
+          class="adoption-map-autocomplete"
+          [displayWith]="displaySearchSuggestion"
+          (optionSelected)="selectSearchSuggestion($event)"
+        >
+          @for (option of searchSuggestions(); track option.kind + ':' + option.value) {
+            <mat-option [value]="option">
+              <span class="adoption-map-autocomplete-label">{{ option.label }}</span>
+              @for (detail of option.details; track detail) {
+                <small>{{ detail }}</small>
+              }
+            </mat-option>
+          }
+        </mat-autocomplete>
       </mat-form-field>
-      <button mat-stroked-button type="submit">
-        <mat-icon aria-hidden="true">search</mat-icon>
-        <span>Szukaj</span>
-      </button>
     </form>
 
     <div class="adoption-map-filter-group" aria-label="Widoczno&#347;&#263; punkt&oacute;w na mapie">

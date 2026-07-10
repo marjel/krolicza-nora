@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -28,6 +29,14 @@ interface MapStyleOption {
   value: MapStyleKey;
 }
 
+interface SearchSuggestion {
+  kind: 'adoption' | 'organization' | 'province' | 'city';
+  label: string;
+  description: string;
+  details: string[];
+  value: string;
+}
+
 type MapMarkerPoint =
   | {
       kind: 'organization';
@@ -44,7 +53,7 @@ type MapMarkerPoint =
 
 @Component({
   selector: 'app-adoption-map-page',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, MatAutocompleteModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
   templateUrl: './adoption-map.page.html',
 })
 export class AdoptionMapPage implements AfterViewInit, OnDestroy {
@@ -101,6 +110,27 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
     bialystok: [23.1688, 53.1325], bydgoszcz: [18.0084, 53.1235], gdansk: [18.6466, 54.352], gorzow: [15.2369, 52.7368], katowice: [19.0238, 50.2649], kielce: [20.6286, 50.8661], krakow: [19.9445, 50.0497], lodz: [19.455, 51.7592], lublin: [22.5684, 51.2465], olsztyn: [20.4801, 53.7784], opole: [17.9213, 50.6751], poznan: [16.9252, 52.4064], rzeszow: [22.0047, 50.0412], szczecin: [14.5528, 53.4285], torun: [18.5984, 53.0138], warszawa: [21.0122, 52.2297], wroclaw: [17.0385, 51.1079], zielona: [15.5062, 51.9356],
   };
 
+  protected readonly cityOptions = [
+    { label: 'Bia\u0142ystok', value: 'bialystok' },
+    { label: 'Bydgoszcz', value: 'bydgoszcz' },
+    { label: 'Gda\u0144sk', value: 'gdansk' },
+    { label: 'Gorz\u00f3w Wielkopolski', value: 'gorzow' },
+    { label: 'Katowice', value: 'katowice' },
+    { label: 'Kielce', value: 'kielce' },
+    { label: 'Krak\u00f3w', value: 'krakow' },
+    { label: '\u0141\u00f3d\u017a', value: 'lodz' },
+    { label: 'Lublin', value: 'lublin' },
+    { label: 'Olsztyn', value: 'olsztyn' },
+    { label: 'Opole', value: 'opole' },
+    { label: 'Pozna\u0144', value: 'poznan' },
+    { label: 'Rzesz\u00f3w', value: 'rzeszow' },
+    { label: 'Szczecin', value: 'szczecin' },
+    { label: 'Toru\u0144', value: 'torun' },
+    { label: 'Warszawa', value: 'warszawa' },
+    { label: 'Wroc\u0142aw', value: 'wroclaw' },
+    { label: 'Zielona G\u00f3ra', value: 'zielona' },
+  ];
+
   private map?: Map;
   private mapResizeObserver?: ResizeObserver;
   private readonly markers: Marker[] = [];
@@ -108,6 +138,19 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
 
   protected readonly markerCount = computed(() => this.filteredOrganizations().length + this.filteredAdoptions().length);
   protected readonly searchResultsCount = computed(() => this.markerCount());
+  protected readonly searchSuggestions = computed(() => {
+    const query = this.slug(this.searchQuery());
+    if (!query) return this.defaultSearchSuggestions();
+
+    return [
+      ...this.adoptionSearchSuggestions(),
+      ...this.organizationSearchSuggestions(),
+      ...this.provinceSearchSuggestions(),
+      ...this.citySearchSuggestions(),
+    ]
+      .filter((option) => this.slug([option.label, option.description, option.value, ...option.details].join(' ')).includes(query))
+      .slice(0, 12);
+  });
 
   private readonly filteredOrganizations = computed(() => this.organizations().filter((organization) => {
     if (this.acceptsRabbitsOnly() && !organization.acceptsRabbits) return false;
@@ -229,6 +272,127 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
     }
 
     this.mapStatus.set('Nie znaleziono punktu na mapie dla podanej frazy.');
+  }
+
+  protected onSearchInputChange(value: string | SearchSuggestion): void {
+    this.searchQuery.set(typeof value === 'string' ? value : value.label);
+  }
+
+  protected selectSearchSuggestion(event: MatAutocompleteSelectedEvent): void {
+    const option = event.option.value as SearchSuggestion;
+    this.searchQuery.set(option.label);
+    this.mapStatus.set('');
+
+    if (option.kind === 'province') {
+      this.selectProvince(option.value);
+      return;
+    }
+
+    if (option.kind === 'city') {
+      const coordinates = this.cityCoordinates[option.value];
+      if (coordinates) this.map?.flyTo({ center: coordinates, zoom: 11, duration: 700 });
+      return;
+    }
+
+    if (option.kind === 'organization') {
+      const organization = this.organizations().find((entry) => entry.slug === option.value);
+      if (organization) this.map?.flyTo({ center: this.coordinatesForOrganization(organization), zoom: 11, duration: 700 });
+      return;
+    }
+
+    const adoption = this.adoptions().listings.find((entry) => entry.slug === option.value);
+    if (adoption) this.map?.flyTo({ center: this.coordinatesForListing(adoption), zoom: 11, duration: 700 });
+  }
+
+  protected displaySearchSuggestion(value: SearchSuggestion | string | null): string {
+    return typeof value === 'string' ? value : value?.label ?? '';
+  }
+
+  private defaultSearchSuggestions(): SearchSuggestion[] {
+    return [
+      ...this.adoptionSearchSuggestions().slice(0, 4),
+      ...this.organizationSearchSuggestions().slice(0, 4),
+      ...this.provinceSearchSuggestions().slice(0, 2),
+      ...this.citySearchSuggestions().slice(0, 2),
+    ];
+  }
+
+  private adoptionSearchSuggestions(): SearchSuggestion[] {
+    if (!this.showAdoptions()) return [];
+
+    return this.adoptions().listings.map((listing) => ({
+      kind: 'adoption' as const,
+      label: listing.names.join(', ') || listing.title,
+      description: this.suggestionDetails('kr\u00f3liki do adopcji', listing.location, listing.organization).join(' '),
+      details: this.suggestionDetails('kr\u00f3liki do adopcji', listing.location, listing.organization),
+      value: listing.slug,
+    }));
+  }
+
+  private organizationSearchSuggestions(): SearchSuggestion[] {
+    return this.organizations()
+      .filter((organization) => {
+        if (this.acceptsRabbitsOnly() && !organization.acceptsRabbits) return false;
+        if (organization.type === 'foundation' && !this.showFoundations()) return false;
+        if (organization.type === 'association' && !this.showAssociations()) return false;
+        if (organization.type === 'foster-home' && !this.showFosterHomes()) return false;
+        return true;
+      })
+      .map((organization) => ({
+        kind: 'organization' as const,
+        label: organization.name,
+        description: this.suggestionDetails(this.organizationTypeLabel(organization.type), organization.city, organization.region).join(' '),
+        details: this.suggestionDetails(this.organizationTypeLabel(organization.type), organization.city, organization.region),
+        value: organization.slug,
+      }));
+  }
+
+  private suggestionDetails(...values: Array<string | null | undefined>): string[] {
+    return values.map((value) => String(value ?? '').trim()).filter((value) => value.length > 0);
+  }
+
+  private provinceSearchSuggestions(): SearchSuggestion[] {
+    return this.provinces.map((province) => ({
+      kind: 'province' as const,
+      label: this.provinceLabel(province.value),
+      description: 'wojew\u00f3dztwo',
+      details: ['wojew\u00f3dztwo'],
+      value: province.value,
+    }));
+  }
+
+  private citySearchSuggestions(): SearchSuggestion[] {
+    return this.cityOptions.map((city) => ({
+      kind: 'city' as const,
+      label: city.label,
+      description: 'miasto',
+      details: ['miasto'],
+      value: city.value,
+    }));
+  }
+
+  private provinceLabel(value: string): string {
+    const labels: Record<string, string> = {
+      polska: 'Ca\u0142a Polska',
+      dolnoslaskie: 'Dolno\u015bl\u0105skie',
+      'kujawsko-pomorskie': 'Kujawsko-pomorskie',
+      lubelskie: 'Lubelskie',
+      lubuskie: 'Lubuskie',
+      lodzkie: '\u0141\u00f3dzkie',
+      malopolskie: 'Ma\u0142opolskie',
+      mazowieckie: 'Mazowieckie',
+      opolskie: 'Opolskie',
+      podkarpackie: 'Podkarpackie',
+      podlaskie: 'Podlaskie',
+      pomorskie: 'Pomorskie',
+      slaskie: '\u015al\u0105skie',
+      swietokrzyskie: '\u015awi\u0119tokrzyskie',
+      'warminsko-mazurskie': 'Warmi\u0144sko-mazurskie',
+      wielkopolskie: 'Wielkopolskie',
+      zachodniopomorskie: 'Zachodniopomorskie',
+    };
+
+    return labels[value] ?? value;
   }
 
   private renderMarkers(): void {

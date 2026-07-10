@@ -2933,3 +2933,82 @@ label {
   height: 100% !important;
   min-height: 36rem !important;
 }
+
+.adoption-map-search-icon {
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 2.75rem !important;
+  height: 100% !important;
+  color: var(--color-primary) !important;
+  font-family: 'Material Icons' !important;
+  font-size: 1.45rem !important;
+  font-weight: normal !important;
+  line-height: 1 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  -webkit-font-feature-settings: 'liga' !important;
+  font-feature-settings: 'liga' !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+
+.cdk-overlay-container .adoption-map-autocomplete.mat-mdc-autocomplete-panel {
+  padding: 0 !important;
+  border: 1px dashed var(--color-border) !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.cdk-overlay-container .adoption-map-autocomplete .mat-mdc-option {
+  --mat-option-label-text-color: var(--color-text) !important;
+  --mat-option-hover-state-layer-color: transparent !important;
+  --mat-option-focus-state-layer-color: transparent !important;
+  --mat-option-selected-state-layer-color: transparent !important;
+  min-height: 4.65rem !important;
+  height: auto !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0.72rem 0.85rem !important;
+  border-bottom: 1px dashed var(--color-border) !important;
+  background: #ffffff !important;
+  color: var(--color-text) !important;
+  font-family: var(--font-ui) !important;
+}
+
+.cdk-overlay-container .adoption-map-autocomplete .mat-mdc-option:last-child {
+  border-bottom: 0 !important;
+}
+
+.cdk-overlay-container .adoption-map-autocomplete .mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.cdk-overlay-container .adoption-map-autocomplete .mat-mdc-option.mat-mdc-option-active {
+  background: color-mix(in srgb, var(--color-primary) 12%, #ffffff) !important;
+}
+
+.cdk-overlay-container .adoption-map-autocomplete .mdc-list-item__primary-text {
+  display: grid !important;
+  gap: 0.18rem !important;
+  color: inherit !important;
+  font-family: var(--font-ui) !important;
+  line-height: 1.2 !important;
+  width: 100% !important;
+}
+
+.cdk-overlay-container .adoption-map-autocomplete .mdc-list-item__primary-text .adoption-map-autocomplete-label,
+.cdk-overlay-container .adoption-map-autocomplete .mdc-list-item__primary-text small {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.cdk-overlay-container .adoption-map-autocomplete .mdc-list-item__primary-text .adoption-map-autocomplete-label {
+  font-size: 0.98rem !important;
+  font-weight: 600 !important;
+}
+
+.cdk-overlay-container .adoption-map-autocomplete .mdc-list-item__primary-text small {
+  color: var(--color-text-muted) !important;
+  font-size: 0.78rem !important;
+  font-weight: 400 !important;
+}
