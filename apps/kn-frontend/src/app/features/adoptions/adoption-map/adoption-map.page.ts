@@ -545,6 +545,9 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
     ].join('');
 
     if (this.auth.isAdmin()) {
+      const actions = document.createElement('div');
+      actions.className = 'adoption-map-popup-actions';
+
       const editButton = document.createElement('button');
       editButton.type = 'button';
       editButton.className = 'adoption-map-popup-edit';
@@ -556,7 +559,21 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
         event.stopPropagation();
         this.cmsEditor.openEdit(organizationCmsPath(organization.slug));
       });
-      wrapper.append(editButton);
+
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.className = 'adoption-map-popup-delete';
+      deleteButton.title = 'Usuń organizację';
+      deleteButton.setAttribute('aria-label', 'Usuń organizację');
+      deleteButton.innerHTML = '<span class="material-icons" aria-hidden="true">delete</span>';
+      deleteButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.cmsEditor.delete(organizationCmsPath(organization.slug));
+      });
+
+      actions.append(editButton, deleteButton);
+      wrapper.append(actions);
     }
 
     return wrapper;

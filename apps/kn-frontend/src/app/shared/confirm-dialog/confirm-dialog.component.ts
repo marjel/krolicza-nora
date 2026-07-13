@@ -7,6 +7,7 @@ export interface ConfirmDialogData {
   title: string;
   message: string;
   confirmLabel?: string;
+  confirmIcon?: string;
   cancelLabel?: string;
 }
 

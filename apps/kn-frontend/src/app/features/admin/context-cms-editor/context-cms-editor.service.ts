@@ -65,6 +65,8 @@ export class ContextCmsEditorService {
         this.confirmation.confirm({
           title: 'Usunąć zawartość?',
           message: `Czy na pewno chcesz usunąć „${label}”? Tej operacji nie można cofnąć.`,
+          confirmLabel: 'Usuń',
+          confirmIcon: 'delete',
         }).subscribe((confirmed) => {
           if (!confirmed) return;
 
@@ -119,6 +121,8 @@ export class ContextCmsEditorService {
     this.confirmation.confirm({
       title: 'Usunąć pozycję menu?',
       message: `Czy na pewno chcesz usunąć „${label}” z menu? Tej operacji nie można cofnąć.`,
+      confirmLabel: 'Usuń',
+      confirmIcon: 'delete',
     }).subscribe((confirmed) => {
       if (!confirmed) return;
 

@@ -1338,15 +1338,21 @@ label {
   font-size: 1rem;
 }
 
-.adoption-map-popup:has(.adoption-map-popup-edit) strong {
-  padding-right: 2.25rem;
+.adoption-map-popup:has(.adoption-map-popup-actions) strong {
+  padding-right: 4.25rem;
 }
 
-.adoption-map-popup-edit {
-  display: grid;
+.adoption-map-popup-actions {
+  display: flex;
   position: absolute;
   top: -0.35rem;
   right: -0.5rem;
+  gap: 0.1rem;
+}
+
+.adoption-map-popup-edit,
+.adoption-map-popup-delete {
+  display: grid;
   width: 2rem;
   height: 2rem;
   place-items: center;
@@ -1357,12 +1363,19 @@ label {
   padding: 0;
 }
 
-.adoption-map-popup-edit .material-icons {
+.adoption-map-popup-delete {
+  color: var(--color-text-muted);
+}
+
+.adoption-map-popup-edit .material-icons,
+.adoption-map-popup-delete .material-icons {
   font-size: 1.2rem;
 }
 
 .adoption-map-popup-edit:hover,
-.adoption-map-popup-edit:focus-visible {
+.adoption-map-popup-edit:focus-visible,
+.adoption-map-popup-delete:hover,
+.adoption-map-popup-delete:focus-visible {
   background: var(--color-surface-muted);
   outline: 2px solid var(--color-primary);
 }
