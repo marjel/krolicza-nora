@@ -1,4 +1,4 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, effect, input, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ContentAsideComponent, ContentTagsComponent } from '@krolicza-nora/ui';
 import { CmsPageContent } from '../../../core/cms-content';
@@ -21,6 +21,19 @@ export class HomePageTemplateComponent {
   protected readonly activeSlide = computed(() => {
     const slides = this.slides();
     return slides.length ? slides[this.currentIndex()] : null;
+  });
+  private readonly autoAdvance = effect((onCleanup) => {
+    const seconds = Math.max(0, Number(this.content().slideshowIntervalSeconds ?? 1));
+    const slideCount = this.slides().length;
+    if (
+      typeof window === 'undefined'
+      || seconds <= 0
+      || slideCount < 2
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return;
+
+    const timer = window.setInterval(() => this.move(1), seconds * 1000);
+    onCleanup(() => window.clearInterval(timer));
   });
 
   protected move(offset: number): void {

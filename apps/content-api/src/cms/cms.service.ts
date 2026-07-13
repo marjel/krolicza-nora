@@ -140,6 +140,7 @@ export class CmsService {
         slug: page.slug,
         template: page.template,
         slideshowEnabled: Boolean(page.slideshowEnabled),
+        slideshowIntervalSeconds: Math.max(0, Number(page.slideshowIntervalSeconds ?? 1)),
         slideshow: this.localizeSlideshow(page.slideshow, language),
         eyebrow: page.translation.eyebrow ?? '',
         title: page.translation.title,
@@ -155,6 +156,7 @@ export class CmsService {
       slug,
       template: 'site',
       slideshowEnabled: false,
+      slideshowIntervalSeconds: 1,
       slideshow: [],
       eyebrow: '',
       title: slug,
@@ -739,6 +741,7 @@ export class CmsService {
           template: page.template,
           isPublished: page.isPublished,
           slideshowEnabled: Boolean(page.slideshowEnabled),
+          slideshowIntervalSeconds: Math.max(0, Number(page.slideshowIntervalSeconds ?? 1)),
           slideshow: this.adminSlideshow(page.slideshow),
           shortImageSrc: page.shortImageSrc,
           shortImageAlt: page.shortImageAlt,
@@ -861,6 +864,9 @@ export class CmsService {
     const submittedSlideshowEnabled = data.slideshowEnabled === undefined
       ? undefined
       : Boolean(data.slideshowEnabled && (submittedSlideshow === undefined || submittedSlideshow.length));
+    const submittedSlideshowInterval = data.slideshowIntervalSeconds === undefined
+      ? undefined
+      : Math.max(0, Math.round(Number(data.slideshowIntervalSeconds) || 0));
     const submittedSectionKeys = submittedSections.map((section) => String(section.key));
     if (new Set(submittedSectionKeys).size !== submittedSectionKeys.length) {
       throw new Error('Section keys must be unique');
@@ -872,6 +878,7 @@ export class CmsService {
         template: data.template ?? slug,
         isPublished: data.isPublished ?? true,
         slideshowEnabled: submittedSlideshowEnabled,
+        slideshowIntervalSeconds: submittedSlideshowInterval,
         slideshow: submittedSlideshow,
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,
@@ -892,6 +899,7 @@ export class CmsService {
         template: data.template ?? slug,
         isPublished: data.isPublished ?? true,
         slideshowEnabled: submittedSlideshowEnabled ?? false,
+        slideshowIntervalSeconds: submittedSlideshowInterval ?? 1,
         slideshow: submittedSlideshow,
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,

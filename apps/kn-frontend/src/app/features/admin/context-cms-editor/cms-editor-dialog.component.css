@@ -142,7 +142,11 @@
 }
 
 .cms-template-controls > button {
+  --mat-button-outlined-container-height: 3.5rem;
+  box-sizing: border-box;
+  max-height: 3.5rem;
   min-height: 3.5rem;
+  padding-block: 0;
 }
 
 .cms-template-controls > mat-checkbox {

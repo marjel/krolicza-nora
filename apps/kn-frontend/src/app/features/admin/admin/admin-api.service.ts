@@ -118,6 +118,7 @@ export interface AdminPage {
   template: string;
   isPublished: boolean;
   slideshowEnabled?: boolean;
+  slideshowIntervalSeconds?: number;
   slideshow?: AdminSlideshowSlide[];
   shortImageSrc?: string | null;
   shortImageAlt?: string | null;

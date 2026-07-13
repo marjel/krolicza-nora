@@ -1,10 +1,16 @@
 <section class="cms-slideshow-editor">
   <header class="cms-slideshow-editor-header">
     <h3>Slideshow</h3>
-    <button mat-stroked-button type="button" (click)="addSlide()">
-      <mat-icon aria-hidden="true">add_photo_alternate</mat-icon>
-      <span>Dodaj zdjęcie</span>
-    </button>
+    <div class="cms-slideshow-editor-header-actions">
+      <mat-form-field>
+        <mat-label>Automatyczna zmiana (s)</mat-label>
+        <input matInput type="number" min="0" step="1" [(ngModel)]="page().slideshowIntervalSeconds" />
+      </mat-form-field>
+      <button mat-stroked-button type="button" (click)="addSlide()">
+        <mat-icon aria-hidden="true">add_photo_alternate</mat-icon>
+        <span>Dodaj zdjęcie</span>
+      </button>
+    </div>
   </header>
 
   @for (slide of page().slideshow ?? []; track $index; let slideIndex = $index) {

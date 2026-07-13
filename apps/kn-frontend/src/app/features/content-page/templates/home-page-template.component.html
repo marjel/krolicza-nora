@@ -7,8 +7,17 @@
   </section>
 
   <section class="content-band home-slideshow-band">
-    <div class="home-slideshow" role="region" aria-roledescription="slideshow" [attr.aria-label]="content().title">
-      <img [src]="slide.src" [alt]="slide.alt" />
+    <div class="home-slideshow" role="region" aria-roledescription="slideshow" aria-live="off" [attr.aria-label]="content().title">
+      @for (image of slides(); track $index; let index = $index) {
+        <img
+          class="home-slideshow-image"
+          [class.is-active]="index === currentIndex()"
+          [class.is-even]="index % 2 === 0"
+          [src]="image.src"
+          [alt]="index === currentIndex() ? image.alt : ''"
+          [attr.aria-hidden]="index === currentIndex() ? null : true"
+        />
+      }
 
       @if (hasOverlay()) {
         <div class="home-slideshow-overlay position-{{ slide.textPosition }}">

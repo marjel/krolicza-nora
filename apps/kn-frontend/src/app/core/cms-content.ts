@@ -39,6 +39,7 @@ export interface CmsPageContent {
   slug: string;
   template: string;
   slideshowEnabled?: boolean;
+  slideshowIntervalSeconds?: number;
   slideshow?: CmsSlideshowSlide[];
   eyebrow: string;
   title: string;

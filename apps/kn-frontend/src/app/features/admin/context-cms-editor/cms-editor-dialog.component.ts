@@ -326,6 +326,7 @@ export class CmsEditorDialogComponent {
           en: { ...this.emptySlideshowTranslation(), ...(slide.translations?.['en'] ?? {}) },
         },
       }));
+      page.slideshowIntervalSeconds = Math.max(0, Math.round(Number(page.slideshowIntervalSeconds ?? 1) || 0));
       page.slideshowEnabled = page.template === 'home' && Boolean(page.slideshowEnabled && page.slideshow.length);
       this.normalizeSections(page);
       if (this.data.mode !== 'add') return true;
@@ -394,6 +395,7 @@ export class CmsEditorDialogComponent {
       template: template === 'page' ? 'site' : template,
       isPublished: true,
       slideshowEnabled: false,
+      slideshowIntervalSeconds: 1,
       slideshow: [],
       mainImageAlign: 'TOP_LEFT',
       mainImageSizeMode: 'WIDTH',
