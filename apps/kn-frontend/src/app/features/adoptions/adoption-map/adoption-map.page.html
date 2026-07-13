@@ -1,14 +1,14 @@
-<section class="content-band page-intro" aria-labelledby="adoption-map-title">
+<section class="content-band page-intro adoption-map-intro" aria-labelledby="adoption-map-title">
   <p class="eyebrow">Adopcje</p>
   <h1 id="adoption-map-title">Wyszukiwarka na mapie.</h1>
-  <p>Mapa pokazuje króliki do adopcji, fundacje, stowarzyszenia i domy tymczasowe. Granice widoku są ograniczone do Polski. Niedługo zmigrujemy na mapę wektorową, o wiele wygodnieszą w użytkowaniu i umożliwiającą implementację różnych funkcjonalności.</p>
+  <p><i>Mapa pokazuje króliki do adopcji, fundacje, stowarzyszenia i domy tymczasowe. Granice widoku są ograniczone do Polski.</i></p>
   <p><br>Mapa jest w fazie testów, uzupełniania danych, wprowadzania prawidłowych koordynatów geolokacyjnych, dodawania kolejnych rekordów do bazy danych. Wkrótce każda oraganiazacja publiczna, której dane tutaj wprowadzimy (oraz prywatna, która zgodzi się na współpracę), będzie miała swoją osobną stronę z możliwością edycji (między innymi zarządzania swoimi ogłoszeniami adopcyjnymi)</p>
-  <p><br>Moduł ten będzie stopniowo uzupełniany o kolejne funkcjonalności i narzędzia. A wszystkie uwagi i pomysły są na wagę złota, więc zapraszamy do kontaktu.</p>
+  <p><b><br>Moduł ten będzie stopniowo uzupełniany o kolejne funkcjonalności i narzędzia. A wszystkie uwagi i pomysły są na wagę złota, więc zapraszamy do kontaktu.</b></p>
 </section>
 
 <section class="content-band adoption-map-layout">
   <aside class="adoption-map-search" aria-label="Filtry mapy">
-    <h2>Znajdź na mapie</h2>
+    <h3>Znajdź na mapie</h3>
     <mat-form-field appearance="outline">
       <mat-label>Województwo</mat-label>
       <mat-select [value]="selectedProvince()" (selectionChange)="selectProvince($event.value)">
@@ -28,7 +28,7 @@
           [ngModel]="searchQuery()"
           (ngModelChange)="onSearchInputChange($event)"
           [matAutocomplete]="mapSearchAutocomplete"
-          placeholder="miasto, organizacja, imi&#281; kr&oacute;lika"
+          placeholder="miasto, organizacja, imię królika"
         />
         <span matSuffix class="material-icons adoption-map-search-icon" aria-hidden="true">search</span>
         <mat-autocomplete
@@ -51,8 +51,8 @@
       </mat-form-field>
     </form>
 
-    <div class="adoption-map-filter-group" aria-label="Widoczno&#347;&#263; punkt&oacute;w na mapie">
-      <h3>Widoczno&#347;&#263;</h3>
+    <div class="adoption-map-filter-group" aria-label="Widoczność punktów na mapie">
+      <h3>Widoczność</h3>
       <mat-checkbox [checked]="showAdoptions()" (change)="showAdoptions.set($event.checked)">kr&oacute;liki do adopcji</mat-checkbox>
       <mat-checkbox [checked]="showAssociations()" (change)="showAssociations.set($event.checked)">stowarzyszenia</mat-checkbox>
       <mat-checkbox [checked]="showFoundations()" (change)="showFoundations.set($event.checked)">fundacje</mat-checkbox>
@@ -61,7 +61,7 @@
 
     <mat-checkbox [checked]="acceptsRabbitsOnly()" (change)="acceptsRabbitsOnly.set($event.checked)">przyjmuje kr&oacute;liki</mat-checkbox>
 
-    <p class="adoption-map-counter">{{ searchResultsCount() }} punkt&oacute;w na mapie</p>
+    <p class="adoption-map-counter">Znalezionych punktów na mapie: <b>{{ searchResultsCount() }}</b></p>
   </aside>
 
   <div class="adoption-map-shell">
@@ -70,11 +70,11 @@
       <p class="adoption-map-status" role="status">{{ mapStatus() }}</p>
     }
 
-    <section class="adoption-map-controls" aria-label="Panel sterowania map&#261;">
+    <section class="adoption-map-controls" aria-label="Panel sterowania mapą">
       <div class="adoption-map-control-actions">
         <button mat-stroked-button type="button" (click)="showAll()">
           <mat-icon aria-hidden="true">fullscreen</mat-icon>
-          <span>Poka&#380; wszystko</span>
+          <span>Pokaż wszystko</span>
         </button>
 
         <mat-form-field appearance="outline" class="adoption-map-style-select">

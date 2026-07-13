@@ -1231,6 +1231,11 @@ label {
   grid-template-columns: minmax(16rem, 0.26fr) minmax(0, 1fr);
   gap: 1rem;
   align-items: stretch;
+  padding-top: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+.adoption-map-intro {
+  padding-bottom: clamp(1.25rem, 2.5vw, 2.5rem);
 }
 
 .adoption-map-search {
@@ -1246,6 +1251,13 @@ label {
 .adoption-map-filter-group h3,
 .adoption-map-counter {
   margin: 0;
+}
+
+.adoption-map-search h2 {
+  color: var(--color-text-muted);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
 }
 
 .adoption-map-city {
