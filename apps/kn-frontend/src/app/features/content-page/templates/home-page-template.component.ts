@@ -81,9 +81,15 @@ export class HomePageTemplateComponent {
       if (text?.textContent?.trim()) {
         split = SplitText.create(text, {
           type: 'words',
-          mask: 'words',
           wordsClass: 'home-slideshow-word',
         });
+        if (window.matchMedia('(max-width: 720px)').matches) {
+          for (const word of split.words) {
+            const wordElement = word as HTMLElement;
+            wordElement.style.lineHeight = 'inherit';
+            wordElement.style.verticalAlign = 'top';
+          }
+        }
         animation.from(split.words, {
           yPercent: 115,
           autoAlpha: 0,
