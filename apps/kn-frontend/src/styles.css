@@ -189,6 +189,14 @@ body.mobile-menu-is-open {
   overflow: hidden;
 }
 
+@media (max-width: 720px) {
+  .home-slideshow-text .home-slideshow-word,
+  .home-slideshow-text .home-slideshow-word-mask {
+    line-height: inherit !important;
+    vertical-align: baseline;
+  }
+}
+
 .mat-mdc-card,
 .mat-mdc-menu-panel,
 .mat-mdc-raised-button,
