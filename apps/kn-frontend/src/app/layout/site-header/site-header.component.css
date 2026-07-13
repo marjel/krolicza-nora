@@ -9,7 +9,7 @@
   height: auto;
   min-height: var(--header-height, 6.25rem);
   border-bottom: 0;
-  padding: 0.65rem clamp(1rem, 4vw, 4rem);
+  padding: 0.65rem clamp(1rem, 5vw, 5rem);
   background: var(--color-header);
   background-image: var(--line-major-pattern);
   background-position: bottom;
@@ -27,7 +27,7 @@
 
 .brand-mark img {
   display: block;
-  width: clamp(7.5rem, 11vw, 10rem);
+  width: clamp(7.5rem, 10vw, 9rem);
   max-height: 4.35rem;
   height: auto;
   object-fit: contain;
@@ -536,7 +536,7 @@
 @media (max-width: 720px) {
   .site-header {
     gap: 0.45rem;
-    padding-inline: 0.75rem;
+    padding-inline: 1rem;
   }
 
   .panel-toggle {
