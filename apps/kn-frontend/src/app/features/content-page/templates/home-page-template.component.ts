@@ -1,8 +1,12 @@
-import { Component, computed, effect, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, input, signal, viewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ContentAsideComponent, ContentTagsComponent } from '@krolicza-nora/ui';
+import { gsap } from 'gsap';
+import { SplitText } from 'gsap/SplitText';
 import { CmsPageContent } from '../../../core/cms-content';
 import { SitePageTemplateComponent } from './site-page-template.component';
+
+gsap.registerPlugin(SplitText);
 
 @Component({
   selector: 'app-home-page-template',
@@ -12,6 +16,8 @@ import { SitePageTemplateComponent } from './site-page-template.component';
 })
 export class HomePageTemplateComponent {
   readonly content = input.required<CmsPageContent>();
+  private readonly slideshowText = viewChild<ElementRef<HTMLElement>>('slideshowText');
+  private readonly slideshowAction = viewChild<ElementRef<HTMLElement>>('slideshowAction');
   protected readonly activeIndex = signal(0);
   protected readonly slides = computed(() => this.content().slideshow ?? []);
   protected readonly currentIndex = computed(() => {
@@ -22,8 +28,12 @@ export class HomePageTemplateComponent {
     const slides = this.slides();
     return slides.length ? slides[this.currentIndex()] : null;
   });
+  protected readonly slideMotionSeconds = computed(() => {
+    const seconds = Number(this.content().slideshowIntervalSeconds ?? 10);
+    return seconds > 0 ? seconds : 10;
+  });
   private readonly autoAdvance = effect((onCleanup) => {
-    const seconds = Math.max(0, Number(this.content().slideshowIntervalSeconds ?? 1));
+    const seconds = Math.max(0, Number(this.content().slideshowIntervalSeconds ?? 10));
     const slideCount = this.slides().length;
     if (
       typeof window === 'undefined'
@@ -34,6 +44,54 @@ export class HomePageTemplateComponent {
 
     const timer = window.setInterval(() => this.move(1), seconds * 1000);
     onCleanup(() => window.clearInterval(timer));
+  });
+  private readonly animateOverlay = effect((onCleanup) => {
+    const slideIndex = this.currentIndex();
+    const text = this.slideshowText()?.nativeElement;
+    const action = this.slideshowAction()?.nativeElement;
+    if (
+      typeof window === 'undefined'
+      || (!text && !action)
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return;
+
+    let split: SplitText | undefined;
+    let animation: gsap.core.Timeline | undefined;
+    const frame = window.requestAnimationFrame(() => {
+      animation = gsap.timeline({ delay: 0.25 });
+
+      if (text?.textContent?.trim()) {
+        split = SplitText.create(text, {
+          type: 'words',
+          mask: 'words',
+          wordsClass: 'home-slideshow-word',
+        });
+        animation.from(split.words, {
+          yPercent: 115,
+          autoAlpha: 0,
+          rotationX: -35,
+          transformOrigin: '50% 100%',
+          duration: 0.65,
+          ease: 'back.out(1.35)',
+          stagger: { amount: 0.35 },
+        });
+      }
+
+      if (action) {
+        animation.from(action, {
+          y: 18,
+          autoAlpha: 0,
+          duration: 0.45,
+          ease: 'power3.out',
+        }, text?.textContent?.trim() ? '-=0.25' : 0);
+      }
+    });
+
+    onCleanup(() => {
+      window.cancelAnimationFrame(frame);
+      animation?.revert();
+      if (text?.dataset['slideIndex'] === String(slideIndex)) split?.revert();
+    });
   });
 
   protected move(offset: number): void {

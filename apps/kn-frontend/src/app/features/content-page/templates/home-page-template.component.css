@@ -58,7 +58,31 @@
 
 .home-slideshow-image.is-active {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  animation: home-slide-pan-forward var(--home-slide-duration, 10s) cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+.home-slideshow-image.is-even.is-active {
+  animation-name: home-slide-pan-reverse;
+}
+
+@keyframes home-slide-pan-forward {
+  from {
+    transform: translate3d(-3%, 2%, 0) scale(1.08);
+  }
+
+  to {
+    transform: translate3d(3%, -2%, 0) scale(1.03);
+  }
+}
+
+@keyframes home-slide-pan-reverse {
+  from {
+    transform: translate3d(3%, -2%, 0) scale(1.08);
+  }
+
+  to {
+    transform: translate3d(-3%, 2%, 0) scale(1.03);
+  }
 }
 
 .home-slideshow-overlay {
@@ -106,6 +130,10 @@
   backdrop-filter: blur(2px);
   color: var(--color-text);
   pointer-events: auto;
+}
+
+.home-slideshow-text {
+  perspective: 500px;
 }
 
 .home-slideshow-content.button-above {
@@ -214,7 +242,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-slideshow-image {
+  .home-slideshow-image,
+  .home-slideshow-image.is-active {
+    animation: none;
     transition: none;
     transform: none;
   }

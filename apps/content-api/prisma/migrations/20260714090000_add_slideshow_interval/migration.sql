@@ -1,2 +1,2 @@
 ALTER TABLE `CmsPage`
-  ADD COLUMN `slideshowIntervalSeconds` INTEGER NOT NULL DEFAULT 1;
+  ADD COLUMN `slideshowIntervalSeconds` INTEGER NOT NULL DEFAULT 10;

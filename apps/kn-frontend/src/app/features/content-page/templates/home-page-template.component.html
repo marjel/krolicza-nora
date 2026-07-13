@@ -7,7 +7,14 @@
   </section>
 
   <section class="content-band home-slideshow-band">
-    <div class="home-slideshow" role="region" aria-roledescription="slideshow" aria-live="off" [attr.aria-label]="content().title">
+    <div
+      class="home-slideshow"
+      role="region"
+      aria-roledescription="slideshow"
+      aria-live="off"
+      [attr.aria-label]="content().title"
+      [style.--home-slide-duration]="slideMotionSeconds() + 's'"
+    >
       @for (image of slides(); track $index; let index = $index) {
         <img
           class="home-slideshow-image"
@@ -22,9 +29,14 @@
       @if (hasOverlay()) {
         <div class="home-slideshow-overlay position-{{ slide.textPosition }}">
           <div class="home-slideshow-content button-{{ slide.buttonPosition }}">
-            <div class="home-slideshow-text rich-content" [innerHTML]="slide.body"></div>
+            <div
+              #slideshowText
+              class="home-slideshow-text rich-content"
+              [attr.data-slide-index]="currentIndex()"
+              [innerHTML]="slide.body"
+            ></div>
             @if (slide.button; as button) {
-              <a class="home-slideshow-action" [href]="button.url || '#main-content'">
+              <a #slideshowAction class="home-slideshow-action" [href]="button.url || '#main-content'">
                 <span>{{ button.label }}</span>
                 <mat-icon aria-hidden="true">chevron_right</mat-icon>
               </a>
