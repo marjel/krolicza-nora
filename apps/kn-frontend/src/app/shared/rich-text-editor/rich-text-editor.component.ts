@@ -7,6 +7,7 @@ import {
   ButtonView,
   ClassicEditor,
   Essentials,
+  FontColor,
   Heading,
   IconImageAssetManager,
   IconLink,
@@ -24,10 +25,51 @@ import {
   Strikethrough,
   Underline,
   Undo,
+  type ViewElement,
 } from 'ckeditor5';
 
 import { ImageLibraryService } from '../image-library-dialog/image-library.service';
 import { RichTextLinkService } from './rich-text-link.service';
+
+const CMS_FONT_COLORS = [
+  { color: '#1c211c', label: 'Ciemny grafit' },
+  { color: '#123d2a', label: 'Ciemna zieleń' },
+  { color: '#1f7a3f', label: 'Zieleń Króliczej Nory' },
+  { color: '#7f4520', label: 'Ciemny brąz' },
+  { color: '#d95f12', label: 'Ciemna pomarańcza' },
+  { color: '#ffffff', label: 'Biel', hasBorder: true },
+  { color: '#fbfaf5', label: 'Jasna kość słoniowa', hasBorder: true },
+  { color: '#eef3e7', label: 'Jasna zieleń', hasBorder: true },
+  { color: '#d6dfcd', label: 'Jasna szałwia', hasBorder: true },
+  { color: '#ffd166', label: 'Jasny bursztyn', hasBorder: true },
+];
+
+class CmsFontColorPlugin extends Plugin {
+  static get requires() {
+    return [FontColor] as const;
+  }
+
+  init(): void {
+    const editor = this.editor;
+
+    editor.conversion.for('downcast').attributeToElement({
+      model: 'fontColor',
+      view: (value, { writer }) => writer.createAttributeElement('font', { color: String(value) }),
+      converterPriority: 'high',
+    });
+    editor.conversion.for('upcast').elementToAttribute({
+      view: {
+        name: 'font',
+        attributes: ['color'],
+      },
+      model: {
+        key: 'fontColor',
+        value: (element: ViewElement) => element.getAttribute('color'),
+      },
+      converterPriority: 'high',
+    });
+  }
+}
 
 class MediaLibraryPlugin extends Plugin {
   init(): void {
@@ -105,6 +147,7 @@ export class RichTextEditorComponent {
       Italic,
       Underline,
       Strikethrough,
+      CmsFontColorPlugin,
       Link,
       List,
       BlockQuote,
@@ -128,6 +171,7 @@ export class RichTextEditorComponent {
       'italic',
       'underline',
       'strikethrough',
+      'fontColor',
       'cmsLink',
       '|',
       'bulletedList',
@@ -167,6 +211,12 @@ export class RichTextEditorComponent {
         { model: 'heading2', view: 'h3', title: 'Nagłówek pomocniczy', class: 'ck-heading_heading2' },
         { model: 'heading3', view: 'h4', title: 'Mały nagłówek', class: 'ck-heading_heading3' },
       ],
+    },
+    fontColor: {
+      colors: CMS_FONT_COLORS,
+      columns: 5,
+      documentColors: 0,
+      colorPicker: false,
     },
     link: {
       decorators: {
