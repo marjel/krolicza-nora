@@ -90,18 +90,21 @@
       }
     </section>
 
-    @if (hasMultiplePages()) {
-      <nav class="blog-pagination" aria-label="Stronicowanie artyku&#322;&oacute;w">
-        <button type="button" class="secondary-action" [disabled]="pageIndex() === 0" (click)="previousPage()">
-          <mat-icon aria-hidden="true">chevron_left</mat-icon>
-          <span>Poprzednia</span>
-        </button>
-        <span>Strona {{ pageIndex() + 1 }} / {{ totalPages() }}</span>
-        <button type="button" class="secondary-action" [disabled]="pageIndex() + 1 >= totalPages()" (click)="nextPage()">
-          <span>Nast&#281;pna</span>
-          <mat-icon aria-hidden="true">chevron_right</mat-icon>
-        </button>
-      </nav>
-    }
+    <nav
+      class="blog-pagination"
+      [class.is-disabled]="!hasMultiplePages()"
+      [attr.aria-disabled]="!hasMultiplePages()"
+      aria-label="Stronicowanie artyku&#322;&oacute;w"
+    >
+      <button type="button" class="secondary-action" [disabled]="pageIndex() === 0" (click)="previousPage()">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        <span>Poprzednia</span>
+      </button>
+      <span>Strona {{ pageIndex() + 1 }} / {{ totalPages() }}</span>
+      <button type="button" class="secondary-action" [disabled]="pageIndex() + 1 >= totalPages()" (click)="nextPage()">
+        <span>Nast&#281;pna</span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    </nav>
   </div>
 </section>

@@ -80,6 +80,7 @@ export class AdoptionListPage {
     return filtered.sort((a, b) => this.compareListings(a, b));
   });
   protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredListings().length / this.pageSize())));
+  protected readonly hasMultiplePages = computed(() => this.totalPages() > 1);
   protected readonly pageSizeDisabled = computed(() => this.filteredListings().length <= this.pageSizeOptions[0]);
   protected readonly pagedListings = computed(() => {
     const page = Math.min(this.pageIndex(), this.totalPages() - 1);
