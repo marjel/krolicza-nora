@@ -297,6 +297,16 @@
   .home-slideshow-content.button-above {
     grid-template-areas: "button" "text";
   }
+
+  .home-slideshow-text {
+    line-height: 1.3;
+  }
+
+  .home-slideshow-text h2,
+  .home-slideshow-text h3,
+  .home-slideshow-text h4 {
+    line-height: 1.1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
