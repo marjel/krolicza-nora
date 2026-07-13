@@ -131,8 +131,23 @@
   display: grid;
   grid-template-columns: minmax(12rem, 1fr) auto auto;
   gap: 0.75rem;
-  align-items: center;
+  align-items: start;
   grid-column: span 2;
+}
+
+.cms-template-controls > button,
+.cms-template-controls > mat-checkbox {
+  height: 3.5rem;
+  align-self: start;
+}
+
+.cms-template-controls > button {
+  min-height: 3.5rem;
+}
+
+.cms-template-controls > mat-checkbox {
+  display: flex;
+  align-items: center;
 }
 
 .cms-tag-editor {
