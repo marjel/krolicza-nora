@@ -13,13 +13,12 @@
       aria-roledescription="slideshow"
       aria-live="off"
       [attr.aria-label]="content().title"
-      [style.--home-slide-duration]="slideMotionSeconds() + 's'"
     >
       @for (image of slides(); track $index; let index = $index) {
         <img
           class="home-slideshow-image"
           [class.is-active]="index === currentIndex()"
-          [class.is-even]="index % 2 === 0"
+          [class.is-reverse]="index === currentIndex() && slideDirection() < 0"
           [src]="image.src"
           [alt]="index === currentIndex() ? image.alt : ''"
           [attr.aria-hidden]="index === currentIndex() ? null : true"
