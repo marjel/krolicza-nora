@@ -1,0 +1,30 @@
+import { SearchConsoleService } from './search-console.service';
+
+describe('SearchConsoleService', () => {
+  const originalSiteUrl = process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL;
+
+  afterEach(() => {
+    process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL = originalSiteUrl;
+    jest.restoreAllMocks();
+  });
+
+  it('uses the domain property and obtains totals without query dimensions', async () => {
+    process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL = 'https://www.krolicza-nora.com.pl/';
+    const service = new SearchConsoleService();
+    (service as any).cachedToken = { accessToken: 'token', expiresAt: Date.now() + 120_000 };
+    const fetchMock = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        rows: [{ keys: ['kr\u00f3liki'], clicks: 2, impressions: 20, ctr: 0.1, position: 3 }],
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        rows: [{ clicks: 7, impressions: 100, ctr: 0.07, position: 4 }],
+      }), { status: 200 }));
+
+    const result = await service.getStats({ startDate: '2026-06-01', endDate: '2026-06-30', dimensions: ['query'] });
+
+    expect(result.siteUrl).toBe('sc-domain:krolicza-nora.com.pl');
+    expect(result.totals).toEqual({ clicks: 7, impressions: 100, ctr: 0.07 });
+    expect(fetchMock.mock.calls[0][0]).toContain('sc-domain%3Akrolicza-nora.com.pl');
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).not.toHaveProperty('dimensions');
+  });
+});

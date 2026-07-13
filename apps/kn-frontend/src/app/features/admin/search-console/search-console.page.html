@@ -38,6 +38,8 @@
   }
 
   @if (stats(); as data) {
+    <p class="admin-status">W&#322;a&#347;ciwo&#347;&#263;: <code>{{ data.siteUrl }}</code></p>
+
     <div class="summary">
       <article>
         <span>Kliknięcia</span>
@@ -76,6 +78,10 @@
               <td>{{ row.impressions | number:'1.0-0' }}</td>
               <td>{{ row.ctr | percent:'1.1-2' }}</td>
               <td>{{ row.position | number:'1.1-1' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">Brak szczeg&#243;&#322;owych danych dla wybranego grupowania i zakresu.</td>
             </tr>
           }
         </tbody>

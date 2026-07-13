@@ -264,7 +264,7 @@
   color: var(--color-primary);
 }
 
-.product-search label {
+.content-search label {
   display: block;
   margin: 0 0 1rem;
   color: var(--color-text);
@@ -272,7 +272,7 @@
   font-weight: 400;
 }
 
-.product-search {
+.content-search {
   display: grid;
   gap: 1rem;
 }
@@ -332,7 +332,7 @@
   line-height: 1;
 }
 
-.product-search p {
+.content-search p {
   margin: 0;
   color: var(--color-text-muted);
   font-size: 0.92rem;
@@ -404,26 +404,6 @@
 .panel-tags ::ng-deep .content-tag-checkbox input {
   width: 0.82rem;
   height: 0.82rem;
-}
-
-.cart-button {
-  position: relative;
-}
-
-.cart-button strong {
-  position: absolute;
-  right: -0.25rem;
-  top: -0.25rem;
-  display: grid;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  place-items: center;
-  border: 0;
-  border-radius: 50% !important;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 0.72rem;
-  line-height: 1;
 }
 
 .language-menu-button {

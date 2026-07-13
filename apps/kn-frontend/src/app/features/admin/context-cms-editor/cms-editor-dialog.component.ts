@@ -532,8 +532,6 @@ export class CmsEditorDialogComponent {
     const label = `${item.label} ${item.translations['pl']?.label ?? ''}`.toLowerCase();
     const path = cleanCmsPath(item.path);
     return path.startsWith('/sklep')
-      || path.startsWith('/koszyk')
-      || path.startsWith('/checkout')
       || label.includes('sklep w króliczej norze')
       || label.includes('sklep w krĂłliczej norze')
       || label.includes('siano')

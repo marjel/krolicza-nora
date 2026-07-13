@@ -86,26 +86,6 @@ export class CmsController {
     return this.cmsService.sendContactMessage(body);
   }
 
-  @Get('shop')
-  getShop(@Query('lang') language = 'pl') {
-    return this.cmsService.getShop(language);
-  }
-
-  @Get('shop/categories/:slug')
-  getCategory(@Param('slug') slug: string, @Query('lang') language = 'pl') {
-    return this.cmsService.getCategory(slug, language);
-  }
-
-  @Get('shop/products/:id')
-  getProduct(@Param('id') id: string, @Query('lang') language = 'pl') {
-    return this.cmsService.getProduct(id, language);
-  }
-
-  @Get('checkout')
-  getCheckout(@Query('lang') language = 'pl') {
-    return this.cmsService.getCheckout(language);
-  }
-
   @Get('admin/snapshot')
   getAdminSnapshot() {
     return this.cmsService.getAdminSnapshot();
@@ -205,36 +185,6 @@ export class CmsController {
   @Delete('admin/article-comments/:id')
   deleteArticleComment(@Param('id') id: string) {
     return this.cmsService.deleteArticleComment(Number(id));
-  }
-
-  @Put('admin/categories/:slug')
-  updateCategory(@Param('slug') slug: string, @Body() body: unknown) {
-    return this.cmsService.updateCategory(slug, body);
-  }
-
-  @Post('admin/categories')
-  createCategory(@Body() body: unknown) {
-    return this.cmsService.createCategory(body);
-  }
-
-  @Delete('admin/categories/:slug')
-  deleteCategory(@Param('slug') slug: string) {
-    return this.cmsService.deleteCategory(slug);
-  }
-
-  @Put('admin/products/:sku')
-  updateProduct(@Param('sku') sku: string, @Body() body: unknown) {
-    return this.cmsService.updateProduct(sku, body);
-  }
-
-  @Post('admin/products')
-  createProduct(@Body() body: unknown) {
-    return this.cmsService.createProduct(body);
-  }
-
-  @Delete('admin/products/:sku')
-  deleteProduct(@Param('sku') sku: string) {
-    return this.cmsService.deleteProduct(sku);
   }
 
   @Post('admin/assets')

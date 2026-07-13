@@ -128,6 +128,8 @@ export interface AdminSnapshot {
   menuItems: AdminMenuItem[];
 }
 
+type ContentAdminSnapshot = Omit<AdminSnapshot, 'categories' | 'products'>;
+
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
   private readonly http = inject(HttpClient);
@@ -136,7 +138,7 @@ export class AdminApiService {
 
   getSnapshot() {
     return forkJoin({
-      content: this.http.get<AdminSnapshot>(`${this.baseUrl}/admin/snapshot`),
+      content: this.http.get<ContentAdminSnapshot>(`${this.baseUrl}/admin/snapshot`),
       commerce: this.http.get<Pick<AdminSnapshot, 'dbConfigured' | 'categories' | 'products'>>(`${this.commerceBaseUrl}/admin/snapshot`),
     }).pipe(map(({ content, commerce }) => ({
       ...content,

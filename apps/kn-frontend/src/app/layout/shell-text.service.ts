@@ -12,7 +12,6 @@ export class ShellTextService {
     return {
       accessibility: english ? 'Accessibility' : 'Dost\u0119pno\u015b\u0107',
       account: english ? 'Account' : 'Konto',
-      cart: english ? 'Cart' : 'Koszyk',
       close: english ? 'Close' : 'Zamknij',
       credits: '\u00a92026 designed and developed by Kr\u00f3liczaNora',
       footerDescription: english
@@ -36,7 +35,7 @@ export class ShellTextService {
         : 'Nast\u0119pny krok to podpi\u0119cie tego pola do indeks\u00f3w tre\u015bci z CMS.',
       searchPanel: english ? 'Search panel' : 'Panel wyszukiwarki',
       searchPlaceholder: english ? 'Page, article, adoption or tag' : 'Strona, artyku\u0142, adopcja albo tag',
-      searchProducts: english ? 'Search content' : 'Wyszukaj tre\u015bci',
+      searchContent: english ? 'Search content' : 'Wyszukaj tre\u015bci',
       showPanel: english ? 'Show' : 'Poka\u017c',
       skip: english ? 'Skip to content' : 'Przejd\u017a do tre\u015bci',
       submenuPanel: english ? 'Subcategory panel' : 'Panel podkategorii',

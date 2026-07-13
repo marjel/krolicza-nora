@@ -6,7 +6,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 
-import { APP_VARIANT } from '../../../core/app-variant';
 import { AuthStore } from '../../../core/auth.store';
 import { AccountDialogComponent } from './account-dialog.component';
 
@@ -18,8 +17,6 @@ import { AccountDialogComponent } from './account-dialog.component';
 export class AccountPage {
   private readonly dialog = inject(MatDialog);
   protected readonly auth = inject(AuthStore);
-  protected readonly variant = inject(APP_VARIANT);
-
   protected readonly username = signal('');
   protected readonly firstName = signal('');
   protected readonly lastName = signal('');

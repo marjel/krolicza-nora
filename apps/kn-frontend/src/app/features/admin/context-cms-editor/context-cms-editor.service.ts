@@ -17,7 +17,7 @@ export class ContextCmsEditorService {
 
   canManage(path: string): boolean {
     const cleanPath = cleanCmsPath(path);
-    return !['/konto', '/dostepnosc', '/zamowienie', '/koszyk', '/admin'].includes(cleanPath) && !cleanPath.startsWith('__');
+    return !['/konto', '/dostepnosc', '/admin'].includes(cleanPath) && !cleanPath.startsWith('__');
   }
 
   canDelete(path: string): boolean {

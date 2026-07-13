@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS `Payment`;
+DROP TABLE IF EXISTS `OrderItem`;
+DROP TABLE IF EXISTS `Order`;
+DROP TABLE IF EXISTS `ProductTag`;
+DROP TABLE IF EXISTS `ProductMedia`;
+DROP TABLE IF EXISTS `ProductTranslation`;
+DROP TABLE IF EXISTS `Product`;
+DROP TABLE IF EXISTS `ProductCategoryTranslation`;
+DROP TABLE IF EXISTS `ProductCategory`;

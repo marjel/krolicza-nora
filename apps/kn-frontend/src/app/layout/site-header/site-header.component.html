@@ -165,13 +165,13 @@
 
     <div class="panel-content">
       @if (desktopPanelMode() === 'search') {
-        <form class="product-search" role="search" (submit)="submitSearch($event)">
-          <label for="product-search-input">{{ text().searchProducts }}</label>
+        <form class="content-search" role="search" (submit)="submitSearch($event)">
+          <label for="content-search-input">{{ text().searchContent }}</label>
           <div class="search-row">
             <div class="search-field">
               <mat-icon aria-hidden="true">search</mat-icon>
               <input
-                id="product-search-input"
+                id="content-search-input"
                 type="search"
                 [value]="searchQuery()"
                 [placeholder]="text().searchPlaceholder"

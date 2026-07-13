@@ -9,7 +9,6 @@ import {
   fallbackNavigation,
 } from './cms-fallback.data';
 import { LanguageStore } from './language.store';
-import { APP_VARIANT } from './app-variant';
 
 export const CMS_API_BASE_URL = new InjectionToken<string>('CMS_API_BASE_URL', {
   factory: () => '/api/cms',

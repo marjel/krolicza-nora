@@ -3,10 +3,10 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 import { MailService } from '../mail.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { navigation, products, shopCategories } from './cms.seed';
-import { CategoryNode, NavLink, ProductDetail, ProductSummary } from './cms.types';
+import { navigation } from './cms.seed';
+import { NavLink } from './cms.types';
 
-const NON_EDITABLE_PAGE_SLUGS = new Set(['dostepnosc', 'koszyk', 'konto', 'checkout']);
+const NON_EDITABLE_PAGE_SLUGS = new Set(['dostepnosc', 'konto']);
 
 type Translation = {
   language: string;
@@ -36,16 +36,6 @@ type CmsTagDto = {
   slug: string;
   label: string;
   group?: string | null;
-};
-type DbCategory = {
-  id: number;
-  parentId: number | null;
-  slug: string;
-  label: string;
-  description: string | null;
-  status: 'ACTIVE' | 'FUTURE';
-  position: number;
-  translations: Translation[];
 };
 type DbMenuItem = {
   id: number;
@@ -671,93 +661,10 @@ export class CmsService {
     await (this.prisma as any).animalOrganization.delete({ where: { slug } });
     return { ok: true, slug };
   }
-  async getShop(language: string) {
-    return this.withFallback(async () => {
-      const page = await this.findPage('shop', language);
-      const callout = page.sections.map((section) => this.localizeSection(section, language)).find((section) => section.key === 'callout');
-
-      return {
-        eyebrow: page.translation.eyebrow ?? '',
-        title: page.translation.title,
-        body: page.translation.body ?? '',
-          callout: callout ?? null,
-        categories: await this.getCategoryTree(language),
-      };
-    }, () => this.fallbackShop(language));
-  }
-
-  async getCategory(slug: string, language: string) {
-    return this.withFallback(async () => {
-      const categories = await this.prisma.productCategory.findMany({
-        include: { translations: true },
-      });
-      const category = categories.find((entry) => entry.slug === slug);
-
-      if (!category) {
-        throw new Error(`Category ${slug} not found`);
-      }
-
-      const categorySlugs = this.categorySlugsForProductListing(categories, category);
-
-      const products = await this.prisma.product.findMany({
-        where: { isActive: true, category: { slug: { in: categorySlugs } } },
-        include: {
-          category: true,
-          media: { orderBy: { position: 'asc' } },
-          translations: true,
-          tags: { include: { tag: true } },
-        },
-        orderBy: { id: 'asc' },
-      });
-
-      return {
-        title: this.localized(category.translations, language, 'label') ?? category.label,
-        body: this.localized(category.translations, language, 'description') ?? category.description ?? this.categoryBody(language),
-        filters: this.filters(language),
-        products: products.map((product) => this.mapProduct(product, language)),
-      };
-    }, () => this.fallbackCategory(slug, language));
-  }
-
-  async getProduct(id: string, language: string): Promise<ProductDetail> {
-    return this.withFallback(async () => {
-      const product = await this.prisma.product.findFirst({
-        where: { OR: [{ sku: id }, { slug: id }] },
-        include: {
-          category: true,
-          media: { orderBy: { position: 'asc' } },
-          translations: true,
-          tags: { include: { tag: { include: { translations: true } } } },
-        },
-      });
-
-      if (!product) {
-        throw new Error(`Product ${id} not found`);
-      }
-
-      const summary = this.mapProduct(product, language);
-      const translation = this.pickTranslation(product.translations, language);
-
-      return {
-        ...summary,
-        longDescription: translation?.longDescription ?? summary.description,
-        properties: this.productProperties(product, language),
-      };
-    }, () => this.fallbackProduct(id, language));
-  }
-
-  getCheckout(language: string) {
-    return {
-      steps: this.isEnglish(language)
-        ? ['Cart', 'Details', 'Delivery', 'Payment', 'Summary']
-        : ['Koszyk', 'Dane', 'Dostawa', 'Płatność', 'Podsumowanie'],
-    };
-  }
-
   async getAdminSnapshot() {
     return this.withFallback(async () => {
       const prisma = this.prisma as any;
-      const [pages, categories, products, assets, assetFolders, articleComments, menuItems, cmsTags, regions, adoptionListings, animalOrganizations, rabbitDiseases] = await Promise.all([
+      const [pages, assets, assetFolders, articleComments, menuItems, cmsTags, regions, adoptionListings, animalOrganizations, rabbitDiseases] = await Promise.all([
         this.prisma.cmsPage.findMany({
           include: {
             translations: true,
@@ -774,18 +681,6 @@ export class CmsService {
             },
           },
           orderBy: { slug: 'asc' },
-        }),
-        this.prisma.productCategory.findMany({
-          include: { translations: true },
-          orderBy: [{ position: 'asc' }, { id: 'asc' }],
-        }),
-        this.prisma.product.findMany({
-          include: {
-            category: true,
-            media: { orderBy: { position: 'asc' } },
-            translations: true,
-          },
-          orderBy: { sku: 'asc' },
         }),
         this.prisma.cmsAsset.findMany({
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -827,7 +722,6 @@ export class CmsService {
         }) ?? [],
       ]);
 
-      const parentSlugByCategoryId = new Map(categories.map((category) => [category.id, categories.find((parent) => parent.id === category.parentId)?.slug ?? null]));
       const folderSlugById = new Map(assetFolders.map((folder) => [folder.id, folder.slug]));
 
       return {
@@ -872,36 +766,6 @@ export class CmsService {
               description: entry.description,
               position: entry.position,
             })),
-          })),
-        })),
-        categories: categories.map((category) => ({
-          id: category.id,
-          slug: category.slug,
-          parentId: category.parentId,
-          parentSlug: parentSlugByCategoryId.get(category.id),
-          label: category.label,
-          description: category.description,
-          status: category.status,
-          position: category.position,
-          isVisible: category.isVisible,
-          translations: this.translationMap(category.translations),
-        })),
-        products: products.map((product) => ({
-          sku: product.sku,
-          slug: product.slug,
-          categorySlug: product.category?.slug,
-          name: product.name,
-          description: product.description,
-          priceCents: product.priceCents,
-          stock: product.stock,
-          isActive: product.isActive,
-          translations: this.translationMap(product.translations),
-          media: product.media.map((media) => ({
-            src: this.publicAssetSrc(media.src),
-            alt: media.alt,
-            kind: media.kind,
-            usage: media.usage,
-            position: media.position,
           })),
         })),
         assets: assets.map((asset) => ({
@@ -967,8 +831,6 @@ export class CmsService {
     }, () => ({
       dbConfigured: Boolean(process.env.DATABASE_URL),
       pages: [],
-      categories: [],
-      products: [],
       assets: [],
       assetFolders: [],
       articleComments: [],
@@ -1276,239 +1138,6 @@ export class CmsService {
     return { ok: true, slug };
   }
 
-  async updateCategory(slug: string, body: unknown) {
-    const data = body as any;
-    const category = await this.prisma.productCategory.findUnique({ where: { slug } });
-
-    if (!category) {
-      throw new Error(`Category ${slug} not found`);
-    }
-
-    const parent = data.parentSlug ? await this.prisma.productCategory.findUnique({ where: { slug: data.parentSlug } }) : null;
-
-    await this.prisma.productCategory.update({
-      where: { slug },
-      data: {
-        label: data.label,
-        description: data.description ?? null,
-        status: data.status ?? 'ACTIVE',
-        position: data.position ?? category.position,
-        parentId: data.parentSlug ? parent?.id ?? category.parentId : null,
-        isVisible: data.isVisible ?? true,
-      },
-    });
-
-    for (const language of ['pl', 'en']) {
-      const translation = data.translations?.[language];
-
-      if (translation?.label) {
-        await this.prisma.productCategoryTranslation.upsert({
-          where: { categoryId_language: { categoryId: category.id, language } },
-          update: { label: translation.label, description: translation.description ?? null },
-          create: { categoryId: category.id, language, label: translation.label, description: translation.description ?? null },
-        });
-      }
-    }
-
-    return { ok: true, slug };
-  }
-
-  async createCategory(body: unknown) {
-    const data = body as any;
-    const label = String(data.label ?? data.translations?.pl?.label ?? '').trim();
-    const slug = String(data.slug ?? '').trim() || this.slugify(label);
-
-    if (!slug) {
-      throw new Error('Category name is required');
-    }
-
-    const parent = data.parentSlug ? await this.prisma.productCategory.findUnique({ where: { slug: data.parentSlug } }) : null;
-    const category = await this.prisma.productCategory.create({
-      data: {
-        slug,
-        label: label || slug,
-        description: data.description ?? null,
-        status: data.status ?? 'ACTIVE',
-        position: Number(data.position ?? 0),
-        parentId: parent?.id ?? null,
-        isVisible: data.isVisible ?? true,
-      },
-    });
-
-    for (const language of ['pl', 'en']) {
-      const translation = data.translations?.[language] ?? { label: data.label ?? slug, description: data.description ?? null };
-      await this.prisma.productCategoryTranslation.upsert({
-        where: { categoryId_language: { categoryId: category.id, language } },
-        update: { label: translation.label ?? data.label ?? slug, description: translation.description ?? null },
-        create: { categoryId: category.id, language, label: translation.label ?? data.label ?? slug, description: translation.description ?? null },
-      });
-    }
-
-    return { ok: true, slug };
-  }
-
-  async deleteCategory(slug: string) {
-    const category = await this.prisma.productCategory.findUnique({ where: { slug } });
-    if (!category) throw new Error(`Category ${slug} not found`);
-
-    await this.prisma.$transaction([
-      this.prisma.productCategory.updateMany({ where: { parentId: category.id }, data: { parentId: category.parentId } }),
-      this.prisma.product.updateMany({ where: { categoryId: category.id }, data: { categoryId: category.parentId } }),
-      this.prisma.productCategoryTranslation.deleteMany({ where: { categoryId: category.id } }),
-      this.prisma.productCategory.delete({ where: { id: category.id } }),
-    ]);
-
-    return { ok: true, slug };
-  }
-
-  async updateProduct(sku: string, body: unknown) {
-    const data = body as any;
-    const product = await this.prisma.product.findUnique({ where: { sku } });
-
-    if (!product) {
-      throw new Error(`Product ${sku} not found`);
-    }
-
-    const category = data.categorySlug
-      ? await this.prisma.productCategory.findUnique({ where: { slug: data.categorySlug } })
-      : null;
-    const categoryId = data.categorySlug === '' ? null : category?.id ?? product.categoryId;
-
-    await this.prisma.product.update({
-      where: { sku },
-      data: {
-        name: data.name,
-        description: data.description ?? null,
-        priceCents: Number(data.priceCents ?? product.priceCents),
-        stock: Number(data.stock ?? product.stock),
-        isActive: data.isActive ?? true,
-        categoryId,
-      },
-    });
-
-    for (const language of ['pl', 'en']) {
-      const translation = data.translations?.[language];
-
-      if (translation?.name) {
-        await this.prisma.productTranslation.upsert({
-          where: { productId_language: { productId: product.id, language } },
-          update: {
-            name: translation.name,
-            description: translation.description ?? null,
-            longDescription: translation.longDescription ?? null,
-            properties: translation.properties ?? undefined,
-          },
-          create: {
-            productId: product.id,
-            language,
-            name: translation.name,
-            description: translation.description ?? null,
-            longDescription: translation.longDescription ?? null,
-            properties: translation.properties ?? undefined,
-          },
-        });
-      }
-    }
-
-    if (Array.isArray(data.media)) {
-      await this.prisma.productMedia.deleteMany({ where: { productId: product.id } });
-
-      for (const [position, media] of data.media.filter((entry) => entry.src).entries()) {
-        await this.ensureAsset({
-          name: media.name ?? media.alt ?? media.src,
-          src: media.src,
-          alt: media.alt ?? data.name,
-          kind: media.kind ?? 'IMAGE',
-          folderId: media.folderId ?? null,
-          folderSlug: media.folderSlug ?? null,
-        });
-
-        await this.prisma.productMedia.create({
-          data: {
-            productId: product.id,
-            src: media.src,
-            alt: media.alt ?? data.name,
-            usage: media.usage ?? 'BOTH',
-            position,
-          },
-        });
-      }
-    }
-
-    return { ok: true, sku };
-  }
-
-  async createProduct(body: unknown) {
-    const data = body as any;
-    const sku = String(data.sku ?? '').trim();
-    const slug = String(data.slug ?? sku).trim();
-
-    if (!sku) {
-      throw new Error('Product SKU is required');
-    }
-
-    const category = data.categorySlug
-      ? await this.prisma.productCategory.findUnique({ where: { slug: data.categorySlug } })
-      : null;
-
-    const product = await this.prisma.product.create({
-      data: {
-        sku,
-        slug,
-        name: data.name ?? sku,
-        description: data.description ?? null,
-        priceCents: Number(data.priceCents ?? 0),
-        stock: Number(data.stock ?? 0),
-        isActive: data.isActive ?? true,
-        categoryId: category?.id ?? null,
-      },
-    });
-
-    for (const language of ['pl', 'en']) {
-      const translation = data.translations?.[language] ?? {};
-      await this.prisma.productTranslation.create({
-        data: {
-          productId: product.id,
-          language,
-          name: translation.name ?? data.name ?? sku,
-          description: translation.description ?? data.description ?? null,
-          longDescription: translation.longDescription ?? null,
-          properties: translation.properties ?? undefined,
-        },
-      });
-    }
-
-    if (Array.isArray(data.media)) {
-      for (const [position, media] of data.media.filter((entry) => entry.src).entries()) {
-        await this.ensureAsset({
-          name: media.name ?? media.alt ?? media.src,
-          src: media.src,
-          alt: media.alt ?? data.name,
-          kind: media.kind ?? 'IMAGE',
-          folderId: media.folderId ?? null,
-          folderSlug: media.folderSlug ?? null,
-        });
-
-        await this.prisma.productMedia.create({
-          data: {
-            productId: product.id,
-            src: media.src,
-            alt: media.alt ?? data.name,
-            usage: media.usage ?? 'BOTH',
-            position,
-          },
-        });
-      }
-    }
-
-    return { ok: true, sku };
-  }
-
-  async deleteProduct(sku: string) {
-    await this.prisma.product.delete({ where: { sku } });
-    return { ok: true, sku };
-  }
-
   private async createMenuItemForPage(slug: string, template: string, parentPath: string | null, translations: Record<string, Translation> = {}) {
     const parent = parentPath && parentPath !== 'root'
       ? await this.prisma.cmsMenuItem.findFirst({ where: { path: parentPath } })
@@ -1696,20 +1325,6 @@ export class CmsService {
       .replace(/^-+|-+$/g, '');
   }
 
-  private async getCategoryTree(language: string): Promise<CategoryNode[]> {
-    const categories = await this.prisma.productCategory.findMany({
-      where: { isVisible: true },
-      include: { translations: true },
-      orderBy: [{ position: 'asc' }, { id: 'asc' }],
-    });
-
-    if (!categories.length) {
-      throw new Error('CMS categories are empty');
-    }
-
-    return this.buildCategoryTree(categories, language);
-  }
-
   private defaultPageTranslations(slug: string) {
     return {
       pl: {
@@ -1803,29 +1418,6 @@ export class CmsService {
     }
 
     return secret;
-  }
-
-  private mapProduct(product: any, language: string): ProductSummary {
-    const translation = this.pickTranslation<Translation>(product.translations ?? [], language);
-    const media = product.media ?? [];
-    const shortMedia = media.filter((entry) => entry.usage === 'SHORT' || entry.usage === 'BOTH');
-    const longMedia = media.filter((entry) => entry.usage === 'LONG' || entry.usage === 'BOTH');
-    const image = shortMedia[0] ?? media[0] ?? { src: 'assets/products/hay.png', alt: translation?.name ?? product.name };
-    const gallery = longMedia.length ? longMedia : shortMedia.length ? shortMedia : media;
-
-    return {
-      id: product.sku,
-      name: translation?.name ?? product.name,
-      description: translation?.description ?? product.description ?? '',
-      priceCents: product.priceCents,
-      stock: product.stock ?? 0,
-      tags: (product.tags ?? []).map((entry: any) => entry.tag.slug),
-      categorySlug: product.category?.slug ?? 'siano',
-      image: { src: this.publicAssetSrc(image.src), alt: image.alt },
-      gallery: gallery.length
-        ? gallery.map((entry) => ({ src: this.publicAssetSrc(entry.src), alt: entry.alt }))
-        : [{ src: this.publicAssetSrc(image.src), alt: image.alt }],
-    };
   }
 
   private mapOrganization(organization: any) {
@@ -1948,21 +1540,6 @@ export class CmsService {
     return [];
   }
 
-  private productProperties(product: any, language: string): string[] {
-    const translation = this.pickTranslation<Translation>(product.translations ?? [], language);
-
-    if (Array.isArray(translation?.properties)) {
-      return translation.properties.map(String);
-    }
-
-    const tags = product.tags ?? [];
-    const tagLabels = tags.map((entry) => this.localized(entry.tag.translations, language, 'label') ?? entry.tag.label);
-
-    return tagLabels.length ? tagLabels : this.isEnglish(language)
-      ? ['Test product', 'CMS-powered data', 'Ready for variants and media']
-      : ['Produkt testowy', 'Dane z CMS', 'Gotowe pod warianty i media'];
-  }
-
   private buildMenuTree(items: DbMenuItem[], language: string, parentId: number | null = null): NavLink[] {
     return items
       .filter((item) => item.parentId === parentId)
@@ -1975,43 +1552,6 @@ export class CmsService {
         children: this.buildMenuTree(items, language, item.id),
       }))
       .map((item) => (item.children?.length ? item : { ...item, children: undefined }));
-  }
-
-  private buildCategoryTree(categories: DbCategory[], language: string, parentId: number | null = null): CategoryNode[] {
-    return categories
-      .filter((category) => category.parentId === parentId)
-      .sort((first, second) => first.position - second.position || first.id - second.id)
-      .map((category) => ({
-        label: this.localized(category.translations, language, 'label') ?? category.label,
-        slug: category.slug,
-        description: this.localized(category.translations, language, 'description') ?? category.description ?? undefined,
-        status: (category.status === 'FUTURE' ? 'future' : 'active') as CategoryNode['status'],
-        children: this.buildCategoryTree(categories, language, category.id),
-      }))
-      .map((category) => (category.children?.length ? category : { ...category, children: undefined }));
-  }
-
-  private categorySlugsForProductListing(categories: DbCategory[], category: DbCategory): string[] {
-    const slugs = new Set<string>();
-    const visit = (parent: DbCategory): void => {
-      slugs.add(parent.slug);
-      categories
-        .filter((candidate) => candidate.parentId === parent.id)
-        .forEach((child) => visit(child));
-    };
-
-    visit(category);
-
-    const aliases: Record<string, string[]> = {
-      'kroliki-siano': ['siano'],
-      'kroliki-galazki': ['galazki'],
-    };
-
-    for (const slug of [...slugs]) {
-      aliases[slug]?.forEach((alias) => slugs.add(alias));
-    }
-
-    return [...slugs];
   }
 
   private localizeSection(section: any, language: string) {
@@ -2191,18 +1731,6 @@ export class CmsService {
     }
   }
 
-  private filters(language: string): string[] {
-    return this.isEnglish(language)
-      ? ['Available now', 'Recommended for rabbits', 'Supports the foundation']
-      : ['Dostępne od ręki', 'Polecane dla królików', 'Wspiera fundację'];
-  }
-
-  private categoryBody(language: string): string {
-    return this.isEnglish(language)
-      ? 'Product listings are powered by the CMS and backend. This view already reserves space for filters, sorting and products.'
-      : 'Listing produktów jest zasilany z CMS i backendu. Na razie pokazujemy miejsce pod filtr, sortowanie i produkty.';
-  }
-
   private isEnglish(language: string): boolean {
     return language.toLowerCase().startsWith('en');
   }
@@ -2236,7 +1764,6 @@ export class CmsService {
             { label: 'Contact', path: '/kontakt', icon: 'mail' },
           ],
         },
-        { label: 'The Rabbit Burrow Shop', path: '/sklep', icon: 'storefront', featured: true, children: this.categoriesToNavLinks(shopCategories) },
         { label: 'Blog', path: '/blog', icon: 'article' },
         {
           label: 'Adoptions',
@@ -2260,79 +1787,16 @@ export class CmsService {
     return this.isEnglish(language)
       ? {
           eyebrow: 'Królicza Nora',
-          title: 'The main site and gateway to the shop.',
+          title: 'The main website of the Rabbit Burrow Foundation.',
           body: 'This is where we will tell the story of the mission, foster care, adoptions and everyday work.',
           sections: [],
         }
       : {
           eyebrow: 'Królicza Nora',
-          title: 'Strona główna serwisu i wejście do sklepu.',
+          title: 'Strona główna Fundacji Króliczej Nory.',
           body: 'Tu opowiemy o misji, tymczasach, adopcjach i codziennej pracy.',
           sections: [],
         };
-  }
-
-  private fallbackShop(language: string) {
-    return {
-      eyebrow: this.isEnglish(language) ? 'The Rabbit Burrow Shop' : 'Sklep w Króliczej Norze',
-      title: this.isEnglish(language) ? 'The shop should be fast, clear and strongly exposed.' : 'Sklep ma być szybki, czytelny i mocno wyeksponowany.',
-      body: this.isEnglish(language) ? 'Categories are prepared as a CMS tree.' : 'Kategorie są przygotowane jako drzewo CMS.',
-      calloutTitle: this.isEnglish(language) ? 'Backend-managed categories' : 'Kategorie zarządzane z backendu',
-      calloutBody: this.isEnglish(language)
-        ? 'The administrator will change order, names, statuses and visibility without a frontend deployment.'
-        : 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
-      callout: {
-        key: 'callout',
-        icon: null,
-        title: this.isEnglish(language) ? 'Backend-managed categories' : 'Kategorie zarządzane z backendu',
-        body: this.isEnglish(language)
-          ? 'The administrator will change order, names, statuses and visibility without a frontend deployment.'
-          : 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
-        linkLabel: '',
-        linkUrl: '',
-        buttons: [],
-        area: 'section',
-        imageAlign: 'top',
-        imageSizeMode: 'width',
-        imageMaxSize: null,
-        buttonsAlign: 'left',
-        image: null,
-        imageDescription: null,
-      },
-      categories: shopCategories,
-    };
-  }
-
-  private fallbackCategory(slug: string, language: string) {
-    return {
-      title: slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' '),
-      body: this.categoryBody(language),
-      filters: this.filters(language),
-      products,
-    };
-  }
-
-  private fallbackProduct(id: string, language: string): ProductDetail {
-    const product = products.find((entry) => entry.id === id) ?? products[0];
-
-    return {
-      ...product,
-      longDescription: this.isEnglish(language)
-        ? 'Detailed product content will be managed in the CMS.'
-        : 'Szczegółowy opis produktu będzie zarządzany w CMS.',
-      properties: this.isEnglish(language)
-        ? ['Test product', 'CMS-powered data', 'Ready for variants and media']
-        : ['Produkt testowy', 'Dane z CMS', 'Gotowe pod warianty i media'],
-    };
-  }
-
-  private categoriesToNavLinks(categories: CategoryNode[]): NavLink[] {
-    return categories.map((category) => ({
-      label: category.label,
-      path: `/sklep/kategoria/${category.slug}`,
-      icon: category.status === 'future' ? 'schedule' : 'chevron_right',
-      children: category.children ? this.categoriesToNavLinks(category.children) : undefined,
-    }));
   }
 
   private escapeHtml(value: string): string {

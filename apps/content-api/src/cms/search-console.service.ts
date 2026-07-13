@@ -27,47 +27,23 @@ export class SearchConsoleService {
   private cachedToken?: { accessToken: string; expiresAt: number };
 
   async getStats(query: SearchConsoleStatsQuery) {
-    const siteUrl = this.requiredEnv('GOOGLE_SEARCH_CONSOLE_SITE_URL');
+    const siteUrl = this.normalizeSiteUrl(this.requiredEnv('GOOGLE_SEARCH_CONSOLE_SITE_URL'));
     const dimensions = this.normalizeDimensions(query.dimensions);
     const { startDate, endDate } = this.normalizeDates(query.startDate, query.endDate);
     const rowLimit = this.normalizeRowLimit(query.rowLimit);
     const accessToken = await this.accessToken();
-    const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${accessToken}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        startDate,
-        endDate,
-        dimensions,
-        rowLimit,
-        searchType: 'web',
-      }),
-    });
-
-    if (!response.ok) {
-      const details = await response.text().catch(() => '');
-      throw new BadRequestException(`Google Search Console zwrócił błąd ${response.status}${details ? `: ${details}` : ''}`);
-    }
-
-    const data = (await response.json()) as SearchConsoleApiResponse;
-    const rows = (data.rows ?? []).map((row) => ({
+    const [details, summary] = await Promise.all([
+      this.querySearchAnalytics(siteUrl, accessToken, { startDate, endDate, dimensions, rowLimit, searchType: 'web' }),
+      this.querySearchAnalytics(siteUrl, accessToken, { startDate, endDate, rowLimit: 1, searchType: 'web' }),
+    ]);
+    const rows = (details.rows ?? []).map((row) => ({
       keys: row.keys ?? [],
       clicks: row.clicks ?? 0,
       impressions: row.impressions ?? 0,
       ctr: row.ctr ?? 0,
       position: row.position ?? 0,
     }));
-    const totals = rows.reduce(
-      (accumulator, row) => ({
-        clicks: accumulator.clicks + row.clicks,
-        impressions: accumulator.impressions + row.impressions,
-      }),
-      { clicks: 0, impressions: 0 },
-    );
+    const totalRow = summary.rows?.[0];
 
     return {
       siteUrl,
@@ -76,10 +52,30 @@ export class SearchConsoleService {
       dimensions,
       rows,
       totals: {
-        ...totals,
-        ctr: totals.impressions ? totals.clicks / totals.impressions : 0,
+        clicks: totalRow?.clicks ?? 0,
+        impressions: totalRow?.impressions ?? 0,
+        ctr: totalRow?.ctr ?? 0,
       },
     };
+  }
+
+  private async querySearchAnalytics(siteUrl: string, accessToken: string, body: object): Promise<SearchConsoleApiResponse> {
+    const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      const details = await response.text().catch(() => '');
+      throw new BadRequestException(`Google Search Console zwr\u00f3ci\u0142 b\u0142\u0105d ${response.status}${details ? `: ${details}` : ''}`);
+    }
+
+    return (await response.json()) as SearchConsoleApiResponse;
   }
 
   private async accessToken(): Promise<string> {
@@ -101,24 +97,23 @@ export class SearchConsoleService {
       },
       privateKey,
     );
-
     const response = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        grant_type: 'urn:ietf:params:oauth2:grant-type:jwt-bearer',
         assertion,
       }),
     });
 
     if (!response.ok) {
       const details = await response.text().catch(() => '');
-      throw new BadRequestException(`Nie udało się pobrać tokenu Google${details ? `: ${details}` : ''}`);
+      throw new BadRequestException(`Nie uda\u0142o si\u0119 pobra\u0107 tokenu Google${details ? `: ${details}` : ''}`);
     }
 
     const token = (await response.json()) as { access_token?: string; expires_in?: number };
     if (!token.access_token) {
-      throw new BadRequestException('Google nie zwrócił access_token.');
+      throw new BadRequestException('Google nie zwr\u00f3ci\u0142 access_token.');
     }
 
     this.cachedToken = {
@@ -152,7 +147,7 @@ export class SearchConsoleService {
     const normalizedStart = startDate || this.formatDate(defaultStart);
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(normalizedStart) || !/^\d{4}-\d{2}-\d{2}$/.test(normalizedEnd)) {
-      throw new BadRequestException('Daty muszą mieć format YYYY-MM-DD.');
+      throw new BadRequestException('Daty musz\u0105 mie\u0107 format YYYY-MM-DD.');
     }
 
     return { startDate: normalizedStart, endDate: normalizedEnd };
@@ -171,6 +166,21 @@ export class SearchConsoleService {
     return Number.isFinite(limit) ? Math.min(Math.max(Math.floor(limit), 1), 250) : 25;
   }
 
+  private normalizeSiteUrl(configuredSiteUrl: string): string {
+    if (configuredSiteUrl.startsWith('sc-domain:')) return configuredSiteUrl;
+
+    try {
+      const url = new URL(configuredSiteUrl);
+      if (url.pathname === '/' && !url.search && !url.hash) {
+        return `sc-domain:${url.hostname.replace(/^www\./, '')}`;
+      }
+    } catch {
+      return configuredSiteUrl;
+    }
+
+    return configuredSiteUrl;
+  }
+
   private formatDate(date: Date): string {
     return date.toISOString().slice(0, 10);
   }
@@ -178,7 +188,7 @@ export class SearchConsoleService {
   private requiredEnv(name: string): string {
     const value = process.env[name];
     if (!value) {
-      throw new BadRequestException(`Brakuje zmiennej środowiskowej ${name}.`);
+      throw new BadRequestException(`Brakuje zmiennej \u015brodowiskowej ${name}.`);
     }
 
     return value;

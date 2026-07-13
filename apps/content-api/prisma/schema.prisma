@@ -16,65 +16,9 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  orders    Order[]
   articleComments ArticleComment[]
   articleRatings  ArticleRating[]
   articleCommentVotes ArticleCommentVote[]
-}
-
-model Product {
-  id          Int      @id @default(autoincrement())
-  sku         String   @unique
-  slug        String   @unique
-  name        String
-  description String?  @db.Text
-  priceCents  Int
-  stock       Int      @default(0)
-  isActive    Boolean  @default(true)
-  categoryId  Int?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  items       OrderItem[]
-  category    ProductCategory? @relation(fields: [categoryId], references: [id])
-  translations ProductTranslation[]
-  media       ProductMedia[]
-  tags        ProductTag[]
-
-  @@index([categoryId])
-}
-
-model ProductTranslation {
-  id              Int      @id @default(autoincrement())
-  productId       Int
-  language        String   @db.VarChar(8)
-  name            String
-  description     String?  @db.Text
-  longDescription String?  @db.Text
-  properties      Json?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-
-  @@unique([productId, language])
-  @@index([language])
-}
-
-model ProductMedia {
-  id        Int       @id @default(autoincrement())
-  productId Int
-  kind      MediaKind @default(IMAGE)
-  src       String
-  alt       String
-  usage     String    @default("BOTH")
-  position  Int       @default(0)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-
-  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
-
-  @@index([productId])
 }
 
 model CmsAsset {
@@ -239,42 +183,6 @@ model AdoptionRabbitMedia {
   @@index([assetId])
 }
 
-model ProductCategory {
-  id           Int      @id @default(autoincrement())
-  parentId     Int?
-  slug         String   @unique
-  label        String
-  description  String?  @db.Text
-  status       CategoryStatus @default(ACTIVE)
-  position     Int      @default(0)
-  isVisible    Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  parent       ProductCategory? @relation("ProductCategoryTree", fields: [parentId], references: [id])
-  children     ProductCategory[] @relation("ProductCategoryTree")
-  products     Product[]
-  translations ProductCategoryTranslation[]
-
-  @@index([parentId])
-  @@index([position])
-}
-
-model ProductCategoryTranslation {
-  id          Int      @id @default(autoincrement())
-  categoryId  Int
-  language    String   @db.VarChar(8)
-  label       String
-  description String?  @db.Text
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  category    ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-
-  @@unique([categoryId, language])
-  @@index([language])
-}
-
 model Tag {
   id           Int      @id @default(autoincrement())
   slug         String   @unique
@@ -282,7 +190,6 @@ model Tag {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  products     ProductTag[]
   translations TagTranslation[]
 }
 
@@ -298,17 +205,6 @@ model TagTranslation {
 
   @@unique([tagId, language])
   @@index([language])
-}
-
-model ProductTag {
-  productId Int
-  tagId     Int
-
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
-
-  @@id([productId, tagId])
-  @@index([tagId])
 }
 
 model CmsMenuItem {
@@ -531,72 +427,9 @@ model CmsSectionTranslation {
   @@index([language])
 }
 
-model Order {
-  id         Int          @id @default(autoincrement())
-  userId     Int
-  status     OrderStatus  @default(PENDING)
-  totalCents Int          @default(0)
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
-
-  user       User         @relation(fields: [userId], references: [id])
-  items      OrderItem[]
-  payment    Payment?
-}
-
-model OrderItem {
-  id         Int      @id @default(autoincrement())
-  orderId    Int
-  productId  Int
-  quantity   Int
-  priceCents Int
-
-  order      Order    @relation(fields: [orderId], references: [id])
-  product    Product  @relation(fields: [productId], references: [id])
-
-  @@index([orderId])
-  @@index([productId])
-}
-
-model Payment {
-  id            Int           @id @default(autoincrement())
-  orderId       Int           @unique
-  provider      PaymentProvider
-  status        PaymentStatus @default(INITIATED)
-  externalId    String?       @unique
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-
-  order         Order         @relation(fields: [orderId], references: [id])
-}
-
 enum Role {
   ADMIN
   CUSTOMER
-}
-
-enum OrderStatus {
-  PENDING
-  PAID
-  CANCELLED
-  FULFILLED
-}
-
-enum PaymentProvider {
-  P24
-  PAYU
-  STRIPE
-}
-
-enum PaymentStatus {
-  INITIATED
-  CONFIRMED
-  FAILED
-}
-
-enum CategoryStatus {
-  ACTIVE
-  FUTURE
 }
 
 enum MediaKind {

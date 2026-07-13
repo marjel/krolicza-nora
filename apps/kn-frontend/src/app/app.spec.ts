@@ -4,14 +4,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { App } from './app';
-import { APP_VARIANT } from './core/app-variant';
 
 describe('App', () => {
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideHttpClient(), provideNoopAnimations(), provideRouter([]), { provide: APP_VARIANT, useValue: 'content' }],
+      providers: [provideHttpClient(), provideNoopAnimations(), provideRouter([])],
     }).compileComponents();
   });
 
@@ -33,7 +32,6 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.site-actions a[href="/konto"]')).toBeTruthy();
     expect(compiled.querySelector('.accessibility-tab')).toBeTruthy();
-    expect(compiled.querySelector('.site-actions .cart-button')).toBeFalsy();
     expect(compiled.querySelector('.site-nav a[href="/konto"]')).toBeFalsy();
     expect(compiled.querySelector('.site-nav a[href="/dostepnosc"]')).toBeFalsy();
     expect(compiled.querySelector('.language-menu-button')?.textContent).toContain('PL');
