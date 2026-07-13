@@ -150,7 +150,9 @@ export interface AdoptionRabbit {
   isCastrated: boolean;
   hasDiseases: boolean;
   diseases: AdoptionDisease[];
+  homeType?: AdoptionHomeType;
   homeTypes?: AdoptionHomeType[];
+  seekingSince?: string | null;
   description: string;
   images: CmsImage[];
 }

@@ -573,6 +573,10 @@ export class CmsService {
           name,
           birthDate: rabbit.birthDate ? new Date(rabbit.birthDate) : null,
           sex: String(rabbit.sex ?? 'UNKNOWN').toUpperCase(),
+          homeType: String(rabbit.homeType ?? rabbit.homeTypes?.[0] ?? 'PERMANENT').toUpperCase() === 'TEMPORARY'
+            ? 'TEMPORARY'
+            : 'PERMANENT',
+          seekingSince: rabbit.seekingSince ? new Date(rabbit.seekingSince) : new Date(),
           isVaccinated: Boolean(rabbit.isVaccinated),
           isCastrated: Boolean(rabbit.isCastrated),
           description: rabbit.description ?? null,
@@ -1476,6 +1480,13 @@ export class CmsService {
     };
   }
 
+  private dateInputValue(value: unknown): string {
+    const date = value instanceof Date ? value : new Date(String(value ?? ''));
+    return Number.isNaN(date.getTime())
+      ? new Date().toISOString().slice(0, 10)
+      : date.toISOString().slice(0, 10);
+  }
+
   private mapAdoptionListing(listing: any, includeLong: boolean) {
     const rabbits = (listing.rabbits ?? []).map((rabbit: any) => {
       const images = (rabbit.media ?? []).map((entry: any) => ({
@@ -1492,6 +1503,9 @@ export class CmsService {
         name: rabbit.name,
         birthDate: rabbit.birthDate,
         sex: String(rabbit.sex ?? 'UNKNOWN').toLowerCase(),
+        homeType: String(rabbit.homeType ?? 'PERMANENT').toLowerCase(),
+        homeTypes: [String(rabbit.homeType ?? 'PERMANENT').toLowerCase()],
+        seekingSince: this.dateInputValue(rabbit.seekingSince),
         isVaccinated: Boolean(rabbit.isVaccinated),
         isCastrated: Boolean(rabbit.isCastrated),
         hasDiseases: diseases.length > 0,

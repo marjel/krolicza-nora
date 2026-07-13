@@ -303,6 +303,19 @@
                 </mat-form-field>
               </div>
               <div class="cms-dialog-grid">
+                <mat-form-field>
+                  <mat-label>Szuka</mat-label>
+                  <mat-select [(ngModel)]="rabbit.homeType">
+                    <mat-option value="temporary">Domu tymczasowego</mat-option>
+                    <mat-option value="permanent">Domu stałego</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Od kiedy szuka</mat-label>
+                  <input matInput type="date" [(ngModel)]="rabbit.seekingSince" />
+                </mat-form-field>
+              </div>
+              <div class="cms-dialog-grid">
                 <mat-checkbox [(ngModel)]="rabbit.isVaccinated">Szczepienie</mat-checkbox>
                 <mat-checkbox [(ngModel)]="rabbit.isCastrated">Kastracja</mat-checkbox>
                 <mat-form-field>

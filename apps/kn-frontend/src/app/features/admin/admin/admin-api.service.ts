@@ -53,6 +53,8 @@ export interface AdminAdoptionRabbit {
   name: string;
   birthDate?: string | null;
   sex: 'female' | 'male' | 'unknown';
+  homeType: 'temporary' | 'permanent';
+  seekingSince: string;
   isVaccinated: boolean;
   isCastrated: boolean;
   hasDiseases?: boolean;

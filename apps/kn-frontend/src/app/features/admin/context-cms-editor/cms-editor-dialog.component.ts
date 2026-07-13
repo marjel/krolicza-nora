@@ -292,6 +292,8 @@ export class CmsEditorDialogComponent {
         ...rabbit,
         name: rabbit.name.trim(),
         sex: rabbit.sex || 'unknown',
+        homeType: rabbit.homeType === 'temporary' ? 'temporary' : 'permanent',
+        seekingSince: rabbit.seekingSince || this.todayInputValue(),
         diseaseSlugs: rabbit.diseaseSlugs ?? rabbit.diseases?.map((disease) => disease.slug) ?? [],
         images: (rabbit.images ?? []).map((image, imageIndex) => ({ ...image, position: imageIndex })),
       }));
@@ -415,6 +417,14 @@ export class CmsEditorDialogComponent {
       .join(' ');
   }
 
+  private todayInputValue(): string {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
   private parentPathFromRoute(path: string): string {
     const parts = path.split('/').filter(Boolean);
     if (parts.length <= 1) return 'root';
@@ -441,6 +451,8 @@ export class CmsEditorDialogComponent {
       name: `Królik ${index}`,
       birthDate: null,
       sex: 'unknown',
+      homeType: 'permanent',
+      seekingSince: this.todayInputValue(),
       isVaccinated: false,
       isCastrated: false,
       diseaseSlugs: [],
