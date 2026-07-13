@@ -40,8 +40,17 @@ export function defaultKindForPath(path: string): CmsEntityKind {
   return cleanPath === '/adopcje/kroliczki' || cleanPath.startsWith('/adopcje/kroliczki/') ? 'adoption' : 'page';
 }
 
+export function organizationCmsPath(slug: string): string {
+  return `/adopcje/mapa/organizacje/${slug}`;
+}
+
 export function resolveCmsEntity(snapshot: AdminSnapshot, path: string): ResolvedCmsEntity {
   const cleanPath = cleanCmsPath(path);
+
+  if (cleanPath.startsWith('/adopcje/mapa/organizacje/')) {
+    const slug = cleanPath.split('/').at(-1);
+    return { kind: 'organization', value: snapshot.organizations.find((organization) => organization.slug === slug) ?? null };
+  }
 
   if (cleanPath.startsWith('/adopcje/kroliczki/')) {
     const slug = cleanPath.split('/').at(-1);

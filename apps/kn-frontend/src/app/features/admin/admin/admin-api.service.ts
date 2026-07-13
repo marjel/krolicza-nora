@@ -284,15 +284,15 @@ export class AdminApiService {
   }
 
   saveOrganization(organization: AdminOrganization) {
-    return this.http.put(`${this.baseUrl}/admin/organizations/${organization.slug}`, organization);
+    return this.http.put(`${this.baseUrl}/admin/organizations/${organization.slug}`, organization, { headers: this.authHeaders() });
   }
 
   createOrganization(organization: Partial<AdminOrganization> & { slug: string; name: string }) {
-    return this.http.post(`${this.baseUrl}/admin/organizations`, organization);
+    return this.http.post(`${this.baseUrl}/admin/organizations`, organization, { headers: this.authHeaders() });
   }
 
   deleteOrganization(slug: string) {
-    return this.http.delete(`${this.baseUrl}/admin/organizations/${slug}`);
+    return this.http.delete(`${this.baseUrl}/admin/organizations/${slug}`, { headers: this.authHeaders() });
   }
   createArticle(article: Partial<AdminPage> & { slug: string }) {
     return this.http.post(`${this.baseUrl}/admin/articles`, article);

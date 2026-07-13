@@ -7,11 +7,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Map, Marker, NavigationControl, Popup, StyleSpecification } from 'maplibre-gl';
+import { switchMap } from 'rxjs';
 
+import { AuthStore } from '../../../core/auth.store';
 import { AdoptionListing, AnimalOrganization } from '../../../core/cms-content';
+import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
+import { ContextCmsEditorService } from '../../admin/context-cms-editor/context-cms-editor.service';
+import { organizationCmsPath } from '../../admin/context-cms-editor/cms-context.models';
 
 type OrganizationType = AnimalOrganization['type'];
 
@@ -68,6 +73,9 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   @ViewChild('mapContainer', { static: true }) private readonly mapContainer!: ElementRef<HTMLDivElement>;
 
   private readonly contentApi = inject(ContentApiService);
+  private readonly auth = inject(AuthStore);
+  private readonly cmsEditor = inject(ContextCmsEditorService);
+  private readonly cmsRefresh = inject(CmsRefreshService);
   private readonly polandCenter: [number, number] = [19.1451, 52.05];
   private readonly polandBounds: [[number, number], [number, number]] = [[13.0, 48.5], [25.3, 55.4]];
 
@@ -84,7 +92,9 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   protected readonly adoptions = toSignal(this.contentApi.getAdoptions(), {
     initialValue: { eyebrow: 'Adopcje', title: 'Adopcje', body: '', listings: [] },
   });
-  protected readonly organizations = toSignal(this.contentApi.getOrganizations(), {
+  protected readonly organizations = toSignal(toObservable(this.cmsRefresh.revision).pipe(
+    switchMap(() => this.contentApi.getOrganizations()),
+  ), {
     initialValue: [] as AnimalOrganization[],
   });
 
@@ -180,6 +190,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
       this.showFosterHomes();
       this.adoptions().listings.length;
       this.organizations().length;
+      this.auth.isAdmin();
       this.renderMarkers();
     });
   }
@@ -532,6 +543,22 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
       organization.email ? '<a href="mailto:' + organization.email + '">' + organization.email + '</a>' : '',
       organization.website ? '<a href="' + organization.website + '" target="_blank" rel="noopener noreferrer">strona / media społecznościowe</a>' : '',
     ].join('');
+
+    if (this.auth.isAdmin()) {
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.className = 'adoption-map-popup-edit';
+      editButton.title = 'Edytuj organizacj\u0119';
+      editButton.setAttribute('aria-label', 'Edytuj organizacj\u0119');
+      editButton.innerHTML = '<span class="material-icons" aria-hidden="true">edit</span>';
+      editButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.cmsEditor.openEdit(organizationCmsPath(organization.slug));
+      });
+      wrapper.append(editButton);
+    }
+
     return wrapper;
   }
 

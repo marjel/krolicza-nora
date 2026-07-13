@@ -144,6 +144,24 @@ export class CmsController {
     return this.cmsService.deleteAdoptionListing(slug);
   }
 
+  @Post('admin/organizations')
+  createOrganization(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    this.adminAuth.requireAdmin(authorization);
+    return this.cmsService.createOrganization(body);
+  }
+
+  @Put('admin/organizations/:slug')
+  updateOrganization(@Param('slug') slug: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    this.adminAuth.requireAdmin(authorization);
+    return this.cmsService.updateOrganization(slug, body);
+  }
+
+  @Delete('admin/organizations/:slug')
+  deleteOrganization(@Param('slug') slug: string, @Headers('authorization') authorization = '') {
+    this.adminAuth.requireAdmin(authorization);
+    return this.cmsService.deleteOrganization(slug);
+  }
+
   @Put('admin/menu-items/label')
   updateMenuItemLabel(@Body() body: unknown) {
     return this.cmsService.updateMenuItemLabel(body);

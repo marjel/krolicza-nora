@@ -1589,12 +1589,42 @@ label {
 
 .adoption-map-popup {
   display: grid;
+  position: relative;
   gap: 0.35rem;
   max-width: 18rem;
 }
 
 .adoption-map-popup strong {
   font-size: 1rem;
+}
+
+.adoption-map-popup:has(.adoption-map-popup-edit) strong {
+  padding-right: 2.25rem;
+}
+
+.adoption-map-popup-edit {
+  display: grid;
+  position: absolute;
+  top: -0.35rem;
+  right: -0.5rem;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  padding: 0;
+}
+
+.adoption-map-popup-edit .material-icons {
+  font-size: 1.2rem;
+}
+
+.adoption-map-popup-edit:hover,
+.adoption-map-popup-edit:focus-visible {
+  background: var(--color-surface-muted);
+  outline: 2px solid var(--color-primary);
 }
 
 .adoption-map-popup a {
