@@ -22,16 +22,18 @@
     <div class="rabbit-profile-list">
       @for (rabbit of currentListing().rabbits; track rabbit.name) {
         <article class="rabbit-profile" [attr.aria-labelledby]="'rabbit-' + rabbit.name">
-          <h2 id="rabbit-{{ rabbit.name }}" class="rabbit-profile-title">
-            {{ rabbit.name }}
-            <mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon>
-            @if (rabbit.hasDiseases) {
-              <mat-icon aria-label="Choroby lub specjalne potrzeby zdrowotne">medical_services</mat-icon>
-            }
-          </h2>
-          <div class="rabbit-profile-meta">
-            <span>{{ currentListing().organization }}</span>
-            <strong>{{ seekingHomeLabel(rabbit) }}</strong>
+          <div class="rabbit-profile-header">
+            <h2 id="rabbit-{{ rabbit.name }}" class="rabbit-profile-title">
+              {{ rabbit.name }}
+              <mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon>
+              @if (rabbit.hasDiseases) {
+                <mat-icon aria-label="Choroby lub specjalne potrzeby zdrowotne">medical_services</mat-icon>
+              }
+            </h2>
+            <div class="rabbit-profile-meta">
+              <span>{{ currentListing().organization }}</span>
+              <strong>{{ seekingHomeLabel(rabbit) }}</strong>
+            </div>
           </div>
           <div class="rabbit-gallery">
             @if (rabbit.images.length) {
@@ -62,16 +64,16 @@
 
           <div class="rabbit-copy">
             <ul class="rabbit-facts" aria-label="Cechy królika">
-              <li><mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon><span>Płeć</span><strong>{{ sexLabel(rabbit.sex) }}</strong></li>
-              <li><mat-icon aria-hidden="true">cake</mat-icon><span>Wiek</span><strong>{{ ageLabel(rabbit) }}</strong></li>
-              <li><mat-icon aria-hidden="true">vaccines</mat-icon><span>Szczepienie</span><strong>{{ rabbit.isVaccinated ? 'tak' : 'do ustalenia' }}</strong></li>
-              <li><mat-icon aria-hidden="true">health_and_safety</mat-icon><span>Kastracja</span><strong>{{ rabbit.isCastrated ? 'tak' : 'do ustalenia' }}</strong></li>
-              <li><mat-icon aria-hidden="true">business</mat-icon><span>Skąd</span><strong>{{ currentListing().organization }}</strong></li>
-              <li><mat-icon aria-hidden="true">place</mat-icon><span>Województwo</span><strong>{{ regionLabel() }}</strong></li>
-              <li><mat-icon aria-hidden="true">medical_services</mat-icon><span>Choroby</span><strong>{{ healthLabel(rabbit) }}</strong></li>
-              <li><mat-icon aria-hidden="true">mail</mat-icon><span>Email</span><strong><a [href]="'mailto:' + (currentListing().contactEmail || 'kroliczanora.poznan@gmail.com')">{{ currentListing().contactEmail || 'kroliczanora.poznan@gmail.com' }}</a></strong></li>
+              <li aria-label="Płeć"><mat-icon aria-hidden="true" title="Płeć">{{ sexIcon(rabbit.sex) }}</mat-icon><strong>{{ sexLabel(rabbit.sex) }}</strong></li>
+              <li aria-label="Wiek"><mat-icon aria-hidden="true" title="Wiek">cake</mat-icon><strong>{{ ageLabel(rabbit) }}</strong></li>
+              <li aria-label="Szczepienie"><mat-icon aria-hidden="true" title="Szczepienie">vaccines</mat-icon><strong>{{ rabbit.isVaccinated ? 'tak' : 'do ustalenia' }}</strong></li>
+              <li aria-label="Kastracja"><mat-icon aria-hidden="true" title="Kastracja">health_and_safety</mat-icon><strong>Kastracja: {{ rabbit.isCastrated ? 'tak' : 'do ustalenia' }}</strong></li>
+              <li aria-label="Skąd"><mat-icon aria-hidden="true" title="Skąd">business</mat-icon><strong>{{ currentListing().organization }}</strong></li>
+              <li aria-label="Województwo"><mat-icon aria-hidden="true" title="Województwo">place</mat-icon><strong>{{ regionLabel() }}</strong></li>
+              <li aria-label="Choroby"><mat-icon aria-hidden="true" title="Choroby">medical_services</mat-icon><strong>{{ healthLabel(rabbit) }}</strong></li>
+              <li aria-label="Email"><mat-icon aria-hidden="true" title="Email">mail</mat-icon><strong><a [href]="'mailto:' + (currentListing().contactEmail || 'kroliczanora.poznan@gmail.com')">{{ currentListing().contactEmail || 'kroliczanora.poznan@gmail.com' }}</a></strong></li>
               @if (currentListing().contactPhone) {
-                <li><mat-icon aria-hidden="true">phone</mat-icon><span>Telefon</span><strong><a [href]="'tel:' + currentListing().contactPhone">{{ currentListing().contactPhone }}</a></strong></li>
+                <li aria-label="Telefon"><mat-icon aria-hidden="true" title="Telefon">phone</mat-icon><strong><a [href]="'tel:' + currentListing().contactPhone">{{ currentListing().contactPhone }}</a></strong></li>
               }
             </ul>
 
