@@ -18,7 +18,8 @@
         <img
           class="home-slideshow-image"
           [class.is-active]="index === currentIndex()"
-          [class.is-reverse]="index === currentIndex() && slideDirection() < 0"
+          [class.is-leaving]="index === previousIndex()"
+          [class.is-reverse]="slideDirection() < 0 && (index === currentIndex() || index === previousIndex())"
           [src]="image.src"
           [alt]="index === currentIndex() ? image.alt : ''"
           [attr.aria-hidden]="index === currentIndex() ? null : true"

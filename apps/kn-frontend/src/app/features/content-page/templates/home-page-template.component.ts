@@ -19,6 +19,7 @@ export class HomePageTemplateComponent {
   private readonly slideshowText = viewChild<ElementRef<HTMLElement>>('slideshowText');
   private readonly slideshowAction = viewChild<ElementRef<HTMLElement>>('slideshowAction');
   protected readonly activeIndex = signal(0);
+  protected readonly previousIndex = signal<number | null>(null);
   protected readonly slideDirection = signal<1 | -1>(1);
   protected readonly slides = computed(() => this.content().slideshow ?? []);
   protected readonly currentIndex = computed(() => {
@@ -41,6 +42,14 @@ export class HomePageTemplateComponent {
 
     const timer = window.setInterval(() => this.move(1), seconds * 1000);
     onCleanup(() => window.clearInterval(timer));
+  });
+  private readonly clearPreviousSlide = effect((onCleanup) => {
+    const previous = this.previousIndex();
+    this.currentIndex();
+    if (typeof window === 'undefined' || previous === null) return;
+
+    const timer = window.setTimeout(() => this.previousIndex.set(null), 900);
+    onCleanup(() => window.clearTimeout(timer));
   });
   private readonly animateOverlay = effect((onCleanup) => {
     const slideIndex = this.currentIndex();
@@ -94,12 +103,14 @@ export class HomePageTemplateComponent {
   protected move(offset: number): void {
     const length = this.slides().length;
     if (length < 2) return;
+    this.previousIndex.set(this.currentIndex());
     this.slideDirection.set(offset < 0 ? -1 : 1);
     this.activeIndex.set((this.currentIndex() + offset + length) % length);
   }
 
   protected select(index: number): void {
     if (index < 0 || index >= this.slides().length || index === this.currentIndex()) return;
+    this.previousIndex.set(this.currentIndex());
     this.slideDirection.set(index < this.currentIndex() ? -1 : 1);
     this.activeIndex.set(index);
   }
