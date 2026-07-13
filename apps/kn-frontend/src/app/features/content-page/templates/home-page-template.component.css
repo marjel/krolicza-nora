@@ -220,9 +220,23 @@
   justify-self: start;
   gap: 0.25rem;
   min-width: 0;
+  padding: 0.65rem 1rem;
+  border: 1px dashed color-mix(in srgb, #ffffff 78%, var(--color-border));
+  background: color-mix(in srgb, var(--color-surface-muted) 45%, #ffffff);
   color: var(--color-primary);
   font-weight: 700;
   text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.home-slideshow-action:hover {
+  border-color: color-mix(in srgb, #ffffff 62%, var(--color-primary));
+  background: color-mix(in srgb, var(--color-surface-muted) 62%, #ffffff);
+}
+
+.home-slideshow-action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .home-slideshow-action span {
