@@ -38,6 +38,8 @@ export interface CmsImage {
 export interface CmsPageContent {
   slug: string;
   template: string;
+  slideshowEnabled?: boolean;
+  slideshow?: CmsSlideshowSlide[];
   eyebrow: string;
   title: string;
   body: string;
@@ -45,6 +47,15 @@ export interface CmsPageContent {
   main?: CmsContentBlock;
   rightBlock?: CmsAsideContent | null;
   sections: CmsAsideContent[];
+}
+
+export interface CmsSlideshowSlide {
+  src: string;
+  alt: string;
+  textPosition: 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left' | 'center';
+  buttonPosition: 'above' | 'right' | 'below' | 'left';
+  body: string;
+  button?: { label: string; url: string } | null;
 }
 
 export interface CmsContentBlock {

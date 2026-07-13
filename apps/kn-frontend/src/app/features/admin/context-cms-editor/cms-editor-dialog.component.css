@@ -127,6 +127,14 @@
   grid-column: 1 / -1;
 }
 
+.cms-template-controls {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  grid-column: span 2;
+}
+
 .cms-tag-editor {
   display: grid;
   grid-template-columns: minmax(14rem, 1.2fr) minmax(12rem, 1fr) auto;
@@ -165,6 +173,15 @@
 
   .cms-tag-editor {
     grid-template-columns: 1fr;
+  }
+
+  .cms-template-controls {
+    grid-column: auto;
+    grid-template-columns: 1fr auto;
+  }
+
+  .cms-template-controls mat-form-field {
+    grid-column: 1 / -1;
   }
 
   .cms-add-tag-button {

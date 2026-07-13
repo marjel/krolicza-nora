@@ -4,11 +4,11 @@ import { switchMap } from 'rxjs';
 
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
-import { SitePageTemplateComponent } from '../../content-page/templates/site-page-template.component';
+import { HomePageTemplateComponent } from '../../content-page/templates/home-page-template.component';
 
 @Component({
   selector: 'app-home-page',
-  imports: [SitePageTemplateComponent],
+  imports: [HomePageTemplateComponent],
   templateUrl: './home.page.html',
 })
 export class HomePage {

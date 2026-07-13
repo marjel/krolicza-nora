@@ -17,6 +17,7 @@ import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-t
 import { ImageLibraryService } from '../../../shared/image-library-dialog/image-library.service';
 import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminMenuItem, AdminOrganization, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
 import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.component';
+import { CmsSlideshowEditorComponent } from './cms-slideshow-editor/cms-slideshow-editor.component';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 import { buildCmsHierarchy } from './cms-hierarchy';
 
@@ -24,7 +25,7 @@ const LANGUAGES = ['pl', 'en'] as const;
 
 @Component({
   selector: 'app-cms-editor-dialog',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent, CmsAsideEditorComponent],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent, CmsAsideEditorComponent, CmsSlideshowEditorComponent],
   templateUrl: './cms-editor-dialog.component.html',
   styleUrl: './cms-editor-dialog.component.css',
 })
@@ -45,6 +46,7 @@ export class CmsEditorDialogComponent {
   protected readonly draft = signal<AdminPage | AdminAdoptionListing | AdminOrganization | null>(null);
   protected readonly parentPath = signal<string>('root');
   protected readonly newTagLabel = signal('');
+  protected readonly slideshowEditorOpen = signal(false);
   protected readonly menuOptions = computed(() => {
     const items = this.snapshot()?.menuItems ?? [];
     const currentPath = this.kind() === 'page' && this.data.mode === 'edit' ? cleanCmsPath(this.data.path) : null;
@@ -151,6 +153,14 @@ export class CmsEditorDialogComponent {
   protected removeMainImage(page: AdminPage): void {
     page.mainImageSrc = null;
     page.mainImageAlt = null;
+  }
+
+  protected toggleSlideshowEditor(): void {
+    this.slideshowEditorOpen.update((open) => !open);
+  }
+
+  protected hasSlideshow(page: AdminPage): boolean {
+    return Boolean(page.slideshow?.length);
   }
 
   protected chooseShortImage(page: AdminPage): void {
@@ -306,6 +316,17 @@ export class CmsEditorDialogComponent {
 
     if (this.kind() === 'page') {
       const page = draft as AdminPage;
+      page.slideshow = (page.slideshow ?? []).filter((slide) => slide.src).map((slide, position) => ({
+        ...slide,
+        position,
+        textPosition: slide.textPosition ?? 'BOTTOM_LEFT',
+        buttonPosition: slide.buttonPosition ?? 'BELOW',
+        translations: {
+          pl: { ...this.emptySlideshowTranslation(), ...(slide.translations?.['pl'] ?? {}) },
+          en: { ...this.emptySlideshowTranslation(), ...(slide.translations?.['en'] ?? {}) },
+        },
+      }));
+      page.slideshowEnabled = page.template === 'home' && Boolean(page.slideshowEnabled && page.slideshow.length);
       this.normalizeSections(page);
       if (this.data.mode !== 'add') return true;
       const title = page.translations['pl']?.title?.trim() ?? '';
@@ -363,11 +384,17 @@ export class CmsEditorDialogComponent {
     return { eyebrow: '', title: '', body: '', label: '', description: '', name: '', longDescription: '', shortBody: '', longBody: '', linkLabel: '', linkUrl: '', buttons: [] };
   }
 
+  private emptySlideshowTranslation() {
+    return { body: '', buttonLabel: '', buttonUrl: '' };
+  }
+
   private emptyPage(template: string): AdminPage {
     return {
       slug: '',
       template: template === 'page' ? 'site' : template,
       isPublished: true,
+      slideshowEnabled: false,
+      slideshow: [],
       mainImageAlign: 'TOP_LEFT',
       mainImageSizeMode: 'WIDTH',
       mainImageMaxSize: null,

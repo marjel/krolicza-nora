@@ -249,6 +249,8 @@ model CmsPage {
   slug         String   @unique
   template     String
   isPublished  Boolean  @default(true)
+  slideshowEnabled Boolean @default(false)
+  slideshow    Json?
     shortImageSrc String?
     shortImageAlt String?
     shortImageDescription String?

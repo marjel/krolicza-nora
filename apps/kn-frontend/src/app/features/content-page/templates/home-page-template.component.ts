@@ -1,12 +1,40 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { ContentAsideComponent, ContentTagsComponent } from '@krolicza-nora/ui';
 import { CmsPageContent } from '../../../core/cms-content';
 import { SitePageTemplateComponent } from './site-page-template.component';
 
 @Component({
   selector: 'app-home-page-template',
-  imports: [SitePageTemplateComponent],
-  template: '<app-site-page-template [content]="content()" />',
+  imports: [MatIconModule, ContentAsideComponent, ContentTagsComponent, SitePageTemplateComponent],
+  templateUrl: './home-page-template.component.html',
+  styleUrl: './home-page-template.component.css',
 })
 export class HomePageTemplateComponent {
   readonly content = input.required<CmsPageContent>();
+  protected readonly activeIndex = signal(0);
+  protected readonly slides = computed(() => this.content().slideshow ?? []);
+  protected readonly currentIndex = computed(() => {
+    const length = this.slides().length;
+    return length ? this.activeIndex() % length : 0;
+  });
+  protected readonly activeSlide = computed(() => {
+    const slides = this.slides();
+    return slides.length ? slides[this.currentIndex()] : null;
+  });
+
+  protected move(offset: number): void {
+    const length = this.slides().length;
+    if (length < 2) return;
+    this.activeIndex.set((this.currentIndex() + offset + length) % length);
+  }
+
+  protected select(index: number): void {
+    if (index >= 0 && index < this.slides().length) this.activeIndex.set(index);
+  }
+
+  protected hasOverlay(): boolean {
+    const slide = this.activeSlide();
+    return Boolean(slide?.body || slide?.button?.label);
+  }
 }

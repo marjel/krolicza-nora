@@ -1,0 +1,53 @@
+@if (content().slideshowEnabled && slides().length && activeSlide(); as slide) {
+  <section class="content-band page-heading">
+    <p class="eyebrow">{{ content().eyebrow }}</p>
+    <h1>{{ content().title }}</h1>
+    <div class="content-title-separator" aria-hidden="true"></div>
+    <app-content-tags [tags]="content().tags ?? []" />
+  </section>
+
+  <section class="content-band home-slideshow-band">
+    <div class="home-slideshow" role="region" aria-roledescription="slideshow" [attr.aria-label]="content().title">
+      <img [src]="slide.src" [alt]="slide.alt" />
+
+      @if (hasOverlay()) {
+        <div class="home-slideshow-overlay position-{{ slide.textPosition }}">
+          <div class="home-slideshow-content button-{{ slide.buttonPosition }}">
+            <div class="home-slideshow-text rich-content" [innerHTML]="slide.body"></div>
+            @if (slide.button; as button) {
+              <a class="home-slideshow-action" [href]="button.url || '#main-content'">
+                <span>{{ button.label }}</span>
+                <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </a>
+            }
+          </div>
+        </div>
+      }
+
+      @if (slides().length > 1) {
+        <button type="button" class="home-slideshow-control previous" aria-label="Poprzedni slajd" (click)="move(-1)">
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        </button>
+        <button type="button" class="home-slideshow-control next" aria-label="Następny slajd" (click)="move(1)">
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+        <div class="home-slideshow-dots" aria-label="Wybór slajdu">
+          @for (item of slides(); track $index; let index = $index) {
+            <button type="button" [class.is-active]="index === currentIndex()" [attr.aria-label]="'Pokaż slajd ' + (index + 1)" (click)="select(index)"></button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (content().sections.length) {
+    <div class="content-band sections-separator" aria-hidden="true"></div>
+    <section class="content-band content-aside-grid">
+      @for (section of content().sections; track section.key) {
+        <app-content-aside [content]="section" />
+      }
+    </section>
+  }
+} @else {
+  <app-site-page-template [content]="content()" />
+}

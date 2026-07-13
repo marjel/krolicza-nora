@@ -40,20 +40,34 @@
         <section class="cms-dialog-form">
           <div class="cms-dialog-grid">
             <mat-form-field><mat-label>Slug</mat-label><input matInput [(ngModel)]="$any(entity).slug" [disabled]="data.mode === 'edit'" /></mat-form-field>
-            <mat-form-field>
-              <mat-label>Template</mat-label>
-              <mat-select [(ngModel)]="$any(entity).template">
-                <mat-option value="site">site</mat-option>
-                <mat-option value="adoptions">adoptions</mat-option>
-                <mat-option value="blog">blog</mat-option>
-                <mat-option value="article">article</mat-option>
-                <mat-option value="video">video</mat-option>
-                <mat-option value="contact">contact</mat-option>
-                <mat-option value="home">home</mat-option>
-                <mat-option value="announcements">announcements</mat-option>
-              </mat-select>
-            </mat-form-field>
+            <div class="cms-template-controls">
+              <mat-form-field>
+                <mat-label>Template</mat-label>
+                <mat-select [(ngModel)]="$any(entity).template">
+                  <mat-option value="site">site</mat-option>
+                  <mat-option value="adoptions">adoptions</mat-option>
+                  <mat-option value="blog">blog</mat-option>
+                  <mat-option value="article">article</mat-option>
+                  <mat-option value="video">video</mat-option>
+                  <mat-option value="contact">contact</mat-option>
+                  <mat-option value="home">home</mat-option>
+                  <mat-option value="announcements">announcements</mat-option>
+                </mat-select>
+              </mat-form-field>
+              @if ($any(entity).template === 'home') {
+                <button mat-stroked-button type="button" (click)="toggleSlideshowEditor()">Slideshow</button>
+                <mat-checkbox [(ngModel)]="$any(entity).slideshowEnabled" [disabled]="!hasSlideshow($any(entity))">Użyj</mat-checkbox>
+              }
+            </div>
           </div>
+          @if ($any(entity).template === 'home' && slideshowEditorOpen()) {
+            <app-cms-slideshow-editor
+              class="cms-full-row"
+              [page]="$any(entity)"
+              [languages]="languages"
+              [linkOptions]="linkHierarchyOptions()"
+            />
+          }
           <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowana</mat-checkbox>
           <div class="cms-tag-editor cms-full-row">
             <mat-form-field>

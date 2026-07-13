@@ -139,6 +139,8 @@ export class CmsService {
       return {
         slug: page.slug,
         template: page.template,
+        slideshowEnabled: Boolean(page.slideshowEnabled),
+        slideshow: this.localizeSlideshow(page.slideshow, language),
         eyebrow: page.translation.eyebrow ?? '',
         title: page.translation.title,
         body: page.translation.body ?? '',
@@ -152,6 +154,8 @@ export class CmsService {
     }, () => ({
       slug,
       template: 'site',
+      slideshowEnabled: false,
+      slideshow: [],
       eyebrow: '',
       title: slug,
       body: '',
@@ -734,6 +738,8 @@ export class CmsService {
           slug: page.slug,
           template: page.template,
           isPublished: page.isPublished,
+          slideshowEnabled: Boolean(page.slideshowEnabled),
+          slideshow: this.adminSlideshow(page.slideshow),
           shortImageSrc: page.shortImageSrc,
           shortImageAlt: page.shortImageAlt,
           shortImageDescription: page.shortImageDescription,
@@ -851,6 +857,10 @@ export class CmsService {
   async updatePage(slug: string, body: unknown) {
     const data = body as any;
     const submittedSections = Array.isArray(data.sections) ? data.sections : [];
+    const submittedSlideshow = Array.isArray(data.slideshow) ? data.slideshow : undefined;
+    const submittedSlideshowEnabled = data.slideshowEnabled === undefined
+      ? undefined
+      : Boolean(data.slideshowEnabled && (submittedSlideshow === undefined || submittedSlideshow.length));
     const submittedSectionKeys = submittedSections.map((section) => String(section.key));
     if (new Set(submittedSectionKeys).size !== submittedSectionKeys.length) {
       throw new Error('Section keys must be unique');
@@ -861,6 +871,8 @@ export class CmsService {
       update: {
         template: data.template ?? slug,
         isPublished: data.isPublished ?? true,
+        slideshowEnabled: submittedSlideshowEnabled,
+        slideshow: submittedSlideshow,
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,
         shortImageDescription: data.shortImageDescription ?? null,
@@ -879,6 +891,8 @@ export class CmsService {
         slug,
         template: data.template ?? slug,
         isPublished: data.isPublished ?? true,
+        slideshowEnabled: submittedSlideshowEnabled ?? false,
+        slideshow: submittedSlideshow,
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,
         shortImageDescription: data.shortImageDescription ?? null,
@@ -1589,6 +1603,66 @@ export class CmsService {
         : null,
       imageDescription: section.media?.[0]?.description ?? null,
     };
+  }
+
+  private adminSlideshow(value: unknown) {
+    if (!Array.isArray(value)) return [];
+
+    return value
+      .filter((slide: any) => slide?.src)
+      .map((slide: any, position) => ({
+        assetId: slide.assetId ?? null,
+        name: slide.name ?? null,
+        src: this.publicAssetSrc(String(slide.src)),
+        alt: String(slide.alt ?? ''),
+        textPosition: this.slideshowTextPosition(slide.textPosition),
+        buttonPosition: this.slideshowButtonPosition(slide.buttonPosition),
+        position,
+        translations: {
+          pl: this.slideshowTranslation(slide.translations?.pl),
+          en: this.slideshowTranslation(slide.translations?.en),
+        },
+      }));
+  }
+
+  private localizeSlideshow(value: unknown, language: string) {
+    return this.adminSlideshow(value).map((slide: any) => {
+      const translation = slide.translations?.[language]
+        ?? slide.translations?.pl
+        ?? slide.translations?.en
+        ?? this.slideshowTranslation(null);
+
+      return {
+        src: slide.src,
+        alt: slide.alt,
+        textPosition: String(slide.textPosition).toLowerCase().replace(/_/g, '-'),
+        buttonPosition: String(slide.buttonPosition).toLowerCase(),
+        body: translation.body,
+        button: translation.buttonLabel
+          ? { label: translation.buttonLabel, url: translation.buttonUrl }
+          : null,
+      };
+    });
+  }
+
+  private slideshowTranslation(value: any) {
+    return {
+      body: String(value?.body ?? ''),
+      buttonLabel: String(value?.buttonLabel ?? ''),
+      buttonUrl: String(value?.buttonUrl ?? ''),
+    };
+  }
+
+  private slideshowTextPosition(value: unknown): string {
+    const position = String(value ?? 'BOTTOM_LEFT').toUpperCase().replace(/-/g, '_');
+    return ['TOP_LEFT', 'TOP_RIGHT', 'BOTTOM_RIGHT', 'BOTTOM_LEFT', 'CENTER'].includes(position)
+      ? position
+      : 'BOTTOM_LEFT';
+  }
+
+  private slideshowButtonPosition(value: unknown): string {
+    const position = String(value ?? 'BELOW').toUpperCase();
+    return ['ABOVE', 'RIGHT', 'BELOW', 'LEFT'].includes(position) ? position : 'BELOW';
   }
 
   private localizeMainBlock(page: any) {

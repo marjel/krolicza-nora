@@ -1,0 +1,93 @@
+<section class="cms-slideshow-editor">
+  <header class="cms-slideshow-editor-header">
+    <h3>Slideshow</h3>
+    <button mat-stroked-button type="button" (click)="addSlide()">
+      <mat-icon aria-hidden="true">add_photo_alternate</mat-icon>
+      <span>Dodaj zdjęcie</span>
+    </button>
+  </header>
+
+  @for (slide of page().slideshow ?? []; track $index; let slideIndex = $index) {
+    <section class="cms-slideshow-slide">
+      <header class="cms-slideshow-slide-header">
+        <h4>Slajd {{ slideIndex + 1 }}</h4>
+        <div class="cms-slideshow-slide-actions">
+          <button mat-icon-button type="button" title="Przesuń wcześniej" aria-label="Przesuń slajd wcześniej" [disabled]="slideIndex === 0" (click)="moveSlide(slideIndex, -1)">
+            <mat-icon>arrow_upward</mat-icon>
+          </button>
+          <button mat-icon-button type="button" title="Przesuń później" aria-label="Przesuń slajd później" [disabled]="slideIndex === (page().slideshow?.length ?? 0) - 1" (click)="moveSlide(slideIndex, 1)">
+            <mat-icon>arrow_downward</mat-icon>
+          </button>
+          <button mat-icon-button type="button" title="Zmień zdjęcie" aria-label="Zmień zdjęcie slajdu" (click)="replaceImage(slide)">
+            <mat-icon>image</mat-icon>
+          </button>
+          <button mat-icon-button type="button" title="Usuń slajd" aria-label="Usuń slajd" (click)="removeSlide(slideIndex)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </header>
+
+      <img class="cms-slideshow-preview" [src]="slide.src" [alt]="slide.alt" />
+
+      <div class="cms-slideshow-grid">
+        <mat-form-field>
+          <mat-label>Tekst alternatywny zdjęcia</mat-label>
+          <input matInput [(ngModel)]="slide.alt" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Położenie tekstu</mat-label>
+          <mat-select [(ngModel)]="slide.textPosition">
+            <mat-option value="TOP_LEFT">Góra, lewa strona</mat-option>
+            <mat-option value="TOP_RIGHT">Góra, prawa strona</mat-option>
+            <mat-option value="BOTTOM_RIGHT">Dół, prawa strona</mat-option>
+            <mat-option value="BOTTOM_LEFT">Dół, lewa strona</mat-option>
+            <mat-option value="CENTER">Środek</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Położenie buttonu</mat-label>
+          <mat-select [(ngModel)]="slide.buttonPosition">
+            <mat-option value="ABOVE">Nad tekstem</mat-option>
+            <mat-option value="RIGHT">Po prawej</mat-option>
+            <mat-option value="BELOW">Pod tekstem</mat-option>
+            <mat-option value="LEFT">Po lewej</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-tab-group>
+        @for (language of languages(); track language) {
+          <mat-tab [label]="language.toUpperCase()">
+            <div class="cms-slideshow-language">
+              <h4>Tekst slajdu</h4>
+              <app-rich-text-editor
+                variant="section"
+                [value]="slide.translations[language].body"
+                (valueChange)="slide.translations[language].body = $event"
+              />
+              <div class="cms-slideshow-grid">
+                <mat-form-field>
+                  <mat-label>Etykieta buttonu</mat-label>
+                  <input matInput [(ngModel)]="slide.translations[language].buttonLabel" />
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Strona docelowa</mat-label>
+                  <mat-select [(ngModel)]="slide.translations[language].buttonUrl">
+                    <mat-option value="">Brak linku</mat-option>
+                    @for (option of linkOptions(); track option.item.id) {
+                      <mat-option [value]="option.item.path">{{ linkOptionLabel(option) }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Lub wpisz link ręcznie</mat-label>
+                  <input matInput [(ngModel)]="slide.translations[language].buttonUrl" />
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-tab>
+        }
+      </mat-tab-group>
+    </section>
+  }
+</section>

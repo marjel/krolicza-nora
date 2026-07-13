@@ -117,6 +117,8 @@ export interface AdminPage {
   slug: string;
   template: string;
   isPublished: boolean;
+  slideshowEnabled?: boolean;
+  slideshow?: AdminSlideshowSlide[];
   shortImageSrc?: string | null;
   shortImageAlt?: string | null;
   shortImageDescription?: string | null;
@@ -134,6 +136,21 @@ export interface AdminPage {
   tags?: AdminTag[];
   translations: Record<string, AdminTranslation>;
   sections: AdminPageSection[];
+}
+
+export interface AdminSlideshowSlide {
+  assetId?: number | null;
+  name?: string | null;
+  src: string;
+  alt: string;
+  textPosition: 'TOP_LEFT' | 'TOP_RIGHT' | 'BOTTOM_RIGHT' | 'BOTTOM_LEFT' | 'CENTER';
+  buttonPosition: 'ABOVE' | 'RIGHT' | 'BELOW' | 'LEFT';
+  position: number;
+  translations: Record<string, {
+    body: string;
+    buttonLabel: string;
+    buttonUrl: string;
+  }>;
 }
 
 export interface AdminArticleComment {
