@@ -145,16 +145,45 @@
 }
 
 .home-slideshow-content {
+  position: relative;
   display: grid;
   grid-template-areas: "text" "button";
   gap: 0.9rem;
   align-items: center;
   max-width: min(42rem, 82%);
   padding: clamp(0.9rem, 2vw, 1.5rem);
-  background: color-mix(in srgb, var(--color-surface) 42%, transparent);
-  backdrop-filter: blur(2px);
   color: var(--color-text);
   pointer-events: auto;
+}
+
+.home-slideshow-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: color-mix(in srgb, var(--color-surface) 12%, transparent);
+  backdrop-filter: blur(1px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.position-top-left .home-slideshow-backdrop {
+  transform-origin: top left;
+}
+
+.position-top-right .home-slideshow-backdrop {
+  transform-origin: top right;
+}
+
+.position-bottom-right .home-slideshow-backdrop {
+  transform-origin: bottom right;
+}
+
+.position-bottom-left .home-slideshow-backdrop {
+  transform-origin: bottom left;
+}
+
+.position-center .home-slideshow-backdrop {
+  transform-origin: center;
 }
 
 .home-slideshow-text {
@@ -177,11 +206,15 @@
 
 .home-slideshow-text {
   grid-area: text;
+  position: relative;
+  z-index: 1;
   min-width: 0;
 }
 
 .home-slideshow-action {
   grid-area: button;
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-self: start;

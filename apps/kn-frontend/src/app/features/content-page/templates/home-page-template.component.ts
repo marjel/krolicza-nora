@@ -16,6 +16,7 @@ gsap.registerPlugin(SplitText);
 })
 export class HomePageTemplateComponent {
   readonly content = input.required<CmsPageContent>();
+  private readonly slideshowBackdrop = viewChild<ElementRef<HTMLElement>>('slideshowBackdrop');
   private readonly slideshowText = viewChild<ElementRef<HTMLElement>>('slideshowText');
   private readonly slideshowAction = viewChild<ElementRef<HTMLElement>>('slideshowAction');
   protected readonly activeIndex = signal(0);
@@ -53,11 +54,12 @@ export class HomePageTemplateComponent {
   });
   private readonly animateOverlay = effect((onCleanup) => {
     const slideIndex = this.currentIndex();
+    const backdrop = this.slideshowBackdrop()?.nativeElement;
     const text = this.slideshowText()?.nativeElement;
     const action = this.slideshowAction()?.nativeElement;
     if (
       typeof window === 'undefined'
-      || (!text && !action)
+      || (!backdrop && !text && !action)
       || window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) return;
 
@@ -65,6 +67,16 @@ export class HomePageTemplateComponent {
     let animation: gsap.core.Timeline | undefined;
     const frame = window.requestAnimationFrame(() => {
       animation = gsap.timeline({ delay: 0.25 });
+
+      if (backdrop) {
+        animation.from(backdrop, {
+          scaleX: 0.12,
+          scaleY: 0.18,
+          autoAlpha: 0,
+          duration: 0.55,
+          ease: 'power3.out',
+        }, 0);
+      }
 
       if (text?.textContent?.trim()) {
         split = SplitText.create(text, {
@@ -80,7 +92,7 @@ export class HomePageTemplateComponent {
           duration: 0.65,
           ease: 'back.out(1.35)',
           stagger: { amount: 0.35 },
-        });
+        }, 0);
       }
 
       if (action) {

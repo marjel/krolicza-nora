@@ -29,6 +29,7 @@
       @if (hasOverlay()) {
         <div class="home-slideshow-overlay position-{{ slide.textPosition }}">
           <div class="home-slideshow-content button-{{ slide.buttonPosition }}">
+            <span #slideshowBackdrop class="home-slideshow-backdrop" aria-hidden="true"></span>
             <div
               #slideshowText
               class="home-slideshow-text rich-content"
