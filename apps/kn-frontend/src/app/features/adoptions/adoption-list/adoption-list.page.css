@@ -346,14 +346,22 @@
 
 @media (max-width: 760px) {
   .adoption-controls,
-  .adoption-filter-row,
-  .adoption-pagination {
+  .adoption-filter-row {
     grid-template-columns: 1fr;
     align-items: stretch;
   }
 
   .adoption-pagination {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .adoption-pagination button {
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
   }
 
   .adoption-sort-section {
