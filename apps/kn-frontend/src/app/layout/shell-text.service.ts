@@ -13,15 +13,13 @@ export class ShellTextService {
       accessibility: english ? 'Accessibility' : 'Dost\u0119pno\u015b\u0107',
       account: english ? 'Account' : 'Konto',
       close: english ? 'Close' : 'Zamknij',
+      cookieSettings: english ? 'Cookie settings' : 'Ustawienia cookies',
       credits: '\u00a92026 designed and developed by Kr\u00f3liczaNora',
       footerDescription: english
         ? 'Foundation, adoptions and information in one ecosystem.'
         : 'Adopcje, ogłoszenia, blog, mapa fundacji, stowarzyszeń oraz domów tymczasowych a także aktualności i inne informacje o królikach i zapewnianiu im właściwej opieki - w jednym ekosystemie.',
       footerLabel: english ? 'Footer' : 'Stopka',
       privacy: english ? 'Privacy policy' : 'Polityka prywatno\u015bci',
-      privacyContent: english
-        ? 'This privacy policy will be completed before the service is launched. It will describe data processing, cookies, user rights and contact details of the data controller.'
-        : 'Polityka prywatno\u015bci zostanie uzupe\u0142niona przed uruchomieniem serwisu. B\u0119dzie opisywa\u0107 przetwarzanie danych, pliki cookies, prawa u\u017cytkownik\u00f3w oraz dane kontaktowe administratora danych.',
       headerLabel: english ? 'Site header' : 'Nag\u0142\u00f3wek serwisu',
       language: english ? 'Language' : 'Wersja j\u0119zykowa',
       hidePanel: english ? 'Hide' : 'Ukryj',

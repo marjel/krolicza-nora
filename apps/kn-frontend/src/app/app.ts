@@ -8,10 +8,11 @@ import { ShellTextService } from './layout/shell-text.service';
 import { SiteFooterComponent } from './layout/site-footer/site-footer.component';
 import { SiteHeaderComponent } from './layout/site-header/site-header.component';
 import { PreloaderComponent } from './shared/preloader/preloader.component';
+import { CookieConsentComponent } from './shared/cookie-consent/cookie-consent.component';
 
 @Component({
   selector: 'app-root',
-  imports: [AccessibilityPanelComponent, BreadcrumbsComponent, PreloaderComponent, RouterOutlet, SiteFooterComponent, SiteHeaderComponent],
+  imports: [AccessibilityPanelComponent, BreadcrumbsComponent, CookieConsentComponent, PreloaderComponent, RouterOutlet, SiteFooterComponent, SiteHeaderComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

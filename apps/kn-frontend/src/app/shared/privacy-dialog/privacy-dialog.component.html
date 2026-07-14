@@ -5,8 +5,124 @@
   </button>
 </div>
 
-<mat-dialog-content>
-  <p>{{ data.content }}</p>
+<mat-dialog-content class="privacy-policy">
+  @if (data.language === 'pl') {
+    <p class="privacy-policy__date">Obowiązuje od 14 lipca 2026 r.</p>
+
+    <section>
+      <h3>1. Administrator danych</h3>
+      <p>
+        Administratorem danych osobowych jest <strong>Fundacja Króliczej Nory im. Maczka</strong>,
+        ul. Bliźniąt 14D/9, 61-244 Poznań. W sprawach dotyczących prywatności możesz
+        napisać na <a href="mailto:kroliczanora.poznan@gmail.com">kroliczanora.poznan@gmail.com</a>.
+      </p>
+    </section>
+
+    <section>
+      <h3>2. Jakie dane przetwarzamy</h3>
+      <ul>
+        <li>dane konta: nazwa użytkownika, adres e-mail i zaszyfrowane hasło;</li>
+        <li>dobrowolne dane profilu: imię, nazwisko, telefon i miejscowość;</li>
+        <li>treści komentarzy, oceny artykułów i informacje o ich autorze;</li>
+        <li>dane przekazane w formularzu kontaktowym i prowadzonej korespondencji;</li>
+        <li>dane organizacji oraz dane kontaktowe publikowane przy ogłoszeniach adopcyjnych;</li>
+        <li>dane techniczne, takie jak adres IP, data zapytania, typ przeglądarki i logi błędów.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>3. Cele i podstawy prawne</h3>
+      <ul>
+        <li>utworzenie i obsługa konta oraz logowanie - wykonanie umowy o świadczenie usług elektronicznych (art. 6 ust. 1 lit. b RODO);</li>
+        <li>obsługa formularza kontaktowego - podjęcie działań na Twoje żądanie lub prawnie uzasadniony interes polegający na prowadzeniu korespondencji (art. 6 ust. 1 lit. b lub f RODO);</li>
+        <li>publikacja komentarzy, ocen i ogłoszeń - wykonanie usługi oraz prawnie uzasadniony interes związany z prowadzeniem serwisu (art. 6 ust. 1 lit. b i f RODO);</li>
+        <li>zapewnienie bezpieczeństwa, zapobieganie nadużyciom i dochodzenie roszczeń - prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO);</li>
+        <li>realizacja obowiązków prawnych - art. 6 ust. 1 lit. c RODO.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>4. Jak długo przechowujemy dane</h3>
+      <p>
+        Dane konta przechowujemy do jego usunięcia, a później tylko przez okres niezbędny do
+        wypełnienia obowiązków prawnych lub obrony przed roszczeniami. Korespondencję co do
+        zasady przechowujemy przez 12 miesięcy od zakończenia sprawy. Komentarze i oceny pozostają
+        do czasu ich usunięcia albo usunięcia artykułu. Logi techniczne przechowujemy nie dłużej
+        niż 90 dni, chyba że incydent bezpieczeństwa wymaga dłuższego zabezpieczenia danych.
+      </p>
+    </section>
+
+    <section>
+      <h3>5. Odbiorcy danych</h3>
+      <p>
+        Dane mogą otrzymywać dostawcy hostingu, poczty elektronicznej, obsługi technicznej i
+        podmioty uprawnione na podstawie prawa. Mapa pobiera kafelki z OpenFreeMap; dostawca może
+        otrzymać dane techniczne połączenia, w tym adres IP. Nie sprzedajemy danych osobowych.
+      </p>
+    </section>
+
+    <section>
+      <h3>6. Cookies i pamięć przeglądarki</h3>
+      <p>
+        Obecnie serwis nie używa cookies analitycznych ani marketingowych. Korzystamy z niezbędnej
+        pamięci <code>localStorage</code>, aby zapisać sesję zalogowanego użytkownika, wybór
+        języka i motywu, ustawienia dostępności, ulubione ogłoszenia, filtry bloga oraz informację
+        o zapoznaniu się z komunikatem cookies. Dane pozostają do wylogowania, zmiany ustawienia,
+        wyczyszczenia pamięci przeglądarki albo zmiany wersji komunikatu.
+      </p>
+    </section>
+
+    <section>
+      <h3>7. Twoje prawa</h3>
+      <p>
+        Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania,
+        przenoszenia danych oraz wniesienia sprzeciwu wobec przetwarzania opartego na prawnie
+        uzasadnionym interesie. Jeżeli przetwarzanie opiera się na zgodzie, możesz ją wycofać
+        w dowolnym momencie bez wpływu na zgodność wcześniejszego przetwarzania z prawem.
+        Masz również prawo złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.
+      </p>
+    </section>
+
+    <section>
+      <h3>8. Dobrowolność i automatyczne decyzje</h3>
+      <p>
+        Podanie danych jest dobrowolne, ale dane oznaczone jako wymagane są potrzebne do założenia
+        konta, wysłania wiadomości lub skorzystania z danej funkcji. Nie podejmujemy wobec Ciebie
+        decyzji wywołujących skutki prawne w sposób wyłącznie zautomatyzowany i nie profilujemy
+        użytkowników do celów marketingowych.
+      </p>
+    </section>
+
+    <section>
+      <h3>9. Zmiany polityki</h3>
+      <p>
+        Polityka może być aktualizowana wraz ze zmianami serwisu lub prawa. Nowa wersja będzie
+        publikowana w tym miejscu wraz z datą obowiązywania.
+      </p>
+    </section>
+  } @else {
+    <p class="privacy-policy__date">Effective from 14 July 2026.</p>
+    <section>
+      <h3>Data controller</h3>
+      <p>The controller is Fundacja Króliczej Nory im. Maczka, ul. Bliźniąt 14D/9, 61-244 Poznań, Poland. Privacy contact: <a href="mailto:kroliczanora.poznan@gmail.com">kroliczanora.poznan@gmail.com</a>.</p>
+    </section>
+    <section>
+      <h3>Data and purposes</h3>
+      <p>We process account and optional profile details, comments, ratings, contact correspondence, adoption contact information and technical logs to provide the service, answer messages, keep the website secure and comply with legal duties.</p>
+    </section>
+    <section>
+      <h3>Legal grounds and retention</h3>
+      <p>Processing is based on performance of a contract, legal duties and our legitimate interests under Article 6(1)(b), (c) and (f) GDPR. Account data is kept until deletion, correspondence normally for 12 months after a case is closed, and technical logs for up to 90 days unless a security incident requires longer retention.</p>
+    </section>
+    <section>
+      <h3>Browser storage</h3>
+      <p>We currently use no analytics or marketing cookies. Necessary local browser storage keeps your session, language, theme, accessibility settings, favourites, blog filters and cookie notice decision.</p>
+    </section>
+    <section>
+      <h3>Your rights</h3>
+      <p>You may request access, rectification, erasure, restriction, portability or object to processing based on legitimate interests. You may also lodge a complaint with the Polish Data Protection Authority. We do not use marketing profiling or solely automated decisions with legal effects.</p>
+    </section>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">

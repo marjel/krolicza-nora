@@ -9,6 +9,8 @@ import { PrivacyDialogComponent, PrivacyDialogData } from '../../shared/privacy-
 import { ShellTextService } from '../shell-text.service';
 import { AuthStore } from '../../core/auth.store';
 import { AccountDialogComponent, AccountDialogData } from '../../features/account/account/account-dialog.component';
+import { CookieConsentService } from '../../core/cookie-consent.service';
+import { LanguageStore } from '../../core/language.store';
 
 @Component({
   selector: 'app-site-footer',
@@ -19,6 +21,8 @@ import { AccountDialogComponent, AccountDialogData } from '../../features/accoun
 export class SiteFooterComponent {
   private readonly contentApi = inject(ContentApiService);
   private readonly dialog = inject(MatDialog);
+  private readonly language = inject(LanguageStore);
+  protected readonly cookieConsent = inject(CookieConsentService);
   protected readonly auth = inject(AuthStore);
   protected readonly text = inject(ShellTextService).text;
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
@@ -31,10 +35,11 @@ export class SiteFooterComponent {
     this.dialog.open<PrivacyDialogComponent, PrivacyDialogData>(PrivacyDialogComponent, {
       data: {
         close: text.close,
-        content: text.privacyContent,
+        language: this.language.activeLanguage(),
         title: text.privacy,
       },
-      width: 'min(42rem, calc(100vw - 2rem))',
+      width: 'min(58rem, calc(100vw - 2rem))',
+      maxHeight: 'calc(100dvh - 2rem)',
       autoFocus: 'first-tabbable',
       restoreFocus: true,
     });

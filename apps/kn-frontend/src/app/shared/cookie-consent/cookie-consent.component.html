@@ -1,0 +1,19 @@
+@if (consent.visible()) {
+  <aside class="cookie-consent" role="region" aria-labelledby="cookie-consent-title">
+    <div class="cookie-consent__content">
+      <mat-icon aria-hidden="true">privacy_tip</mat-icon>
+      <div>
+        <h2 id="cookie-consent-title">Prywatność i pliki cookies</h2>
+        <p>
+          Serwis korzysta wyłącznie z niezbędnej pamięci przeglądarki, aby zachować sesję,
+          wybrany język, ustawienia dostępności i ulubione ogłoszenia. Obecnie nie używamy
+          cookies analitycznych ani marketingowych.
+        </p>
+      </div>
+    </div>
+    <div class="cookie-consent__actions">
+      <button mat-button type="button" (click)="openPrivacyPolicy()">Polityka prywatności</button>
+      <button mat-flat-button type="button" (click)="consent.acceptNecessary()">Akceptuję</button>
+    </div>
+  </aside>
+}

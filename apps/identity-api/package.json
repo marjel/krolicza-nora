@@ -9,6 +9,7 @@
     "resend:confirmations": "ts-node src/scripts/resend-confirmations.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
+    "db:seed": "node --env-file-if-exists=.env -r ts-node/register prisma/seed.ts",
     "test": "jest --passWithNoTests"
   },
   "dependencies": {
