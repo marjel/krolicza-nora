@@ -299,13 +299,23 @@
     padding: 1rem 3.5rem 3rem;
   }
 
+  .home-slideshow-overlay.position-top-left,
+  .home-slideshow-overlay.position-top-right,
+  .home-slideshow-overlay.position-bottom-right,
+  .home-slideshow-overlay.position-bottom-left,
+  .home-slideshow-overlay.position-center {
+    align-items: center;
+    justify-content: center;
+  }
+
   .home-slideshow-content,
   .home-slideshow-content.button-left,
   .home-slideshow-content.button-right {
     grid-template-areas: "text" "button";
     grid-template-columns: 1fr;
-    width: 100%;
+    width: auto;
     max-width: 100%;
+    padding: 0.45rem 0.55rem;
   }
 
   .home-slideshow-content.button-above {
