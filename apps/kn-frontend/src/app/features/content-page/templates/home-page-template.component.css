@@ -301,7 +301,7 @@
   }
 
   .home-slideshow-overlay {
-    padding: 2.75rem 2.75rem calc(0.9rem + 0.22rem + 0.35rem);
+    padding: 2.75rem 1.375rem calc(0.9rem + 0.22rem + 0.35rem);
   }
 
   .home-slideshow-control.previous {
