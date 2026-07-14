@@ -1792,6 +1792,11 @@ label {
   cursor: pointer;
 }
 
+.image-upload-button.is-disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
 .image-upload-button input {
   position: absolute;
   width: 1px;
@@ -1803,31 +1808,104 @@ label {
 
 .image-library-dialog-item {
   display: grid;
-  gap: 0.5rem;
   border: var(--line-card);
   border-radius: 0;
   background: var(--color-card);
   color: var(--color-text);
-  padding: 0.5rem;
-  cursor: pointer;
   text-align: left;
+  overflow: hidden;
 }
 
 .image-library-dialog-item:hover,
-.image-library-dialog-item:focus-visible {
+.image-library-dialog-item.is-selected {
   border-color: var(--color-primary);
   background: var(--color-surface-muted);
 }
 
-.image-library-dialog-item img {
+.image-library-dialog-select {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.5rem 0.5rem 0;
+  cursor: pointer;
+}
+
+.image-library-dialog-select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.image-library-dialog-select img {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
 }
 
-.image-library-dialog-item span {
+.image-library-selection {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-card) 80%, transparent);
+}
+
+.image-library-dialog-item-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.image-library-dialog-item-details strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.image-library-dialog-item-details > span {
+  grid-column: 1 / -1;
   color: var(--color-text-muted);
   font-size: 0.85rem;
+}
+
+.image-library-dialog-item-actions {
+  display: flex;
+  align-items: center;
+}
+
+.image-library-dialog-item-actions .mat-mdc-icon-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.375rem;
+}
+
+.image-library-name-field {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.image-library-name-field + .image-library-dialog-item-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.image-library-empty {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+}
+
+.image-library-dialog-actions {
+  border-top: var(--line-card);
+  gap: 0.5rem;
+}
+
+.image-library-dialog-actions > span {
+  margin-right: auto;
+  color: var(--color-text-muted);
 }
 
 .confirm-dialog-title {

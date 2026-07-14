@@ -28,22 +28,24 @@ export class CmsSlideshowEditorComponent {
   readonly linkOptions = input.required<CmsHierarchyOption<AdminMenuItem>[]>();
 
   protected addSlide(): void {
-    this.imageLibrary.open('Wybierz zdjęcie slideshow').subscribe((asset) => {
-      if (!asset) return;
+    this.imageLibrary.openMany('Wybierz zdjęcia slideshow').subscribe((assets) => {
+      if (!assets?.length) return;
       const slides = this.page().slideshow ?? [];
-      slides.push({
-        assetId: asset.id,
-        name: asset.name,
-        src: asset.src,
-        alt: asset.alt ?? asset.name,
-        textPosition: 'BOTTOM_LEFT',
-        buttonPosition: 'BELOW',
-        position: slides.length,
-        translations: {
-          pl: this.emptyTranslation(),
-          en: this.emptyTranslation(),
-        },
-      });
+      for (const asset of assets) {
+        slides.push({
+          assetId: asset.id,
+          name: asset.name,
+          src: asset.src,
+          alt: asset.alt ?? asset.name,
+          textPosition: 'BOTTOM_LEFT',
+          buttonPosition: 'BELOW',
+          position: slides.length,
+          translations: {
+            pl: this.emptyTranslation(),
+            en: this.emptyTranslation(),
+          },
+        });
+      }
       this.page().slideshow = slides;
     });
   }

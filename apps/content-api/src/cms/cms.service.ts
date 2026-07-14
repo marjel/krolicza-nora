@@ -1,8 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { unlink } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 
 import { MailService } from '../mail.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { uploadsPath } from '../uploads-path';
 import { navigation } from './cms.seed';
 import { NavLink } from './cms.types';
 
@@ -1271,6 +1274,50 @@ export class CmsService {
     });
 
     return { ok: true, asset };
+  }
+
+  async deleteAsset(id: number) {
+    const asset = await this.prisma.cmsAsset.findUnique({
+      where: { id },
+      include: {
+        _count: {
+          select: {
+            sectionMedia: true,
+            adoptionRabbitMedia: true,
+          },
+        },
+      },
+    });
+
+    if (!asset) {
+      throw new BadRequestException('Nie znaleziono obrazu w galerii.');
+    }
+
+    const pages = await this.prisma.cmsPage.findMany({
+      select: {
+        slideshow: true,
+        mainImageSrc: true,
+        shortImageSrc: true,
+      },
+    });
+    const isUsedByPage = pages.some((page) => {
+      const slideshow = Array.isArray(page.slideshow) ? page.slideshow as Record<string, unknown>[] : [];
+      const isUsedInSlideshow = slideshow.some((slide) => Number(slide['assetId']) === id || slide['src'] === asset.src);
+      return isUsedInSlideshow || page.mainImageSrc === asset.src || page.shortImageSrc === asset.src;
+    });
+    const relationUsageCount = asset._count.sectionMedia + asset._count.adoptionRabbitMedia;
+
+    if (relationUsageCount > 0 || isUsedByPage) {
+      throw new BadRequestException('Nie można usunąć obrazu, ponieważ jest używany w treści strony, slideshow lub ogłoszeniu.');
+    }
+
+    await this.prisma.cmsAsset.delete({ where: { id } });
+
+    if (asset.src.startsWith('/api/uploads/')) {
+      await unlink(join(uploadsPath, basename(asset.src))).catch(() => undefined);
+    }
+
+    return { ok: true, id };
   }
 
   async createAssetFolder(body: unknown) {

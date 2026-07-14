@@ -348,6 +348,10 @@ export class AdminApiService {
     return this.http.put(`${this.baseUrl}/admin/assets/${asset.id}`, asset);
   }
 
+  deleteAsset(id: number) {
+    return this.http.delete(`${this.baseUrl}/admin/assets/${id}`);
+  }
+
   createAssetFolder(folder: { slug: string; name: string; parentSlug?: string | null; position?: number }) {
     return this.http.post(`${this.baseUrl}/admin/asset-folders`, folder);
   }

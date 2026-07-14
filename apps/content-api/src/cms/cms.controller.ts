@@ -231,6 +231,11 @@ export class CmsController {
     return this.cmsService.updateAsset(Number(id), body);
   }
 
+  @Delete('admin/assets/:id')
+  deleteAsset(@Param('id') id: string) {
+    return this.cmsService.deleteAsset(Number(id));
+  }
+
   @Post('admin/asset-folders')
   createAssetFolder(@Body() body: unknown) {
     return this.cmsService.createAssetFolder(body);
