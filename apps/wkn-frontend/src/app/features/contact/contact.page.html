@@ -4,6 +4,36 @@
   <div class="rich-content" [innerHTML]="content().body"></div>
 </section>
 
+<section class="content-band contact-grid" aria-label="Kontakt ze sklepem">
+  <form class="contact-form" (ngSubmit)="submit()">
+    <h2>Napisz do nas</h2>
+    <p class="contact-caption">Odpowiadamy w sprawach produktów, zamówień, dostawy, płatności i zwrotów.</p>
+    @if (!isLoggedIn()) {
+      <mat-form-field><mat-label>E-mail</mat-label><input matInput type="email" name="email" autocomplete="email" [ngModel]="email()" (ngModelChange)="email.set($event)" /></mat-form-field>
+    } @else {
+      <p class="contact-caption">Odpowiedź wyślemy na adres: {{ currentEmail() || 'adres z konta' }}.</p>
+    }
+    <mat-form-field><mat-label>Tytuł</mat-label><input matInput name="title" [ngModel]="title()" (ngModelChange)="title.set($event)" /></mat-form-field>
+    <mat-form-field>
+      <mat-label>Temat</mat-label>
+      <mat-select name="topic" [ngModel]="topic()" (ngModelChange)="topic.set($event)">
+        <mat-option value="produkty">Produkty</mat-option><mat-option value="zamowienia">Zamówienia</mat-option><mat-option value="dostawa">Dostawa</mat-option><mat-option value="platnosci">Płatności</mat-option><mat-option value="zwroty">Zwroty i reklamacje</mat-option><mat-option value="inne">Inne</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field><mat-label>Treść wiadomości</mat-label><textarea matInput name="message" rows="7" [ngModel]="message()" (ngModelChange)="message.set($event)"></textarea></mat-form-field>
+    <div class="contact-actions">
+      <button class="secondary-action" type="button" (click)="clear()">Wyczyść</button>
+      <button class="primary-action" type="submit" [disabled]="isSending()"><span>{{ isSending() ? 'Wysyłanie...' : 'Wyślij wiadomość' }}</span><mat-icon>chevron_right</mat-icon></button>
+    </div>
+    @if (status()) { <p class="contact-status" aria-live="polite">{{ status() }}</p> }
+  </form>
+  <aside class="contact-address" aria-label="Dane kontaktowe">
+    <h2>W Króliczej Norze</h2>
+    <p>61-244 Poznań</p><p>ul. Bliźniąt 14d/9</p>
+    <p><a href="mailto:fundacja@krolicza-nora.com.pl">fundacja@krolicza-nora.com.pl</a></p><p><a href="tel:+48600043942">+48 600 043 942</a></p>
+  </aside>
+</section>
+
 @if (content().sections.length) {
   <section class="content-band content-aside-grid">
     @for (section of content().sections; track section.key) {

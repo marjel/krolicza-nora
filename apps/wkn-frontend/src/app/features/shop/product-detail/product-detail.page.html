@@ -25,6 +25,10 @@
     </ul>
     <div class="product-detail-actions">
       <strong>{{ product() | price }}</strong>
+      <button mat-stroked-button type="button" class="product-favorite-action" [class.is-active]="favorites.isFavorite(product().id)" (click)="toggleFavorite()">
+        <mat-icon aria-hidden="true">{{ favorites.isFavorite(product().id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+        <span>{{ favorites.isFavorite(product().id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych' }}</span>
+      </button>
       <button mat-flat-button type="button" (click)="cart.addItem(product())">
         <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
         <span>Dodaj do koszyka</span>

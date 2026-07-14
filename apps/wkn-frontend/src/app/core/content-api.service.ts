@@ -56,6 +56,9 @@ export class ContentApiService {
       body: page.body,
       callout: page.sections[0] ?? null,
       categories,
+      slideshowEnabled: page.slideshowEnabled,
+      slideshowIntervalSeconds: page.slideshowIntervalSeconds,
+      slideshow: page.slideshow,
     })));
   }
 
@@ -163,7 +166,7 @@ export class ContentApiService {
   private categoriesToNavLinks(categories: CategoryNode[]): NavLink[] {
     return categories.map((category) => ({
       label: category.label,
-      path: `/sklep/kategoria/${category.slug}`,
+      path: `/kategoria/${category.slug}`,
       icon: category.status === 'future' ? 'schedule' : 'chevron_right',
       children: category.children ? this.categoriesToNavLinks(category.children) : undefined,
     }));

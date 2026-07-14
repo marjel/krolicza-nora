@@ -25,6 +25,11 @@ export class CatalogController {
     return this.catalog.getProduct(id, language);
   }
 
+  @Get('search/products')
+  searchProducts(@Query('q') query = '', @Query('lang') language = 'pl') {
+    return this.catalog.searchProducts(query, language);
+  }
+
   @Get('checkout')
   checkout(@Query('lang') language = 'pl') {
     return this.catalog.getCheckout(language);

@@ -31,7 +31,16 @@
           <div class="cms-dialog-grid">
             <mat-form-field><mat-label>Slug</mat-label><input matInput [(ngModel)]="$any(entity).slug" [disabled]="data.mode === 'edit'" /></mat-form-field>
             <mat-form-field><mat-label>Template</mat-label><input matInput [(ngModel)]="$any(entity).template" /></mat-form-field>
+            @if ($any(entity).slug === 'shop') {
+              <div class="cms-slideshow-controls">
+                <button mat-stroked-button type="button" (click)="toggleSlideshowEditor()">Polecane produkty</button>
+                <mat-checkbox [(ngModel)]="$any(entity).slideshowEnabled" [disabled]="!hasSlideshow($any(entity))">Pokaż slideshow</mat-checkbox>
+              </div>
+            }
           </div>
+          @if ($any(entity).slug === 'shop' && slideshowEditorOpen()) {
+            <app-cms-slideshow-editor [page]="$any(entity)" [languages]="languages" [linkOptions]="menuHierarchyOptions()" />
+          }
           <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowana</mat-checkbox>
           <mat-tab-group>
             @for (language of languages; track language) {
@@ -134,7 +143,13 @@
           </mat-tab-group>
           <div class="cms-section-heading">
             <h3>Obrazki produktu</h3>
-            <button mat-stroked-button type="button" (click)="addProductMedia($any(entity))">Dodaj obrazek</button>
+            <div class="cms-section-actions">
+              <button mat-flat-button type="button" (click)="chooseProductMedia($any(entity))">
+                <mat-icon>photo_library</mat-icon>
+                Dodaj z biblioteki
+              </button>
+              <button mat-stroked-button type="button" (click)="addProductMedia($any(entity))">Dodaj przez URL</button>
+            </div>
           </div>
           @for (media of $any(entity).media; track $index) {
             <div class="cms-dialog-grid">

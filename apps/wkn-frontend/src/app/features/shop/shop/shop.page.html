@@ -1,3 +1,9 @@
+@if (content().slideshowEnabled && content().slideshow?.length) {
+  <section class="content-band shop-featured-products" aria-label="Polecane produkty">
+    <app-shop-slideshow [content]="content()" />
+  </section>
+}
+
 <section class="hero-page shop-hero" aria-labelledby="shop-title">
   <div class="hero-copy">
     <p class="eyebrow">{{ content().eyebrow }}</p>

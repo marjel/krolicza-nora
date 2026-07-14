@@ -11,6 +11,7 @@ import { CategoryNode, ProductImage, ProductSummary } from '../../../core/cms-co
 import { fallbackCategoryContent, fallbackShopContent } from '../../../core/cms-fallback.data';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PricePipe } from '../../../core/price.pipe';
+import { ProductFavoritesStore } from '../../../core/product-favorites.store';
 import { ProductCategoryFilterTreeComponent } from '../../../shared/product-category-filter-tree/product-category-filter-tree.component';
 import { SurfaceCardComponent } from '@krolicza-nora/ui';
 
@@ -23,6 +24,7 @@ export class CategoryPage {
   private readonly route = inject(ActivatedRoute);
   private readonly contentApi = inject(ContentApiService);
   protected readonly cart = inject(CartStore);
+  protected readonly favorites = inject(ProductFavoritesStore);
   protected readonly selectedCategorySlugs = signal<Set<string> | null>(null);
   protected readonly activeFilters = signal(new Set<string>());
   protected readonly currentSlug = toSignal(
@@ -81,6 +83,10 @@ export class CategoryPage {
 
   protected productImage(product: ProductSummary): ProductImage {
     return product.image || { src: 'assets/products/hay.png', alt: product.name };
+  }
+
+  protected toggleFavorite(product: ProductSummary): void {
+    this.favorites.toggle(product.id);
   }
 
   private findCategory(nodes: CategoryNode[], slug: string): CategoryNode | undefined {

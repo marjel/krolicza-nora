@@ -8,10 +8,11 @@ import { ContentApiService } from '../../../core/content-api.service';
 import { CartDialogService } from '../../../core/cart-dialog.service';
 import { fallbackShopContent } from '../../../core/cms-fallback.data';
 import { ContentAsideComponent } from '@krolicza-nora/ui';
+import { ShopSlideshowComponent } from './shop-slideshow.component';
 
 @Component({
   selector: 'app-shop-page',
-  imports: [MatButtonModule, MatIconModule, RouterLink, ContentAsideComponent],
+  imports: [MatButtonModule, MatIconModule, RouterLink, ContentAsideComponent, ShopSlideshowComponent],
   templateUrl: './shop.page.html',
 })
 export class ShopPage {

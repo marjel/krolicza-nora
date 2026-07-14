@@ -88,7 +88,7 @@ export const shopCategories: CategoryNode[] = [
 const categoryToNavLinks = (categories: CategoryNode[]): NavigationContent['main'] =>
   categories.map((category) => ({
     label: category.label,
-    path: `/sklep/kategoria/${category.slug}`,
+    path: `/kategoria/${category.slug}`,
     icon: category.status === 'future' ? 'schedule' : 'chevron_right',
     children: category.children ? categoryToNavLinks(category.children) : undefined,
   }));
@@ -119,7 +119,7 @@ export const fallbackNavigation: NavigationContent = {
     },
     {
       label: 'Sklep w Króliczej Norze',
-      path: '/sklep',
+      path: '/',
       icon: 'storefront',
       featured: true,
       children: categoryToNavLinks(shopCategories),

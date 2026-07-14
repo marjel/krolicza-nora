@@ -1,0 +1,19 @@
+@if (consent.visible()) {
+  <aside class="cookie-consent" role="region" aria-labelledby="cookie-consent-title">
+    <div class="cookie-consent__content">
+      <mat-icon aria-hidden="true">privacy_tip</mat-icon>
+      <div>
+        <h2 id="cookie-consent-title">{{ english() ? 'Privacy and cookies' : 'Prywatność i pliki cookies' }}</h2>
+        <p>
+          {{ english()
+            ? 'The shop only uses necessary browser storage for your session, language, accessibility settings and favourite products. We currently use no analytics or marketing cookies.'
+            : 'Sklep korzysta wyłącznie z niezbędnej pamięci przeglądarki do zachowania sesji, języka, ustawień dostępności i ulubionych produktów. Obecnie nie używamy cookies analitycznych ani marketingowych.' }}
+        </p>
+      </div>
+    </div>
+    <div class="cookie-consent__actions">
+      <button mat-button type="button" (click)="openPrivacyPolicy()">{{ english() ? 'Privacy policy' : 'Polityka prywatności' }}</button>
+      <button mat-flat-button type="button" (click)="consent.acceptNecessary()">{{ english() ? 'Accept' : 'Akceptuję' }}</button>
+    </div>
+  </aside>
+}

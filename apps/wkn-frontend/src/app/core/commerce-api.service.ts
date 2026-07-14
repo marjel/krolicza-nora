@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, catchError, of } from 'rxjs';
 
-import { CategoryContent, CategoryNode, CheckoutContent, ProductDetail } from './cms-content';
+import { CategoryContent, CategoryNode, CheckoutContent, ProductDetail, ProductSummary } from './cms-content';
 import { fallbackCategoryContent, fallbackCheckoutContent, fallbackProductDetail, shopCategories } from './cms-fallback.data';
 import { LanguageStore } from './language.store';
 
@@ -26,6 +26,14 @@ export class CommerceApiService {
 
   getProduct(id: string): Observable<ProductDetail> {
     return this.getWithFallback(`products/${id}`, fallbackProductDetail(id));
+  }
+
+  searchProducts(query: string): Observable<ProductSummary[]> {
+    const normalized = query.trim();
+    if (normalized.length < 2) return of([]);
+    return this.http.get<ProductSummary[]>(`${this.baseUrl}/search/products`, {
+      params: { q: normalized, lang: this.language.activeLanguage(), revision: String(Date.now()) },
+    }).pipe(catchError(() => of([])));
   }
 
   getCheckout(): Observable<CheckoutContent> {

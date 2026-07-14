@@ -21,7 +21,7 @@ export class ContextCmsEditorService {
   }
 
   canDelete(path: string): boolean {
-    return this.canManage(path) && !['/', '/sklep', '/blog'].includes(cleanCmsPath(path));
+    return this.canManage(path) && !['/', '/blog'].includes(cleanCmsPath(path));
   }
 
   openAdd(path: string, kind = defaultKindForPath(path)): void {

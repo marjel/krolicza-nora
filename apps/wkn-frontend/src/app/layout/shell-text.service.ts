@@ -14,15 +14,13 @@ export class ShellTextService {
       account: english ? 'Account' : 'Konto',
       cart: english ? 'Cart' : 'Koszyk',
       close: english ? 'Close' : 'Zamknij',
+      cookieSettings: english ? 'Cookie settings' : 'Ustawienia cookies',
       credits: '©2026 designed and developed by KróliczaNora',
       footerDescription: english
         ? 'Shop, foundation and animal welfare knowledge in one ecosystem.'
         : 'Sklep, fundacja i wiedza o dobrostanie zwierząt w jednym ekosystemie.',
       footerLabel: english ? 'Footer' : 'Stopka',
       privacy: english ? 'Privacy policy' : 'Polityka prywatności',
-      privacyContent: english
-        ? 'This privacy policy will be completed before the service is launched. It will describe data processing, cookies, user rights and contact details of the data controller.'
-        : 'Polityka prywatności zostanie uzupełniona przed uruchomieniem serwisu. Będzie opisywać przetwarzanie danych, pliki cookies, prawa użytkowników oraz dane kontaktowe administratora danych.',
       headerLabel: english ? 'Site header' : 'Nagłówek serwisu',
       language: english ? 'Language' : 'Wersja językowa',
       hidePanel: english ? 'Hide' : 'Ukryj',
@@ -32,8 +30,8 @@ export class ShellTextService {
       reducedMotion: english ? 'Reduced motion' : 'Ograniczenie animacji',
       search: english ? 'Search' : 'Szukaj',
       searchHint: english
-        ? 'The next step is to connect this field to product indexes from the CMS.'
-        : 'Następny krok to podpięcie tego pola do indeksów produktów z CMS.',
+        ? 'Enter at least two characters to see matching products.'
+        : 'Wpisz co najmniej dwa znaki, aby zobaczyć pasujące produkty.',
       searchPanel: english ? 'Product search panel' : 'Panel wyszukiwarki produktów',
       searchPlaceholder: english ? 'Product name, category or tag' : 'Nazwa produktu, kategoria albo tag',
       searchProducts: english ? 'Search products' : 'Wyszukaj produkty',

@@ -36,7 +36,10 @@
         <div class="product-card-footer">
           <strong>{{ product | price }}</strong>
           <div class="product-card-actions">
-            <a mat-stroked-button [routerLink]="['/sklep/produkt', product.id]">
+            <button mat-icon-button type="button" class="product-favorite-action" [class.is-active]="favorites.isFavorite(product.id)" [attr.aria-label]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" (click)="toggleFavorite(product)">
+              <mat-icon aria-hidden="true">{{ favorites.isFavorite(product.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+            </button>
+            <a mat-stroked-button [routerLink]="['/produkt', product.id]">
               <mat-icon aria-hidden="true">visibility</mat-icon>
               <span>Szczegóły</span>
             </a>

@@ -11,7 +11,7 @@
     <span>{{ data.cancelLabel ?? 'Anuluj' }}</span>
   </button>
   <button mat-flat-button type="button" [mat-dialog-close]="true">
-    <mat-icon aria-hidden="true">save</mat-icon>
+    <mat-icon aria-hidden="true">{{ data.confirmIcon ?? 'save' }}</mat-icon>
     <span>{{ data.confirmLabel ?? 'Zapisz' }}</span>
   </button>
 </mat-dialog-actions>

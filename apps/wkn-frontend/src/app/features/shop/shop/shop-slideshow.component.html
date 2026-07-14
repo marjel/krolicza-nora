@@ -1,0 +1,30 @@
+@if (content().slideshowEnabled && activeSlide(); as slide) {
+  <section class="shop-slideshow" role="region" aria-roledescription="slideshow" aria-label="Polecane produkty">
+    @for (item of slides(); track item.src; let index = $index) {
+      <img class="shop-slideshow-image" [class.is-active]="index === activeIndex()" [src]="item.src" [alt]="index === activeIndex() ? item.alt : ''" [attr.aria-hidden]="index === activeIndex() ? null : true" />
+    }
+
+    @if (slide.body || slide.button) {
+      <div class="shop-slideshow-overlay position-{{ slide.textPosition }}">
+        <div class="shop-slideshow-content button-{{ slide.buttonPosition }}">
+          @if (slide.body) { <div class="shop-slideshow-text rich-content" [innerHTML]="slide.body"></div> }
+          @if (slide.button; as button) {
+            <a class="shop-slideshow-action" [routerLink]="button.url || '/'">
+              <span>{{ button.label }}</span><mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </a>
+          }
+        </div>
+      </div>
+    }
+
+    @if (slides().length > 1) {
+      <button type="button" class="shop-slideshow-control previous" aria-label="Poprzedni polecany produkt" (click)="move(-1)"><mat-icon>chevron_left</mat-icon></button>
+      <button type="button" class="shop-slideshow-control next" aria-label="Następny polecany produkt" (click)="move(1)"><mat-icon>chevron_right</mat-icon></button>
+      <div class="shop-slideshow-dots" aria-label="Wybór polecanego produktu">
+        @for (item of slides(); track item.src; let index = $index) {
+          <button type="button" [class.is-active]="index === activeIndex()" [attr.aria-label]="'Pokaż polecany produkt ' + (index + 1)" (click)="select(index)"></button>
+        }
+      </div>
+    }
+  </section>
+}

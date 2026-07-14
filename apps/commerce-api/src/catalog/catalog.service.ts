@@ -51,6 +51,29 @@ export class CatalogService {
     };
   }
 
+  async searchProducts(rawQuery: string, language: string) {
+    const query = String(rawQuery ?? '').trim();
+    if (query.length < 2) return [];
+
+    const products = await this.prisma.product.findMany({
+      where: {
+        isActive: true,
+        OR: [
+          { name: { contains: query } },
+          { sku: { contains: query } },
+          { slug: { contains: query } },
+          { translations: { some: { name: { contains: query } } } },
+          { category: { is: { OR: [{ label: { contains: query } }, { translations: { some: { label: { contains: query } } } }] } } },
+        ],
+      },
+      include: { category: true, media: { orderBy: { position: 'asc' } }, translations: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      take: 8,
+    });
+
+    return products.map((product) => this.mapProduct(product, language));
+  }
+
   getCheckout(language: string) {
     return {
       steps: this.isEnglish(language)

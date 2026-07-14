@@ -53,19 +53,19 @@ export class BreadcrumbsComponent {
 
   private resolveBreadcrumbs(url: string, navigation: NavigationContent): Observable<BreadcrumbItem[]> {
     const path = this.cleanPath(url);
-    const homeLabel = navigation.main[0]?.label ?? 'Krolicza Nora';
+    const homeLabel = 'W Króliczej Norze';
 
     if (path === '/') {
       return of([{ label: homeLabel }]);
     }
 
-    if (path.startsWith('/sklep/produkt/')) {
+    if (path.startsWith('/produkt/')) {
       const productId = path.split('/').at(-1) ?? '';
 
       return this.contentApi.getProduct(productId).pipe(
         map((product) => {
-          const categoryPath = `/sklep/kategoria/${product.categorySlug}`;
-          const categoryTrail = this.findTrail(navigation.main, categoryPath) ?? this.findTrail(navigation.main, '/sklep') ?? [];
+          const categoryPath = `/kategoria/${product.categorySlug}`;
+          const categoryTrail = this.findTrail(navigation.main, categoryPath) ?? [];
 
           return this.finalizeTrail([...this.ensureHome(categoryTrail, homeLabel), { label: product.name }]);
         }),

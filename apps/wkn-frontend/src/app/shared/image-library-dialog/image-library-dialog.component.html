@@ -1,6 +1,6 @@
 <div class="image-library-dialog-title">
   <h2 mat-dialog-title>{{ data.title }}</h2>
-  <button mat-icon-button type="button" mat-dialog-close aria-label="Zamknij bibliotekę obrazków">
+  <button mat-icon-button type="button" mat-dialog-close aria-label="Zamknij bibliotekę obrazów">
     <mat-icon>close</mat-icon>
   </button>
 </div>
@@ -18,21 +18,56 @@
         }
       </mat-select>
     </mat-form-field>
-    <label class="secondary-action image-upload-button">
+    <label class="secondary-action image-upload-button" [class.is-disabled]="uploading()">
       <mat-icon aria-hidden="true">upload</mat-icon>
-      <span>{{ uploading() ? 'Wysyłanie...' : 'Dodaj z dysku' }}</span>
-      <input type="file" accept="image/*" [disabled]="uploading()" (change)="upload($event)" />
+      <span>{{ uploadLabel() }}</span>
+      <input type="file" accept="image/*" multiple [disabled]="uploading()" (change)="upload($event)" />
     </label>
   </div>
+
   <div class="image-library-dialog-grid">
     @for (asset of assets(); track asset.id) {
-      <button class="image-library-dialog-item" type="button" [mat-dialog-close]="asset">
-        <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
-        <strong>{{ asset.name }}</strong>
-        @if (asset.folderSlug) {
-          <span>{{ asset.folderSlug }}</span>
-        }
-      </button>
+      <article class="image-library-dialog-item" [class.is-selected]="selectedIds().has(asset.id)">
+        <button class="image-library-dialog-select" type="button" (click)="choose(asset)" [attr.aria-label]="selectLabel(asset)" [attr.aria-pressed]="data.multiple ? selectedIds().has(asset.id) : null">
+          <img [src]="asset.src" [alt]="asset.alt ?? asset.name" />
+          @if (data.multiple) {
+            <mat-checkbox class="image-library-selection" [checked]="selectedIds().has(asset.id)" tabindex="-1" aria-hidden="true" />
+          }
+        </button>
+
+        <div class="image-library-dialog-item-details">
+          @if (editingAssetId() === asset.id) {
+            <mat-form-field class="image-library-name-field">
+              <mat-label>Nazwa obrazu</mat-label>
+              <input matInput [ngModel]="editedName()" (ngModelChange)="editedName.set($event)" (keydown.enter)="saveRename(asset)" (keydown.escape)="cancelRename()" />
+            </mat-form-field>
+            <div class="image-library-dialog-item-actions">
+              <button mat-icon-button type="button" matTooltip="Anuluj" aria-label="Anuluj zmianę nazwy" (click)="cancelRename()"><mat-icon>close</mat-icon></button>
+              <button mat-icon-button type="button" matTooltip="Zapisz nazwę" aria-label="Zapisz nazwę obrazu" [disabled]="savingAssetId() === asset.id" (click)="saveRename(asset)"><mat-icon>check</mat-icon></button>
+            </div>
+          } @else {
+            <strong>{{ asset.name }}</strong>
+            <div class="image-library-dialog-item-actions">
+              <button mat-icon-button type="button" matTooltip="Zmień nazwę" [attr.aria-label]="'Zmień nazwę obrazu ' + asset.name" (click)="startRename(asset)"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button type="button" matTooltip="Usuń obraz" [attr.aria-label]="'Usuń obraz ' + asset.name" [disabled]="deletingAssetId() === asset.id" (click)="deleteAsset(asset)"><mat-icon>delete</mat-icon></button>
+            </div>
+          }
+          @if (asset.folderSlug) { <span>{{ asset.folderSlug }}</span> }
+        </div>
+      </article>
+    } @empty {
+      <p class="image-library-empty">Galeria jest pusta. Dodaj obrazy z dysku.</p>
     }
   </div>
 </mat-dialog-content>
+
+@if (data.multiple) {
+  <mat-dialog-actions class="image-library-dialog-actions" align="end">
+    <span>Wybrano: {{ selectedAssets().length }}</span>
+    <button mat-button type="button" mat-dialog-close>Anuluj</button>
+    <button mat-flat-button type="button" [disabled]="selectedAssets().length === 0" [mat-dialog-close]="selectedAssets()">
+      <mat-icon>add_photo_alternate</mat-icon>
+      Dodaj wybrane
+    </button>
+  </mat-dialog-actions>
+}

@@ -1,0 +1,19 @@
+<header class="favorites-dialog-header">
+  <h2 mat-dialog-title>Ulubione produkty</h2>
+  <button mat-icon-button type="button" aria-label="Zamknij ulubione" (click)="close()"><mat-icon>close</mat-icon></button>
+</header>
+<mat-dialog-content class="favorites-dialog-content">
+  @if (products().length) {
+    <div class="favorites-list">
+      @for (product of products(); track product.id) {
+        <article class="favorite-item">
+          <a class="favorite-link" [routerLink]="['/produkt', product.id]" (click)="close()">
+            <img [src]="product.image.src" [alt]="product.image.alt" />
+            <span class="favorite-summary"><strong>{{ product.name }}</strong><small>{{ product | price }}</small><span class="rich-content" [innerHTML]="product.description"></span></span>
+          </a>
+          <button mat-icon-button type="button" class="favorite-remove" [attr.aria-label]="'Usuń z ulubionych: ' + product.name" (click)="remove(product.id)"><mat-icon>delete</mat-icon></button>
+        </article>
+      }
+    </div>
+  } @else { <p class="favorites-empty">Nie masz jeszcze ulubionych produktów.</p> }
+</mat-dialog-content>

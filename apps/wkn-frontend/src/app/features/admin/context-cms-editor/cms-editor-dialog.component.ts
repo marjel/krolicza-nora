@@ -13,9 +13,11 @@ import { finalize } from 'rxjs';
 import { ConfirmationService } from '../../../core/confirmation.service';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { NotificationService } from '../../../core/notification.service';
+import { ImageLibraryService } from '../../../shared/image-library-dialog/image-library.service';
 import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
 import { AdminApiService, AdminCategory, AdminPage, AdminProduct, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
 import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.component';
+import { CmsSlideshowEditorComponent } from './cms-slideshow-editor/cms-slideshow-editor.component';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 import { buildCmsHierarchy } from './cms-hierarchy';
 
@@ -23,7 +25,7 @@ const LANGUAGES = ['pl', 'en'] as const;
 
 @Component({
   selector: 'app-cms-editor-dialog',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent, CmsAsideEditorComponent],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent, CmsAsideEditorComponent, CmsSlideshowEditorComponent],
   templateUrl: './cms-editor-dialog.component.html',
   styleUrl: './cms-editor-dialog.component.css',
 })
@@ -31,6 +33,7 @@ export class CmsEditorDialogComponent {
   private readonly adminApi = inject(AdminApiService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly dialogRef = inject(MatDialogRef<CmsEditorDialogComponent>);
+  private readonly imageLibrary = inject(ImageLibraryService);
   private readonly notifications = inject(NotificationService);
   private readonly refresh = inject(CmsRefreshService);
   protected readonly data = inject<CmsEditorDialogData>(MAT_DIALOG_DATA);
@@ -42,6 +45,7 @@ export class CmsEditorDialogComponent {
   protected readonly kind = signal<CmsEntityKind>(this.data.kind ?? defaultKindForPath(this.data.path));
   protected readonly draft = signal<AdminPage | AdminCategory | AdminProduct | null>(null);
   protected readonly parentPath = signal<string>('root');
+  protected readonly slideshowEditorOpen = signal(false);
   protected readonly categoryOptions = computed(() => {
     const currentSlug = this.kind() === 'category' && this.data.mode === 'edit'
       ? (this.draft() as AdminCategory | null)?.slug
@@ -135,6 +139,35 @@ export class CmsEditorDialogComponent {
     product.media.push({ src: '', alt: '', kind: 'IMAGE', usage: 'BOTH', position: product.media.length });
   }
 
+  protected toggleSlideshowEditor(): void {
+    this.slideshowEditorOpen.update((open) => !open);
+  }
+
+  protected hasSlideshow(page: AdminPage): boolean {
+    return Boolean(page.slideshow?.length);
+  }
+
+  protected chooseProductMedia(product: AdminProduct): void {
+    this.imageLibrary.openMany('Wybierz obrazy produktu').subscribe((assets) => {
+      if (!assets?.length) return;
+
+      const existingAssetIds = new Set(product.media.map((media) => media.assetId).filter((id): id is number => id != null));
+      for (const asset of assets) {
+        if (existingAssetIds.has(asset.id)) continue;
+        product.media.push({
+          assetId: asset.id,
+          name: asset.name,
+          src: asset.src,
+          alt: asset.alt ?? asset.name,
+          kind: asset.kind ?? 'IMAGE',
+          usage: 'BOTH',
+          position: product.media.length,
+        });
+        existingAssetIds.add(asset.id);
+      }
+    });
+  }
+
   protected removeProductMedia(product: AdminProduct, index: number): void {
     product.media.splice(index, 1);
   }
@@ -156,10 +189,10 @@ export class CmsEditorDialogComponent {
 
     const cleanPath = cleanCmsPath(this.data.path);
     if (this.kind() === 'category') {
-      const parentSlug = cleanPath.startsWith('/sklep/kategoria/') ? cleanPath.split('/').at(-1) ?? null : null;
+      const parentSlug = cleanPath.startsWith('/kategoria/') ? cleanPath.split('/').at(-1) ?? null : null;
       this.draft.set(this.emptyCategory(parentSlug));
     } else if (this.kind() === 'product') {
-      const categorySlug = cleanPath.startsWith('/sklep/kategoria/') ? cleanPath.split('/').at(-1) ?? '' : '';
+      const categorySlug = cleanPath.startsWith('/kategoria/') ? cleanPath.split('/').at(-1) ?? '' : '';
       this.draft.set(this.emptyProduct(categorySlug));
     } else {
       this.parentPath.set(cleanPath === '/blog' || cleanPath.startsWith('/blog/') ? '/blog' : cleanPath);
@@ -260,7 +293,7 @@ export class CmsEditorDialogComponent {
   }
 
   private emptyPage(template: string): AdminPage {
-    return { slug: '', template, isPublished: true, translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() }, sections: [] };
+    return { slug: '', template, isPublished: true, slideshowEnabled: false, slideshowIntervalSeconds: 10, slideshow: [], translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() }, sections: [] };
   }
 
   private emptyCategory(parentSlug: string | null): AdminCategory {

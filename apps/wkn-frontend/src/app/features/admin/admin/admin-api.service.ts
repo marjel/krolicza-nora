@@ -32,6 +32,9 @@ export interface AdminPage {
   slug: string;
   template: string;
   isPublished: boolean;
+  slideshowEnabled?: boolean;
+  slideshowIntervalSeconds?: number;
+  slideshow?: AdminSlideshowSlide[];
   shortImageSrc?: string | null;
   shortImageAlt?: string | null;
   shortImagePosition?: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
@@ -128,6 +131,17 @@ export interface AdminSnapshot {
   menuItems: AdminMenuItem[];
 }
 
+export interface AdminSlideshowSlide {
+  assetId?: number | null;
+  name?: string | null;
+  src: string;
+  alt: string;
+  textPosition: 'TOP_LEFT' | 'TOP_RIGHT' | 'BOTTOM_RIGHT' | 'BOTTOM_LEFT' | 'CENTER';
+  buttonPosition: 'ABOVE' | 'RIGHT' | 'BELOW' | 'LEFT';
+  position: number;
+  translations: Record<string, { body: string; buttonLabel: string; buttonUrl: string }>;
+}
+
 type ContentAdminSnapshot = Omit<AdminSnapshot, 'categories' | 'products'>;
 
 @Injectable({ providedIn: 'root' })
@@ -212,6 +226,10 @@ export class AdminApiService {
 
   saveAsset(asset: AdminAsset) {
     return this.http.put(`${this.baseUrl}/admin/assets/${asset.id}`, asset);
+  }
+
+  deleteAsset(id: number) {
+    return this.http.delete(`${this.baseUrl}/admin/assets/${id}`);
   }
 
   createAssetFolder(folder: { slug: string; name: string; parentSlug?: string | null; position?: number }) {

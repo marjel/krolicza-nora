@@ -1,16 +1,21 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 
 import { CartDialogService } from '../../core/cart-dialog.service';
 import { APP_VARIANT } from '../../core/app-variant';
 import { CartStore } from '../../core/cart.store';
+import { ProductFavoritesStore } from '../../core/product-favorites.store';
+import { ProductFavoritesDialogComponent } from '../../shared/product-favorites-dialog/product-favorites-dialog.component';
 import { ContentApiService } from '../../core/content-api.service';
+import { CommerceApiService } from '../../core/commerce-api.service';
 import { NavLink } from '../../core/cms-content';
 import { fallbackNavigation } from '../../core/cms-fallback.data';
 import { LanguageStore } from '../../core/language.store';
@@ -21,6 +26,7 @@ import { ShellTextService } from '../shell-text.service';
   selector: 'app-site-header',
   imports: [
     MatButtonModule,
+    MatDialogModule,
     MatIconModule,
     MatMenuModule,
     MatToolbarModule,
@@ -35,9 +41,12 @@ export class SiteHeaderComponent {
   protected readonly variant = inject(APP_VARIANT);
   private readonly document = inject(DOCUMENT);
   private readonly contentApi = inject(ContentApiService);
+  private readonly commerceApi = inject(CommerceApiService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
   protected readonly cart = inject(CartStore);
   protected readonly cartDialog = inject(CartDialogService);
+  protected readonly favorites = inject(ProductFavoritesStore);
   protected readonly language = inject(LanguageStore);
   protected readonly text = inject(ShellTextService).text;
 
@@ -46,6 +55,11 @@ export class SiteHeaderComponent {
   protected readonly activeDesktopMenuPath = signal<string | null>(null);
   protected readonly desktopPanelCollapsed = signal(false);
   protected readonly searchQuery = signal('');
+  protected readonly searchResults = toSignal(toObservable(this.searchQuery).pipe(
+    debounceTime(180),
+    distinctUntilChanged(),
+    switchMap((query) => this.commerceApi.searchProducts(query)),
+  ), { initialValue: [] });
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
   protected readonly contentNavLinks = computed(() => this.navigation().main);
   protected readonly mainNavLinks = computed(() => [
@@ -109,6 +123,10 @@ export class SiteHeaderComponent {
     this.mobileMenuOpen.update((isOpen) => !isOpen);
   }
 
+  protected openFavorites(): void {
+    this.dialog.open(ProductFavoritesDialogComponent, { panelClass: 'app-dialog-panel', autoFocus: false });
+  }
+
   protected updateSearchQuery(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
@@ -149,10 +167,6 @@ export class SiteHeaderComponent {
 
     if (linkPath === '/') {
       return currentPath === '/';
-    }
-
-    if (linkPath === '/sklep') {
-      return currentPath === '/sklep' || currentPath.startsWith('/sklep/');
     }
 
     return currentPath === linkPath;

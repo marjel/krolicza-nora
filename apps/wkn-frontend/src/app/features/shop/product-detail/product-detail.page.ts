@@ -10,6 +10,7 @@ import { CartDialogService } from '../../../core/cart-dialog.service';
 import { fallbackProductDetail } from '../../../core/cms-fallback.data';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PricePipe } from '../../../core/price.pipe';
+import { ProductFavoritesStore } from '../../../core/product-favorites.store';
 
 @Component({
   selector: 'app-product-detail-page',
@@ -21,6 +22,7 @@ export class ProductDetailPage {
   private readonly contentApi = inject(ContentApiService);
   protected readonly cart = inject(CartStore);
   protected readonly cartDialog = inject(CartDialogService);
+  protected readonly favorites = inject(ProductFavoritesStore);
   protected readonly product = toSignal(
     this.route.paramMap.pipe(
       map((params) => params.get('id') ?? 'hay-1'),
@@ -30,6 +32,10 @@ export class ProductDetailPage {
   );
 
   protected categoryPath(): string {
-    return `/sklep/kategoria/${this.product().categorySlug}`;
+    return `/kategoria/${this.product().categorySlug}`;
+  }
+
+  protected toggleFavorite(): void {
+    this.favorites.toggle(this.product().id);
   }
 }

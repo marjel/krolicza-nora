@@ -56,6 +56,19 @@
   justify-content: space-between;
 }
 
+.cms-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cms-slideshow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
 .cms-nested-section {
   display: grid;
   gap: 1rem;

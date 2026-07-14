@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 
 export interface PrivacyDialogData {
   close: string;
-  content: string;
+  language: 'pl' | 'en';
   title: string;
 }
 
@@ -13,6 +13,7 @@ export interface PrivacyDialogData {
   selector: 'app-privacy-dialog',
   imports: [MatButtonModule, MatDialogModule, MatIconModule],
   templateUrl: './privacy-dialog.component.html',
+  styleUrl: './privacy-dialog.component.css',
 })
 export class PrivacyDialogComponent {
   protected readonly data = inject<PrivacyDialogData>(MAT_DIALOG_DATA);

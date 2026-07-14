@@ -20,26 +20,26 @@ export function cleanCmsPath(path: string): string {
 
 export function defaultKindForPath(path: string): CmsEntityKind {
   const cleanPath = cleanCmsPath(path);
-  if (cleanPath.startsWith('/sklep/kategoria/')) return 'product';
-  if (cleanPath.startsWith('/sklep/produkt/')) return 'product';
-  if (cleanPath === '/sklep') return 'product';
+  if (cleanPath.startsWith('/kategoria/')) return 'product';
+  if (cleanPath.startsWith('/produkt/')) return 'product';
+  if (cleanPath === '/') return 'product';
   return 'page';
 }
 
 export function resolveCmsEntity(snapshot: AdminSnapshot, path: string): ResolvedCmsEntity {
   const cleanPath = cleanCmsPath(path);
 
-  if (cleanPath.startsWith('/sklep/produkt/')) {
+  if (cleanPath.startsWith('/produkt/')) {
     const slug = cleanPath.split('/').at(-1);
     return { kind: 'product', value: snapshot.products.find((product) => product.slug === slug || product.sku === slug) ?? null };
   }
 
-  if (cleanPath.startsWith('/sklep/kategoria/')) {
+  if (cleanPath.startsWith('/kategoria/')) {
     const slug = cleanPath.split('/').at(-1);
     return { kind: 'category', value: snapshot.categories.find((category) => category.slug === slug) ?? null };
   }
 
-  const slug = cleanPath === '/' ? 'home' : cleanPath === '/sklep' ? 'shop' : cleanPath === '/blog' ? 'blog' : cleanPath.split('/').at(-1);
+  const slug = cleanPath === '/' ? 'shop' : cleanPath === '/blog' ? 'blog' : cleanPath.split('/').at(-1);
   return { kind: 'page', value: snapshot.pages.find((page) => page.slug === slug) ?? null };
 }
 

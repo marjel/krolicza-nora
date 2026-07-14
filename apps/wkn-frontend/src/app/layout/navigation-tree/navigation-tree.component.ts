@@ -52,7 +52,7 @@ export class NavigationTreeComponent {
   }
 
   protected addKind(node: NavLink): 'page' | 'category' {
-    return node.path === '/sklep' || node.path.startsWith('/sklep/kategoria/') ? 'category' : 'page';
+    return node.path.startsWith('/kategoria/') ? 'category' : 'page';
   }
 
   protected stopAdminAction(event: Event): void {
@@ -67,7 +67,7 @@ export class NavigationTreeComponent {
   }
 
   protected editNode(node: NavLink, event: Event): void {
-    if (node.path.startsWith('/sklep/kategoria/')) {
+    if (node.path.startsWith('/kategoria/')) {
       this.stopAdminAction(event);
       this.cmsEditor.openEdit(node.path);
       return;
@@ -91,7 +91,7 @@ export class NavigationTreeComponent {
     const label = this.editedLabel().trim();
     if (!label) return;
 
-    if (node.path.startsWith('/sklep/kategoria/')) {
+    if (node.path.startsWith('/kategoria/')) {
       const slug = node.path.split('/').at(-1) ?? '';
       this.adminApi.getSnapshot().subscribe({
         next: (snapshot) => {
