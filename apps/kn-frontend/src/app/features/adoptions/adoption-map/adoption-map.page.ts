@@ -81,7 +81,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
 
   protected readonly mapStatus = signal('Ładowanie mapy...');
   protected readonly selectedProvince = signal('polska');
-  protected readonly selectedMapStyle = signal<MapStyleKey>('liberty');
+  protected readonly selectedMapStyle = signal<MapStyleKey>('positron');
   protected readonly cityQuery = signal('');
   protected readonly searchQuery = signal('');
   protected readonly acceptsRabbitsOnly = signal(false);
