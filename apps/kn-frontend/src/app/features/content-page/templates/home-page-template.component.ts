@@ -34,6 +34,7 @@ export class HomePageTemplateComponent {
   private readonly autoAdvance = effect((onCleanup) => {
     const seconds = Math.max(0, Number(this.content().slideshowIntervalSeconds ?? 10));
     const slideCount = this.slides().length;
+    this.currentIndex();
     if (
       typeof window === 'undefined'
       || seconds <= 0
@@ -41,8 +42,8 @@ export class HomePageTemplateComponent {
       || window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) return;
 
-    const timer = window.setInterval(() => this.move(1), seconds * 1000);
-    onCleanup(() => window.clearInterval(timer));
+    const timer = window.setTimeout(() => this.move(1), seconds * 1000);
+    onCleanup(() => window.clearTimeout(timer));
   });
   private readonly clearPreviousSlide = effect((onCleanup) => {
     const previous = this.previousIndex();
