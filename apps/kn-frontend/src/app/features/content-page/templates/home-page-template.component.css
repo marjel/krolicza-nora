@@ -291,6 +291,11 @@
 }
 
 @media (max-width: 720px) {
+  .home-slideshow-band {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
   .home-slideshow {
     aspect-ratio: 4 / 5;
   }
@@ -312,7 +317,7 @@
   .home-slideshow-overlay.position-bottom-right,
   .home-slideshow-overlay.position-bottom-left,
   .home-slideshow-overlay.position-center {
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
   }
 
