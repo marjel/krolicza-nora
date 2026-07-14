@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { Map, Marker, NavigationControl, Popup, StyleSpecification } from 'maplibre-gl';
+import { Map, Marker, NavigationControl, Popup } from 'maplibre-gl';
 import { switchMap } from 'rxjs';
 
 import { AuthStore } from '../../../core/auth.store';
@@ -27,7 +27,7 @@ interface ProvinceOption {
   zoom: number;
 }
 
-type MapStyleKey = 'street' | 'terrain' | 'light';
+type MapStyleKey = 'liberty' | 'bright' | 'positron';
 
 interface MapStyleOption {
   label: string;
@@ -81,7 +81,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
 
   protected readonly mapStatus = signal('Ładowanie mapy...');
   protected readonly selectedProvince = signal('polska');
-  protected readonly selectedMapStyle = signal<MapStyleKey>('street');
+  protected readonly selectedMapStyle = signal<MapStyleKey>('liberty');
   protected readonly cityQuery = signal('');
   protected readonly searchQuery = signal('');
   protected readonly acceptsRabbitsOnly = signal(false);
@@ -99,9 +99,9 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   });
 
   protected readonly mapStyles: MapStyleOption[] = [
-    { label: 'Street', value: 'street' },
-    { label: 'Terrain', value: 'terrain' },
-    { label: 'Light', value: 'light' },
+    { label: 'Liberty', value: 'liberty' },
+    { label: 'Bright', value: 'bright' },
+    { label: 'Positron', value: 'positron' },
   ];
 
   protected readonly provinces: ProvinceOption[] = [
@@ -204,11 +204,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
       maxBounds: this.polandBounds,
       dragRotate: false,
       pitchWithRotate: false,
-      style: {
-        version: 8,
-        sources: { openStreetMap: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap contributors' } },
-        layers: [{ id: 'openStreetMap', type: 'raster', source: 'openStreetMap' }],
-      },
+      style: this.mapStyleUrl(this.selectedMapStyle()),
     });
 
     this.map.dragRotate.disable();
@@ -252,7 +248,7 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   protected setMapStyle(value: MapStyleKey): void {
     this.selectedMapStyle.set(value);
     if (!this.map) return;
-    this.map.setStyle(this.mapStyleDefinition(value));
+    this.map.setStyle(this.mapStyleUrl(value));
   }
 
   protected searchCity(): void {
@@ -636,30 +632,8 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
     this.map?.fitBounds(this.polandBounds, { padding: 18, duration, maxZoom: 4.75 });
   }
 
-  private mapStyleDefinition(style: MapStyleKey): StyleSpecification {
-    const styleDefinitions: Record<MapStyleKey, { source: string; tiles: string[]; attribution: string }> = {
-      street: {
-        source: 'openStreetMap',
-        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-        attribution: '? OpenStreetMap contributors',
-      },
-      terrain: {
-        source: 'openTopoMap',
-        tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
-        attribution: '? OpenStreetMap contributors, SRTM | OpenTopoMap',
-      },
-      light: {
-        source: 'cartoLight',
-        tiles: ['https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', 'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'],
-        attribution: '? OpenStreetMap contributors ? CARTO',
-      },
-    };
-    const selected = styleDefinitions[style];
-    return {
-      version: 8,
-      sources: { [selected.source]: { type: 'raster', tiles: selected.tiles, tileSize: 256, attribution: selected.attribution } },
-      layers: [{ id: selected.source, type: 'raster', source: selected.source }],
-    };
+  private mapStyleUrl(style: MapStyleKey): string {
+    return `https://tiles.openfreemap.org/styles/${style}`;
   }
 
   private markerGroupKey([longitude, latitude]: [number, number]): string {
