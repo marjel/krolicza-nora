@@ -42,8 +42,18 @@
                   <mat-icon>chevron_left</mat-icon>
                 </button>
               }
-              @for (image of activeRabbitImages(rabbit); track image.src) {
-                <button type="button" class="rabbit-gallery-image" [attr.aria-label]="'Powiększ zdjęcie: ' + image.alt" (click)="openImagePreview(image)">
+              @for (image of rabbit.images; track $index; let index = $index) {
+                <button
+                  type="button"
+                  class="rabbit-gallery-image"
+                  [class.is-active]="index === activeImage(rabbit.name)"
+                  [class.is-leaving]="index === previousImage(rabbit.name)"
+                  [class.is-reverse]="imageDirection(rabbit.name) < 0 && (index === activeImage(rabbit.name) || index === previousImage(rabbit.name))"
+                  [attr.aria-label]="'Powiększ zdjęcie: ' + image.alt"
+                  [attr.aria-hidden]="index === activeImage(rabbit.name) ? null : true"
+                  [attr.tabindex]="index === activeImage(rabbit.name) ? 0 : -1"
+                  (click)="openImagePreview(image)"
+                >
                   <img [src]="image.src" [alt]="image.alt" />
                 </button>
               }

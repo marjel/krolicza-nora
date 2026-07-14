@@ -28,22 +28,71 @@
   position: relative;
   grid-column: 1;
   width: 100%;
+  height: clamp(20rem, 34vw, 34rem);
   overflow: hidden;
   border: var(--line-card);
   background: transparent;
 }
 
 .rabbit-gallery-image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   display: grid;
   place-items: center;
   width: 100%;
-  height: clamp(20rem, 34vw, 34rem);
+  height: 100%;
   min-height: 0;
   margin: 0;
   padding: 0;
   border: var(--line-card);
   background: transparent;
   cursor: zoom-in;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.rabbit-gallery-image.is-active {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: auto;
+  animation: adoption-detail-film-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rabbit-gallery-image.is-active.is-reverse {
+  animation-name: adoption-detail-film-enter-reverse;
+}
+
+.rabbit-gallery-image.is-leaving {
+  z-index: 1;
+  opacity: 1;
+  animation: adoption-detail-film-leave 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rabbit-gallery-image.is-leaving.is-reverse {
+  animation-name: adoption-detail-film-leave-reverse;
+}
+
+@keyframes adoption-detail-film-enter {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes adoption-detail-film-enter-reverse {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes adoption-detail-film-leave {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100%, 0, 0); }
+}
+
+@keyframes adoption-detail-film-leave-reverse {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
 }
 
 .rabbit-gallery img,
@@ -68,7 +117,7 @@
 .gallery-control {
   position: absolute;
   top: 50%;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: 2.5rem;
@@ -92,6 +141,7 @@
   position: absolute;
   left: 50%;
   bottom: 1rem;
+  z-index: 2;
   display: flex;
   gap: 0.35rem;
   transform: translateX(-50%);
@@ -108,6 +158,15 @@
 
 .rabbit-gallery-dots button.is-active {
   background: var(--color-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rabbit-gallery-image,
+  .rabbit-gallery-image.is-active,
+  .rabbit-gallery-image.is-leaving {
+    animation: none;
+    transform: none;
+  }
 }
 
 .rabbit-copy {

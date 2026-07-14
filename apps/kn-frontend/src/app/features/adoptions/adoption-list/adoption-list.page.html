@@ -118,8 +118,18 @@
                     <mat-icon aria-hidden="true">chevron_left</mat-icon>
                   </button>
                 }
-                @for (image of activeSlideImages(listing); track image.src) {
-                  <button type="button" class="slide-image-trigger" [attr.aria-label]="'Powiększ zdjęcie: ' + image.alt" (click)="openImagePreview(image)">
+                @for (image of images; track $index; let index = $index) {
+                  <button
+                    type="button"
+                    class="slide-image-trigger"
+                    [class.is-active]="index === activeSlide(listing.slug)"
+                    [class.is-leaving]="index === previousSlide(listing.slug)"
+                    [class.is-reverse]="slideDirection(listing.slug) < 0 && (index === activeSlide(listing.slug) || index === previousSlide(listing.slug))"
+                    [attr.aria-label]="'Powiększ zdjęcie: ' + image.alt"
+                    [attr.aria-hidden]="index === activeSlide(listing.slug) ? null : true"
+                    [attr.tabindex]="index === activeSlide(listing.slug) ? 0 : -1"
+                    (click)="openImagePreview(image)"
+                  >
                     <img [src]="image.src" [alt]="image.alt" />
                   </button>
                 }

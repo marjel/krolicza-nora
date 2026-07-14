@@ -165,6 +165,7 @@ export class BlogPage {
     return {
       key: article.slug,
       title: article.title,
+      titleUrl: `/blog/${article.slug}`,
       meta: this.articleSummaryMeta(article),
       body: this.articleSummaryBody(article),
       image: article.image,

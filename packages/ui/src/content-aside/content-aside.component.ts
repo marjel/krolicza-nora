@@ -9,6 +9,7 @@ export interface ContentAsideModel {
   key?: string;
   icon?: string | null;
   title: string;
+  titleUrl?: string;
   meta?: string | null;
   body: string;
   linkLabel?: string;

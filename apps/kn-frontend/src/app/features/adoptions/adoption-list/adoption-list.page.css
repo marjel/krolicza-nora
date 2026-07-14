@@ -155,6 +155,9 @@
 }
 
 .slide-image-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -163,6 +166,51 @@
   border: 0;
   background: transparent;
   cursor: zoom-in;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.slide-image-trigger.is-active {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: auto;
+  animation: adoption-list-film-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slide-image-trigger.is-active.is-reverse {
+  animation-name: adoption-list-film-enter-reverse;
+}
+
+.slide-image-trigger.is-leaving {
+  z-index: 1;
+  opacity: 1;
+  animation: adoption-list-film-leave 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slide-image-trigger.is-leaving.is-reverse {
+  animation-name: adoption-list-film-leave-reverse;
+}
+
+@keyframes adoption-list-film-enter {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes adoption-list-film-enter-reverse {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes adoption-list-film-leave {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100%, 0, 0); }
+}
+
+@keyframes adoption-list-film-leave-reverse {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
 }
 
 .adoption-image-placeholder {
@@ -173,7 +221,7 @@
 .slide-control {
   position: absolute;
   top: 50%;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: 2rem;
@@ -197,6 +245,7 @@
   position: absolute;
   left: 50%;
   bottom: 0.75rem;
+  z-index: 2;
   display: flex;
   gap: 0.3rem;
   transform: translateX(-50%);
@@ -213,6 +262,15 @@
 
 .slide-dots button.is-active {
   background: var(--color-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-image-trigger,
+  .slide-image-trigger.is-active,
+  .slide-image-trigger.is-leaving {
+    animation: none;
+    transform: none;
+  }
 }
 
 .adoption-copy {

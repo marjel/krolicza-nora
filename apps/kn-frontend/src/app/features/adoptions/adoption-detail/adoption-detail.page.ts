@@ -18,6 +18,7 @@ import { ContentApiService } from '../../../core/content-api.service';
 export class AdoptionDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly contentApi = inject(ContentApiService);
+  private readonly slideTransitionTimers = new Map<string, number>();
   protected readonly favorites = inject(AdoptionFavoritesStore);
   private readonly regionLabels: Record<string, string> = {
     dolnoslaskie: 'Dolnośląskie',
@@ -48,6 +49,8 @@ export class AdoptionDetailPage {
     updatedAt: null,
   };
   protected readonly activeImageIndexes = signal<Record<string, number>>({});
+  protected readonly previousImageIndexes = signal<Record<string, number>>({});
+  protected readonly imageDirections = signal<Record<string, 1 | -1>>({});
   protected readonly previewImage = signal<CmsImage | null>(null);
   protected readonly listing = toSignal(
     this.route.paramMap.pipe(
@@ -59,26 +62,32 @@ export class AdoptionDetailPage {
   protected readonly currentListing = computed(() => this.listing() ?? this.emptyListing);
   protected readonly title = computed(() => this.currentListing().title || this.currentListing().names.join(', '));
 
-  protected activeRabbitImages(rabbit: AdoptionRabbit): CmsImage[] {
-    if (!rabbit.images.length) return [];
-    return [rabbit.images[this.activeImage(rabbit.name) % rabbit.images.length]];
-  }
-
   protected activeImage(name: string): number {
     return this.activeImageIndexes()[name] ?? 0;
   }
 
+  protected previousImage(name: string): number | null {
+    return this.previousImageIndexes()[name] ?? null;
+  }
+
+  protected imageDirection(name: string): 1 | -1 {
+    return this.imageDirections()[name] ?? 1;
+  }
+
   protected setActiveImage(name: string, index: number): void {
-    this.activeImageIndexes.update((indexes) => ({ ...indexes, [name]: index }));
+    const current = this.activeImage(name);
+    if (index === current) return;
+    this.transitionImage(name, index, index < current ? -1 : 1);
   }
 
   protected moveImage(name: string, count: number, step: number): void {
     if (count < 2) return;
     const current = this.activeImage(name);
-    this.activeImageIndexes.update((indexes) => ({
-      ...indexes,
-      [name]: (current + step + count) % count,
-    }));
+    this.transitionImage(name, (current + step + count) % count, step < 0 ? -1 : 1);
+  }
+
+  ngOnDestroy(): void {
+    for (const timer of this.slideTransitionTimers.values()) window.clearTimeout(timer);
   }
 
   protected openImagePreview(image: CmsImage): void {
@@ -133,6 +142,25 @@ export class AdoptionDetailPage {
 
   protected isFavorite(): boolean {
     return this.favorites.isFavorite(this.currentListing().slug);
+  }
+
+  private transitionImage(name: string, index: number, direction: 1 | -1): void {
+    const current = this.activeImage(name);
+    this.previousImageIndexes.update((indexes) => ({ ...indexes, [name]: current }));
+    this.imageDirections.update((directions) => ({ ...directions, [name]: direction }));
+    this.activeImageIndexes.update((indexes) => ({ ...indexes, [name]: index }));
+
+    const existingTimer = this.slideTransitionTimers.get(name);
+    if (existingTimer !== undefined) window.clearTimeout(existingTimer);
+    const timer = window.setTimeout(() => {
+      this.previousImageIndexes.update((indexes) => {
+        const next = { ...indexes };
+        delete next[name];
+        return next;
+      });
+      this.slideTransitionTimers.delete(name);
+    }, 900);
+    this.slideTransitionTimers.set(name, timer);
   }
 
   protected sexLabel(sex: string): string {

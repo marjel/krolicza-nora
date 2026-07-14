@@ -27,6 +27,7 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 })
 export class AdoptionListPage {
   private readonly contentApi = inject(ContentApiService);
+  private readonly slideTransitionTimers = new Map<string, number>();
   protected readonly favorites = inject(AdoptionFavoritesStore);
   protected readonly adoptionsLoaded = signal(false);
   protected readonly content = toSignal(this.contentApi.getAdoptions().pipe(tap(() => this.adoptionsLoaded.set(true))), {
@@ -36,6 +37,8 @@ export class AdoptionListPage {
   protected readonly pageSize = signal(6);
   protected readonly pageIndex = signal(0);
   protected readonly activeSlides = signal<Record<string, number>>({});
+  protected readonly previousSlides = signal<Record<string, number>>({});
+  protected readonly slideDirections = signal<Record<string, 1 | -1>>({});
   protected readonly previewImage = signal<CmsImage | null>(null);
   protected readonly sexFilter = signal<SexFilter>('all');
   protected readonly ageFilter = signal<AgeFilter>('all');
@@ -135,27 +138,32 @@ export class AdoptionListPage {
     return listing.rabbits.flatMap((rabbit) => rabbit.images.map((image) => ({ ...image, alt: image.alt || rabbit.name })));
   }
 
-  protected activeSlideImages(listing: AdoptionListing): CmsImage[] {
-    const images = this.slideImages(listing);
-    if (!images.length) return [];
-    return [images[this.activeSlide(listing.slug) % images.length]];
-  }
-
   protected activeSlide(slug: string): number {
     return this.activeSlides()[slug] ?? 0;
   }
 
+  protected previousSlide(slug: string): number | null {
+    return this.previousSlides()[slug] ?? null;
+  }
+
+  protected slideDirection(slug: string): 1 | -1 {
+    return this.slideDirections()[slug] ?? 1;
+  }
+
   protected setActiveSlide(slug: string, index: number): void {
-    this.activeSlides.update((slides) => ({ ...slides, [slug]: index }));
+    const current = this.activeSlide(slug);
+    if (index === current) return;
+    this.transitionSlide(slug, index, index < current ? -1 : 1);
   }
 
   protected moveSlide(slug: string, count: number, step: number): void {
     if (count < 2) return;
     const current = this.activeSlide(slug);
-    this.activeSlides.update((slides) => ({
-      ...slides,
-      [slug]: (current + step + count) % count,
-    }));
+    this.transitionSlide(slug, (current + step + count) % count, step < 0 ? -1 : 1);
+  }
+
+  ngOnDestroy(): void {
+    for (const timer of this.slideTransitionTimers.values()) window.clearTimeout(timer);
   }
 
   protected openImagePreview(image: CmsImage): void {
@@ -246,6 +254,25 @@ export class AdoptionListPage {
       default:
         return this.dateValue(b.updatedAt) - this.dateValue(a.updatedAt);
     }
+  }
+
+  private transitionSlide(slug: string, index: number, direction: 1 | -1): void {
+    const current = this.activeSlide(slug);
+    this.previousSlides.update((slides) => ({ ...slides, [slug]: current }));
+    this.slideDirections.update((directions) => ({ ...directions, [slug]: direction }));
+    this.activeSlides.update((slides) => ({ ...slides, [slug]: index }));
+
+    const existingTimer = this.slideTransitionTimers.get(slug);
+    if (existingTimer !== undefined) window.clearTimeout(existingTimer);
+    const timer = window.setTimeout(() => {
+      this.previousSlides.update((slides) => {
+        const next = { ...slides };
+        delete next[slug];
+        return next;
+      });
+      this.slideTransitionTimers.delete(slug);
+    }, 900);
+    this.slideTransitionTimers.set(slug, timer);
   }
 
   private listingAgeValue(listing: AdoptionListing): number {
