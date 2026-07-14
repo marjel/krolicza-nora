@@ -1,5 +1,9 @@
 <a class="skip-link" href="#main-content">{{ text().skip }}</a>
 
+@if (routeLoading()) {
+  <app-preloader mode="page" label="Ładowanie strony..." />
+}
+
 <app-site-header />
 <app-accessibility-panel />
 

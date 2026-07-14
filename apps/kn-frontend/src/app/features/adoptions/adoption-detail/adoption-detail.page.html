@@ -37,6 +37,7 @@
           </div>
           <div class="rabbit-gallery">
             @if (rabbit.images.length) {
+              @let activeRabbitImage = rabbit.images[activeImage(rabbit.name) % rabbit.images.length];
               @if (rabbit.images.length > 1) {
                 <button type="button" class="gallery-control previous" aria-label="Poprzednie zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, -1)">
                   <mat-icon>chevron_left</mat-icon>
@@ -54,8 +55,11 @@
                   [attr.tabindex]="index === activeImage(rabbit.name) ? 0 : -1"
                   (click)="openImagePreview(image)"
                 >
-                  <img [src]="image.src" [alt]="image.alt" />
+                  <img [src]="image.src" [alt]="image.alt" (load)="markImageLoaded(image.src)" (error)="markImageLoaded(image.src)" />
                 </button>
+              }
+              @if (!isImageLoaded(activeRabbitImage.src)) {
+                <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + activeRabbitImage.alt" />
               }
               @if (rabbit.images.length > 1) {
                 <button type="button" class="gallery-control next" aria-label="Następne zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, 1)">

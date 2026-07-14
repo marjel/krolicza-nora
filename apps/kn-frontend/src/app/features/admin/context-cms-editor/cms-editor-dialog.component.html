@@ -5,7 +5,7 @@
 
 <mat-dialog-content class="cms-dialog-content">
   @if (loading()) {
-    <p>Ładowanie danych CMS...</p>
+    <app-preloader mode="module" label="Ładowanie danych CMS..." />
   } @else if (draft(); as entity) {
     <div class="cms-dialog-grid">
       @if (data.mode === 'add') {

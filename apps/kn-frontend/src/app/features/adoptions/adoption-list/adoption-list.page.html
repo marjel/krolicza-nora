@@ -113,6 +113,7 @@
 
             <div class="adoption-slideshow" aria-label="Zdjęcia królików">
               @if (images.length) {
+                @let activeSlideImage = images[activeSlide(listing.slug) % images.length];
                 @if (images.length > 1) {
                   <button type="button" class="slide-control previous" aria-label="Poprzednie zdjęcie" (click)="moveSlide(listing.slug, images.length, -1)">
                     <mat-icon aria-hidden="true">chevron_left</mat-icon>
@@ -130,8 +131,11 @@
                     [attr.tabindex]="index === activeSlide(listing.slug) ? 0 : -1"
                     (click)="openImagePreview(image)"
                   >
-                    <img [src]="image.src" [alt]="image.alt" />
+                    <img [src]="image.src" [alt]="image.alt" (load)="markImageLoaded(image.src)" (error)="markImageLoaded(image.src)" />
                   </button>
+                }
+                @if (!isImageLoaded(activeSlideImage.src)) {
+                  <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + activeSlideImage.alt" />
                 }
                 @if (images.length > 1) {
                   <button type="button" class="slide-control next" aria-label="Następne zdjęcie" (click)="moveSlide(listing.slug, images.length, 1)">
@@ -176,6 +180,8 @@
         </app-surface-card>
       }
       </div>
+    } @else {
+      <app-preloader mode="module" label="Ładowanie ogłoszeń adopcyjnych..." />
     }
 
     @if (adoptionsLoaded()) {

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { PreloaderComponent } from '../../shared/preloader/preloader.component';
 
 type ConfirmationResponse = {
   status: 'confirmed' | 'already-confirmed';
@@ -9,6 +10,7 @@ type ConfirmationResponse = {
 
 @Component({
   selector: 'app-registration-confirmation-page',
+  imports: [PreloaderComponent],
   templateUrl: './registration-confirmation.page.html',
   styleUrl: './registration-confirmation.page.css',
 })

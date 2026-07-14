@@ -23,7 +23,13 @@
           [src]="image.src"
           [alt]="index === currentIndex() ? image.alt : ''"
           [attr.aria-hidden]="index === currentIndex() ? null : true"
+          (load)="markSlideImageLoaded(image.src)"
+          (error)="markSlideImageLoaded(image.src)"
         />
+      }
+
+      @if (!isSlideImageLoaded(slide.src)) {
+        <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + slide.alt" />
       }
 
       @if (hasOverlay()) {

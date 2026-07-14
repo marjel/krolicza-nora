@@ -12,6 +12,7 @@ import { SurfaceCardComponent } from '@krolicza-nora/ui';
 import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, CmsImage } from '../../../core/cms-content';
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { ContentApiService } from '../../../core/content-api.service';
+import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
 
 type SexFilter = 'all' | 'female' | 'male' | 'unknown';
 type AgeFilter = 'all' | 'young' | 'adult' | 'senior' | 'unknown';
@@ -21,7 +22,7 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 
 @Component({
   selector: 'app-adoption-list-page',
-  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatSelectModule, RouterLink, SurfaceCardComponent],
+  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatSelectModule, PreloaderComponent, RouterLink, SurfaceCardComponent],
   templateUrl: './adoption-list.page.html',
   styleUrl: './adoption-list.page.css',
 })
@@ -39,6 +40,7 @@ export class AdoptionListPage {
   protected readonly activeSlides = signal<Record<string, number>>({});
   protected readonly previousSlides = signal<Record<string, number>>({});
   protected readonly slideDirections = signal<Record<string, 1 | -1>>({});
+  protected readonly loadedImages = signal<ReadonlySet<string>>(new Set());
   protected readonly previewImage = signal<CmsImage | null>(null);
   protected readonly sexFilter = signal<SexFilter>('all');
   protected readonly ageFilter = signal<AgeFilter>('all');
@@ -172,6 +174,14 @@ export class AdoptionListPage {
 
   protected closeImagePreview(): void {
     this.previewImage.set(null);
+  }
+
+  protected markImageLoaded(src: string): void {
+    this.loadedImages.update((loaded) => new Set(loaded).add(src));
+  }
+
+  protected isImageLoaded(src: string): boolean {
+    return this.loadedImages().has(src);
   }
 
   protected toggleFavorite(slug: string): void {

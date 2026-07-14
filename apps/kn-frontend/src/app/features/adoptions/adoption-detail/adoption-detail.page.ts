@@ -8,10 +8,11 @@ import { map, switchMap } from 'rxjs';
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { AdoptionListing, AdoptionRabbit, CmsImage } from '../../../core/cms-content';
 import { ContentApiService } from '../../../core/content-api.service';
+import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
 
 @Component({
   selector: 'app-adoption-detail-page',
-  imports: [MatButtonModule, MatIconModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, PreloaderComponent, RouterLink],
   templateUrl: './adoption-detail.page.html',
   styleUrl: './adoption-detail.page.css',
 })
@@ -51,6 +52,7 @@ export class AdoptionDetailPage {
   protected readonly activeImageIndexes = signal<Record<string, number>>({});
   protected readonly previousImageIndexes = signal<Record<string, number>>({});
   protected readonly imageDirections = signal<Record<string, 1 | -1>>({});
+  protected readonly loadedImages = signal<ReadonlySet<string>>(new Set());
   protected readonly previewImage = signal<CmsImage | null>(null);
   protected readonly listing = toSignal(
     this.route.paramMap.pipe(
@@ -96,6 +98,14 @@ export class AdoptionDetailPage {
 
   protected closeImagePreview(): void {
     this.previewImage.set(null);
+  }
+
+  protected markImageLoaded(src: string): void {
+    this.loadedImages.update((loaded) => new Set(loaded).add(src));
+  }
+
+  protected isImageLoaded(src: string): boolean {
+    return this.loadedImages().has(src);
   }
 
   protected ageLabel(rabbit: AdoptionRabbit): string {

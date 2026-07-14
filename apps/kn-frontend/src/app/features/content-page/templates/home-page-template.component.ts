@@ -4,13 +4,14 @@ import { ContentAsideComponent, ContentTagsComponent } from '@krolicza-nora/ui';
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { CmsPageContent } from '../../../core/cms-content';
+import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
 import { SitePageTemplateComponent } from './site-page-template.component';
 
 gsap.registerPlugin(SplitText);
 
 @Component({
   selector: 'app-home-page-template',
-  imports: [MatIconModule, ContentAsideComponent, ContentTagsComponent, SitePageTemplateComponent],
+  imports: [MatIconModule, ContentAsideComponent, ContentTagsComponent, PreloaderComponent, SitePageTemplateComponent],
   templateUrl: './home-page-template.component.html',
   styleUrl: './home-page-template.component.css',
 })
@@ -22,6 +23,7 @@ export class HomePageTemplateComponent {
   protected readonly activeIndex = signal(0);
   protected readonly previousIndex = signal<number | null>(null);
   protected readonly slideDirection = signal<1 | -1>(1);
+  protected readonly loadedSlideImages = signal<ReadonlySet<string>>(new Set());
   protected readonly slides = computed(() => this.content().slideshow ?? []);
   protected readonly currentIndex = computed(() => {
     const length = this.slides().length;
@@ -67,7 +69,7 @@ export class HomePageTemplateComponent {
     let split: SplitText | undefined;
     let animation: gsap.core.Timeline | undefined;
     const frame = window.requestAnimationFrame(() => {
-      animation = gsap.timeline({ delay: 0.25 });
+      animation = gsap.timeline({ delay: 1.9 });
 
       if (backdrop) {
         animation.from(backdrop, {
@@ -137,5 +139,13 @@ export class HomePageTemplateComponent {
   protected hasOverlay(): boolean {
     const slide = this.activeSlide();
     return Boolean(slide?.body || slide?.button?.label);
+  }
+
+  protected markSlideImageLoaded(src: string): void {
+    this.loadedSlideImages.update((loaded) => new Set(loaded).add(src));
+  }
+
+  protected isSlideImageLoaded(src: string): boolean {
+    return this.loadedSlideImages().has(src);
   }
 }

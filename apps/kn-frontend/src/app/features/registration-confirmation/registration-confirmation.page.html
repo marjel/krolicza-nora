@@ -1,7 +1,7 @@
 <section class="registration-confirmation" aria-live="polite">
   @if (loading()) {
     <p class="eyebrow">Rejestracja</p>
-    <h1>Chwileczkę...</h1>
+    <app-preloader mode="module" label="Potwierdzanie rejestracji..." />
   } @else {
     <p class="eyebrow">Rejestracja</p>
     <h1>{{ heading() }}</h1>
