@@ -301,7 +301,7 @@
   }
 
   .home-slideshow-overlay {
-    padding: 0.75rem 2.9rem calc(0.9rem + 0.22rem + 0.35rem);
+    padding: 2.75rem 2.75rem calc(0.9rem + 0.22rem + 0.35rem);
   }
 
   .home-slideshow-control.previous {
@@ -313,11 +313,11 @@
   }
 
   .home-slideshow-control.previous mat-icon {
-    transform: translateX(-0.3rem);
+    transform: translateX(-0.4rem);
   }
 
   .home-slideshow-control.next mat-icon {
-    transform: translateX(0.3rem);
+    transform: translateX(0.4rem);
   }
 
   .home-slideshow-overlay.position-top-left,
@@ -336,7 +336,7 @@
     grid-template-columns: 1fr;
     width: auto;
     max-width: 100%;
-    padding: 0.45rem 0.55rem;
+    padding: 0.45rem 0.55rem 0.8rem;
   }
 
   .home-slideshow-content.button-above {
