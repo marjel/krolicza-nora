@@ -11,10 +11,11 @@ import { fallbackProductDetail } from '../../../core/cms-fallback.data';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PricePipe } from '../../../core/price.pipe';
 import { ProductFavoritesStore } from '../../../core/product-favorites.store';
+import { ProductMediaSlideshowComponent } from '../../../shared/product-media-slideshow/product-media-slideshow.component';
 
 @Component({
   selector: 'app-product-detail-page',
-  imports: [MatButtonModule, MatIconModule, PricePipe, RouterLink],
+  imports: [MatButtonModule, MatIconModule, PricePipe, ProductMediaSlideshowComponent, RouterLink],
   templateUrl: './product-detail.page.html',
 })
 export class ProductDetailPage {
@@ -37,5 +38,9 @@ export class ProductDetailPage {
 
   protected toggleFavorite(): void {
     this.favorites.toggle(this.product().id);
+  }
+
+  protected isAvailable(): boolean {
+    return this.product().availability === 'AVAILABLE';
   }
 }

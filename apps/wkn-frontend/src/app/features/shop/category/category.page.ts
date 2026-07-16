@@ -7,17 +7,18 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
 import { CartStore } from '../../../core/cart.store';
-import { CategoryNode, ProductImage, ProductSummary } from '../../../core/cms-content';
+import { CategoryNode, ProductSummary } from '../../../core/cms-content';
 import { fallbackCategoryContent, fallbackShopContent } from '../../../core/cms-fallback.data';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PricePipe } from '../../../core/price.pipe';
 import { ProductFavoritesStore } from '../../../core/product-favorites.store';
 import { ProductCategoryFilterTreeComponent } from '../../../shared/product-category-filter-tree/product-category-filter-tree.component';
+import { ProductMediaSlideshowComponent } from '../../../shared/product-media-slideshow/product-media-slideshow.component';
 import { SurfaceCardComponent } from '@krolicza-nora/ui';
 
 @Component({
   selector: 'app-category-page',
-  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, ProductCategoryFilterTreeComponent, RouterLink, SurfaceCardComponent],
+  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, ProductCategoryFilterTreeComponent, ProductMediaSlideshowComponent, RouterLink, SurfaceCardComponent],
   templateUrl: './category.page.html',
 })
 export class CategoryPage {
@@ -47,9 +48,9 @@ export class CategoryPage {
 
     return products.filter((product) => {
       const matchesCategory = selectedSlugs === null || selectedSlugs.has(product.categorySlug);
-      const matchesAvailability = !activeFilters.has('available') || (product.stock ?? 1) > 0;
-      const matchesRecommended = !activeFilters.has('recommended') || (product.tags ?? ['polecane-dla-krolikow']).includes('polecane-dla-krolikow');
-      const matchesFoundation = !activeFilters.has('foundation') || (product.tags ?? []).includes('wspiera-fundacje');
+      const matchesAvailability = !activeFilters.has('available') || product.availableImmediately;
+      const matchesRecommended = !activeFilters.has('recommended') || (product.tags ?? []).includes('polecane-dla-krolikow');
+      const matchesFoundation = !activeFilters.has('foundation') || product.supportsFoundation;
       return matchesCategory && matchesAvailability && matchesRecommended && matchesFoundation;
     });
   });
@@ -81,12 +82,12 @@ export class CategoryPage {
     this.selectedCategorySlugs.set(new Set(slugs));
   }
 
-  protected productImage(product: ProductSummary): ProductImage {
-    return product.image || { src: 'assets/products/hay.png', alt: product.name };
-  }
-
   protected toggleFavorite(product: ProductSummary): void {
     this.favorites.toggle(product.id);
+  }
+
+  protected isAvailable(product: ProductSummary): boolean {
+    return product.availability === 'AVAILABLE';
   }
 
   private findCategory(nodes: CategoryNode[], slug: string): CategoryNode | undefined {

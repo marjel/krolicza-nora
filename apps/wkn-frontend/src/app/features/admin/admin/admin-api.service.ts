@@ -58,6 +58,7 @@ export interface AdminCategory {
   parentSlug?: string | null;
   label: string;
   description?: string | null;
+  tags: string[];
   status: 'ACTIVE' | 'FUTURE';
   position: number;
   isVisible: boolean;
@@ -73,6 +74,10 @@ export interface AdminProduct {
   priceCents: number;
   stock: number;
   isActive: boolean;
+  availability: 'AVAILABLE' | 'UNAVAILABLE';
+  availableImmediately: boolean;
+  supportsFoundation: boolean;
+  tags: string[];
   translations: Record<string, AdminTranslation>;
   media: AdminMedia[];
 }

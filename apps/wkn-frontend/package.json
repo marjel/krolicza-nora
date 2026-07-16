@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve wkn-frontend --proxy-config proxy.conf.json --port=4400 --prebundle=false",
+    "start": "node scripts/start-dev.mjs",
     "build": "ng build wkn-frontend",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"

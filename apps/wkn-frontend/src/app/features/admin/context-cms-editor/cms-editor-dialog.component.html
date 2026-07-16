@@ -90,13 +90,29 @@
                 }
               </mat-select>
             </mat-form-field>
+            <mat-form-field>
+              <mat-label>Status kategorii</mat-label>
+              <mat-select [(ngModel)]="$any(entity).status">
+                <mat-option value="ACTIVE">Aktywna</mat-option>
+                <mat-option value="FUTURE">Planowana</mat-option>
+              </mat-select>
+            </mat-form-field>
           </div>
-          <mat-form-field><mat-label>Nazwa bazowa</mat-label><input matInput [(ngModel)]="$any(entity).label" /></mat-form-field>
+          <div class="cms-dialog-grid">
+            <mat-form-field><mat-label>Nazwa bazowa</mat-label><input matInput [(ngModel)]="$any(entity).label" /></mat-form-field>
+            <mat-form-field><mat-label>Pozycja</mat-label><input matInput type="number" [(ngModel)]="$any(entity).position" /></mat-form-field>
+            <mat-form-field>
+              <mat-label>Tagi kategorii</mat-label>
+              <input matInput [ngModel]="listText($any(entity).tags)" (ngModelChange)="updateTags($any(entity), $event)" placeholder="np. królik, siano, naturalne" />
+            </mat-form-field>
+          </div>
+          <mat-checkbox [(ngModel)]="$any(entity).isVisible">Widoczna w sklepie i menu</mat-checkbox>
           <mat-tab-group>
             @for (language of languages; track language) {
               <mat-tab [label]="language.toUpperCase()">
                 <div class="cms-language-form">
                   <mat-form-field><mat-label>Nazwa</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].label" /></mat-form-field>
+                  <mat-form-field><mat-label>Nadtytuł</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].eyebrow" /></mat-form-field>
                   <h3>Opis</h3>
                   <app-rich-text-editor [value]="$any(entity).translations[language].description ?? ''" (valueChange)="$any(entity).translations[language].description = $event" />
                 </div>
@@ -127,7 +143,24 @@
             <mat-form-field><mat-label>Cena w groszach</mat-label><input matInput type="number" [(ngModel)]="$any(entity).priceCents" /></mat-form-field>
             <mat-form-field><mat-label>Stan</mat-label><input matInput type="number" [(ngModel)]="$any(entity).stock" /></mat-form-field>
           </div>
-          <mat-checkbox [(ngModel)]="$any(entity).isActive">Aktywny</mat-checkbox>
+          <div class="cms-dialog-grid">
+            <mat-form-field>
+              <mat-label>Status dostępności</mat-label>
+              <mat-select [(ngModel)]="$any(entity).availability">
+                <mat-option value="AVAILABLE">Dostępny</mat-option>
+                <mat-option value="UNAVAILABLE">Niedostępny</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Tagi produktu</mat-label>
+              <input matInput [ngModel]="listText($any(entity).tags)" (ngModelChange)="updateTags($any(entity), $event)" placeholder="oddziel przecinkami" />
+            </mat-form-field>
+          </div>
+          <div class="cms-checkbox-row">
+            <mat-checkbox [(ngModel)]="$any(entity).isActive">Aktywny</mat-checkbox>
+            <mat-checkbox [(ngModel)]="$any(entity).availableImmediately">Dostępny od ręki</mat-checkbox>
+            <mat-checkbox [(ngModel)]="$any(entity).supportsFoundation">Wspiera fundację</mat-checkbox>
+          </div>
           <mat-tab-group>
             @for (language of languages; track language) {
               <mat-tab [label]="language.toUpperCase()">
@@ -137,6 +170,10 @@
                   <app-rich-text-editor variant="short" [value]="$any(entity).translations[language].description ?? ''" (valueChange)="$any(entity).translations[language].description = $event" />
                   <h3>Long</h3>
                   <app-rich-text-editor [value]="$any(entity).translations[language].longDescription ?? ''" (valueChange)="$any(entity).translations[language].longDescription = $event" />
+                  <mat-form-field>
+                    <mat-label>Właściwości produktu</mat-label>
+                    <textarea matInput rows="4" [ngModel]="listText($any(entity).translations[language].properties)" (ngModelChange)="updateProperties($any(entity).translations[language], $event)" placeholder="jedna właściwość w wierszu lub po przecinku"></textarea>
+                  </mat-form-field>
                 </div>
               </mat-tab>
             }
@@ -151,11 +188,23 @@
               <button mat-stroked-button type="button" (click)="addProductMedia($any(entity))">Dodaj przez URL</button>
             </div>
           </div>
-          @for (media of $any(entity).media; track $index) {
-            <div class="cms-dialog-grid">
+          @for (media of $any(entity).media; track $index; let mediaIndex = $index) {
+            <div class="cms-dialog-grid cms-product-media-row">
               <mat-form-field><mat-label>URL obrazka</mat-label><input matInput [(ngModel)]="media.src" /></mat-form-field>
               <mat-form-field><mat-label>Alt</mat-label><input matInput [(ngModel)]="media.alt" /></mat-form-field>
-              <button mat-stroked-button type="button" (click)="removeProductMedia($any(entity), $index)">Usuń obrazek</button>
+              <mat-form-field>
+                <mat-label>Widok / slideshow</mat-label>
+                <mat-select [(ngModel)]="media.usage">
+                  <mat-option value="SHORT">Short — karta</mat-option>
+                  <mat-option value="LONG">Long — szczegóły</mat-option>
+                  <mat-option value="BOTH">Short i long</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <div class="cms-product-media-actions">
+                <button mat-icon-button type="button" aria-label="Przesuń obraz wcześniej" [disabled]="mediaIndex === 0" (click)="moveProductMedia($any(entity), mediaIndex, -1)"><mat-icon>arrow_upward</mat-icon></button>
+                <button mat-icon-button type="button" aria-label="Przesuń obraz później" [disabled]="mediaIndex === $any(entity).media.length - 1" (click)="moveProductMedia($any(entity), mediaIndex, 1)"><mat-icon>arrow_downward</mat-icon></button>
+                <button mat-icon-button type="button" aria-label="Usuń obrazek" (click)="removeProductMedia($any(entity), mediaIndex)"><mat-icon>delete</mat-icon></button>
+              </div>
             </div>
           }
         </section>

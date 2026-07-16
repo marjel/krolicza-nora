@@ -17,6 +17,10 @@ model Product {
   priceCents  Int
   stock       Int      @default(0)
   isActive    Boolean  @default(true)
+  availability ProductAvailability @default(AVAILABLE)
+  availableImmediately Boolean @default(false)
+  supportsFoundation Boolean @default(false)
+  tags        Json?
   categoryId  Int?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -60,6 +64,7 @@ model ProductCategory {
   slug         String   @unique
   label        String
   description  String?  @db.Text
+  tags         Json?
   status       CategoryStatus @default(ACTIVE)
   position     Int      @default(0)
   isVisible    Boolean  @default(true)
@@ -76,6 +81,7 @@ model ProductCategoryTranslation {
   categoryId  Int
   language    String   @db.VarChar(8)
   label       String
+  eyebrow     String?
   description String?  @db.Text
   category    ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
@@ -120,6 +126,11 @@ model Payment {
 enum CategoryStatus {
   ACTIVE
   FUTURE
+}
+
+enum ProductAvailability {
+  AVAILABLE
+  UNAVAILABLE
 }
 
 enum OrderStatus {

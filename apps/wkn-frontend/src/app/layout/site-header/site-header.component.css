@@ -164,6 +164,10 @@
   font-family: var(--font-ui);
 }
 
+.desktop-side-panel.is-menu-panel {
+  border-top: 0;
+}
+
 .desktop-side-panel.is-collapsed {
   transform: translateX(calc(-100% + 0.4rem));
 }
@@ -285,7 +289,7 @@
 
 .product-search-result {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto auto;
   gap: 0.75rem;
   align-items: center;
   border: var(--line-card);
@@ -317,6 +321,25 @@
   color: var(--color-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.product-search-result__meta {
+  color: var(--color-primary) !important;
+  font-weight: 700;
+}
+
+.product-search-result__status {
+  display: inline-flex !important;
+  min-height: auto;
+  padding: 0.2rem 0.4rem;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.product-search-result__status.is-unavailable {
+  background: #a62f2f;
 }
 
 .product-search-result mat-icon {

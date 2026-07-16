@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { MAT_FORM_FIELD_DEFAULT_OPTIONS, MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -28,6 +28,7 @@ const LANGUAGES = ['pl', 'en'] as const;
   imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent, CmsAsideEditorComponent, CmsSlideshowEditorComponent],
   templateUrl: './cms-editor-dialog.component.html',
   styleUrl: './cms-editor-dialog.component.css',
+  providers: [{ provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { floatLabel: 'always', subscriptSizing: 'dynamic' } }],
 })
 export class CmsEditorDialogComponent {
   private readonly adminApi = inject(AdminApiService);
@@ -170,13 +171,33 @@ export class CmsEditorDialogComponent {
 
   protected removeProductMedia(product: AdminProduct, index: number): void {
     product.media.splice(index, 1);
+    product.media.forEach((media, position) => media.position = position);
+  }
+
+  protected moveProductMedia(product: AdminProduct, index: number, direction: -1 | 1): void {
+    const target = index + direction;
+    if (target < 0 || target >= product.media.length) return;
+    [product.media[index], product.media[target]] = [product.media[target], product.media[index]];
+    product.media.forEach((media, position) => media.position = position);
+  }
+
+  protected listText(values: string[] | null | undefined): string {
+    return (values ?? []).join(', ');
+  }
+
+  protected updateTags(entity: AdminCategory | AdminProduct, value: string): void {
+    entity.tags = this.parseList(value);
+  }
+
+  protected updateProperties(translation: AdminTranslation, value: string): void {
+    translation.properties = this.parseList(value);
   }
 
   private initializeDraft(snapshot: AdminSnapshot): void {
     if (this.data.mode === 'edit') {
       const resolved = resolveCmsEntity(snapshot, this.data.path);
       this.kind.set(resolved.kind);
-      this.draft.set(resolved.value ? structuredClone(resolved.value) : null);
+      this.draft.set(resolved.value ? this.normalizeDraft(structuredClone(resolved.value)) : null);
       if (resolved.kind === 'page') {
         const currentItem = snapshot.menuItems.find((item) => item.path === cleanCmsPath(this.data.path));
         const parentItem = currentItem?.parentId
@@ -228,12 +249,11 @@ export class CmsEditorDialogComponent {
       return true;
     }
 
-    if (this.data.mode !== 'add') {
-      return true;
-    }
-
     if (this.kind() === 'product') {
       const product = draft as AdminProduct;
+      product.tags = this.parseList(this.listText(product.tags));
+      product.media.forEach((media, position) => media.position = position);
+      if (this.data.mode !== 'add') return true;
       const name = product.translations['pl']?.name?.trim() || product.name.trim();
       product.name = product.name.trim() || name;
       product.slug = product.slug.trim() || this.slugify(name);
@@ -246,6 +266,8 @@ export class CmsEditorDialogComponent {
     }
 
     const category = draft as AdminCategory;
+    category.tags = this.parseList(this.listText(category.tags));
+    if (this.data.mode !== 'add') return true;
     const label = category.translations['pl']?.label?.trim() || category.label.trim();
     category.label = category.label.trim() || label;
     category.slug = category.slug.trim() || this.slugify(label);
@@ -297,11 +319,64 @@ export class CmsEditorDialogComponent {
   }
 
   private emptyCategory(parentSlug: string | null): AdminCategory {
-    return { id: 0, slug: '', parentId: null, parentSlug, label: '', description: '', status: 'ACTIVE', position: 0, isVisible: true, translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() } };
+    return { id: 0, slug: '', parentId: null, parentSlug, label: '', description: '', tags: [], status: 'ACTIVE', position: 0, isVisible: true, translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() } };
+  }
+
+  private normalizeDraft(draft: AdminPage | AdminCategory | AdminProduct): AdminPage | AdminCategory | AdminProduct {
+    draft.translations = this.normalizeTranslations(draft.translations);
+
+    if ('sku' in draft) {
+      draft.tags ??= [];
+      draft.availability ??= 'AVAILABLE';
+      draft.availableImmediately ??= false;
+      draft.supportsFoundation ??= false;
+      draft.media ??= [];
+      draft.media = draft.media.map((media, position) => ({
+        ...media,
+        alt: media.alt ?? draft.name,
+        usage: media.usage ?? 'BOTH',
+        position: media.position ?? position,
+      }));
+      return draft;
+    }
+
+    if (!('sections' in draft)) {
+      const category = draft as AdminCategory;
+      category.tags ??= [];
+      return category;
+    }
+
+    const page = draft as AdminPage;
+    page.sections ??= [];
+    page.sections = page.sections.map((section) => ({
+      ...section,
+      translations: this.normalizeTranslations(section.translations),
+      media: section.media ?? [],
+    }));
+    page.slideshow ??= [];
+    page.slideshow = page.slideshow.map((slide) => ({
+      ...slide,
+      translations: {
+        pl: slide.translations?.['pl'] ?? { body: '', buttonLabel: '', buttonUrl: '' },
+        en: slide.translations?.['en'] ?? { body: '', buttonLabel: '', buttonUrl: '' },
+      },
+    }));
+    return page;
+  }
+
+  private normalizeTranslations(translations: Record<string, AdminTranslation> | null | undefined): Record<string, AdminTranslation> {
+    return {
+      pl: { ...this.emptyTranslation(), ...(translations?.['pl'] ?? {}) },
+      en: { ...this.emptyTranslation(), ...(translations?.['en'] ?? {}) },
+    };
   }
 
   private emptyProduct(categorySlug: string): AdminProduct {
-    return { sku: '', slug: '', categorySlug, name: '', description: '', priceCents: 0, stock: 0, isActive: true, translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() }, media: [] };
+    return { sku: '', slug: '', categorySlug, name: '', description: '', priceCents: 0, stock: 0, isActive: true, availability: 'AVAILABLE', availableImmediately: false, supportsFoundation: false, tags: [], translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() }, media: [] };
+  }
+
+  private parseList(value: string): string[] {
+    return [...new Set(value.split(/[,\n]/).map((entry) => entry.trim()).filter(Boolean))];
   }
 
   private label(draft: AdminPage | AdminCategory | AdminProduct): string {

@@ -3,16 +3,18 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 import { ShopContent } from '../../../core/cms-content';
+import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
 
 @Component({
   selector: 'app-shop-slideshow',
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule, PreloaderComponent, RouterLink],
   templateUrl: './shop-slideshow.component.html',
   styleUrl: './shop-slideshow.component.css',
 })
 export class ShopSlideshowComponent {
   readonly content = input.required<ShopContent>();
   protected readonly activeIndex = signal(0);
+  protected readonly loadedImages = signal<ReadonlySet<string>>(new Set());
   protected readonly slides = computed(() => this.content().slideshow ?? []);
   protected readonly activeSlide = computed(() => this.slides()[this.activeIndex()] ?? null);
 
@@ -33,5 +35,13 @@ export class ShopSlideshowComponent {
 
   protected select(index: number): void {
     if (index >= 0 && index < this.slides().length) this.activeIndex.set(index);
+  }
+
+  protected markImageLoaded(src: string): void {
+    this.loadedImages.update((loaded) => new Set(loaded).add(src));
+  }
+
+  protected isImageLoaded(src: string): boolean {
+    return this.loadedImages().has(src);
   }
 }

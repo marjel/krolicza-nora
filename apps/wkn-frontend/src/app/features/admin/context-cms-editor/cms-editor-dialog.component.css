@@ -69,6 +69,26 @@
   align-items: center;
 }
 
+.cms-checkbox-row,
+.cms-product-media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.cms-product-media-row {
+  grid-template-columns: minmax(12rem, 2fr) minmax(12rem, 1fr) minmax(10rem, 1fr);
+  gap: 1.25rem;
+  border: var(--line-card);
+  padding: 1.5rem 1rem 1rem;
+}
+
+.cms-product-media-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
 .cms-nested-section {
   display: grid;
   gap: 1rem;

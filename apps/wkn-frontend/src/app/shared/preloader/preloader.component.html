@@ -1,0 +1,4 @@
+<div class="preloader" [class]="'mode-' + mode()" role="status" aria-live="polite">
+  <mat-spinner [diameter]="diameter()" aria-hidden="true" />
+  <span class="preloader-label">{{ label() }}</span>
+</div>

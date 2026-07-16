@@ -172,6 +172,10 @@ export const fallbackProducts: ProductSummary[] = [
     name: 'Siano łąkowe',
     description: 'Przykładowy produkt do sprawdzenia ścieżki koszyka.',
     priceCents: 2499,
+    availability: 'AVAILABLE',
+    availableImmediately: true,
+    supportsFoundation: true,
+    tags: ['siano', 'naturalne', 'królik'],
     categorySlug: 'siano',
     image: { src: 'assets/products/hay.png', alt: 'Paczka siana łąkowego' },
     gallery: [
@@ -185,6 +189,10 @@ export const fallbackProducts: ProductSummary[] = [
     name: 'Gałązki jabłoni',
     description: 'Miejsce na opis, warianty i informacje żywieniowe.',
     priceCents: 1850,
+    availability: 'AVAILABLE',
+    availableImmediately: true,
+    supportsFoundation: false,
+    tags: ['gałązki', 'jabłoń', 'gryzaki'],
     categorySlug: 'galazki',
     image: { src: 'assets/products/branches.png', alt: 'Pęczek gałązek jabłoni' },
     gallery: [
@@ -198,6 +206,10 @@ export const fallbackProducts: ProductSummary[] = [
     name: 'Mieszanka ziół',
     description: 'Docelowo produkt będzie miał tłumaczenia i tagi.',
     priceCents: 3100,
+    availability: 'UNAVAILABLE',
+    availableImmediately: false,
+    supportsFoundation: true,
+    tags: ['zioła', 'mieszanka'],
     categorySlug: 'ziola',
     image: { src: 'assets/products/herbs.png', alt: 'Mieszanka ziół dla królików' },
     gallery: [
@@ -213,14 +225,17 @@ export const fallbackProductDetail = (id: string): ProductDetail => {
 
   return {
     ...product,
+    longGallery: product.gallery,
     longDescription: 'Szczegółowy opis produktu będzie zarządzany w CMS. Ten widok rezerwuje miejsce na galerię, parametry, warianty, zalecenia i informacje prawne.',
     properties: ['Produkt testowy', 'Dane z CMS', 'Gotowe pod warianty i media'],
   };
 };
 
 export const fallbackCategoryContent = (slug: string): CategoryContent => ({
+  eyebrow: 'Kategoria sklepu',
   title: slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' '),
   body: 'Listing produktów jest zasilany z CMS i backendu. Na razie pokazujemy miejsce pod filtr, sortowanie i produkty.',
+  tags: [],
   filters: ['Dostępne od ręki', 'Polecane dla królików', 'Wspiera fundację'],
   products: fallbackProducts,
 });

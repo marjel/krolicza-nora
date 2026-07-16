@@ -1,7 +1,12 @@
 <section class="content-band page-intro" aria-labelledby="category-title">
-  <p class="eyebrow">Kategoria sklepu</p>
+  <p class="eyebrow">{{ content().eyebrow }}</p>
   <h1 id="category-title">{{ content().title }}</h1>
   <div class="rich-content" [innerHTML]="content().body"></div>
+  @if (content().tags.length) {
+    <div class="tag-list" aria-label="Tagi kategorii">
+      @for (tag of content().tags; track tag) { <span class="tag-chip">#{{ tag }}</span> }
+    </div>
+  }
 </section>
 
 <section class="content-band split-layout" aria-label="Lista produktów">
@@ -27,26 +32,35 @@
   <div class="product-grid">
     @for (product of products(); track product.id) {
       <app-surface-card class="product-card">
-        <div class="product-card-image-frame">
-          <img class="product-card-image" [src]="productImage(product).src" [alt]="productImage(product).alt" />
+        <app-product-media-slideshow [images]="product.gallery" [compact]="true" [label]="'Zdjęcia produktu ' + product.name" />
+        <div class="product-badges" aria-label="Status i flagi produktu">
+          <span class="product-status" [class.is-available]="isAvailable(product)" [class.is-unavailable]="!isAvailable(product)">
+            {{ isAvailable(product) ? 'Dostępny' : 'Niedostępny' }}
+          </span>
+          @if (product.availableImmediately) { <span class="product-flag">Dostępny od ręki</span> }
+          @if (product.supportsFoundation) { <span class="product-flag is-foundation">Wspiera fundację</span> }
         </div>
-        <p class="eyebrow">Produkt testowy</p>
         <h2>{{ product.name }}</h2>
         <div class="rich-content" [innerHTML]="product.description"></div>
+        @if (product.tags?.length) {
+          <div class="tag-list product-tag-list">
+            @for (tag of product.tags; track tag) { <span class="tag-chip">#{{ tag }}</span> }
+          </div>
+        }
         <div class="product-card-footer">
           <strong>{{ product | price }}</strong>
           <div class="product-card-actions">
-            <button mat-icon-button type="button" class="product-favorite-action" [class.is-active]="favorites.isFavorite(product.id)" [attr.aria-label]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" (click)="toggleFavorite(product)">
+            <button mat-icon-button type="button" class="product-favorite-action" [class.is-active]="favorites.isFavorite(product.id)" [attr.aria-label]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" [title]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" (click)="toggleFavorite(product)">
               <mat-icon aria-hidden="true">{{ favorites.isFavorite(product.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
             </button>
-            <a mat-stroked-button [routerLink]="['/produkt', product.id]">
+            <a mat-icon-button [routerLink]="['/produkt', product.id]" aria-label="Zobacz szczegóły" title="Zobacz szczegóły">
               <mat-icon aria-hidden="true">visibility</mat-icon>
-              <span>Szczegóły</span>
             </a>
-            <button mat-flat-button type="button" (click)="cart.addItem(product)">
-              <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
-              <span>Dodaj do koszyka</span>
-            </button>
+            @if (isAvailable(product)) {
+              <button mat-icon-button type="button" aria-label="Dodaj do koszyka" title="Dodaj do koszyka" (click)="cart.addItem(product)"><mat-icon aria-hidden="true">add</mat-icon></button>
+            } @else {
+              <a mat-icon-button routerLink="/kontakt" [queryParams]="{ product: product.id, subject: 'availability' }" aria-label="Poinformuj o dostępności" title="Poinformuj o dostępności"><mat-icon aria-hidden="true">notifications_active</mat-icon></a>
+            }
           </div>
         </div>
       </app-surface-card>

@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute } from '@angular/router';
 import { ContentAsideComponent } from '@krolicza-nora/ui';
 
 import { AuthStore } from '../../core/auth.store';
@@ -21,6 +22,7 @@ export class ContactPage {
   private readonly contentApi = inject(ContentApiService);
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthStore);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly email = signal('');
   protected readonly title = signal('');
@@ -34,6 +36,15 @@ export class ContactPage {
   protected readonly content = toSignal(this.contentApi.getPage('kontakt'), {
     initialValue: { slug: 'kontakt', eyebrow: 'Kontakt', title: 'Kontakt', body: '', sections: [] },
   });
+
+  constructor() {
+    const product = this.route.snapshot.queryParamMap.get('product');
+    if (this.route.snapshot.queryParamMap.get('subject') === 'availability' && product) {
+      this.topic.set('produkty');
+      this.title.set(`Powiadomienie o dostępności: ${product}`);
+      this.message.set(`Proszę o informację, gdy produkt ${product} będzie ponownie dostępny.`);
+    }
+  }
 
   protected clear(): void {
     this.title.set('');

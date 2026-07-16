@@ -6,18 +6,22 @@
 
   <div class="product-detail">
   <div class="product-gallery" aria-label="Galeria produktu">
-    <img class="product-gallery-main" [src]="product().image.src" [alt]="product().image.alt" />
-    <div class="product-gallery-thumbs">
-      @for (image of product().gallery; track image.src) {
-        <img [src]="image.src" [alt]="image.alt" />
-      }
-    </div>
+    <app-product-media-slideshow [images]="product().longGallery" [label]="'Galeria produktu ' + product().name" />
   </div>
 
   <article class="product-detail-copy">
-    <p class="eyebrow">Produkt testowy</p>
+    <div class="product-badges" aria-label="Status i flagi produktu">
+      <span class="product-status" [class.is-available]="isAvailable()" [class.is-unavailable]="!isAvailable()">{{ isAvailable() ? 'Dostępny' : 'Niedostępny' }}</span>
+      @if (product().availableImmediately) { <span class="product-flag">Dostępny od ręki</span> }
+      @if (product().supportsFoundation) { <span class="product-flag is-foundation">Wspiera fundację</span> }
+    </div>
     <h1 id="product-title">{{ product().name }}</h1>
     <div class="rich-content" [innerHTML]="product().longDescription"></div>
+    @if (product().tags?.length) {
+      <div class="tag-list" aria-label="Tagi produktu">
+        @for (tag of product().tags; track tag) { <span class="tag-chip">#{{ tag }}</span> }
+      </div>
+    }
     <ul class="product-properties">
       @for (property of product().properties; track property) {
         <li>{{ property }}</li>
@@ -29,10 +33,17 @@
         <mat-icon aria-hidden="true">{{ favorites.isFavorite(product().id) ? 'favorite' : 'favorite_border' }}</mat-icon>
         <span>{{ favorites.isFavorite(product().id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych' }}</span>
       </button>
-      <button mat-flat-button type="button" (click)="cart.addItem(product())">
-        <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
-        <span>Dodaj do koszyka</span>
-      </button>
+      @if (isAvailable()) {
+        <button mat-flat-button type="button" (click)="cart.addItem(product())">
+          <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+          <span>Dodaj do koszyka</span>
+        </button>
+      } @else {
+        <a mat-flat-button routerLink="/kontakt" [queryParams]="{ product: product().id, subject: 'availability' }">
+          <mat-icon aria-hidden="true">notifications_active</mat-icon>
+          <span>Poinformuj o dostępności</span>
+        </a>
+      }
       <button mat-stroked-button type="button" (click)="cartDialog.open()">
         <mat-icon aria-hidden="true">shopping_cart</mat-icon>
         <span>Przejdź do koszyka</span>

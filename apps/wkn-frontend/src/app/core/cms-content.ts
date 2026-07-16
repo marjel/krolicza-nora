@@ -3,6 +3,7 @@ export interface CategoryNode {
   slug: string;
   description?: string;
   status?: 'active' | 'future';
+  tags?: string[];
   children?: CategoryNode[];
 }
 
@@ -74,8 +75,12 @@ export interface ProductSummary {
   description: string;
   priceCents: number;
   stock?: number;
+  availability: 'AVAILABLE' | 'UNAVAILABLE';
+  availableImmediately: boolean;
+  supportsFoundation: boolean;
   tags?: string[];
   categorySlug: string;
+  categoryLabel?: string;
   image: ProductImage;
   gallery: ProductImage[];
 }
@@ -88,11 +93,14 @@ export interface ProductImage {
 export interface ProductDetail extends ProductSummary {
   longDescription: string;
   properties: string[];
+  longGallery: ProductImage[];
 }
 
 export interface CategoryContent {
+  eyebrow: string;
   title: string;
   body: string;
+  tags: string[];
   filters: string[];
   products: ProductSummary[];
 }

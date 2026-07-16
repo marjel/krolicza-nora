@@ -26,8 +26,11 @@ export class CatalogService {
     });
 
     return {
+      eyebrow: this.localized(category.translations, language, 'eyebrow')
+        ?? (this.isEnglish(language) ? 'Shop category' : 'Kategoria sklepu'),
       title: this.localized(category.translations, language, 'label') ?? category.label,
       body: this.localized(category.translations, language, 'description') ?? category.description ?? '',
+      tags: this.stringArray(category.tags),
       filters: this.isEnglish(language)
         ? ['Available now', 'Recommended for rabbits', 'Supports the foundation']
         : ['Dostępne od ręki', 'Polecane dla królików', 'Wspiera fundację'],
@@ -52,26 +55,26 @@ export class CatalogService {
   }
 
   async searchProducts(rawQuery: string, language: string) {
-    const query = String(rawQuery ?? '').trim();
+    const query = this.normalizeSearchText(rawQuery);
     if (query.length < 2) return [];
 
     const products = await this.prisma.product.findMany({
-      where: {
-        isActive: true,
-        OR: [
-          { name: { contains: query } },
-          { sku: { contains: query } },
-          { slug: { contains: query } },
-          { translations: { some: { name: { contains: query } } } },
-          { category: { is: { OR: [{ label: { contains: query } }, { translations: { some: { label: { contains: query } } } }] } } },
-        ],
+      where: { isActive: true },
+      include: {
+        category: { include: { translations: true } },
+        media: { orderBy: { position: 'asc' } },
+        translations: true,
       },
-      include: { category: true, media: { orderBy: { position: 'asc' } }, translations: true },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
-      take: 8,
+      take: 500,
     });
 
-    return products.map((product) => this.mapProduct(product, language));
+    return products
+      .map((product) => ({ product, score: this.productSearchScore(product, query, language) }))
+      .filter((entry) => entry.score > 0)
+      .sort((left, right) => right.score - left.score || left.product.name.localeCompare(right.product.name, language))
+      .slice(0, 8)
+      .map(({ product }) => this.mapProduct(product, language));
   }
 
   getCheckout(language: string) {
@@ -97,6 +100,7 @@ export class CatalogService {
         parentSlug: categories.find((parent) => parent.id === category.parentId)?.slug ?? null,
         label: category.label,
         description: category.description,
+        tags: this.stringArray(category.tags),
         status: category.status,
         position: category.position,
         isVisible: category.isVisible,
@@ -111,6 +115,10 @@ export class CatalogService {
         priceCents: product.priceCents,
         stock: product.stock,
         isActive: product.isActive,
+        availability: product.availability,
+        availableImmediately: product.availableImmediately,
+        supportsFoundation: product.supportsFoundation,
+        tags: this.stringArray(product.tags),
         translations: this.translationMap(product.translations),
         media: product.media,
       })),
@@ -128,6 +136,7 @@ export class CatalogService {
         slug: input.slug ?? slug,
         label: input.label ?? category.label,
         description: input.description ?? null,
+        tags: this.stringArray(input.tags),
         status: input.status ?? category.status,
         position: Number(input.position ?? category.position),
         isVisible: input.isVisible ?? true,
@@ -145,6 +154,7 @@ export class CatalogService {
         slug: input.slug,
         label: input.label ?? input.slug,
         description: input.description ?? null,
+        tags: this.stringArray(input.tags),
         status: input.status ?? 'ACTIVE',
         position: Number(input.position ?? 0),
         isVisible: input.isVisible ?? true,
@@ -172,6 +182,10 @@ export class CatalogService {
         priceCents: Number(input.priceCents ?? product.priceCents),
         stock: Number(input.stock ?? product.stock),
         isActive: input.isActive ?? true,
+        availability: input.availability ?? product.availability,
+        availableImmediately: input.availableImmediately ?? product.availableImmediately,
+        supportsFoundation: input.supportsFoundation ?? product.supportsFoundation,
+        tags: this.stringArray(input.tags),
       },
     });
     await this.saveProductRelations(product.id, input);
@@ -190,6 +204,10 @@ export class CatalogService {
         priceCents: Number(input.priceCents ?? 0),
         stock: Number(input.stock ?? 0),
         isActive: input.isActive ?? true,
+        availability: input.availability ?? 'AVAILABLE',
+        availableImmediately: input.availableImmediately ?? false,
+        supportsFoundation: input.supportsFoundation ?? false,
+        tags: this.stringArray(input.tags),
       },
     });
     await this.saveProductRelations(product.id, input);
@@ -215,10 +233,20 @@ export class CatalogService {
       description: translation?.description ?? product.description ?? '',
       priceCents: product.priceCents,
       stock: product.stock ?? 0,
-      tags: [],
+      availability: product.availability ?? 'AVAILABLE',
+      availableImmediately: Boolean(product.availableImmediately),
+      supportsFoundation: Boolean(product.supportsFoundation),
+      tags: this.stringArray(product.tags),
       categorySlug: product.category?.slug ?? '',
+      categoryLabel: product.category
+        ? this.localized(product.category.translations ?? [], language, 'label') ?? product.category.label
+        : '',
       image: { ...image, src: this.publicAssetSrc(image.src) },
-      gallery: (gallery.length ? gallery : [image]).map((entry: any) => ({
+      gallery: (shortMedia.length ? shortMedia : [image]).map((entry: any) => ({
+        ...entry,
+        src: this.publicAssetSrc(entry.src),
+      })),
+      longGallery: (gallery.length ? gallery : [image]).map((entry: any) => ({
         ...entry,
         src: this.publicAssetSrc(entry.src),
       })),
@@ -232,6 +260,7 @@ export class CatalogService {
         label: this.localized(category.translations, language, 'label') ?? category.label,
         slug: category.slug,
         description: this.localized(category.translations, language, 'description') ?? category.description ?? undefined,
+        tags: this.stringArray(category.tags),
         status: category.status === 'FUTURE' ? 'future' : 'active',
         children: this.buildCategoryTree(categories, language, category.id),
       }))
@@ -279,8 +308,8 @@ export class CatalogService {
     for (const [language, translation] of Object.entries(translations)) {
       await this.prisma.productCategoryTranslation.upsert({
         where: { categoryId_language: { categoryId, language } },
-        update: { label: translation.label ?? '', description: translation.description ?? null },
-        create: { categoryId, language, label: translation.label ?? '', description: translation.description ?? null },
+        update: { label: translation.label ?? '', eyebrow: translation.eyebrow ?? null, description: translation.description ?? null },
+        create: { categoryId, language, label: translation.label ?? '', eyebrow: translation.eyebrow ?? null, description: translation.description ?? null },
       });
     }
   }
@@ -321,6 +350,49 @@ export class CatalogService {
 
   private isEnglish(language: string): boolean {
     return language.toLowerCase().startsWith('en');
+  }
+
+  private stringArray(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value.map((entry) => String(entry).trim()).filter(Boolean))];
+  }
+
+  private normalizeSearchText(value: unknown): string {
+    return String(value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('pl')
+      .trim();
+  }
+
+  private productSearchScore(product: any, query: string, language: string): number {
+    const translation = this.pickTranslation(product.translations ?? [], language);
+    const category = product.category;
+    const categoryTranslation = category ? this.pickTranslation(category.translations ?? [], language) : null;
+    const fields: Array<{ value: unknown; weight: number }> = [
+      { value: translation?.name ?? product.name, weight: 120 },
+      { value: product.name, weight: 105 },
+      { value: product.sku, weight: 80 },
+      { value: product.slug, weight: 70 },
+      ...this.stringArray(product.tags).map((value) => ({ value, weight: 100 })),
+      { value: categoryTranslation?.label ?? category?.label, weight: 75 },
+      { value: category?.slug, weight: 60 },
+      ...this.stringArray(category?.tags).map((value) => ({ value, weight: 80 })),
+      { value: translation?.description ?? product.description, weight: 35 },
+      { value: translation?.longDescription, weight: 25 },
+      ...this.stringArray(translation?.properties).map((value) => ({ value, weight: 55 })),
+      { value: product.availability === 'AVAILABLE' ? 'dostępny available' : 'niedostępny unavailable', weight: 45 },
+      { value: product.availableImmediately ? 'dostępny od ręki available immediately' : '', weight: 50 },
+      { value: product.supportsFoundation ? 'wspiera fundację supports foundation' : '', weight: 50 },
+    ];
+
+    return fields.reduce((score, field) => {
+      const value = this.normalizeSearchText(field.value);
+      if (!value) return score;
+      if (value === query) return score + field.weight * 2;
+      if (value.startsWith(query)) return score + Math.round(field.weight * 1.5);
+      return value.includes(query) ? score + field.weight : score;
+    }, 0);
   }
 
   private publicAssetSrc(src: string): string {
