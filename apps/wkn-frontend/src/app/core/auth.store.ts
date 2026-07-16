@@ -35,10 +35,29 @@ export class AuthStore {
   private readSession(): SessionUser | null {
     try {
       const rawSession = this.storage?.getItem(AUTH_STORAGE_KEY);
-      return rawSession ? (JSON.parse(rawSession) as SessionUser) : null;
+      if (!rawSession) return null;
+
+      const session = JSON.parse(rawSession) as SessionUser;
+      if (!this.hasValidToken(session.token)) {
+        this.storage?.removeItem(AUTH_STORAGE_KEY);
+        return null;
+      }
+      return session;
     } catch {
       this.storage?.removeItem(AUTH_STORAGE_KEY);
       return null;
+    }
+  }
+
+  private hasValidToken(token?: string): boolean {
+    if (!token) return false;
+    try {
+      const [payload] = token.split('.');
+      const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const claims = JSON.parse(atob(normalized)) as { exp?: number };
+      return typeof claims.exp === 'number' && claims.exp > Date.now();
+    } catch {
+      return false;
     }
   }
 

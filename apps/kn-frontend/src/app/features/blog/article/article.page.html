@@ -75,12 +75,12 @@
         (deleteComment)="deleteComment($event)"
       />
     } @else {
-      <p>Brak komentarzy.</p>
+      <p class="comments-empty">Brak komentarzy.</p>
     }
 
     @if (user()) {
       <form class="comment-form" (ngSubmit)="submitComment()">
-        <label for="comment-body">Dodaj komentarz</label>
+        <label for="comment-body">Dodaj komentarz:</label>
         <textarea id="comment-body" name="comment-body" rows="5" [ngModel]="commentBody()" (ngModelChange)="commentBody.set($event)"></textarea>
         <button mat-flat-button type="submit">Dodaj komentarz</button>
       </form>

@@ -1,16 +1,18 @@
 @if (images().length) {
-  <div class="product-media-slideshow" [class.is-compact]="compact()" role="region" aria-roledescription="slideshow" [attr.aria-label]="label()">
+  <div class="product-media-slideshow" [class.is-compact]="compact()" [class.has-multiple-images]="hasMultipleImages()" role="region" aria-roledescription="slideshow" [attr.aria-label]="label()">
     @for (image of images(); track $index; let index = $index) {
       <img
         class="product-media-slideshow__image"
         [class.is-active]="index === currentIndex()"
         [class.is-leaving]="index === previousIndex()"
         [class.is-reverse]="slideDirection() < 0 && (index === currentIndex() || index === previousIndex())"
+        [class.has-appeared]="!hasMultipleImages() && hasSingleImageAppeared(image.src)"
         [src]="image.src"
         [alt]="index === currentIndex() ? image.alt : ''"
         [attr.aria-hidden]="index === currentIndex() ? null : true"
         (load)="markImageLoaded(image.src)"
         (error)="markImageLoaded(image.src)"
+        (animationend)="markSingleImageAppeared(image.src)"
       />
     }
     @if (activeImage(); as image) {
@@ -18,7 +20,7 @@
         <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + image.alt" />
       }
     }
-    @if (images().length > 1) {
+    @if (hasMultipleImages()) {
       <button class="product-media-slideshow__control is-previous" type="button" aria-label="Poprzednie zdjęcie" (click)="move(-1)"><mat-icon>chevron_left</mat-icon></button>
       <button class="product-media-slideshow__control is-next" type="button" aria-label="Następne zdjęcie" (click)="move(1)"><mat-icon>chevron_right</mat-icon></button>
       <div class="product-media-slideshow__dots" aria-label="Wybór zdjęcia">

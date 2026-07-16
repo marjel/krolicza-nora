@@ -1,10 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, catchError, of } from 'rxjs';
 
 import { CategoryContent, CategoryNode, CheckoutContent, ProductDetail, ProductSummary } from './cms-content';
 import { fallbackCategoryContent, fallbackCheckoutContent, fallbackProductDetail, shopCategories } from './cms-fallback.data';
 import { LanguageStore } from './language.store';
+import { AuthStore } from './auth.store';
 
 export const COMMERCE_API_BASE_URL = new InjectionToken<string>('COMMERCE_API_BASE_URL', {
   factory: () => '/api/commerce',
@@ -15,6 +16,7 @@ export class CommerceApiService {
   private readonly http = inject(HttpClient);
   private readonly language = inject(LanguageStore);
   private readonly baseUrl = inject(COMMERCE_API_BASE_URL);
+  private readonly auth = inject(AuthStore);
 
   getCategories(): Observable<CategoryNode[]> {
     return this.getWithFallback('categories', shopCategories);
@@ -25,7 +27,29 @@ export class CommerceApiService {
   }
 
   getProduct(id: string): Observable<ProductDetail> {
-    return this.getWithFallback(`products/${id}`, fallbackProductDetail(id));
+    return this.http.get<ProductDetail>(`${this.baseUrl}/products/${id}`, {
+      params: {
+        lang: this.language.activeLanguage(),
+        userId: this.auth.user()?.id ?? '',
+        revision: String(Date.now()),
+      },
+    }).pipe(catchError(() => of(fallbackProductDetail(id))));
+  }
+
+  addProductComment(id: string, body: string, parentId: number | null = null) {
+    return this.http.post(`${this.baseUrl}/products/${id}/comments`, { body, parentId }, { headers: this.authHeaders() });
+  }
+
+  rateProduct(id: string, value: number) {
+    return this.http.put(`${this.baseUrl}/products/${id}/rating`, { value }, { headers: this.authHeaders() });
+  }
+
+  voteProductComment(commentId: number, value: 1 | -1) {
+    return this.http.put(`${this.baseUrl}/comments/${commentId}/vote`, { value }, { headers: this.authHeaders() });
+  }
+
+  deleteProductComment(commentId: number) {
+    return this.http.delete(`${this.baseUrl}/comments/${commentId}`, { headers: this.authHeaders() });
   }
 
   searchProducts(query: string): Observable<ProductSummary[]> {
@@ -47,5 +71,10 @@ export class CommerceApiService {
         revision: String(Date.now()),
       },
     }).pipe(catchError(() => of(fallback)));
+  }
+
+  private authHeaders(): HttpHeaders {
+    const token = this.auth.user()?.token;
+    return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
   }
 }

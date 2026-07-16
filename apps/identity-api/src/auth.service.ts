@@ -17,6 +17,14 @@ interface UpdateProfileDto {
   city?: string;
 }
 
+interface SessionTokenPayload {
+  sub?: string;
+  username?: string;
+  email?: string;
+  role?: string;
+  exp?: number;
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -50,6 +58,26 @@ export class AuthService {
         phone: user.phone,
         city: user.city,
       },
+    };
+  }
+
+  async validateSession(authorization: string) {
+    const session = this.verifySessionToken(authorization);
+    if (!session?.sub) {
+      throw new UnauthorizedException('Sesja użytkownika jest nieprawidłowa lub wygasła.');
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { id: session.sub }, include: { scopes: true } });
+    if (!user?.isActive) {
+      throw new UnauthorizedException('Użytkownik nie jest aktywny.');
+    }
+
+    return {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role === 'ADMIN' ? 'admin' : 'user',
+      scopes: user.scopes.map(({ scope }) => scope),
     };
   }
 
@@ -278,6 +306,24 @@ export class AuthService {
     const signature = createHmac('sha256', this.sessionSecret()).update(payload).digest('base64url');
 
     return `${payload}.${signature}`;
+  }
+
+  private verifySessionToken(authorization: string): SessionTokenPayload | null {
+    const token = authorization.startsWith('Bearer ') ? authorization.slice('Bearer '.length).trim() : '';
+    const [payload, signature] = token.split('.');
+    if (!payload || !signature) return null;
+
+    const expected = createHmac('sha256', this.sessionSecret()).update(payload).digest('base64url');
+    const expectedBuffer = Buffer.from(expected);
+    const signatureBuffer = Buffer.from(signature);
+    if (expectedBuffer.length !== signatureBuffer.length || !timingSafeEqual(expectedBuffer, signatureBuffer)) return null;
+
+    try {
+      const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as SessionTokenPayload;
+      return decoded.exp && decoded.exp > Date.now() ? decoded : null;
+    } catch {
+      return null;
+    }
   }
 
   private sessionSecret(): string {

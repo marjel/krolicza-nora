@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -21,7 +21,7 @@ export class CatalogService {
 
     const products = await this.prisma.product.findMany({
       where: { isActive: true, category: { slug: { in: this.descendantSlugs(categories, category) } } },
-      include: { category: true, media: { orderBy: { position: 'asc' } }, translations: true },
+      include: { category: true, media: { orderBy: { position: 'asc' } }, translations: true, ratings: true },
       orderBy: { id: 'asc' },
     });
 
@@ -38,20 +38,109 @@ export class CatalogService {
     };
   }
 
-  async getProduct(id: string, language: string) {
+  async getProduct(id: string, language: string, userId = '') {
     const product = await this.prisma.product.findFirst({
       where: { OR: [{ sku: id }, { slug: id }] },
-      include: { category: true, media: { orderBy: { position: 'asc' } }, translations: true },
+      include: {
+        category: true,
+        media: { orderBy: { position: 'asc' } },
+        translations: true,
+        ratings: true,
+        comments: {
+          where: { isHidden: false },
+          include: { votes: true },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        },
+      },
     });
     if (!product) throw new NotFoundException(`Product ${id} not found`);
 
-    const summary = this.mapProduct(product, language);
+    const summary = this.mapProduct(product, language, userId);
     const translation = this.pickTranslation(product.translations, language);
     return {
       ...summary,
       longDescription: translation?.longDescription ?? summary.description,
       properties: Array.isArray(translation?.properties) ? translation.properties.map(String) : [],
+      comments: this.buildProductCommentTree(product.comments, userId),
     };
+  }
+
+  async createProductComment(id: string, body: unknown, authorization: string) {
+    const session = await this.requireSession(authorization);
+    const product = await this.requireProduct(id);
+    const input = body as any;
+    const commentBody = String(input.body ?? '').trim();
+    if (!commentBody) throw new BadRequestException('Treść komentarza jest wymagana.');
+    if (commentBody.length > 2000) throw new BadRequestException('Komentarz może mieć maksymalnie 2000 znaków.');
+
+    const parentId = input.parentId === null || input.parentId === undefined ? null : Number(input.parentId);
+    if (parentId) {
+      const parent = await this.prisma.productComment.findFirst({ where: { id: parentId, productId: product.id, isHidden: false } });
+      if (!parent) throw new NotFoundException('Komentarz nadrzędny nie istnieje.');
+    }
+
+    const comment = await this.prisma.productComment.create({
+      data: { productId: product.id, userId: session.id, author: session.username, parentId, body: commentBody },
+    });
+    return { ok: true, id: comment.id };
+  }
+
+  async rateProduct(id: string, body: unknown, authorization: string) {
+    const session = await this.requireSession(authorization);
+    const product = await this.requireProduct(id);
+    const value = Number((body as any)?.value);
+    if (!Number.isInteger(value) || value < 1 || value > 5) {
+      throw new BadRequestException('Ocena musi być liczbą całkowitą od 1 do 5.');
+    }
+
+    await this.prisma.productRating.upsert({
+      where: { productId_userId: { productId: product.id, userId: session.id } },
+      update: { value },
+      create: { productId: product.id, userId: session.id, value },
+    });
+    const ratings = await this.prisma.productRating.findMany({ where: { productId: product.id } });
+    return { ok: true, rating: this.productRating(ratings, session.id) };
+  }
+
+  async voteProductComment(id: number, body: unknown, authorization: string) {
+    const session = await this.requireSession(authorization);
+    const value = Number((body as any)?.value);
+    if (![1, -1].includes(value)) throw new BadRequestException('Głos musi mieć wartość 1 albo -1.');
+
+    const comment = await this.prisma.productComment.findFirst({ where: { id, isHidden: false } });
+    if (!comment) throw new NotFoundException('Komentarz nie istnieje.');
+    const existing = await this.prisma.productCommentVote.findUnique({ where: { commentId_userId: { commentId: id, userId: session.id } } });
+    const nextValue = existing?.value === value ? null : value;
+
+    if (nextValue === null) {
+      await this.prisma.productCommentVote.delete({ where: { commentId_userId: { commentId: id, userId: session.id } } });
+    } else {
+      await this.prisma.productCommentVote.upsert({
+        where: { commentId_userId: { commentId: id, userId: session.id } },
+        update: { value },
+        create: { commentId: id, userId: session.id, value },
+      });
+    }
+
+    const votes = await this.prisma.productCommentVote.findMany({ where: { commentId: id } });
+    return {
+      ok: true,
+      id,
+      upVotes: votes.filter((vote) => vote.value > 0).length,
+      downVotes: votes.filter((vote) => vote.value < 0).length,
+      userVote: nextValue,
+    };
+  }
+
+  async deleteProductComment(id: number, authorization: string) {
+    const session = await this.requireSession(authorization);
+    const comment = await this.prisma.productComment.findUnique({ where: { id } });
+    if (!comment) throw new NotFoundException('Komentarz nie istnieje.');
+    if (comment.userId !== session.id && session.role !== 'admin') {
+      throw new ForbiddenException('Komentarz może usunąć tylko autor lub administrator.');
+    }
+    await this.prisma.productComment.delete({ where: { id } });
+    return { ok: true, id };
   }
 
   async searchProducts(rawQuery: string, language: string) {
@@ -64,6 +153,7 @@ export class CatalogService {
         category: { include: { translations: true } },
         media: { orderBy: { position: 'asc' } },
         translations: true,
+        ratings: true,
       },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       take: 500,
@@ -219,7 +309,7 @@ export class CatalogService {
     return { ok: true };
   }
 
-  private mapProduct(product: any, language: string) {
+  private mapProduct(product: any, language: string, userId = '') {
     const translation = this.pickTranslation(product.translations ?? [], language);
     const media = product.media ?? [];
     const shortMedia = media.filter((entry: any) => entry.usage === 'SHORT' || entry.usage === 'BOTH');
@@ -250,7 +340,58 @@ export class CatalogService {
         ...entry,
         src: this.publicAssetSrc(entry.src),
       })),
+      rating: this.productRating(product.ratings ?? [], userId),
     };
+  }
+
+  private productRating(ratings: Array<{ userId: string; value: number }> = [], userId = '') {
+    const values = ratings.map((rating) => rating.value);
+    return {
+      average: values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0,
+      count: values.length,
+      userValue: ratings.find((rating) => rating.userId === userId)?.value ?? null,
+    };
+  }
+
+  private buildProductCommentTree(comments: any[] = [], userId = '') {
+    const mapped = comments.map((comment) => ({
+      id: comment.id,
+      parentId: comment.parentId ?? null,
+      author: comment.author,
+      body: comment.body,
+      createdAt: comment.createdAt,
+      upVotes: (comment.votes ?? []).filter((vote: any) => vote.value > 0).length,
+      downVotes: (comment.votes ?? []).filter((vote: any) => vote.value < 0).length,
+      userVote: (comment.votes ?? []).find((vote: any) => vote.userId === userId)?.value ?? null,
+      replies: [] as any[],
+    }));
+    const byId = new Map(mapped.map((comment) => [comment.id, comment]));
+    const roots: any[] = [];
+    for (const comment of mapped) {
+      if (comment.parentId && byId.has(comment.parentId)) byId.get(comment.parentId)?.replies.push(comment);
+      else roots.push(comment);
+    }
+    return roots;
+  }
+
+  private async requireProduct(id: string) {
+    const product = await this.prisma.product.findFirst({ where: { OR: [{ sku: id }, { slug: id }] } });
+    if (!product) throw new NotFoundException(`Produkt ${id} nie istnieje.`);
+    return product;
+  }
+
+  private async requireSession(authorization: string): Promise<{ id: string; username: string; role: 'admin' | 'user' }> {
+    if (!authorization.startsWith('Bearer ')) throw new UnauthorizedException('Zaloguj się, aby wykonać tę operację.');
+    try {
+      const response = await fetch(`${process.env.IDENTITY_API_URL ?? 'http://localhost:3002'}/api/auth/session`, {
+        headers: { authorization },
+      });
+      if (!response.ok) throw new UnauthorizedException('Sesja użytkownika jest nieprawidłowa lub wygasła.');
+      return await response.json() as { id: string; username: string; role: 'admin' | 'user' };
+    } catch (error) {
+      if (error instanceof UnauthorizedException) throw error;
+      throw new UnauthorizedException('Nie udało się potwierdzić sesji użytkownika.');
+    }
   }
 
   private buildCategoryTree(categories: any[], language: string, parentId: number | null = null): any[] {

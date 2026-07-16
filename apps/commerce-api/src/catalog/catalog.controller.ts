@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Post, Put, Query } from '@nestjs/common';
 import { CatalogService } from './catalog.service';
 
 @Controller('api/commerce')
@@ -21,8 +21,28 @@ export class CatalogController {
   }
 
   @Get('products/:id')
-  product(@Param('id') id: string, @Query('lang') language = 'pl') {
-    return this.catalog.getProduct(id, language);
+  product(@Param('id') id: string, @Query('lang') language = 'pl', @Query('userId') userId = '') {
+    return this.catalog.getProduct(id, language, userId);
+  }
+
+  @Post('products/:id/comments')
+  createProductComment(@Param('id') id: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    return this.catalog.createProductComment(id, body, authorization);
+  }
+
+  @Put('products/:id/rating')
+  rateProduct(@Param('id') id: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    return this.catalog.rateProduct(id, body, authorization);
+  }
+
+  @Put('comments/:id/vote')
+  voteProductComment(@Param('id') id: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    return this.catalog.voteProductComment(Number(id), body, authorization);
+  }
+
+  @Delete('comments/:id')
+  deleteProductComment(@Param('id') id: string, @Headers('authorization') authorization = '') {
+    return this.catalog.deleteProductComment(Number(id), authorization);
   }
 
   @Get('search/products')

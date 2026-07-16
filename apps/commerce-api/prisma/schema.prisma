@@ -28,6 +28,8 @@ model Product {
   category     ProductCategory? @relation(fields: [categoryId], references: [id])
   translations ProductTranslation[]
   media         ProductMedia[]
+  ratings       ProductRating[]
+  comments      ProductComment[]
   orderItems    OrderItem[]
 
   @@index([categoryId])
@@ -126,6 +128,54 @@ model Payment {
 enum CategoryStatus {
   ACTIVE
   FUTURE
+}
+
+model ProductRating {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  userId    String
+  value     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+  @@index([productId])
+  @@index([userId])
+}
+
+model ProductComment {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  userId    String
+  author    String
+  parentId  Int?
+  body      String   @db.Text
+  isHidden  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  parent    ProductComment? @relation("ProductCommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   ProductComment[] @relation("ProductCommentThread")
+  votes     ProductCommentVote[]
+
+  @@index([productId, isHidden, createdAt])
+  @@index([parentId])
+  @@index([userId])
+}
+
+model ProductCommentVote {
+  id        Int      @id @default(autoincrement())
+  commentId Int
+  userId    String
+  value     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  comment   ProductComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([commentId])
+  @@index([userId])
 }
 
 enum ProductAvailability {

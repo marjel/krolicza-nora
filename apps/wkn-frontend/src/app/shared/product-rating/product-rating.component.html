@@ -1,0 +1,8 @@
+<div class="product-rating" [attr.aria-label]="label()">
+  <span class="product-rating-stars" aria-hidden="true">
+    @for (star of [1, 2, 3, 4, 5]; track star) {
+      <mat-icon>{{ icon(star) }}</mat-icon>
+    }
+  </span>
+  <span class="product-rating-count">({{ rating().count }})</span>
+</div>

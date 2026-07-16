@@ -812,11 +812,15 @@ label {
   hyphens: auto;
 }
 
+.product-card h2 + app-product-rating {
+  margin-top: -0.55rem;
+}
+
 .product-card > .mat-mdc-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 0.9rem;
+  height: 100%;
   min-width: 0;
   overflow: hidden;
 }
@@ -858,7 +862,8 @@ label {
 .product-card-footer {
   display: grid;
   gap: 1rem;
-  margin-top: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
 }
 
 .product-card-footer strong,
@@ -869,6 +874,52 @@ label {
 .product-card-footer strong {
   font-size: 1.4rem;
   line-height: 1.15;
+}
+
+.product-cart-quantity {
+  color: var(--color-primary);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.product-cart-quantity-row {
+  align-items: center;
+  display: flex;
+  gap: 0.55rem;
+  min-height: 1.65rem;
+  width: 100%;
+}
+
+.product-cart-quick-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.product-grid .product-cart-quick-actions button {
+  align-items: center;
+  background: #fff;
+  border: 1px dashed var(--color-primary);
+  color: var(--color-primary);
+  display: inline-flex;
+  height: 1.65rem;
+  justify-content: center;
+  min-height: 1.65rem;
+  min-width: 1.65rem;
+  padding: 0;
+  width: 1.65rem;
+}
+
+.product-cart-quick-actions mat-icon {
+  font-size: 0.9rem;
+  height: 0.9rem;
+  line-height: 0.9rem;
+  margin: 0;
+  width: 0.9rem;
 }
 
 .product-detail-actions strong {
@@ -915,6 +966,33 @@ label {
   margin: 0 !important;
 }
 
+.product-card-actions .product-cart-action {
+  align-items: center;
+  background: #fff !important;
+  border: 1px dashed var(--color-primary) !important;
+  color: var(--color-primary) !important;
+  display: inline-flex;
+  flex: 1 1 auto;
+  font-weight: 400 !important;
+  gap: 0.35rem;
+  height: 2.25rem;
+  justify-content: center;
+  line-height: 1;
+  min-height: 2.25rem;
+  min-width: 0;
+  padding: 0.35rem 0.6rem !important;
+  white-space: nowrap;
+  width: auto;
+}
+
+.product-card-actions .product-cart-action .mat-icon {
+  font-size: 1.15rem;
+  height: 1.15rem;
+  line-height: 1.15rem;
+  margin: 0 !important;
+  width: 1.15rem;
+}
+
 .product-card-actions a,
 .product-card-actions button,
 .product-detail-actions a,
@@ -951,12 +1029,14 @@ label {
 .tag-chip {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
+  height: 1.65rem;
   min-height: 1.65rem;
-  padding: 0.2rem 0.55rem;
+  padding: 0.1rem 0.38rem;
   font-family: var(--font-ui);
-  font-size: 0.74rem;
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: 0.64rem;
+  font-weight: 400;
+  line-height: 1.1;
 }
 
 .product-status,
@@ -1000,8 +1080,19 @@ label {
   font-weight: 400;
 }
 
-.product-tag-list {
-  margin-top: auto;
+.product-metadata-row {
+  align-items: center;
+  border-top: var(--line-card);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding-top: 0.65rem;
+}
+
+.product-metadata-separator {
+  align-self: stretch;
+  border-left: 1px dashed var(--color-border);
+  min-height: 1.3rem;
 }
 
 .product-detail-shell {
@@ -1836,6 +1927,27 @@ label {
 .product-favorite-action mat-icon,
 .product-favorite-action.is-active mat-icon {
   color: var(--color-primary);
+}
+
+button.product-title-favorite.mat-mdc-icon-button,
+button.product-title-favorite.mat-mdc-icon-button:hover,
+button.product-title-favorite.mat-mdc-icon-button:active,
+button.product-title-favorite.mat-mdc-icon-button.is-active {
+  --mat-icon-button-ripple-color: transparent;
+  --mat-icon-button-state-layer-color: transparent;
+  --mat-icon-button-hover-state-layer-opacity: 0;
+  --mat-icon-button-focus-state-layer-opacity: 0;
+  --mat-icon-button-pressed-state-layer-opacity: 0;
+  background: transparent !important;
+}
+
+button.product-title-favorite .mat-mdc-button-persistent-ripple,
+button.product-title-favorite .mat-mdc-button-persistent-ripple::before,
+button.product-title-favorite .mat-mdc-focus-indicator,
+button.product-title-favorite .mat-mdc-focus-indicator::before,
+button.product-title-favorite .mat-ripple-element {
+  background: transparent !important;
+  opacity: 0 !important;
 }
 
 .image-upload-button.is-disabled {

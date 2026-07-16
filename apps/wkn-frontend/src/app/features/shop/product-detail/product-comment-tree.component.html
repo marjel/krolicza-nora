@@ -1,0 +1,54 @@
+@for (comment of comments(); track comment.id) {
+  <article class="product-comment">
+    <header class="product-comment-meta">
+      <div>
+        <strong>{{ comment.author }}</strong>
+        <time [attr.datetime]="comment.createdAt">{{ comment.createdAt | date: 'dd.MM.yyyy HH:mm' }}</time>
+      </div>
+      @if (canDelete(comment)) {
+        <button mat-icon-button type="button" class="comment-delete-button" [attr.aria-label]="'Usuń komentarz ' + comment.id" (click)="deleteComment.emit(comment.id)">
+          <mat-icon aria-hidden="true">delete</mat-icon>
+        </button>
+      }
+    </header>
+    <p>{{ comment.body }}</p>
+    <div class="product-comment-actions" aria-label="Ocena komentarza">
+      <button mat-icon-button type="button" class="comment-vote-button" [class.is-active]="comment.userVote === 1" [disabled]="!canComment()" [attr.aria-label]="'Daj łapkę w górę komentarzowi ' + comment.id" (click)="vote.emit({ commentId: comment.id, value: 1 })">
+        <mat-icon aria-hidden="true">thumb_up</mat-icon>
+      </button>
+      <span>{{ comment.upVotes }}</span>
+      <button mat-icon-button type="button" class="comment-vote-button" [class.is-active]="comment.userVote === -1" [disabled]="!canComment()" [attr.aria-label]="'Daj łapkę w dół komentarzowi ' + comment.id" (click)="vote.emit({ commentId: comment.id, value: -1 })">
+        <mat-icon aria-hidden="true">thumb_down</mat-icon>
+      </button>
+      <span>{{ comment.downVotes }}</span>
+    </div>
+    @if (canComment()) {
+      <form class="comment-reply-form" (ngSubmit)="replySubmit.emit(comment.id)">
+        <label [for]="'comment-reply-' + comment.id">Odpowiedz</label>
+        <textarea
+          [id]="'comment-reply-' + comment.id"
+          name="comment-reply"
+          rows="3"
+          [ngModel]="replyBodies()[comment.id]"
+          (ngModelChange)="replyChange.emit({ commentId: comment.id, body: $event })"
+        ></textarea>
+        <button mat-stroked-button type="submit">Dodaj odpowiedź</button>
+      </form>
+    }
+    @if (comment.replies.length) {
+      <div class="product-comment-replies">
+        <app-product-comment-tree
+          [comments]="comment.replies"
+          [canComment]="canComment()"
+          [currentUsername]="currentUsername()"
+          [isAdmin]="isAdmin()"
+          [replyBodies]="replyBodies()"
+          (replyChange)="replyChange.emit($event)"
+          (replySubmit)="replySubmit.emit($event)"
+          (vote)="vote.emit($event)"
+          (deleteComment)="deleteComment.emit($event)"
+        />
+      </div>
+    }
+  </article>
+}

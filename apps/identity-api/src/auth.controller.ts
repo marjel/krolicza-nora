@@ -8,6 +8,11 @@ export class AuthController {
   @Get('health')
   health() { return { service: 'identity-api', status: 'ok' }; }
 
+  @Get('session')
+  session(@Headers('authorization') authorization = '') {
+    return this.auth.validateSession(authorization);
+  }
+
   @Post('login')
   login(@Body() body: { username?: string; password?: string }) {
     return this.auth.login(body.username ?? '', body.password ?? '');

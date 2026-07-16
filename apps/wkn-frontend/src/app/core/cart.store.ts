@@ -23,6 +23,10 @@ export class CartStore {
   readonly itemCount = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
   readonly totalCents = computed(() => this.items().reduce((sum, item) => sum + item.quantity * item.priceCents, 0));
 
+  quantityFor(id: string): number {
+    return this.items().find((item) => item.id === id)?.quantity ?? 0;
+  }
+
   addItem(item: CartInput, quantity = 1): void {
     const cartItem = { ...item, priceCents: toPriceCents(item) };
 

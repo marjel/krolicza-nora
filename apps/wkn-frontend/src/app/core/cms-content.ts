@@ -83,6 +83,25 @@ export interface ProductSummary {
   categoryLabel?: string;
   image: ProductImage;
   gallery: ProductImage[];
+  rating: ProductRating;
+}
+
+export interface ProductRating {
+  average: number;
+  count: number;
+  userValue: number | null;
+}
+
+export interface ProductComment {
+  id: number;
+  parentId: number | null;
+  author: string;
+  body: string;
+  createdAt: string;
+  upVotes: number;
+  downVotes: number;
+  userVote: 1 | -1 | null;
+  replies: ProductComment[];
 }
 
 export interface ProductImage {
@@ -94,6 +113,7 @@ export interface ProductDetail extends ProductSummary {
   longDescription: string;
   properties: string[];
   longGallery: ProductImage[];
+  comments: ProductComment[];
 }
 
 export interface CategoryContent {

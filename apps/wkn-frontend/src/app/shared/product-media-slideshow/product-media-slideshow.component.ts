@@ -19,6 +19,8 @@ export class ProductMediaSlideshowComponent {
   protected readonly previousIndex = signal<number | null>(null);
   protected readonly slideDirection = signal<1 | -1>(1);
   protected readonly loadedImages = signal<ReadonlySet<string>>(new Set());
+  protected readonly appearedSingleImages = signal<ReadonlySet<string>>(new Set());
+  protected readonly hasMultipleImages = computed(() => this.images().length > 1);
   protected readonly currentIndex = computed(() => {
     const images = this.images();
     return images.length ? this.activeIndex() % images.length : 0;
@@ -53,6 +55,15 @@ export class ProductMediaSlideshowComponent {
 
   protected isImageLoaded(src: string): boolean {
     return this.loadedImages().has(src);
+  }
+
+  protected markSingleImageAppeared(src: string): void {
+    if (this.hasMultipleImages()) return;
+    this.appearedSingleImages.update((appeared) => new Set(appeared).add(src));
+  }
+
+  protected hasSingleImageAppeared(src: string): boolean {
+    return this.appearedSingleImages().has(src);
   }
 
 }

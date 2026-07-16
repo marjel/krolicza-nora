@@ -183,6 +183,7 @@ export const fallbackProducts: ProductSummary[] = [
       { src: 'assets/products/hay-detail.png', alt: 'Zbliżenie na siano łąkowe' },
       { src: 'assets/products/hay-pack.png', alt: 'Opakowanie siana łąkowego' },
     ],
+    rating: { average: 0, count: 0, userValue: null },
   },
   {
     id: 'branches-1',
@@ -200,6 +201,7 @@ export const fallbackProducts: ProductSummary[] = [
       { src: 'assets/products/branches-detail.png', alt: 'Zbliżenie na gałązki jabłoni' },
       { src: 'assets/products/branches-pack.png', alt: 'Opakowanie gałązek jabłoni' },
     ],
+    rating: { average: 0, count: 0, userValue: null },
   },
   {
     id: 'herbs-1',
@@ -217,6 +219,7 @@ export const fallbackProducts: ProductSummary[] = [
       { src: 'assets/products/herbs-detail.png', alt: 'Zbliżenie na mieszankę ziół' },
       { src: 'assets/products/herbs-pack.png', alt: 'Opakowanie mieszanki ziół' },
     ],
+    rating: { average: 0, count: 0, userValue: null },
   },
 ];
 
@@ -228,6 +231,7 @@ export const fallbackProductDetail = (id: string): ProductDetail => {
     longGallery: product.gallery,
     longDescription: 'Szczegółowy opis produktu będzie zarządzany w CMS. Ten widok rezerwuje miejsce na galerię, parametry, warianty, zalecenia i informacje prawne.',
     properties: ['Produkt testowy', 'Dane z CMS', 'Gotowe pod warianty i media'],
+    comments: [],
   };
 };
 

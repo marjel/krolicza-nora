@@ -14,11 +14,12 @@ import { PricePipe } from '../../../core/price.pipe';
 import { ProductFavoritesStore } from '../../../core/product-favorites.store';
 import { ProductCategoryFilterTreeComponent } from '../../../shared/product-category-filter-tree/product-category-filter-tree.component';
 import { ProductMediaSlideshowComponent } from '../../../shared/product-media-slideshow/product-media-slideshow.component';
+import { ProductRatingComponent } from '../../../shared/product-rating/product-rating.component';
 import { SurfaceCardComponent } from '@krolicza-nora/ui';
 
 @Component({
   selector: 'app-category-page',
-  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, ProductCategoryFilterTreeComponent, ProductMediaSlideshowComponent, RouterLink, SurfaceCardComponent],
+  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, ProductCategoryFilterTreeComponent, ProductMediaSlideshowComponent, ProductRatingComponent, RouterLink, SurfaceCardComponent],
   templateUrl: './category.page.html',
 })
 export class CategoryPage {
