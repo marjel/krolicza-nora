@@ -109,6 +109,15 @@
 </mat-toolbar>
 
 @if (desktopPanelMode()) {
+  @if (!desktopPanelCollapsed()) {
+    <button
+      type="button"
+      class="desktop-panel-backdrop"
+      [attr.aria-label]="text().hidePanel"
+      (click)="collapseDesktopPanel()"
+    ></button>
+  }
+
   <aside
     id="desktop-side-panel"
     class="desktop-side-panel"

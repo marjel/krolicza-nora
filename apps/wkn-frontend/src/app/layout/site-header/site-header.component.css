@@ -172,6 +172,16 @@
   transform: translateX(calc(-100% + 0.4rem));
 }
 
+.desktop-panel-backdrop {
+  position: fixed;
+  inset: var(--header-height, 6.25rem) 0 0;
+  z-index: 33;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: default;
+}
+
 @keyframes side-panel-enter {
   from {
     transform: translateX(-100%);
@@ -451,6 +461,10 @@
     width: 100%;
     border-right: 0;
     transform: none;
+  }
+
+  .desktop-panel-backdrop {
+    display: none;
   }
 
   .desktop-side-panel.is-search-panel.is-collapsed {
