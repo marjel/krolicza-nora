@@ -540,6 +540,14 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
       organization.website ? '<a href="' + organization.website + '" target="_blank" rel="noopener noreferrer">strona / media społecznościowe</a>' : '',
     ].join('');
 
+    const modifiedAt = this.formatModifiedAt(organization.updatedAt);
+    if (modifiedAt) {
+      const modification = document.createElement('span');
+      modification.className = 'adoption-map-popup-modified';
+      modification.textContent = 'zmodyfikowano: ' + modifiedAt;
+      wrapper.append(modification);
+    }
+
     if (this.auth.isAdmin()) {
       const actions = document.createElement('div');
       actions.className = 'adoption-map-popup-actions';
@@ -726,6 +734,16 @@ export class AdoptionMapPage implements AfterViewInit, OnDestroy {
   private addressLabel(organization: AnimalOrganization): string {
     const street = [organization.street, organization.buildingNo, organization.apartmentNo ? '/' + organization.apartmentNo : ''].filter(Boolean).join(' ');
     return [organization.postalCode, organization.city, street, organization.region].filter(Boolean).join(', ');
+  }
+
+  private formatModifiedAt(value: string | null | undefined): string {
+    if (!value) return '';
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+
+    const pad = (part: number) => String(part).padStart(2, '0');
+    return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} - ${pad(date.getHours())}:${pad(date.getMinutes())}`;
   }
 
   private slug(value: string): string {

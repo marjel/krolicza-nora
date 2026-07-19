@@ -1516,6 +1516,9 @@ export class CmsService {
       longitude: organization.longitude == null ? null : Number(organization.longitude),
       isVisible: organization.isVisible ?? true,
       position: organization.position ?? 0,
+      updatedAt: organization.updatedAt instanceof Date
+        ? organization.updatedAt.toISOString()
+        : organization.updatedAt ?? null,
     };
   }
 

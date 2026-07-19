@@ -216,4 +216,5 @@ export interface AnimalOrganization {
   country?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  updatedAt?: string | null;
 }

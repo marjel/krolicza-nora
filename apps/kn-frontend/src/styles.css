@@ -1405,6 +1405,15 @@ label {
   font-weight: 600;
 }
 
+.adoption-map-popup-modified {
+  margin-top: 0.25rem;
+  border-top: var(--line-card);
+  padding-top: 0.55rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
 .adoption-map-marker {
   display: grid;
   width: 2.35rem;
