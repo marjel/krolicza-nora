@@ -127,6 +127,7 @@ export class CmsEditorDialogComponent {
       key: `section-${number}`,
       icon: 'article',
       position: page.sections.length,
+      area: 'SECTION',
       translations: { pl: this.emptyTranslation(), en: this.emptyTranslation() },
       media: [],
     });
@@ -350,6 +351,7 @@ export class CmsEditorDialogComponent {
     page.sections ??= [];
     page.sections = page.sections.map((section) => ({
       ...section,
+      area: section.area ?? 'SECTION',
       translations: this.normalizeTranslations(section.translations),
       media: section.media ?? [],
     }));

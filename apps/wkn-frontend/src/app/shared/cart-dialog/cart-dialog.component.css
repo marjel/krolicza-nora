@@ -1,46 +1,35 @@
-:host {
-  display: block;
-}
-
-.cart-dialog-title {
-  display: flex;
-  gap: 1rem;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 1.5rem 1.5rem 0;
-}
-
-.cart-dialog-title h2 {
-  margin: 0;
-}
-
-.cart-dialog-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.32fr);
-  gap: 1rem;
-}
-
-.cart-empty {
-  display: grid;
-  min-height: 12rem;
-  place-items: center;
-  align-content: center;
-  color: var(--color-text-muted);
-}
-
-.cart-empty mat-icon {
-  width: 3rem;
-  height: 3rem;
-  font-size: 3rem;
-}
-
-.is-disabled {
-  pointer-events: none;
-  opacity: 0.45;
-}
-
-@media (max-width: 720px) {
-  .cart-dialog-layout {
-    grid-template-columns: 1fr;
-  }
-}
+:host { display: block; }
+.cart-dialog-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding: 1rem 1.25rem 0; }
+.cart-dialog-title h2, .cart-dialog-title p { margin: 0; }
+.cart-dialog-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.34fr); gap: 0.75rem; align-items: start; }
+.cart-lines { display: grid; gap: 0.65rem; width: 100%; }
+.cart-line { display: block; width: 100%; min-width: 0; }
+.cart-line-layout { display: grid; grid-template-columns: minmax(12rem, 0.36fr) minmax(0, 1fr); align-items: stretch; gap: 0.9rem; width: 100%; min-width: 0; }
+.cart-line-media { display: block; min-width: 0; height: 100%; }
+.cart-line-content { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.cart-line-tags, .cart-line-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.cart-line-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.cart-line-heading h3 { margin: 0 0 0.25rem; font-size: 1.35rem; font-weight: 400; }
+.cart-remove, .quantity-actions button { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border: 1px dashed var(--color-primary); background: #fff; color: var(--color-primary); padding: 0; }
+.cart-remove mat-icon, .quantity-actions mat-icon { width: 1rem; height: 1rem; font-size: 1rem; line-height: 1rem; }
+.cart-line-description { font-size: 0.88rem; }
+.cart-line-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; border-top: var(--line-card); padding-top: 0.5rem; }
+.cart-line-meta-separator { align-self: stretch; min-height: 1.65rem; border-left: 1px dashed var(--color-border); }
+.cart-line-purchase { display: flex; align-items: center; justify-content: flex-end; gap: 0.65rem; margin-top: auto; border-top: var(--line-card); padding-top: 0.6rem; }
+.cart-line-unit-price { color: var(--color-text-muted); font-size: 0.88rem; }
+.cart-line-purchase > strong { color: var(--color-primary); font-size: 1.25rem; }
+.quantity-actions { display: inline-grid; grid-template-columns: 1.8rem 2rem 1.8rem; align-items: center; text-align: center; }
+.quantity-actions span { font-family: var(--font-ui); }
+.receipt { display: grid; gap: 0.55rem; font-family: var(--font-ui); }
+.receipt-shop, .receipt-thanks { margin: 0; color: var(--color-text-muted); font-size: 0.72rem; letter-spacing: 0.08em; text-align: center; text-transform: uppercase; }
+.receipt h3 { margin: 0; text-align: center; font-weight: 400; }
+.receipt-rule { border-top: 1px dashed var(--color-border); }
+.receipt-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; font-size: 0.82rem; }
+.receipt-line span { overflow-wrap: anywhere; }
+.receipt-total { margin-top: 0.2rem; font-size: 1.05rem; }
+.receipt-total strong { color: var(--color-primary); }
+.cart-empty { display: grid; min-height: 10rem; place-items: center; align-content: center; color: var(--color-text-muted); }
+.cart-empty mat-icon { width: 2.5rem; height: 2.5rem; font-size: 2.5rem; }
+.checkout-action { border: 1px dashed var(--color-primary) !important; background: #fff !important; color: var(--color-primary) !important; font-weight: 400 !important; }
+.is-disabled { pointer-events: none; opacity: 0.45; }
+@media (max-width: 820px) { .cart-dialog-layout, .cart-line-layout { grid-template-columns: 1fr; } }

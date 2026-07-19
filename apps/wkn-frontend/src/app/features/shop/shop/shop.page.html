@@ -1,26 +1,38 @@
+<section class="content-band shop-page-heading" aria-labelledby="shop-title">
+  <p class="eyebrow">{{ content().eyebrow }}</p>
+  <h1 id="shop-title">{{ content().title }}</h1>
+</section>
+
 @if (content().slideshowEnabled && content().slideshow?.length) {
-  <section class="content-band shop-featured-products" aria-label="Polecane produkty">
+  <section class="content-band shop-home-slideshow" aria-label="Slideshow strony głównej">
     <app-shop-slideshow [content]="content()" />
+  </section>
+} @else {
+  <section class="content-band shop-main-content">
+    <div class="shop-main-layout" [class.has-right-block]="content().rightBlock">
+      <div class="shop-main-copy">
+        <div class="rich-content" [innerHTML]="content().main?.body || content().body"></div>
+        <div class="hero-actions">
+          <button class="primary-action" type="button" (click)="cartDialog.open()"><mat-icon aria-hidden="true">shopping_cart</mat-icon><span>Koszyk</span></button>
+          <a class="secondary-action" routerLink="/zamowienie"><mat-icon aria-hidden="true">fact_check</mat-icon><span>Kreator zamówienia</span></a>
+        </div>
+      </div>
+      @if (content().rightBlock; as rightBlock) { <app-content-aside class="shop-right-block" [content]="rightBlock" /> }
+    </div>
   </section>
 }
 
-<section class="hero-page shop-hero" aria-labelledby="shop-title">
-  <div class="hero-copy">
-    <p class="eyebrow">{{ content().eyebrow }}</p>
-    <h1 id="shop-title">{{ content().title }}</h1>
-    <div class="rich-content" [innerHTML]="content().body"></div>
-    <div class="hero-actions">
-      <button class="primary-action" type="button" (click)="cartDialog.open()">
-        <mat-icon aria-hidden="true">shopping_cart</mat-icon>
-        <span>Koszyk</span>
-      </button>
-      <a class="secondary-action" routerLink="/zamowienie">
-        <mat-icon aria-hidden="true">fact_check</mat-icon>
-        <span>Kreator zamówienia</span>
-      </a>
-    </div>
-  </div>
-  @if (content().callout; as callout) {
-    <app-content-aside class="hero-callout" [content]="callout" />
-  }
-</section>
+@if (content().sections.length) {
+  <div class="content-band sections-separator" aria-hidden="true"></div>
+  <section class="content-band content-aside-grid shop-bottom-sections">
+    @for (section of content().sections; track section.key ?? $index) { <app-content-aside [content]="section" /> }
+  </section>
+}
+
+@if (recommendedProducts().length) {
+  <section class="content-band recommended-products-section" aria-labelledby="recommended-products-title">
+    <p class="eyebrow">Wybrane dla Ciebie</p>
+    <h2 id="recommended-products-title">Polecane produkty</h2>
+    <app-recommended-products-carousel [products]="recommendedProducts()" />
+  </section>
+}

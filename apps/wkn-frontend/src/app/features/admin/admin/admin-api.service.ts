@@ -24,6 +24,7 @@ export interface AdminPageSection {
   key: string;
   icon?: string | null;
   position: number;
+  area?: 'RIGHT' | 'SECTION';
   translations: Record<string, AdminTranslation>;
   media: AdminMedia[];
 }

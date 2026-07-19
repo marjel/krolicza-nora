@@ -1,0 +1,39 @@
+<div class="recommended-carousel-shell">
+  <button type="button" class="carousel-control previous" aria-label="Poprzednie produkty" (click)="move(-1)">
+    <mat-icon aria-hidden="true">chevron_left</mat-icon>
+  </button>
+  <div #track class="recommended-carousel-track">
+    @for (product of products(); track product.id) {
+      <article class="recommended-product-card">
+        <app-product-media-slideshow [images]="product.gallery" [compact]="true" [label]="'Zdjęcia produktu ' + product.name" />
+        <div class="recommended-product-content">
+          <p class="recommended-label">Polecany produkt</p>
+          <h3>{{ product.name }}</h3>
+          <app-product-rating [rating]="product.rating" />
+          <div class="rich-content recommended-description" [innerHTML]="product.description"></div>
+          <div class="recommended-meta">
+            <span class="product-status" [class.is-available]="product.availability === 'AVAILABLE'" [class.is-unavailable]="product.availability !== 'AVAILABLE'">
+              {{ product.availability === 'AVAILABLE' ? 'Dostępny' : 'Niedostępny' }}
+            </span>
+            @for (tag of product.tags ?? []; track tag) { <span class="tag-chip">#{{ tag }}</span> }
+          </div>
+          <strong class="recommended-price">{{ product | price }}</strong>
+          <div class="recommended-actions">
+            <button type="button" [attr.aria-label]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" (click)="toggleFavorite(product)">
+              <mat-icon aria-hidden="true">{{ favorites.isFavorite(product.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+            </button>
+            <a [routerLink]="['/produkt', product.id]" aria-label="Zobacz szczegóły"><mat-icon aria-hidden="true">visibility</mat-icon></a>
+            @if (product.availability === 'AVAILABLE') {
+              <button type="button" class="recommended-cart-action" (click)="cart.addItem(product)">
+                <span>Dodaj do koszyka</span><mat-icon aria-hidden="true">add</mat-icon>
+              </button>
+            }
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+  <button type="button" class="carousel-control next" aria-label="Następne produkty" (click)="move(1)">
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  </button>
+</div>

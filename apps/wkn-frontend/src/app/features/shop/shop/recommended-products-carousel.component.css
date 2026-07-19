@@ -1,0 +1,17 @@
+:host { display: block; min-width: 0; }
+.recommended-carousel-shell { position: relative; }
+.recommended-carousel-track { display: grid; grid-auto-columns: minmax(17rem, 24rem); grid-auto-flow: column; gap: 1rem; overflow-x: auto; padding: 0.15rem 0.1rem 0.8rem; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.recommended-product-card { display: flex; flex-direction: column; min-width: 0; border: 1px dotted var(--line-card-color); background: color-mix(in srgb, var(--color-surface-muted) 72%, #fff); scroll-snap-align: start; }
+.recommended-product-content { display: flex; flex: 1; flex-direction: column; gap: 0.65rem; padding: 1rem; }
+.recommended-label { margin: 0; color: var(--color-primary); font-family: var(--font-ui); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; }
+h3 { margin: 0; font-size: 1.35rem; font-weight: 400; overflow-wrap: anywhere; }
+.recommended-description { font-size: 0.9rem; }
+.recommended-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; border-top: var(--line-card); padding-top: 0.55rem; }
+.recommended-price { margin-top: auto; font-size: 1.35rem; }
+.recommended-actions { display: flex; gap: 0.4rem; border-top: var(--line-card); padding-top: 0.6rem; }
+.recommended-actions button, .recommended-actions a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.2rem; height: 2.2rem; border: 1px dashed var(--color-primary); background: #fff; color: var(--color-primary); padding: 0.35rem; text-decoration: none; }
+.recommended-actions .recommended-cart-action { flex: 1; gap: 0.3rem; font-weight: 400; }
+.carousel-control { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px dashed var(--color-primary); background: #fff; color: var(--color-primary); transform: translateY(-50%); cursor: pointer; }
+.carousel-control.previous { left: -1.25rem; }
+.carousel-control.next { right: -1.25rem; }
+@media (max-width: 720px) { .recommended-carousel-track { grid-auto-columns: minmax(16rem, 84vw); } .carousel-control.previous { left: -0.5rem; } .carousel-control.next { right: -0.5rem; } }
