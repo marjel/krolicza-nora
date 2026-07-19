@@ -19,7 +19,7 @@ export class CartDialogService {
         ariaLabel: 'Koszyk',
         autoFocus: false,
         panelClass: 'cart-dialog-panel',
-        width: 'min(58rem, calc(100vw - 2rem))',
+        width: 'min(76rem, calc(100vw - 2rem))',
         maxWidth: 'calc(100vw - 2rem)',
       })
       .afterClosed()

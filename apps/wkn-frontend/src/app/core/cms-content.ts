@@ -36,7 +36,20 @@ export interface CmsPageContent {
   eyebrow: string;
   title: string;
   body: string;
+  main?: CmsContentBlock;
+  rightBlock?: CmsAsideContent | null;
   sections: CmsAsideContent[];
+}
+
+export interface CmsContentBlock {
+  body: string;
+  image?: ProductImage | null;
+  imageDescription?: string | null;
+  buttons?: Array<{ label: string; url: string }>;
+  imageAlign?: 'left' | 'right' | 'top' | 'top_left' | 'top_right';
+  imageSizeMode?: 'width' | 'height';
+  imageMaxSize?: number | null;
+  buttonsAlign?: 'left' | 'right';
 }
 
 export interface CmsSlideshowSlide {
@@ -63,6 +76,9 @@ export interface ShopContent {
   title: string;
   body: string;
   callout: CmsAsideContent | null;
+  main?: CmsContentBlock;
+  rightBlock?: CmsAsideContent | null;
+  sections: CmsAsideContent[];
   categories: CategoryNode[];
   slideshowEnabled?: boolean;
   slideshowIntervalSeconds?: number;

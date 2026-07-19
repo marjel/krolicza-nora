@@ -33,7 +33,7 @@
             <mat-form-field><mat-label>Template</mat-label><input matInput [(ngModel)]="$any(entity).template" /></mat-form-field>
             @if ($any(entity).slug === 'shop') {
               <div class="cms-slideshow-controls">
-                <button mat-stroked-button type="button" (click)="toggleSlideshowEditor()">Polecane produkty</button>
+                <button mat-stroked-button type="button" (click)="toggleSlideshowEditor()">Slideshow</button>
                 <mat-checkbox [(ngModel)]="$any(entity).slideshowEnabled" [disabled]="!hasSlideshow($any(entity))">Pokaż slideshow</mat-checkbox>
               </div>
             }

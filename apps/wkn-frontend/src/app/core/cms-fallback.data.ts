@@ -163,6 +163,12 @@ export const fallbackShopContent: ShopContent = {
     title: 'Kategorie zarządzane z backendu',
     body: 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
   },
+  rightBlock: {
+    key: 'callout',
+    title: 'Kategorie zarządzane z backendu',
+    body: 'Administrator zmieni kolejność, nazwy, statusy i widoczność bez wdrożenia frontendu.',
+  },
+  sections: [],
   categories: shopCategories,
 };
 

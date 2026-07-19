@@ -1,11 +1,21 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { toPriceCents } from './price.pipe';
+import { ProductImage, ProductRating } from './cms-content';
 
 export interface CartItem {
   id: string;
   name: string;
   quantity: number;
   priceCents: number;
+  description?: string;
+  availability?: 'AVAILABLE' | 'UNAVAILABLE';
+  availableImmediately?: boolean;
+  supportsFoundation?: boolean;
+  tags?: string[];
+  image?: ProductImage;
+  gallery?: ProductImage[];
+  longGallery?: ProductImage[];
+  rating?: ProductRating;
 }
 
 type CartInput = Omit<CartItem, 'quantity' | 'priceCents'> & {
@@ -15,9 +25,7 @@ type CartInput = Omit<CartItem, 'quantity' | 'priceCents'> & {
 
 @Injectable({ providedIn: 'root' })
 export class CartStore {
-  private readonly itemsState = signal<CartItem[]>([
-    { id: 'starter-hay', name: 'Siano demonstracyjne', quantity: 1, priceCents: 2499 },
-  ]);
+  private readonly itemsState = signal<CartItem[]>([]);
 
   readonly items = this.itemsState.asReadonly();
   readonly itemCount = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));

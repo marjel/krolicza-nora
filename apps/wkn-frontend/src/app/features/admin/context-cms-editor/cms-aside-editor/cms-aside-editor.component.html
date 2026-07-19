@@ -6,6 +6,13 @@
 
   <div class="cms-aside-editor-grid">
     <mat-form-field>
+      <mat-label>Położenie sekcji</mat-label>
+      <mat-select [(ngModel)]="section().area">
+        <mat-option value="SECTION">Sekcja dolna</mat-option>
+        <mat-option value="RIGHT">Sekcja boczna</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
       <mat-label>Klucz sekcji</mat-label>
       <input matInput [(ngModel)]="section().key" />
     </mat-form-field>
