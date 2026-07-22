@@ -64,9 +64,8 @@
 
   <section class="site-actions" [attr.aria-label]="text().quickActions">
     @if (accountLink(); as account) {
-      <a mat-icon-button [routerLink]="account.path" routerLinkActive="is-active" [attr.aria-label]="account.label" [title]="account.label">
-        <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
-      </a>
+      @if (auth.isLoggedIn()) { <a mat-icon-button [routerLink]="account.path" routerLinkActive="is-active" [attr.aria-label]="account.label" [title]="account.label"><mat-icon aria-hidden="true">{{ account.icon }}</mat-icon></a>
+      } @else { <button mat-icon-button type="button" [matMenuTriggerFor]="accountMenu" [attr.aria-label]="account.label" [title]="account.label"><mat-icon aria-hidden="true">{{ account.icon }}</mat-icon></button><mat-menu #accountMenu="matMenu" class="account-menu-panel" xPosition="before" yPosition="below" [overlapTrigger]="false"><button mat-menu-item type="button" (click)="openAccountDialog('login')">Logowanie</button><button mat-menu-item type="button" (click)="openAccountDialog('register')">Rejestracja</button></mat-menu> }
     }
     @if (variant === 'commerce') {
       <button mat-icon-button type="button" class="favorites-button" aria-label="Ulubione produkty" title="Ulubione produkty" (click)="openFavorites()">

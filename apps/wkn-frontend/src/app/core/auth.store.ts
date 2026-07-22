@@ -49,6 +49,18 @@ export class AuthStore {
     }
   }
 
+  register(username: string, email: string, password: string) {
+    return this.http.post<{ id: string; username: string; email: string; requiresEmailConfirmation: boolean }>('/api/auth/register', { username, email, password });
+  }
+
+  forgotPassword(email: string) {
+    return this.http.post<{ message: string }>('/api/auth/forgot-password', { email });
+  }
+
+  resetPassword(token: string, password: string) {
+    return this.http.post<{ message: string }>('/api/auth/reset-password', { token, password });
+  }
+
   private hasValidToken(token?: string): boolean {
     if (!token) return false;
     try {

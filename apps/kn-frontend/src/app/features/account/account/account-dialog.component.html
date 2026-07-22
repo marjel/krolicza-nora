@@ -1,72 +1,25 @@
 <h2 mat-dialog-title>Konto</h2>
 <mat-dialog-content class="account-dialog-content">
   @if (mode() === 'login') {
-    <div class="account-dialog-heading">
-      <h3>Logowanie</h3>
-      <div class="account-mode-switch">
-        <span>Nie masz konta?</span>
-        <button class="kn-form-action" type="button" (click)="showRegister()">Utwórz konto</button>
-      </div>
-    </div>
-
-    <form class="account-dialog-form" (ngSubmit)="login()">
-      <mat-form-field>
-        <mat-label>Nazwa użytkownika</mat-label>
-        <input matInput name="login-username" autocomplete="username" [ngModel]="loginUsername()" (ngModelChange)="loginUsername.set($event)" />
-      </mat-form-field>
-
-      <mat-form-field>
-        <mat-label>Hasło</mat-label>
-        <input matInput type="password" name="login-password" autocomplete="current-password" [ngModel]="loginPassword()" (ngModelChange)="loginPassword.set($event)" />
-      </mat-form-field>
-
-      <div class="account-form-actions">
-        <button class="kn-form-action" type="button" (click)="clearLogin()">Wyczyść</button>
-        <button class="kn-form-action" type="submit">
-          <mat-icon aria-hidden="true">login</mat-icon>
-          <span>Zaloguj</span>
-        </button>
-      </div>
+    <div class="account-dialog-heading"><h3>Logowanie</h3><div class="account-mode-switch"><span>Nie masz konta?</span><button class="kn-form-action" type="button" (click)="showRegister()">Utwórz konto</button></div></div>
+    <form class="account-dialog-form" #loginForm="ngForm" (ngSubmit)="login()">
+      <mat-form-field><mat-label>Nazwa użytkownika lub e-mail</mat-label><input matInput name="login-username" autocomplete="username" required [ngModel]="loginUsername()" (ngModelChange)="loginUsername.set($event)" /><mat-error>Podaj nazwę użytkownika lub e-mail.</mat-error></mat-form-field>
+      <mat-form-field><mat-label>Hasło</mat-label><input matInput [type]="showLoginPassword() ? 'text' : 'password'" name="login-password" autocomplete="current-password" required [ngModel]="loginPassword()" (ngModelChange)="loginPassword.set($event)" /><button mat-icon-button matSuffix type="button" (click)="showLoginPassword.update(value => !value)" [attr.aria-label]="showLoginPassword() ? 'Ukryj hasło' : 'Pokaż hasło'"><mat-icon>{{ showLoginPassword() ? 'visibility_off' : 'visibility' }}</mat-icon></button><mat-error>Podaj hasło.</mat-error></mat-form-field>
+      <button class="account-text-action" type="button" (click)="showForgot()">Nie pamiętasz hasła?</button>
+      <div class="account-form-actions"><button class="kn-form-action" type="button" (click)="clearLogin()">Wyczyść</button><button class="kn-form-action" type="submit" [disabled]="loginForm.invalid"><mat-icon aria-hidden="true">login</mat-icon><span>Zaloguj</span></button></div>
+    </form>
+  } @else if (mode() === 'register') {
+    <div class="account-dialog-heading"><h3>Rejestracja</h3><div class="account-mode-switch"><span>Masz już konto?</span><button class="kn-form-action" type="button" (click)="showLogin()">Zaloguj się</button></div></div>
+    <form class="account-dialog-form" #registerForm="ngForm" (ngSubmit)="register()">
+      <mat-form-field><mat-label>Nazwa użytkownika</mat-label><input matInput name="register-username" autocomplete="username" required [ngModel]="registerUsername()" (ngModelChange)="registerUsername.set($event)" /><mat-error>Podaj nazwę użytkownika.</mat-error></mat-form-field>
+      <mat-form-field><mat-label>E-mail</mat-label><input matInput type="email" name="register-email" autocomplete="email" required email [ngModel]="registerEmail()" (ngModelChange)="registerEmail.set($event)" /><mat-error>Podaj prawidłowy e-mail.</mat-error></mat-form-field>
+      <mat-form-field><mat-label>Hasło</mat-label><input matInput [type]="showRegisterPassword() ? 'text' : 'password'" name="register-password" autocomplete="new-password" required minlength="8" [ngModel]="registerPassword()" (ngModelChange)="registerPassword.set($event)" /><button mat-icon-button matSuffix type="button" (click)="showRegisterPassword.update(value => !value)" [attr.aria-label]="showRegisterPassword() ? 'Ukryj hasło' : 'Pokaż hasło'"><mat-icon>{{ showRegisterPassword() ? 'visibility_off' : 'visibility' }}</mat-icon></button><mat-hint>Co najmniej 8 znaków.</mat-hint><mat-error>Hasło musi mieć co najmniej 8 znaków.</mat-error></mat-form-field>
+      <div class="account-form-actions"><button class="kn-form-action" type="button" (click)="clearRegister()">Wyczyść</button><button class="kn-form-action" type="submit" [disabled]="registerForm.invalid"><mat-icon aria-hidden="true">person_add</mat-icon><span>Zarejestruj</span></button></div>
     </form>
   } @else {
-    <div class="account-dialog-heading">
-      <h3>Rejestracja</h3>
-      <div class="account-mode-switch">
-        <span>Masz już konto?</span>
-        <button class="kn-form-action" type="button" (click)="showLogin()">Zaloguj się</button>
-      </div>
-    </div>
-
-    <form class="account-dialog-form" (ngSubmit)="register()">
-      <mat-form-field>
-        <mat-label>Nazwa użytkownika</mat-label>
-        <input matInput name="register-username" autocomplete="username" [ngModel]="registerUsername()" (ngModelChange)="registerUsername.set($event)" />
-      </mat-form-field>
-
-      <mat-form-field>
-        <mat-label>E-mail</mat-label>
-        <input matInput type="email" name="register-email" autocomplete="email" [ngModel]="registerEmail()" (ngModelChange)="registerEmail.set($event)" />
-      </mat-form-field>
-
-      <mat-form-field>
-        <mat-label>Hasło</mat-label>
-        <input matInput type="password" name="register-password" autocomplete="new-password" [ngModel]="registerPassword()" (ngModelChange)="registerPassword.set($event)" />
-      </mat-form-field>
-
-      <div class="account-form-actions">
-        <button class="kn-form-action" type="button" (click)="clearRegister()">Wyczyść</button>
-        <button class="kn-form-action" type="submit">
-          <mat-icon aria-hidden="true">person_add</mat-icon>
-          <span>Zarejestruj</span>
-        </button>
-      </div>
-    </form>
+    <div class="account-dialog-heading"><h3>Reset hasła</h3></div><p>Podaj adres e-mail konta. Wyślemy link ważny przez godzinę.</p>
+    <form class="account-dialog-form" #forgotForm="ngForm" (ngSubmit)="forgotPassword()"><mat-form-field><mat-label>E-mail</mat-label><input matInput type="email" name="reset-email" autocomplete="email" required email [ngModel]="resetEmail()" (ngModelChange)="resetEmail.set($event)" /><mat-error>Podaj prawidłowy e-mail.</mat-error></mat-form-field><div class="account-form-actions"><button class="kn-form-action" type="button" (click)="showLogin()">Wróć</button><button class="kn-form-action" type="submit" [disabled]="forgotForm.invalid">Wyślij link</button></div></form>
   }
-
-  @if (status()) {
-    <p class="account-dialog-status">{{ status() }}</p>
-  }
+  @if (status()) { <p class="account-dialog-status" aria-live="polite">{{ status() }}</p> }
 </mat-dialog-content>
-<mat-dialog-actions align="end">
-  <button class="kn-form-action" mat-dialog-close type="button">Zamknij</button>
-</mat-dialog-actions>
+<mat-dialog-actions align="end"><button class="kn-form-action" mat-dialog-close type="button">Zamknij</button></mat-dialog-actions>

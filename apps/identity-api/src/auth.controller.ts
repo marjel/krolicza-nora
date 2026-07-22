@@ -18,6 +18,16 @@ export class AuthController {
     return this.auth.login(body.username ?? '', body.password ?? '');
   }
 
+  @Post('forgot-password')
+  forgotPassword(@Body() body: { email?: string }) {
+    return this.auth.forgotPassword(body.email ?? '');
+  }
+
+  @Post('reset-password')
+  resetPassword(@Body() body: { token?: string; password?: string }) {
+    return this.auth.resetPassword(body.token ?? '', body.password ?? '');
+  }
+
   @Post('register')
   register(@Body() body: { username?: string; email?: string; password?: string }) {
     return this.auth.register(body);

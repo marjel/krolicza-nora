@@ -17,6 +17,8 @@ model User {
   isActive               Boolean   @default(true)
   emailConfirmedAt       DateTime?
   emailConfirmationToken String?   @unique
+  passwordResetTokenHash String?   @unique
+  passwordResetExpiresAt DateTime?
   firstName              String?
   lastName               String?
   phone                  String?

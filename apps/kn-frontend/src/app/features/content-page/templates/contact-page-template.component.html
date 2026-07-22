@@ -32,7 +32,7 @@
 </section>
 
 <section class="content-band contact-grid" aria-label="Kontakt">
-  <form class="contact-form" (ngSubmit)="submitContact()">
+  <form class="contact-form" #contactForm="ngForm" (ngSubmit)="submitContact()">
     <h2>Napisz do nas</h2>
     <p class="contact-caption">
       Odpowiadamy w sprawach adopcji, interwencji, współpracy i pytań o działalność Króliczej Nory (wybierz z listy temat wiadomości).
@@ -41,7 +41,7 @@
     @if (!isLoggedIn()) {
       <mat-form-field>
         <mat-label>E-mail</mat-label>
-        <input matInput type="email" name="email" autocomplete="email" [ngModel]="email()" (ngModelChange)="email.set($event)" />
+        <input matInput type="email" name="email" autocomplete="email" required email [ngModel]="email()" (ngModelChange)="email.set($event)" /><mat-error>Podaj prawidłowy adres e-mail.</mat-error>
       </mat-form-field>
     } @else {
       <p class="contact-caption">Wyślemy odpowiedź na adres: {{ currentEmail() || 'adres z konta' }}.</p>
@@ -49,7 +49,7 @@
 
     <mat-form-field>
       <mat-label>Tytuł</mat-label>
-      <input matInput name="title" [ngModel]="title()" (ngModelChange)="title.set($event)" />
+      <input matInput name="title" required minlength="3" maxlength="150" [ngModel]="title()" (ngModelChange)="title.set($event)" /><mat-error>Tytuł musi mieć co najmniej 3 znaki.</mat-error>
     </mat-form-field>
 
     <mat-form-field>
@@ -63,12 +63,12 @@
 
     <mat-form-field>
       <mat-label>Treść wiadomości</mat-label>
-      <textarea matInput name="message" rows="7" [ngModel]="message()" (ngModelChange)="message.set($event)"></textarea>
+      <textarea matInput name="message" rows="7" required minlength="10" maxlength="5000" [ngModel]="message()" (ngModelChange)="message.set($event)"></textarea><mat-error>Wiadomość musi mieć co najmniej 10 znaków.</mat-error>
     </mat-form-field>
 
     <div class="contact-actions">
       <button class="kn-form-action" type="button" (click)="clearContact()">Wyczyść</button>
-      <button class="kn-form-action" type="submit" [disabled]="isSending()">
+      <button class="kn-form-action" type="submit" [disabled]="isSending() || contactForm.invalid">
         <span>Wyślij wiadomość</span>
         <mat-icon aria-hidden="true">chevron_right</mat-icon>
       </button>

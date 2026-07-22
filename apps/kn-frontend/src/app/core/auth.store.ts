@@ -32,6 +32,14 @@ export class AuthStore {
     );
   }
 
+  forgotPassword(email: string) {
+    return this.http.post<{ message: string }>('/api/auth/forgot-password', { email });
+  }
+
+  resetPassword(token: string, password: string) {
+    return this.http.post<{ message: string }>('/api/auth/reset-password', { token, password });
+  }
+
   updateProfile(profile: {
     username?: string;
     firstName?: string;

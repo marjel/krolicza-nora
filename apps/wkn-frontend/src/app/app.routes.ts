@@ -13,5 +13,6 @@ export const routes: Routes = [
   { path: 'kontakt', title: 'Kontakt', loadComponent: () => import('./features/contact/contact.page').then((m) => m.ContactPage) },
   { path: 'dostepnosc', title: 'Dostępność', loadComponent: () => import('./features/accessibility/accessibility/accessibility.page').then((m) => m.AccessibilityPage) },
   { path: 'potwierdzenie-rejestracji', title: 'Potwierdzenie rejestracji', loadComponent: () => import('./features/registration-confirmation/registration-confirmation.page').then((m) => m.RegistrationConfirmationPage) },
+  { path: 'reset-hasla', title: 'Ustaw nowe hasło', loadComponent: () => import('./features/password-reset/password-reset.page').then((m) => m.PasswordResetPage) },
   { path: '**', redirectTo: '' },
 ];

@@ -18,21 +18,22 @@
       </button>
     </div>
   } @else {
-    <form class="account-panel login-form" (ngSubmit)="login()">
+    <form class="account-panel login-form" #loginForm="ngForm" (ngSubmit)="login()">
       <mat-form-field>
-        <mat-label>Nazwa użytkownika</mat-label>
-        <input matInput name="username" autocomplete="username" [ngModel]="username()" (ngModelChange)="username.set($event)" />
+        <mat-label>Nazwa użytkownika lub e-mail</mat-label>
+        <input matInput name="username" autocomplete="username" required [ngModel]="username()" (ngModelChange)="username.set($event)" /><mat-error>Uzupełnij pole.</mat-error>
       </mat-form-field>
 
       <mat-form-field>
         <mat-label>Hasło</mat-label>
-        <input matInput type="password" name="password" autocomplete="current-password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+        <input matInput [type]="showPassword() ? 'text' : 'password'" name="password" autocomplete="current-password" required [ngModel]="password()" (ngModelChange)="password.set($event)" /><button mat-icon-button matSuffix type="button" (click)="showPassword.update(value => !value)" aria-label="Pokaż lub ukryj hasło"><mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon></button><mat-error>Podaj hasło.</mat-error>
       </mat-form-field>
 
-      <button mat-flat-button type="submit">
+      <button mat-flat-button type="submit" [disabled]="loginForm.invalid">
         <mat-icon aria-hidden="true">login</mat-icon>
         <span>Zaloguj</span>
       </button>
+      <button mat-button type="button" (click)="forgotPassword()">Nie pamiętasz hasła?</button>
 
       <p class="admin-status">{{ status() || 'Konta testowe: user / user oraz admin / admin.' }}</p>
     </form>

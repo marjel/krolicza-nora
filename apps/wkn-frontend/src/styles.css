@@ -2294,3 +2294,6 @@ button.product-title-favorite .mat-ripple-element {
     order: 0;
   }
 }
+.mat-mdc-form-field-icon-suffix button[mat-icon-button] {
+  margin-right: 0.5rem;
+}

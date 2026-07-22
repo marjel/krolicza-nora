@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { AuthStore } from '../../../core/auth.store';
 
 export interface AccountDialogData {
-  mode?: 'login' | 'register';
+  mode?: 'login' | 'register' | 'forgot';
 }
 
 @Component({
@@ -23,12 +23,15 @@ export class AccountDialogComponent {
   private readonly data = inject<AccountDialogData | null>(MAT_DIALOG_DATA, { optional: true });
   private readonly auth = inject(AuthStore);
 
-  protected readonly mode = signal<'login' | 'register'>(this.data?.mode ?? 'login');
+  protected readonly mode = signal<'login' | 'register' | 'forgot'>(this.data?.mode ?? 'login');
   protected readonly loginUsername = signal('');
   protected readonly loginPassword = signal('');
   protected readonly registerUsername = signal('');
   protected readonly registerEmail = signal('');
   protected readonly registerPassword = signal('');
+  protected readonly resetEmail = signal('');
+  protected readonly showLoginPassword = signal(false);
+  protected readonly showRegisterPassword = signal(false);
   protected readonly status = signal('');
 
   protected showLogin(): void {
@@ -38,6 +41,11 @@ export class AccountDialogComponent {
 
   protected showRegister(): void {
     this.mode.set('register');
+    this.status.set('');
+  }
+
+  protected showForgot(): void {
+    this.mode.set('forgot');
     this.status.set('');
   }
 
@@ -55,6 +63,7 @@ export class AccountDialogComponent {
   }
 
   protected login(): void {
+    if (!this.loginUsername().trim() || !this.loginPassword()) return;
     this.status.set('Logowanie...');
     this.auth.login(this.loginUsername(), this.loginPassword()).subscribe({
       next: () => this.dialogRef.close(true),
@@ -62,7 +71,16 @@ export class AccountDialogComponent {
     });
   }
 
+  protected forgotPassword(): void {
+    this.status.set('Wysyłanie linku...');
+    this.auth.forgotPassword(this.resetEmail()).subscribe({
+      next: (result) => this.status.set(result.message),
+      error: (error) => this.status.set(this.errorMessage(error, 'Nie udało się wysłać linku.')),
+    });
+  }
+
   protected register(): void {
+    if (!this.registerUsername().trim() || !this.registerEmail().trim() || this.registerPassword().length < 8) return;
     this.status.set('Rejestracja...');
     this.auth.register(this.registerUsername(), this.registerEmail(), this.registerPassword()).subscribe({
       next: (result) => {

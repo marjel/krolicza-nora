@@ -48,6 +48,8 @@
   padding-top: 0.25rem;
 }
 
+.account-text-action { justify-self: start; border: 0; background: transparent; color: var(--color-primary); padding: 0; font: inherit; font-weight: 700; cursor: pointer; }
+
 .account-form-actions {
   display: flex;
   justify-content: flex-end;

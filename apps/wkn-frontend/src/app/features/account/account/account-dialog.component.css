@@ -1,0 +1,5 @@
+:host { display:block; width:min(42rem,calc(100vw - 2rem)); }
+.account-dialog-content,.account-dialog-form { display:grid; gap:1rem; }
+.account-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:var(--line-dashed); padding-bottom:.9rem; }
+.account-dialog-heading h3 { margin:0; }.account-mode-switch,.form-actions { display:flex; align-items:center; justify-content:flex-end; gap:.75rem; flex-wrap:wrap; }
+.form-action { min-height:3rem; padding:.65rem 1rem; border:var(--line-card); background:transparent; color:var(--color-primary); font:inherit; font-weight:700; cursor:pointer; }.form-action:disabled{opacity:.55}.text-action{justify-self:start;border:0;background:transparent;color:var(--color-primary);font:inherit;font-weight:700;cursor:pointer}.dialog-status{border:var(--line-card);padding:.85rem}

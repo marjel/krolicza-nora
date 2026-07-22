@@ -21,6 +21,8 @@ import { fallbackNavigation } from '../../core/cms-fallback.data';
 import { LanguageStore } from '../../core/language.store';
 import { NavigationTreeComponent } from '../navigation-tree/navigation-tree.component';
 import { ShellTextService } from '../shell-text.service';
+import { AuthStore } from '../../core/auth.store';
+import { AccountDialogComponent, AccountDialogData } from '../../features/account/account/account-dialog.component';
 
 @Component({
   selector: 'app-site-header',
@@ -48,6 +50,7 @@ export class SiteHeaderComponent {
   protected readonly cartDialog = inject(CartDialogService);
   protected readonly favorites = inject(ProductFavoritesStore);
   protected readonly language = inject(LanguageStore);
+  protected readonly auth = inject(AuthStore);
   protected readonly text = inject(ShellTextService).text;
 
   protected readonly mobileMenuOpen = signal(false);
@@ -125,6 +128,12 @@ export class SiteHeaderComponent {
 
   protected openFavorites(): void {
     this.dialog.open(ProductFavoritesDialogComponent, { panelClass: 'app-dialog-panel', autoFocus: false });
+  }
+
+  protected openAccountDialog(mode: AccountDialogData['mode']): void {
+    this.dialog.open<AccountDialogComponent, AccountDialogData>(AccountDialogComponent, {
+      data: { mode }, width: 'min(42rem, calc(100vw - 2rem))', maxWidth: 'calc(100vw - 2rem)', panelClass: 'app-dialog-panel',
+    });
   }
 
   protected updateSearchQuery(event: Event): void {

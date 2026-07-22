@@ -2965,3 +2965,6 @@ label {
   font-weight: 400 !important;
   margin-top: 0.12rem !important;
 }
+.mat-mdc-form-field-icon-suffix button[mat-icon-button] {
+  margin-right: 0.5rem;
+}

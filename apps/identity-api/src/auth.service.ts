@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { MailService } from './mail.service';
 import { PrismaService } from './prisma.service';
 
@@ -33,7 +33,11 @@ export class AuthService {
   ) {}
 
   async login(username: string, password: string) {
-    const user = await this.prisma.user.findUnique({ where: { username }, include: { scopes: true } });
+    const identifier = username.trim();
+    const user = await this.prisma.user.findFirst({
+      where: { OR: [{ username: identifier }, { email: identifier.toLowerCase() }] },
+      include: { scopes: true },
+    });
     if (!user || !user.isActive || !this.matches(password, user.passwordHash)) {
       throw new UnauthorizedException('Nieprawidłowa nazwa użytkownika lub hasło.');
     }
@@ -59,6 +63,43 @@ export class AuthService {
         city: user.city,
       },
     };
+  }
+
+  async forgotPassword(rawEmail: string) {
+    const email = rawEmail.trim().toLowerCase();
+    if (!this.isEmail(email)) {
+      throw new BadRequestException('Podaj prawidłowy adres e-mail.');
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (user?.isActive) {
+      const token = randomBytes(32).toString('hex');
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          passwordResetTokenHash: this.tokenHash(token),
+          passwordResetExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        },
+      });
+      await this.deliverPasswordResetEmail(user.email, user.username, token);
+    }
+
+    return { message: 'Jeśli konto z tym adresem istnieje, wysłaliśmy link do ustawienia nowego hasła.' };
+  }
+
+  async resetPassword(token: string, password: string) {
+    if (!token || password.length < 8) {
+      throw new BadRequestException('Link jest nieprawidłowy lub hasło ma mniej niż 8 znaków.');
+    }
+    const user = await this.prisma.user.findUnique({ where: { passwordResetTokenHash: this.tokenHash(token) } });
+    if (!user?.passwordResetExpiresAt || user.passwordResetExpiresAt.getTime() < Date.now()) {
+      throw new BadRequestException('Link do zmiany hasła jest nieprawidłowy lub wygasł. Poproś o nowy link.');
+    }
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: this.hash(password), passwordResetTokenHash: null, passwordResetExpiresAt: null },
+    });
+    return { message: 'Hasło zostało zmienione. Możesz się teraz zalogować.' };
   }
 
   async validateSession(authorization: string) {
@@ -349,6 +390,34 @@ export class AuthService {
   private confirmationUrl(token: string): string {
     const publicUrl = (process.env.APP_PUBLIC_URL ?? process.env.PUBLIC_APP_URL ?? 'http://localhost:4300').replace(/\/$/, '');
     return `${publicUrl}/potwierdzenie-rejestracji?token=${encodeURIComponent(token)}`;
+  }
+
+  private passwordResetUrl(token: string): string {
+    const publicUrl = (process.env.APP_PUBLIC_URL ?? process.env.PUBLIC_APP_URL ?? 'http://localhost:4300').replace(/\/$/, '');
+    return `${publicUrl}/reset-hasla?token=${encodeURIComponent(token)}`;
+  }
+
+  private tokenHash(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
+  }
+
+  private isEmail(value: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  private async deliverPasswordResetEmail(email: string, username: string, token: string): Promise<void> {
+    const resetUrl = this.passwordResetUrl(token);
+    try {
+      await this.mail.send({
+        to: email,
+        subject: 'Ustaw nowe hasło w Króliczej Norze',
+        text: [`Cześć ${username},`, '', `Ustaw nowe hasło, korzystając z linku: ${resetUrl}`, '', 'Link jest ważny przez godzinę. Jeśli to nie Ty prosisz o zmianę hasła, zignoruj tę wiadomość.'].join('\n'),
+        html: [`<p>Cześć ${this.escapeHtml(username)},</p>`, `<p><a href="${resetUrl}">Ustaw nowe hasło</a></p>`, '<p>Link jest ważny przez godzinę. Jeśli to nie Ty prosisz o zmianę hasła, zignoruj tę wiadomość.</p>'].join(''),
+      });
+    } catch (error) {
+      console.error('[identity-api] password reset email failed', error);
+      throw new BadRequestException('Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.');
+    }
   }
 
   private normalizeLimit(limit?: number): number | undefined {
