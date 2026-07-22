@@ -27,4 +27,21 @@ describe('SearchConsoleService', () => {
     expect(fetchMock.mock.calls[0][0]).toContain('sc-domain%3Akrolicza-nora.com.pl');
     expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).not.toHaveProperty('dimensions');
   });
+
+  it('uses the JWT bearer grant type required by Google OAuth', async () => {
+    process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL = 'sc-domain:krolicza-nora.com.pl';
+    process.env.GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL = 'service@example.test';
+    process.env.GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY = 'private-key';
+    const service = new SearchConsoleService();
+    jest.spyOn(service as any, 'jwt').mockReturnValue('signed-assertion');
+    const fetchMock = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: 'token', expires_in: 3600 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ rows: [] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ rows: [] }), { status: 200 }));
+
+    await service.getStats({ dimensions: ['query'] });
+
+    const tokenRequest = fetchMock.mock.calls[0][1];
+    expect(String(tokenRequest?.body)).toContain('grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer');
+  });
 });
