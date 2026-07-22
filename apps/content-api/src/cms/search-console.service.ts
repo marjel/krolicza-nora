@@ -72,10 +72,30 @@ export class SearchConsoleService {
 
     if (!response.ok) {
       const details = await response.text().catch(() => '');
-      throw new BadRequestException(`Google Search Console zwr\u00f3ci\u0142 b\u0142\u0105d ${response.status}${details ? `: ${details}` : ''}`);
+      throw new BadRequestException(this.searchConsoleError(response.status, details, siteUrl));
     }
 
     return (await response.json()) as SearchConsoleApiResponse;
+  }
+
+  private searchConsoleError(status: number, details: string, siteUrl: string): string {
+    const reason = this.googleErrorMessage(details);
+    if (status === 403) {
+      return `Google Search Console odmówił dostępu do ${siteUrl}. Dodaj konto usługi z GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL jako użytkownika tej właściwości oraz upewnij się, że Search Console API jest włączone.${reason ? ` Google: ${reason}` : ''}`;
+    }
+    if (status === 404) {
+      return `Google Search Console nie znalazł właściwości ${siteUrl}. Sprawdź GOOGLE_SEARCH_CONSOLE_SITE_URL i zgodność z właściwością dodaną w Search Console.${reason ? ` Google: ${reason}` : ''}`;
+    }
+    return `Google Search Console zwrócił błąd ${status}.${reason ? ` Google: ${reason}` : ''}`;
+  }
+
+  private googleErrorMessage(details: string): string {
+    try {
+      const parsed = JSON.parse(details) as { error?: { message?: string } };
+      return parsed.error?.message?.trim() ?? '';
+    } catch {
+      return details.trim().slice(0, 500);
+    }
   }
 
   private async accessToken(): Promise<string> {

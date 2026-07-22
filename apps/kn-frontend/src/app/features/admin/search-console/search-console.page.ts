@@ -1,4 +1,5 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -61,8 +62,8 @@ export class SearchConsolePage {
         this.stats.set(stats);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('Nie udało się pobrać danych z Google Search Console.');
+      error: (error) => {
+        this.error.set(this.errorMessage(error));
         this.loading.set(false);
       },
     });
@@ -70,6 +71,13 @@ export class SearchConsolePage {
 
   protected keyLabel(keys: string[]): string {
     return keys.join(' / ') || '-';
+  }
+
+  private errorMessage(error: unknown): string {
+    const fallback = 'Nie udało się pobrać danych z Google Search Console.';
+    if (!(error instanceof HttpErrorResponse)) return fallback;
+    const message = (error.error as { message?: string | string[] } | undefined)?.message;
+    return (Array.isArray(message) ? message.join(' ') : message) || fallback;
   }
 
   private relativeDate(offsetDays: number): string {
