@@ -15,6 +15,10 @@ type SearchConsoleApiResponse = {
   rows?: SearchConsoleApiRow[];
 };
 
+type SearchConsoleSitesResponse = {
+  siteEntry?: Array<{ siteUrl?: string; permissionLevel?: string }>;
+};
+
 export type SearchConsoleStatsQuery = {
   startDate?: string;
   endDate?: string;
@@ -27,11 +31,12 @@ export class SearchConsoleService {
   private cachedToken?: { accessToken: string; expiresAt: number };
 
   async getStats(query: SearchConsoleStatsQuery) {
-    const siteUrl = this.normalizeSiteUrl(this.requiredEnv('GOOGLE_SEARCH_CONSOLE_SITE_URL'));
+    const configuredSiteUrl = this.normalizeSiteUrl(this.requiredEnv('GOOGLE_SEARCH_CONSOLE_SITE_URL'));
     const dimensions = this.normalizeDimensions(query.dimensions);
     const { startDate, endDate } = this.normalizeDates(query.startDate, query.endDate);
     const rowLimit = this.normalizeRowLimit(query.rowLimit);
     const accessToken = await this.accessToken();
+    const siteUrl = await this.resolveAccessibleSiteUrl(configuredSiteUrl, accessToken);
     const [details, summary] = await Promise.all([
       this.querySearchAnalytics(siteUrl, accessToken, { startDate, endDate, dimensions, rowLimit, searchType: 'web' }),
       this.querySearchAnalytics(siteUrl, accessToken, { startDate, endDate, rowLimit: 1, searchType: 'web' }),
@@ -57,6 +62,41 @@ export class SearchConsoleService {
         ctr: totalRow?.ctr ?? 0,
       },
     };
+  }
+
+  private async resolveAccessibleSiteUrl(configuredSiteUrl: string, accessToken: string): Promise<string> {
+    const response = await fetch('https://www.googleapis.com/webmasters/v3/sites', {
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    if (!response.ok) {
+      const details = await response.text().catch(() => '');
+      throw new BadRequestException(`Nie udało się pobrać listy właściwości Search Console.${details ? ` Google: ${this.googleErrorMessage(details)}` : ''}`);
+    }
+
+    const payload = (await response.json()) as SearchConsoleSitesResponse;
+    const accessible = (payload.siteEntry ?? [])
+      .filter((entry) => entry.siteUrl && entry.permissionLevel !== 'siteUnverifiedUser')
+      .map((entry) => entry.siteUrl as string);
+    if (accessible.includes(configuredSiteUrl)) return configuredSiteUrl;
+
+    const configuredHost = this.siteHostname(configuredSiteUrl);
+    const matching = accessible.filter((siteUrl) => this.siteHostname(siteUrl) === configuredHost);
+    if (matching.length === 1) return matching[0];
+
+    const available = accessible.length ? accessible.join(', ') : 'brak';
+    throw new BadRequestException(
+      `Konto usługi nie ma dostępu do ${configuredSiteUrl}. Właściwości widoczne dla tego konta: ${available}. `
+      + 'Nadaj dostęp do właściwej pozycji albo ustaw GOOGLE_SEARCH_CONSOLE_SITE_URL dokładnie na jedną z nich.',
+    );
+  }
+
+  private siteHostname(siteUrl: string): string {
+    if (siteUrl.startsWith('sc-domain:')) return siteUrl.slice('sc-domain:'.length).replace(/^www\./, '').toLowerCase();
+    try {
+      return new URL(siteUrl).hostname.replace(/^www\./, '').toLowerCase();
+    } catch {
+      return '';
+    }
   }
 
   private async querySearchAnalytics(siteUrl: string, accessToken: string, body: object): Promise<SearchConsoleApiResponse> {
