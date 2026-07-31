@@ -49,6 +49,7 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
   private resizeObserver?: ResizeObserver;
   private measuringTimer?: ReturnType<typeof setTimeout>;
   private dragPointerOffset = 0;
+  private pendingDragTargetIndex: number | null = null;
   private readonly queuedDirections: Array<-1 | 1> = [];
 
   constructor() {
@@ -92,6 +93,22 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
       if (target < count) this.jumpTo(target + count);
       else if (target >= count * 2) this.jumpTo(target - count);
       if (continueAutoplay) this.restartAutoplayCountdown();
+    });
+  }
+
+  private moveToProductIndex(targetIndex: number): void {
+    if (!this.canCarousel() || this.animationFrame !== undefined) return;
+    const count = this.products().length;
+    const distance = targetIndex - this.activeIndex();
+    if (!distance) {
+      this.runQueuedMove();
+      return;
+    }
+    const target = this.visualIndex + distance;
+    this.activeIndex.set(targetIndex);
+    this.animateTo(target, () => {
+      if (target < count) this.jumpTo(target + count);
+      else if (target >= count * 2) this.jumpTo(target - count);
     });
   }
 
@@ -215,14 +232,28 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
       : 0;
     const distance = targetIndex - this.activeIndex();
     this.queuedDirections.length = 0;
-    if (!distance) return;
+    if (!distance) {
+      this.pendingDragTargetIndex = null;
+      return;
+    }
 
     const direction: -1 | 1 = distance > 0 ? 1 : -1;
     this.autoplayDirection.set(direction);
-    for (let step = 0; step < Math.abs(distance); step += 1) this.queueMove(direction);
+    if (this.animationFrame !== undefined) {
+      this.pendingDragTargetIndex = targetIndex;
+      return;
+    }
+    this.pendingDragTargetIndex = null;
+    this.moveToProductIndex(targetIndex);
   }
 
   private runQueuedMove(): void {
+    if (this.pendingDragTargetIndex !== null) {
+      const targetIndex = this.pendingDragTargetIndex;
+      this.pendingDragTargetIndex = null;
+      this.moveToProductIndex(targetIndex);
+      return;
+    }
     const direction = this.queuedDirections.shift();
     if (direction) {
       this.move(direction);
@@ -236,6 +267,7 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
       !this.manualSequenceActive()
       || this.draggingScrollbar()
       || this.animationFrame !== undefined
+      || this.pendingDragTargetIndex !== null
       || this.queuedDirections.length
     ) return;
     this.manualSequenceActive.set(false);
