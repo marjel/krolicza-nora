@@ -61,6 +61,7 @@ export class ContentApiService {
       categories,
       slideshowEnabled: page.slideshowEnabled,
       slideshowIntervalSeconds: page.slideshowIntervalSeconds,
+      recommendedProductsIntervalSeconds: page.recommendedProductsIntervalSeconds,
       slideshow: page.slideshow,
     })));
   }

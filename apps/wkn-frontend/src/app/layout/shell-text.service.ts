@@ -13,6 +13,7 @@ export class ShellTextService {
       accessibility: english ? 'Accessibility' : 'Dostępność',
       account: english ? 'Account' : 'Konto',
       cart: english ? 'Cart' : 'Koszyk',
+      addToCart: english ? 'To cart' : 'Do koszyka',
       close: english ? 'Close' : 'Zamknij',
       cookieSettings: english ? 'Cookie settings' : 'Ustawienia cookies',
       credits: '©2026 designed and developed by KróliczaNora',

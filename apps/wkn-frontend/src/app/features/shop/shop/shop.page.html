@@ -32,7 +32,19 @@
 @if (recommendedProducts().length) {
   <section class="content-band recommended-products-section" aria-labelledby="recommended-products-title">
     <p class="eyebrow">Wybrane dla Ciebie</p>
-    <h2 id="recommended-products-title">Polecane produkty</h2>
-    <app-recommended-products-carousel [products]="recommendedProducts()" />
+    <div class="recommended-products-heading">
+      <h2 id="recommended-products-title">Polecane produkty</h2>
+      @if (recommendedCarouselEnabled() && (content().recommendedProductsIntervalSeconds ?? 3) > 0) {
+        <span class="recommended-products-heading-separator" aria-hidden="true"></span>
+        <mat-slide-toggle
+          class="recommended-products-toggle"
+          [checked]="recommendedCarouselPlaying()"
+          [attr.aria-label]="recommendedCarouselPlaying() ? 'Zatrzymaj animację produktów' : 'Wznów animację produktów'"
+          [title]="recommendedCarouselPlaying() ? 'Zatrzymaj animację produktów' : 'Wznów animację produktów'"
+          (change)="recommendedCarouselPlaying.set($event.checked)"
+        >{{ recommendedCarouselPlaying() ? 'Stop' : 'Start' }}</mat-slide-toggle>
+      }
+    </div>
+    <app-recommended-products-carousel [products]="recommendedProducts()" [intervalSeconds]="content().recommendedProductsIntervalSeconds ?? 3" [playing]="recommendedCarouselPlaying()" (playingChange)="recommendedCarouselPlaying.set($event)" (carouselEnabledChange)="recommendedCarouselEnabled.set($event)" />
   </section>
 }

@@ -658,6 +658,48 @@ button:focus-visible,
 .shop-bottom-sections { padding-top: 2rem; }
 .recommended-products-section { overflow: hidden; background: color-mix(in srgb, var(--color-surface-muted) 55%, #fff); }
 .recommended-products-section h2 { margin-bottom: 1.25rem; }
+.recommended-products-heading { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.recommended-products-heading h2 { margin: 0; }
+.recommended-products-heading-separator { align-self: stretch; width: 1px; min-height: 2.75rem; border-left: var(--line-subtle); }
+.recommended-products-toggle {
+  --mdc-switch-selected-track-color: var(--color-primary);
+  --mdc-switch-selected-handle-color: var(--color-card);
+  --mdc-switch-selected-hover-track-color: var(--color-primary);
+  --mdc-switch-selected-focus-track-color: var(--color-primary);
+  --mdc-switch-selected-pressed-track-color: var(--color-primary);
+  --mdc-switch-selected-hover-handle-color: var(--color-card);
+  --mdc-switch-selected-focus-handle-color: var(--color-card);
+  --mdc-switch-selected-pressed-handle-color: var(--color-card);
+  --mdc-switch-selected-icon-color: var(--color-primary);
+  --mdc-switch-unselected-track-color: var(--color-surface-muted);
+  --mdc-switch-unselected-hover-track-color: var(--color-surface-muted);
+  --mdc-switch-unselected-focus-track-color: var(--color-surface-muted);
+  --mdc-switch-unselected-pressed-track-color: var(--color-surface-muted);
+  --mdc-switch-unselected-handle-color: var(--color-primary);
+  --mdc-switch-unselected-hover-handle-color: var(--color-primary);
+  --mdc-switch-unselected-focus-handle-color: var(--color-primary);
+  --mdc-switch-unselected-pressed-handle-color: var(--color-primary);
+  color: var(--color-primary);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  transform: translateY(0.25rem);
+}
+.recommended-products-toggle .mdc-switch,
+.recommended-products-toggle .mdc-switch__track,
+.recommended-products-toggle .mdc-switch__track::before,
+.recommended-products-toggle .mdc-switch__track::after {
+  border-radius: 999rem !important;
+}
+.recommended-products-toggle .mdc-switch__handle,
+.recommended-products-toggle .mdc-switch__handle::before,
+.recommended-products-toggle .mdc-switch__handle::after {
+  border-radius: 50% !important;
+}
+.recommended-products-toggle .mdc-label {
+  color: var(--color-primary);
+  font-family: var(--font-ui) !important;
+  font-weight: 700;
+}
 @media (max-width: 720px) { .shop-main-layout.has-right-block { grid-template-columns: 1fr; } }
 
 .hero-copy {

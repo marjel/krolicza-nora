@@ -3,6 +3,7 @@
     <h3>Polecane produkty — slideshow</h3>
     <div class="cms-slideshow-editor-header-actions">
       <mat-form-field><mat-label>Automatyczna zmiana (s)</mat-label><input matInput type="number" min="0" step="1" [(ngModel)]="page().slideshowIntervalSeconds" /></mat-form-field>
+      <mat-form-field><mat-label>Karuzela produktów (s)</mat-label><input matInput type="number" min="0" step="1" [(ngModel)]="page().recommendedProductsIntervalSeconds" /><mat-hint>0 wyłącza automatyczne przesuwanie</mat-hint></mat-form-field>
       <button mat-stroked-button type="button" (click)="addSlide()"><mat-icon>add_photo_alternate</mat-icon><span>Dodaj zdjęcia</span></button>
     </div>
   </header>

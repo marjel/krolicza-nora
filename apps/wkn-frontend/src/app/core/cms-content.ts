@@ -32,6 +32,7 @@ export interface CmsPageContent {
   template?: string;
   slideshowEnabled?: boolean;
   slideshowIntervalSeconds?: number;
+  recommendedProductsIntervalSeconds?: number;
   slideshow?: CmsSlideshowSlide[];
   eyebrow: string;
   title: string;
@@ -82,6 +83,7 @@ export interface ShopContent {
   categories: CategoryNode[];
   slideshowEnabled?: boolean;
   slideshowIntervalSeconds?: number;
+  recommendedProductsIntervalSeconds?: number;
   slideshow?: CmsSlideshowSlide[];
 }
 

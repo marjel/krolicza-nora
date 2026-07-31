@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 
@@ -16,13 +17,15 @@ import { RecommendedProductsCarouselComponent } from './recommended-products-car
 
 @Component({
   selector: 'app-shop-page',
-  imports: [MatButtonModule, MatIconModule, RouterLink, ContentAsideComponent, RecommendedProductsCarouselComponent, ShopSlideshowComponent],
+  imports: [MatButtonModule, MatIconModule, MatSlideToggleModule, RouterLink, ContentAsideComponent, RecommendedProductsCarouselComponent, ShopSlideshowComponent],
   templateUrl: './shop.page.html',
 })
 export class ShopPage {
   private readonly contentApi = inject(ContentApiService);
   private readonly commerceApi = inject(CommerceApiService);
   protected readonly cartDialog = inject(CartDialogService);
+  protected readonly recommendedCarouselPlaying = signal(true);
+  protected readonly recommendedCarouselEnabled = signal(false);
   protected readonly content = toSignal(this.contentApi.getShop(), { initialValue: fallbackShopContent });
   protected readonly recommendedProducts = toSignal(this.contentApi.getShop().pipe(
     switchMap((shop) => {

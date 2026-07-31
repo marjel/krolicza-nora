@@ -1,9 +1,9 @@
-<div class="recommended-carousel-shell">
-  <button type="button" class="carousel-control previous" aria-label="Poprzednie produkty" (click)="move(-1)">
-    <mat-icon aria-hidden="true">chevron_left</mat-icon>
-  </button>
+<div class="recommended-carousel-shell" [class.is-carousel]="canCarousel()">
+  @if (canCarousel()) {
+    <button type="button" class="carousel-control previous" aria-label="Poprzedni produkt" (click)="manualMove(-1)"><mat-icon aria-hidden="true">chevron_left</mat-icon></button>
+  }
   <div #track class="recommended-carousel-track">
-    @for (product of products(); track product.id) {
+    @for (product of renderedProducts(); track $index) {
       <article class="recommended-product-card">
         <app-product-media-slideshow [images]="product.gallery" [compact]="true" [label]="'Zdjęcia produktu ' + product.name" />
         <div class="recommended-product-content">
@@ -12,28 +12,21 @@
           <app-product-rating [rating]="product.rating" />
           <div class="rich-content recommended-description" [innerHTML]="product.description"></div>
           <div class="recommended-meta">
-            <span class="product-status" [class.is-available]="product.availability === 'AVAILABLE'" [class.is-unavailable]="product.availability !== 'AVAILABLE'">
-              {{ product.availability === 'AVAILABLE' ? 'Dostępny' : 'Niedostępny' }}
-            </span>
+            <span class="product-status" [class.is-available]="product.availability === 'AVAILABLE'" [class.is-unavailable]="product.availability !== 'AVAILABLE'">{{ product.availability === 'AVAILABLE' ? 'Dostępny' : 'Niedostępny' }}</span>
             @for (tag of product.tags ?? []; track tag) { <span class="tag-chip">#{{ tag }}</span> }
           </div>
           <strong class="recommended-price">{{ product | price }}</strong>
           <div class="recommended-actions">
-            <button type="button" [attr.aria-label]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" (click)="toggleFavorite(product)">
-              <mat-icon aria-hidden="true">{{ favorites.isFavorite(product.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
-            </button>
+            <button type="button" [attr.aria-label]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" (click)="toggleFavorite(product)"><mat-icon aria-hidden="true">{{ favorites.isFavorite(product.id) ? 'favorite' : 'favorite_border' }}</mat-icon></button>
             <a [routerLink]="['/produkt', product.id]" aria-label="Zobacz szczegóły"><mat-icon aria-hidden="true">visibility</mat-icon></a>
-            @if (product.availability === 'AVAILABLE') {
-              <button type="button" class="recommended-cart-action" (click)="cart.addItem(product)">
-                <span>Dodaj do koszyka</span><mat-icon aria-hidden="true">add</mat-icon>
-              </button>
-            }
+            @if (product.availability === 'AVAILABLE') { <button type="button" class="recommended-cart-action" (click)="cart.addItem(product)"><mat-icon aria-hidden="true">add</mat-icon><span>Do koszyka</span></button> }
           </div>
         </div>
       </article>
     }
   </div>
-  <button type="button" class="carousel-control next" aria-label="Następne produkty" (click)="move(1)">
-    <mat-icon aria-hidden="true">chevron_right</mat-icon>
-  </button>
+  @if (canCarousel()) {
+    <button type="button" class="carousel-control next" aria-label="Następny produkt" (click)="manualMove(1)"><mat-icon aria-hidden="true">chevron_right</mat-icon></button>
+    <div class="carousel-scrollbar" role="slider" tabindex="0" aria-label="Pozycja karuzeli produktów" [attr.aria-valuemin]="1" [attr.aria-valuemax]="products().length" [attr.aria-valuenow]="activeIndex() + 1" (keydown.arrowleft)="manualMove(-1)" (keydown.arrowright)="manualMove(1)" (pointerdown)="scrollbarPointerStart($event)" (pointermove)="scrollbarPointerMove($event)" (pointerup)="scrollbarPointerEnd($event)"><span class="carousel-thumb" [style.width.%]="thumbWidth()" [style.left.%]="thumbLeft()"></span></div>
+  }
 </div>

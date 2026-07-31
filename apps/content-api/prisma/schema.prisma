@@ -251,6 +251,7 @@ model CmsPage {
   isPublished  Boolean  @default(true)
   slideshowEnabled Boolean @default(false)
   slideshowIntervalSeconds Int @default(10)
+  recommendedProductsIntervalSeconds Int @default(3)
   slideshow    Json?
     shortImageSrc String?
     shortImageAlt String?

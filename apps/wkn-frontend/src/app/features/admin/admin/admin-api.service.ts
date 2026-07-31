@@ -35,6 +35,7 @@ export interface AdminPage {
   isPublished: boolean;
   slideshowEnabled?: boolean;
   slideshowIntervalSeconds?: number;
+  recommendedProductsIntervalSeconds?: number;
   slideshow?: AdminSlideshowSlide[];
   shortImageSrc?: string | null;
   shortImageAlt?: string | null;

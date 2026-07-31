@@ -144,6 +144,7 @@ export class CmsService {
         template: page.template,
         slideshowEnabled: Boolean(page.slideshowEnabled),
         slideshowIntervalSeconds: Math.max(0, Number(page.slideshowIntervalSeconds ?? 10)),
+        recommendedProductsIntervalSeconds: Math.max(0, Number(page.recommendedProductsIntervalSeconds ?? 3)),
         slideshow: this.localizeSlideshow(page.slideshow, language),
         eyebrow: page.translation.eyebrow ?? '',
         title: page.translation.title,
@@ -160,6 +161,7 @@ export class CmsService {
       template: 'site',
       slideshowEnabled: false,
       slideshowIntervalSeconds: 10,
+      recommendedProductsIntervalSeconds: 3,
       slideshow: [],
       eyebrow: '',
       title: slug,
@@ -745,6 +747,7 @@ export class CmsService {
           isPublished: page.isPublished,
           slideshowEnabled: Boolean(page.slideshowEnabled),
           slideshowIntervalSeconds: Math.max(0, Number(page.slideshowIntervalSeconds ?? 10)),
+          recommendedProductsIntervalSeconds: Math.max(0, Number(page.recommendedProductsIntervalSeconds ?? 3)),
           slideshow: this.adminSlideshow(page.slideshow),
           shortImageSrc: page.shortImageSrc,
           shortImageAlt: page.shortImageAlt,
@@ -870,6 +873,9 @@ export class CmsService {
     const submittedSlideshowInterval = data.slideshowIntervalSeconds === undefined
       ? undefined
       : Math.max(0, Math.round(Number(data.slideshowIntervalSeconds) || 0));
+    const submittedRecommendedProductsInterval = data.recommendedProductsIntervalSeconds === undefined
+      ? undefined
+      : Math.max(0, Math.round(Number(data.recommendedProductsIntervalSeconds) || 0));
     const submittedSectionKeys = submittedSections.map((section) => String(section.key));
     if (new Set(submittedSectionKeys).size !== submittedSectionKeys.length) {
       throw new Error('Section keys must be unique');
@@ -882,6 +888,7 @@ export class CmsService {
         isPublished: data.isPublished ?? true,
         slideshowEnabled: submittedSlideshowEnabled,
         slideshowIntervalSeconds: submittedSlideshowInterval,
+        recommendedProductsIntervalSeconds: submittedRecommendedProductsInterval,
         slideshow: submittedSlideshow,
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,
@@ -903,6 +910,7 @@ export class CmsService {
         isPublished: data.isPublished ?? true,
         slideshowEnabled: submittedSlideshowEnabled ?? false,
         slideshowIntervalSeconds: submittedSlideshowInterval ?? 10,
+        recommendedProductsIntervalSeconds: submittedRecommendedProductsInterval ?? 3,
         slideshow: submittedSlideshow,
         shortImageSrc: data.shortImageSrc ?? null,
         shortImageAlt: data.shortImageAlt ?? null,
