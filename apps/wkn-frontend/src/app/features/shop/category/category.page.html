@@ -51,41 +51,7 @@
             </div>
           }
         </div>
-        <div class="product-card-footer">
-          <strong>{{ product | price }}</strong>
-          @if (cart.quantityFor(product.id); as quantityInCart) {
-            <div class="product-cart-quantity-row">
-              <span class="product-cart-quantity">W koszyku {{ quantityInCart }}/{{ (product.priceCents * quantityInCart) | price }}</span>
-              <div class="product-cart-quick-actions" aria-label="Zmień liczbę sztuk w koszyku">
-                <button type="button" aria-label="Dodaj kolejną sztukę" title="Dodaj kolejną sztukę" (click)="cart.addItem(product)">
-                  <mat-icon aria-hidden="true">add</mat-icon>
-                </button>
-                <button type="button" aria-label="Usuń jedną sztukę" title="Usuń jedną sztukę" (click)="cart.setQuantity(product.id, quantityInCart - 1)">
-                  <mat-icon aria-hidden="true">remove</mat-icon>
-                </button>
-                <button type="button" aria-label="Usuń produkt z koszyka" title="Usuń produkt z koszyka" (click)="cart.removeItem(product.id)">
-                  <mat-icon aria-hidden="true">delete_outline</mat-icon>
-                </button>
-              </div>
-            </div>
-          }
-          <div class="product-card-actions">
-            <button mat-icon-button type="button" class="product-favorite-action" [class.is-active]="favorites.isFavorite(product.id)" [attr.aria-label]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" [title]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" (click)="toggleFavorite(product)">
-              <mat-icon aria-hidden="true">{{ favorites.isFavorite(product.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
-            </button>
-            <a mat-icon-button [routerLink]="['/produkt', product.id]" aria-label="Zobacz szczegóły" title="Zobacz szczegóły">
-              <mat-icon aria-hidden="true">visibility</mat-icon>
-            </a>
-            @if (isAvailable(product)) {
-              <button mat-stroked-button type="button" class="product-cart-action" aria-label="Do koszyka" title="Do koszyka" (click)="cart.addItem(product)">
-                <span>Do koszyka</span>
-                <mat-icon aria-hidden="true">add</mat-icon>
-              </button>
-            } @else {
-              <a mat-icon-button routerLink="/kontakt" [queryParams]="{ product: product.id, subject: 'availability' }" aria-label="Poinformuj o dostępności" title="Poinformuj o dostępności"><mat-icon aria-hidden="true">notifications_active</mat-icon></a>
-            }
-          </div>
-        </div>
+        <app-product-short-footer [product]="product" />
       </app-surface-card>
     } @empty {
       <div class="product-empty-state">

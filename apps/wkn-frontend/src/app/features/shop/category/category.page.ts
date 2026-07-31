@@ -6,27 +6,23 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
-import { CartStore } from '../../../core/cart.store';
 import { CategoryNode, ProductSummary } from '../../../core/cms-content';
 import { fallbackCategoryContent, fallbackShopContent } from '../../../core/cms-fallback.data';
 import { ContentApiService } from '../../../core/content-api.service';
-import { PricePipe } from '../../../core/price.pipe';
-import { ProductFavoritesStore } from '../../../core/product-favorites.store';
 import { ProductCategoryFilterTreeComponent } from '../../../shared/product-category-filter-tree/product-category-filter-tree.component';
 import { ProductMediaSlideshowComponent } from '../../../shared/product-media-slideshow/product-media-slideshow.component';
 import { ProductRatingComponent } from '../../../shared/product-rating/product-rating.component';
+import { ProductShortFooterComponent } from '../../../shared/product-short-footer/product-short-footer.component';
 import { SurfaceCardComponent } from '@krolicza-nora/ui';
 
 @Component({
   selector: 'app-category-page',
-  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, PricePipe, ProductCategoryFilterTreeComponent, ProductMediaSlideshowComponent, ProductRatingComponent, RouterLink, SurfaceCardComponent],
+  imports: [MatButtonModule, MatCheckboxModule, MatIconModule, ProductCategoryFilterTreeComponent, ProductMediaSlideshowComponent, ProductRatingComponent, ProductShortFooterComponent, RouterLink, SurfaceCardComponent],
   templateUrl: './category.page.html',
 })
 export class CategoryPage {
   private readonly route = inject(ActivatedRoute);
   private readonly contentApi = inject(ContentApiService);
-  protected readonly cart = inject(CartStore);
-  protected readonly favorites = inject(ProductFavoritesStore);
   protected readonly selectedCategorySlugs = signal<Set<string> | null>(null);
   protected readonly activeFilters = signal(new Set<string>());
   protected readonly currentSlug = toSignal(
@@ -81,10 +77,6 @@ export class CategoryPage {
 
   protected updateCategorySelection(slugs: string[]): void {
     this.selectedCategorySlugs.set(new Set(slugs));
-  }
-
-  protected toggleFavorite(product: ProductSummary): void {
-    this.favorites.toggle(product.id);
   }
 
   protected isAvailable(product: ProductSummary): boolean {

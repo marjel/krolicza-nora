@@ -948,6 +948,16 @@ label {
   padding-top: 0.35rem;
 }
 
+app-product-short-footer {
+  display: block;
+  min-width: 0;
+  margin-top: auto;
+}
+
+app-product-short-footer .product-card-footer {
+  margin-top: 0;
+}
+
 .product-card-footer strong,
 .product-detail-actions strong {
   color: var(--color-text);
@@ -982,7 +992,7 @@ label {
   margin-left: auto;
 }
 
-.product-grid .product-cart-quick-actions button {
+.product-short-footer .product-cart-quick-actions button {
   align-items: center;
   background: #fff;
   border: 1px dashed var(--color-primary);
@@ -1160,6 +1170,14 @@ label {
   background: var(--color-surface-muted);
   color: var(--color-text-muted);
   font-weight: 400;
+}
+
+.product-card .tag-chip,
+.recommended-product-card .tag-chip {
+  height: 1.5rem;
+  min-height: 1.5rem;
+  padding-inline: 0.32rem;
+  font-size: 0.6rem;
 }
 
 .product-metadata-row {

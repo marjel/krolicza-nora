@@ -2,16 +2,14 @@ import { afterNextRender, Component, computed, effect, ElementRef, inject, input
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
-import { CartStore } from '../../../core/cart.store';
 import { ProductSummary } from '../../../core/cms-content';
-import { PricePipe } from '../../../core/price.pipe';
-import { ProductFavoritesStore } from '../../../core/product-favorites.store';
 import { ProductMediaSlideshowComponent } from '../../../shared/product-media-slideshow/product-media-slideshow.component';
 import { ProductRatingComponent } from '../../../shared/product-rating/product-rating.component';
+import { ProductShortFooterComponent } from '../../../shared/product-short-footer/product-short-footer.component';
 
 @Component({
   selector: 'app-recommended-products-carousel',
-  imports: [MatIconModule, PricePipe, ProductMediaSlideshowComponent, ProductRatingComponent, RouterLink],
+  imports: [MatIconModule, ProductMediaSlideshowComponent, ProductRatingComponent, ProductShortFooterComponent, RouterLink],
   templateUrl: './recommended-products-carousel.component.html',
   styleUrl: './recommended-products-carousel.component.css',
 })
@@ -20,8 +18,6 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
   readonly intervalSeconds = input(3);
   readonly playing = model(true);
   readonly carouselEnabledChange = output<boolean>();
-  protected readonly cart = inject(CartStore);
-  protected readonly favorites = inject(ProductFavoritesStore);
   protected readonly canCarousel = signal(false);
   protected readonly activeIndex = signal(0);
   private readonly draggingScrollbar = signal(false);
@@ -139,10 +135,6 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
     this.dragPointerOffset = 0;
     if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
     this.finishManualSequenceIfIdle();
-  }
-
-  protected toggleFavorite(product: ProductSummary): void {
-    this.favorites.toggle(product.id);
   }
 
   ngOnDestroy(): void {

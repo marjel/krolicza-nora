@@ -15,12 +15,7 @@
             <span class="product-status" [class.is-available]="product.availability === 'AVAILABLE'" [class.is-unavailable]="product.availability !== 'AVAILABLE'">{{ product.availability === 'AVAILABLE' ? 'Dostępny' : 'Niedostępny' }}</span>
             @for (tag of product.tags ?? []; track tag) { <span class="tag-chip">#{{ tag }}</span> }
           </div>
-          <strong class="recommended-price">{{ product | price }}</strong>
-          <div class="recommended-actions">
-            <button type="button" [attr.aria-label]="favorites.isFavorite(product.id) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'" (click)="toggleFavorite(product)"><mat-icon aria-hidden="true">{{ favorites.isFavorite(product.id) ? 'favorite' : 'favorite_border' }}</mat-icon></button>
-            <a [routerLink]="['/produkt', product.id]" aria-label="Zobacz szczegóły"><mat-icon aria-hidden="true">visibility</mat-icon></a>
-            @if (product.availability === 'AVAILABLE') { <button type="button" class="recommended-cart-action" (click)="cart.addItem(product)"><mat-icon aria-hidden="true">add</mat-icon><span>Do koszyka</span></button> }
-          </div>
+          <app-product-short-footer [product]="product" />
         </div>
       </article>
     }
