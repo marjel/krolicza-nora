@@ -25,6 +25,7 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
   protected readonly canCarousel = signal(false);
   protected readonly activeIndex = signal(0);
   private readonly draggingScrollbar = signal(false);
+  protected readonly draggedThumbLeft = signal<number | null>(null);
   private readonly manualSequenceActive = signal(false);
   private readonly autoplayRevision = signal(0);
   private readonly autoplayDirection = signal<-1 | 1>(1);
@@ -34,6 +35,8 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
   });
   protected readonly thumbWidth = computed(() => Math.min(100, Math.max(8, this.visibleRatio() * 100)));
   protected readonly thumbLeft = computed(() => {
+    const draggedLeft = this.draggedThumbLeft();
+    if (draggedLeft !== null) return draggedLeft;
     const count = this.products().length;
     return count > 1 ? (this.activeIndex() / (count - 1)) * (100 - this.thumbWidth()) : 0;
   });
@@ -45,9 +48,7 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
   private animationFrame?: number;
   private resizeObserver?: ResizeObserver;
   private measuringTimer?: ReturnType<typeof setTimeout>;
-  private dragStartX = 0;
-  private dragLastX = 0;
-  private dragMoved = false;
+  private dragPointerOffset = 0;
   private readonly queuedDirections: Array<-1 | 1> = [];
 
   constructor() {
@@ -95,41 +96,30 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
   }
 
   protected scrollbarPointerStart(event: PointerEvent): void {
-    this.dragStartX = event.clientX;
-    this.dragLastX = event.clientX;
-    this.dragMoved = false;
     this.draggingScrollbar.set(true);
     this.manualSequenceActive.set(true);
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    const target = event.currentTarget as HTMLElement;
+    const bounds = target.getBoundingClientRect();
+    const pointerPosition = ((event.clientX - bounds.left) / bounds.width) * 100;
+    const currentLeft = this.thumbLeft();
+    const currentRight = currentLeft + this.thumbWidth();
+    this.dragPointerOffset = pointerPosition >= currentLeft && pointerPosition <= currentRight
+      ? pointerPosition - currentLeft
+      : this.thumbWidth() / 2;
+    target.setPointerCapture(event.pointerId);
+    this.queueMovesToPointer(event);
   }
 
   protected scrollbarPointerMove(event: PointerEvent): void {
     if (!this.draggingScrollbar()) return;
-    const distance = event.clientX - this.dragLastX;
-    const stepThreshold = 24;
-    const steps = Math.floor(Math.abs(distance) / stepThreshold);
-    if (!steps) return;
-    this.dragMoved = true;
-    const direction = distance > 0 ? 1 : -1;
-    this.autoplayDirection.set(direction);
-    this.dragLastX += direction * steps * stepThreshold;
-    for (let step = 0; step < steps; step += 1) this.queueMove(direction);
+    this.queueMovesToPointer(event);
   }
 
   protected scrollbarPointerEnd(event: PointerEvent): void {
     const target = event.currentTarget as HTMLElement;
-    if (!this.dragMoved) {
-      const bounds = target.getBoundingClientRect();
-      const thumbCenter = bounds.left + bounds.width * ((this.thumbLeft() + this.thumbWidth() / 2) / 100);
-      const direction = event.clientX >= thumbCenter ? 1 : -1;
-      this.autoplayDirection.set(direction);
-      this.queueMove(direction);
-    }
-    this.dragStartX = 0;
-    this.dragLastX = 0;
-    this.dragMoved = false;
+    this.queueMovesToPointer(event);
     this.draggingScrollbar.set(false);
-    this.queuedDirections.length = 0;
+    this.dragPointerOffset = 0;
     if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
     this.finishManualSequenceIfIdle();
   }
@@ -210,6 +200,28 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
     if (this.queuedDirections.length < this.products().length * 2) this.queuedDirections.push(direction);
   }
 
+  private queueMovesToPointer(event: PointerEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    const bounds = target.getBoundingClientRect();
+    const count = this.products().length;
+    if (count < 2 || bounds.width <= 0) return;
+
+    const pointerPosition = ((event.clientX - bounds.left) / bounds.width) * 100;
+    const availableWidth = 100 - this.thumbWidth();
+    const thumbLeft = Math.min(availableWidth, Math.max(0, pointerPosition - this.dragPointerOffset));
+    this.draggedThumbLeft.set(thumbLeft);
+    const targetIndex = availableWidth > 0
+      ? Math.round((thumbLeft / availableWidth) * (count - 1))
+      : 0;
+    const distance = targetIndex - this.activeIndex();
+    this.queuedDirections.length = 0;
+    if (!distance) return;
+
+    const direction: -1 | 1 = distance > 0 ? 1 : -1;
+    this.autoplayDirection.set(direction);
+    for (let step = 0; step < Math.abs(distance); step += 1) this.queueMove(direction);
+  }
+
   private runQueuedMove(): void {
     const direction = this.queuedDirections.shift();
     if (direction) {
@@ -227,6 +239,7 @@ export class RecommendedProductsCarouselComponent implements OnDestroy {
       || this.queuedDirections.length
     ) return;
     this.manualSequenceActive.set(false);
+    this.draggedThumbLeft.set(null);
     this.restartAutoplayCountdown();
   }
 }

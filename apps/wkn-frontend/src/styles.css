@@ -662,6 +662,20 @@ button:focus-visible,
 .recommended-products-heading h2 { margin: 0; }
 .recommended-products-heading-separator { align-self: stretch; width: 1px; min-height: 2.75rem; border-left: var(--line-subtle); }
 .recommended-products-toggle {
+  --mat-slide-toggle-selected-track-color: var(--color-primary);
+  --mat-slide-toggle-selected-hover-track-color: var(--color-primary);
+  --mat-slide-toggle-selected-focus-track-color: var(--color-primary);
+  --mat-slide-toggle-selected-pressed-track-color: var(--color-primary);
+  --mat-slide-toggle-selected-handle-color: var(--color-card);
+  --mat-slide-toggle-selected-hover-handle-color: var(--color-card);
+  --mat-slide-toggle-selected-focus-handle-color: var(--color-card);
+  --mat-slide-toggle-selected-pressed-handle-color: var(--color-card);
+  --mat-slide-toggle-selected-icon-color: var(--color-primary);
+  --mat-slide-toggle-selected-hover-state-layer-color: var(--color-primary);
+  --mat-slide-toggle-selected-focus-state-layer-color: var(--color-primary);
+  --mat-slide-toggle-selected-pressed-state-layer-color: var(--color-primary);
+  --mat-slide-toggle-label-text-color: var(--color-primary);
+  --mat-slide-toggle-label-text-font: var(--font-ui);
   --mdc-switch-selected-track-color: var(--color-primary);
   --mdc-switch-selected-handle-color: var(--color-card);
   --mdc-switch-selected-hover-track-color: var(--color-primary);
@@ -699,6 +713,12 @@ button:focus-visible,
   color: var(--color-primary);
   font-family: var(--font-ui) !important;
   font-weight: 700;
+}
+.recommended-products-toggle .mdc-switch--selected .mdc-switch__track::after {
+  background: var(--color-primary) !important;
+}
+.recommended-products-toggle .mdc-switch--selected .mdc-switch__icon {
+  fill: var(--color-primary) !important;
 }
 @media (max-width: 720px) { .shop-main-layout.has-right-block { grid-template-columns: 1fr; } }
 
@@ -2338,4 +2358,14 @@ button.product-title-favorite .mat-ripple-element {
 }
 .mat-mdc-form-field-icon-suffix button[mat-icon-button] {
   margin-right: 0.5rem;
+}
+
+.product-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-title-link:hover,
+.product-title-link:focus-visible {
+  color: var(--color-primary);
 }

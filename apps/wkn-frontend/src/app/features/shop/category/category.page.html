@@ -32,8 +32,8 @@
   <div class="product-grid">
     @for (product of products(); track product.id) {
       <app-surface-card class="product-card">
-        <app-product-media-slideshow [images]="product.gallery" [compact]="true" [label]="'Zdjęcia produktu ' + product.name" />
-        <h2>{{ product.name }}</h2>
+        <app-product-media-slideshow [images]="product.gallery" [compact]="true" [label]="'Zdjęcia produktu ' + product.name" [productLink]="['/produkt', product.id]" />
+        <h2><a class="product-title-link" [routerLink]="['/produkt', product.id]">{{ product.name }}</a></h2>
         <app-product-rating [rating]="product.rating" />
         <div class="rich-content" [innerHTML]="product.description"></div>
         <div class="product-metadata-row">

@@ -1,12 +1,13 @@
 import { Component, computed, effect, input, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 
 import { ProductImage } from '../../core/cms-content';
 import { PreloaderComponent } from '../preloader/preloader.component';
 
 @Component({
   selector: 'app-product-media-slideshow',
-  imports: [MatIconModule, PreloaderComponent],
+  imports: [MatIconModule, PreloaderComponent, RouterLink],
   templateUrl: './product-media-slideshow.component.html',
   styleUrl: './product-media-slideshow.component.css',
 })
@@ -14,6 +15,7 @@ export class ProductMediaSlideshowComponent {
   readonly images = input<ProductImage[]>([]);
   readonly compact = input(false);
   readonly label = input('Galeria produktu');
+  readonly productLink = input<string | readonly unknown[] | null>(null);
 
   protected readonly activeIndex = signal(0);
   protected readonly previousIndex = signal<number | null>(null);

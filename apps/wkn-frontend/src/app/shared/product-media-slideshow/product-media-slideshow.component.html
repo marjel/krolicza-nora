@@ -20,6 +20,9 @@
         <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + image.alt" />
       }
     }
+    @if (productLink(); as link) {
+      <a class="product-media-slideshow__product-link" [routerLink]="link" [attr.aria-label]="'Zobacz szczegóły. ' + label()"></a>
+    }
     @if (hasMultipleImages()) {
       <button class="product-media-slideshow__control is-previous" type="button" aria-label="Poprzednie zdjęcie" (click)="move(-1)"><mat-icon>chevron_left</mat-icon></button>
       <button class="product-media-slideshow__control is-next" type="button" aria-label="Następne zdjęcie" (click)="move(1)"><mat-icon>chevron_right</mat-icon></button>

@@ -5,10 +5,10 @@
   <div #track class="recommended-carousel-track">
     @for (product of renderedProducts(); track $index) {
       <article class="recommended-product-card">
-        <app-product-media-slideshow [images]="product.gallery" [compact]="true" [label]="'Zdjęcia produktu ' + product.name" />
+        <app-product-media-slideshow [images]="product.gallery" [compact]="true" [label]="'Zdjęcia produktu ' + product.name" [productLink]="['/produkt', product.id]" />
         <div class="recommended-product-content">
           <p class="recommended-label">Polecany produkt</p>
-          <h3>{{ product.name }}</h3>
+          <h3><a class="product-title-link" [routerLink]="['/produkt', product.id]">{{ product.name }}</a></h3>
           <app-product-rating [rating]="product.rating" />
           <div class="rich-content recommended-description" [innerHTML]="product.description"></div>
           <div class="recommended-meta">
@@ -27,6 +27,6 @@
   </div>
   @if (canCarousel()) {
     <button type="button" class="carousel-control next" aria-label="Następny produkt" (click)="manualMove(1)"><mat-icon aria-hidden="true">chevron_right</mat-icon></button>
-    <div class="carousel-scrollbar" role="slider" tabindex="0" aria-label="Pozycja karuzeli produktów" [attr.aria-valuemin]="1" [attr.aria-valuemax]="products().length" [attr.aria-valuenow]="activeIndex() + 1" (keydown.arrowleft)="manualMove(-1)" (keydown.arrowright)="manualMove(1)" (pointerdown)="scrollbarPointerStart($event)" (pointermove)="scrollbarPointerMove($event)" (pointerup)="scrollbarPointerEnd($event)"><span class="carousel-thumb" [style.width.%]="thumbWidth()" [style.left.%]="thumbLeft()"></span></div>
+    <div class="carousel-scrollbar" [class.is-dragging]="draggedThumbLeft() !== null" role="slider" tabindex="0" aria-label="Pozycja karuzeli produktów" [attr.aria-valuemin]="1" [attr.aria-valuemax]="products().length" [attr.aria-valuenow]="activeIndex() + 1" (keydown.arrowleft)="manualMove(-1)" (keydown.arrowright)="manualMove(1)" (pointerdown)="scrollbarPointerStart($event)" (pointermove)="scrollbarPointerMove($event)" (pointerup)="scrollbarPointerEnd($event)" (pointercancel)="scrollbarPointerEnd($event)"><span class="carousel-thumb" [style.width.%]="thumbWidth()" [style.left.%]="thumbLeft()"></span></div>
   }
 </div>

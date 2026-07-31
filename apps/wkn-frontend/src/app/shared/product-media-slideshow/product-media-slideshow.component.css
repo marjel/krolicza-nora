@@ -64,7 +64,7 @@
 .product-media-slideshow__control {
   position: absolute;
   top: 50%;
-  z-index: 2;
+  z-index: 3;
   display: grid;
   width: 1.5rem;
   height: 2rem;
@@ -91,10 +91,16 @@
   position: absolute;
   left: 50%;
   bottom: 0.75rem;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   gap: 0.3rem;
   transform: translateX(-50%);
+}
+
+.product-media-slideshow__product-link {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
 }
 
 .product-media-slideshow .product-media-slideshow__dots button {
