@@ -73,6 +73,10 @@ export class CommerceApiService {
     }).pipe(catchError(() => of(fallback)));
   }
 
+  createOrder(order: unknown) {
+    return this.http.post<{ id: number; orderNumber: string; totalCents: number; paymentRequired: boolean; emailSent: boolean; status: string }>(`${this.baseUrl}/orders`, order, { headers: this.authHeaders() });
+  }
+
   private authHeaders(): HttpHeaders {
     const token = this.auth.user()?.token;
     return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();

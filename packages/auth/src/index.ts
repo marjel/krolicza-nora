@@ -19,5 +19,12 @@ export interface SessionUser {
     lastName?: string | null;
     phone?: string | null;
     city?: string | null;
+    deliveryAddresses?: Array<{
+      id: string;
+      label: string;
+      street: string;
+      postalCode: string;
+      city: string;
+    }>;
   };
 }

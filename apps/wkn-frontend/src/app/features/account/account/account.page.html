@@ -6,12 +6,11 @@
     <div class="account-panel">
       <p>Zalogowano jako <strong>{{ user.username }}</strong>.</p>
       <p>Rola: <strong>{{ user.role }}</strong></p>
+      <form class="account-data-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()"><h2>Dane osobowe</h2><mat-form-field><mat-label>Imię</mat-label><input matInput formControlName="firstName"><mat-error>Podaj imię.</mat-error></mat-form-field><mat-form-field><mat-label>Nazwisko</mat-label><input matInput formControlName="lastName"><mat-error>Podaj nazwisko.</mat-error></mat-form-field><mat-form-field><mat-label>Telefon</mat-label><input matInput formControlName="phone"><mat-error>Podaj poprawny telefon.</mat-error></mat-form-field><mat-form-field><mat-label>Miejscowość</mat-label><input matInput formControlName="city"></mat-form-field><button mat-stroked-button type="submit" [disabled]="profileForm.invalid">Zapisz dane</button></form>
       @if (auth.hasScope('commerce:addresses')()) {
-        <section aria-labelledby="delivery-addresses-title">
-          <h2 id="delivery-addresses-title">Adresy dostawy</h2>
-          <p>Adresy dostawy należą wyłącznie do konta zakupowego i będą przechowywane przez commerce-api.</p>
-        </section>
+        <section aria-labelledby="delivery-addresses-title" class="account-addresses"><h2 id="delivery-addresses-title">Adresy dostawy</h2>@for(address of addresses();track address.id){<article><div><strong>{{address.label}}</strong><span>{{address.street}}, {{address.postalCode}} {{address.city}}</span></div><button mat-icon-button type="button" (click)="removeAddress(address.id)" aria-label="Usuń adres"><mat-icon>delete_outline</mat-icon></button></article>}<form [formGroup]="addressForm" (ngSubmit)="addAddress()"><mat-form-field><mat-label>Nazwa adresu</mat-label><input matInput formControlName="label"></mat-form-field><mat-form-field><mat-label>Ulica i numer</mat-label><input matInput formControlName="street"></mat-form-field><mat-form-field><mat-label>Kod pocztowy</mat-label><input matInput formControlName="postalCode"><mat-error>Format: 00-000.</mat-error></mat-form-field><mat-form-field><mat-label>Miejscowość</mat-label><input matInput formControlName="city"></mat-form-field><button mat-stroked-button type="submit" [disabled]="addressForm.invalid"><mat-icon>add</mat-icon>Dodaj adres</button></form></section>
       }
+      <p class="admin-status" aria-live="polite">{{status()}}</p>
       <button mat-stroked-button type="button" (click)="auth.logout()">
         <mat-icon aria-hidden="true">logout</mat-icon>
         <span>Wyloguj</span>

@@ -5,10 +5,10 @@
   <p>{{ text().footerDescription }}</p>
   <span class="footer-description-separator" aria-hidden="true"></span>
   <nav [attr.aria-label]="text().footerLabel">
-    @for (link of mainNavLinks(); track link.path) {
+    @for (link of mainNavLinks(); track link.path + ':main:' + $index) {
       <a [routerLink]="link.path">{{ link.label }}</a>
     }
-    @for (link of utilityLinks(); track link.path) {
+    @for (link of utilityLinks(); track link.path + ':utility:' + $index) {
       <a [routerLink]="link.path">{{ link.label }}</a>
     }
     @if (variant === 'commerce') {

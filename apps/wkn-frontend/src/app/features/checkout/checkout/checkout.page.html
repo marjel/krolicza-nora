@@ -1,22 +1,241 @@
-<section class="content-band page-intro" aria-labelledby="checkout-title">
-  <p class="eyebrow">Kreator zamówienia</p>
-  <h1 id="checkout-title">Checkout jako mocna strona sklepu</h1>
-  <p>Docelowo podzielimy go na dane klienta, dostawę, płatności, zgody prawne i finalne potwierdzenie.</p>
+<section class="content-band page-intro checkout-intro" aria-labelledby="checkout-title">
+  <p class="eyebrow">Bezpieczne zamówienie</p>
+  <h1 id="checkout-title">Dokończ zamówienie</h1>
+  <p>
+    Możesz kupić bez konta. Konto pozwoli zapisać dane, śledzić przesyłkę i szybciej składać kolejne
+    zamówienia.
+  </p>
+  @if (!auth.isLoggedIn()) {
+    <a routerLink="/konto" [queryParams]="{ redirect: '/zamowienie' }"
+      >Zaloguj się lub załóż konto — koszyk pozostanie bez zmian.</a
+    >
+  }
 </section>
 
-<section class="content-band checkout-shell" aria-label="Kroki zamówienia">
-  <ol class="checkout-steps">
-    @for (step of content().steps; track step; let index = $index) {
-      <li [class.is-current]="index === 0">{{ step }}</li>
-    }
-  </ol>
-  <div class="checkout-panel">
-    <h2>Aktualny koszyk</h2>
-    <p>{{ cart.itemCount() }} produktów, {{ cart.totalCents() | price }}.</p>
-    <p>Tu dojdą walidacje, dostawy, płatności, dokumenty prawne i potwierdzenie na trwałym nośniku.</p>
-    <button class="secondary-action" type="button" (click)="cartDialog.open()">
-      <mat-icon aria-hidden="true">arrow_back</mat-icon>
-      <span>Wróć do koszyka</span>
-    </button>
-  </div>
+<section class="content-band checkout-layout">
+  @if (completedOrder(); as order) {
+    <div class="checkout-confirmation">
+      <mat-icon>check_circle</mat-icon>
+      <h2>Zamówienie przyjęte</h2>
+      <p>
+        Numer: <strong>{{ order.orderNumber }}</strong>
+      </p>
+      <p>
+        {{
+          order.emailSent
+            ? 'Potwierdzenie wysłaliśmy na podany adres e-mail.'
+            : 'Zamówienie zapisaliśmy poprawnie, ale wysyłka wiadomości jest chwilowo opóźniona.'
+        }}
+      </p>
+      <a mat-stroked-button routerLink="/">Wróć do sklepu</a>
+    </div>
+  } @else {
+    <mat-stepper linear #stepper class="nora-stepper">
+      <mat-step
+        ><ng-template matStepLabel>Koszyk</ng-template>
+        <div class="checkout-step">
+          <h2>Twój koszyk</h2>
+          <div class="checkout-cart-lines">
+            @for (item of cart.items(); track item.id) {
+              <app-cart-line [item]="item" [showRating]="true" [showTags]="false" />
+            } @empty {
+              <p>Koszyk jest pusty.</p>
+            }
+          </div>
+          <div class="checkout-navigation">
+            <button mat-stroked-button type="button" (click)="cartDialog.open()">
+              Edytuj koszyk</button
+            ><button mat-flat-button matStepperNext type="button" [disabled]="!cart.items().length">
+              Dalej
+            </button>
+          </div>
+        </div></mat-step
+      >
+      <mat-step [stepControl]="customerForm"
+        ><ng-template matStepLabel>Dane</ng-template>
+        <form class="checkout-step checkout-form" [formGroup]="customerForm">
+          <h2>Dane osobowe</h2>
+          <div class="form-grid">
+            <mat-form-field
+              ><mat-label>Imię</mat-label
+              ><input matInput formControlName="firstName" autocomplete="given-name" /><mat-error
+                >Podaj imię.</mat-error
+              ></mat-form-field
+            ><mat-form-field
+              ><mat-label>Nazwisko</mat-label
+              ><input matInput formControlName="lastName" autocomplete="family-name" /><mat-error
+                >Podaj nazwisko.</mat-error
+              ></mat-form-field
+            ><mat-form-field
+              ><mat-label>E-mail</mat-label
+              ><input
+                matInput
+                formControlName="email"
+                type="email"
+                autocomplete="email"
+              /><mat-error>Podaj poprawny e-mail.</mat-error></mat-form-field
+            ><mat-form-field
+              ><mat-label>Telefon</mat-label
+              ><input matInput formControlName="phone" type="tel" autocomplete="tel" /><mat-error
+                >Podaj poprawny telefon.</mat-error
+              ></mat-form-field
+            >
+          </div>
+          @if (auth.isLoggedIn()) {
+            <mat-checkbox formControlName="saveOnAccount">Zapisz dane na moim koncie</mat-checkbox>
+          } @else {
+            <aside class="account-encouragement">
+              <strong>Załóż konto po zakupie jednym kliknięciem</strong
+              ><span>Przeniesiemy do niego dane i historię tego zamówienia.</span>
+            </aside>
+          }
+          <div class="checkout-navigation">
+            <button mat-button matStepperPrevious type="button">Wstecz</button
+            ><button mat-flat-button matStepperNext type="button" [disabled]="customerForm.invalid">
+              Dalej
+            </button>
+          </div>
+        </form></mat-step
+      >
+      <mat-step [completed]="deliveryValid()"
+        ><ng-template matStepLabel>Dostawa</ng-template>
+        <form class="checkout-step checkout-form" [formGroup]="deliveryForm">
+          <h2>Sposób dostawy</h2>
+          <mat-radio-group formControlName="type" class="choice-grid"
+            ><mat-radio-button value="HOME">Kurier do domu</mat-radio-button
+            ><mat-radio-button value="PARCEL"
+              >Punkt lub automat paczkowy</mat-radio-button
+            ></mat-radio-group
+          ><mat-form-field
+            ><mat-label>Przewoźnik</mat-label
+            ><mat-select formControlName="carrier"
+              ><mat-option value="INPOST">InPost</mat-option><mat-option value="DPD">DPD</mat-option
+              ><mat-option value="POCZTA">Poczta Polska / Pocztex</mat-option></mat-select
+            ></mat-form-field
+          >
+          @if (deliveryForm.controls.type.value === 'HOME') {
+            <div class="form-grid">
+              <mat-form-field class="wide"
+                ><mat-label>Ulica i numer</mat-label
+                ><input matInput formControlName="street" autocomplete="street-address" /><mat-error
+                  >Podaj adres.</mat-error
+                ></mat-form-field
+              ><mat-form-field
+                ><mat-label>Kod pocztowy</mat-label
+                ><input
+                  matInput
+                  formControlName="postalCode"
+                  autocomplete="postal-code"
+                /><mat-error>Format: 00-000.</mat-error></mat-form-field
+              ><mat-form-field
+                ><mat-label>Miejscowość</mat-label
+                ><input matInput formControlName="city" autocomplete="address-level2" /><mat-error
+                  >Podaj miejscowość.</mat-error
+                ></mat-form-field
+              >
+            </div>
+          } @else {
+            <p>
+              Wybierz punkt na mapie. Punkty produkcyjne zostaną pobrane z API wybranego
+              przewoźnika.
+            </p>
+            <app-parcel-point-map (pointSelected)="selectParcelPoint($event)" />
+            @if (deliveryForm.controls.lockerId.value) {
+              <p class="selected-point">
+                <strong>{{ deliveryForm.controls.lockerName.value }}</strong
+                ><br />{{ deliveryForm.controls.lockerAddress.value }}
+              </p>
+            }
+          }
+          <div class="checkout-navigation">
+            <button mat-button matStepperPrevious type="button">Wstecz</button
+            ><button mat-flat-button matStepperNext type="button" [disabled]="!deliveryValid()">
+              Dalej
+            </button>
+          </div>
+        </form></mat-step
+      >
+      <mat-step [stepControl]="paymentForm"
+        ><ng-template matStepLabel>Płatność</ng-template>
+        <form class="checkout-step" [formGroup]="paymentForm">
+          <h2>Płatność</h2>
+          <mat-radio-group formControlName="method" class="payment-grid"
+            ><mat-radio-button value="BLIK"
+              ><strong>BLIK</strong><span>Szybka płatność kodem</span></mat-radio-button
+            ><mat-radio-button value="CARD"
+              ><strong>Karta</strong><span>Visa, Mastercard</span></mat-radio-button
+            ><mat-radio-button value="P24"
+              ><strong>Przelewy24</strong><span>Banki i portfele</span></mat-radio-button
+            ><mat-radio-button value="PAYU"
+              ><strong>PayU</strong><span>Szybki przelew</span></mat-radio-button
+            ><mat-radio-button value="TRANSFER"
+              ><strong>Przelew tradycyjny</strong
+              ><span>Dane przelewu w e-mailu</span></mat-radio-button
+            ><mat-radio-button value="COD"
+              ><strong>Przy odbiorze</strong><span>Zapłacisz kurierowi</span></mat-radio-button
+            ></mat-radio-group
+          >
+          <div class="checkout-navigation">
+            <button mat-button matStepperPrevious type="button">Wstecz</button
+            ><button mat-flat-button matStepperNext type="button">Dalej</button>
+          </div>
+        </form></mat-step
+      >
+      <mat-step
+        ><ng-template matStepLabel>Sprawdź</ng-template>
+        <form class="checkout-step" [formGroup]="consentForm">
+          <h2>Podsumowanie</h2>
+          <dl class="order-summary">
+            <div>
+              <dt>Produkty</dt>
+              <dd>{{ cart.totalCents() | price }}</dd>
+            </div>
+            <div>
+              <dt>Dostawa</dt>
+              <dd>{{ deliveryCents() | price }}</dd>
+            </div>
+            <div class="total">
+              <dt>Razem</dt>
+              <dd>{{ grandTotal() | price }}</dd>
+            </div>
+          </dl>
+          <mat-checkbox formControlName="terms"
+            >Akceptuję regulamin sklepu i obowiązek zapłaty.</mat-checkbox
+          >
+          @if (!auth.isLoggedIn()) {
+            <mat-checkbox formControlName="accountConsent"
+              >Po zakupie chcę otrzymać zaproszenie do utworzenia konta</mat-checkbox
+            >
+          }
+          @if (paymentForm.controls.method.value === 'COD') {
+            <p class="checkout-note">
+              Wybrano płatność przy odbiorze. Po złożeniu zamówienia nie nastąpi przekierowanie do
+              operatora płatności.
+            </p>
+          }
+          @if (error()) {
+            <p class="checkout-error" aria-live="polite">{{ error() }}</p>
+          }
+          <div class="checkout-navigation">
+            <button mat-button matStepperPrevious type="button">Wstecz</button
+            ><button
+              mat-flat-button
+              type="button"
+              [disabled]="consentForm.invalid || submitting()"
+              (click)="placeOrder()"
+            >
+              {{ submitting() ? 'Składanie zamówienia…' : 'Zamawiam i płacę' }}
+            </button>
+          </div>
+        </form></mat-step
+      >
+    </mat-stepper>
+    <aside class="checkout-order-box">
+      <h2>Twoje zamówienie</h2>
+      <p>{{ cart.itemCount() }} szt., {{ cart.totalCents() | price }}</p>
+      <p>Dostawa: {{ deliveryCents() | price }}</p>
+      <strong>Razem: {{ grandTotal() | price }}</strong
+      ><small>Połączenie szyfrowane. Potwierdzenie otrzymasz e-mailem.</small>
+    </aside>
+  }
 </section>

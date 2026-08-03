@@ -5,7 +5,7 @@
   <span class="header-separator brand-separator" aria-hidden="true"></span>
 
   <nav id="main-navigation" class="site-nav" [attr.aria-label]="text().mainMenu">
-    @for (link of mainNavLinks(); track link.path) {
+    @for (link of mainNavLinks(); track link.path + ':' + $index) {
       <div class="nav-item" [class.has-children]="link.children?.length">
         @if (link.path === '__search') {
           <button

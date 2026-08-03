@@ -1,6 +1,11 @@
 <div class="cart-dialog-title">
-  <div><p class="eyebrow">Koszyk</p><h2 mat-dialog-title>Twoje zakupy</h2></div>
-  <button mat-icon-button type="button" aria-label="Zamknij koszyk" (click)="close()"><mat-icon aria-hidden="true">close</mat-icon></button>
+  <div>
+    <p class="eyebrow">Koszyk</p>
+    <h2 mat-dialog-title>Twoje zakupy</h2>
+  </div>
+  <button mat-icon-button type="button" aria-label="Zamknij koszyk" (click)="close()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
 </div>
 
 <mat-dialog-content>
@@ -8,67 +13,49 @@
     <div class="cart-dialog-layout">
       <div class="cart-lines">
         @for (item of cart.items(); track item.id) {
-          <app-surface-card class="cart-line">
-            <div class="cart-line-layout">
-              <div class="cart-line-media">
-                @if (itemImages(item).length) { <app-product-media-slideshow [images]="itemImages(item)" [compact]="true" [label]="'Zdjęcia produktu ' + item.name" /> }
-              </div>
-              <div class="cart-line-content">
-                <div class="cart-line-heading">
-                  <div><h3>{{ item.name }}</h3>@if (item.rating) { <app-product-rating [rating]="item.rating" /> }</div>
-                  <button type="button" class="cart-remove" aria-label="Usuń produkt z koszyka" (click)="cart.removeItem(item.id)"><mat-icon aria-hidden="true">delete_outline</mat-icon></button>
-                </div>
-                @if (item.description) { <div class="rich-content cart-line-description" [innerHTML]="item.description"></div> }
-                <div class="cart-line-meta">
-                  <div class="cart-line-badges">
-                    <span class="product-status" [class.is-available]="item.availability !== 'UNAVAILABLE'" [class.is-unavailable]="item.availability === 'UNAVAILABLE'">{{ item.availability === 'UNAVAILABLE' ? 'Niedostępny' : 'Dostępny' }}</span>
-                    @if (item.availableImmediately) { <span class="product-flag">Dostępny od ręki</span> }
-                    @if (item.supportsFoundation) { <span class="product-flag is-foundation">Wspiera fundację</span> }
-                  </div>
-                  @if (item.tags?.length) {
-                    <span class="cart-line-meta-separator" aria-hidden="true"></span>
-                    <div class="cart-line-tags">
-                      @for (tag of item.tags; track tag) { <span class="tag-chip">#{{ tag }}</span> }
-                    </div>
-                  }
-                </div>
-                <div class="cart-line-purchase">
-                  <span class="cart-line-unit-price">{{ item | price }}</span>
-                  <div class="quantity-actions">
-                    <button type="button" aria-label="Zmniejsz ilość" (click)="cart.setQuantity(item.id, item.quantity - 1)"><mat-icon aria-hidden="true">remove</mat-icon></button>
-                    <span>{{ item.quantity }}</span>
-                    <button type="button" aria-label="Zwiększ ilość" (click)="cart.setQuantity(item.id, item.quantity + 1)"><mat-icon aria-hidden="true">add</mat-icon></button>
-                  </div>
-                  <strong>{{ lineTotal(item) | price }}</strong>
-                </div>
-              </div>
-            </div>
-          </app-surface-card>
+          <app-cart-line [item]="item" />
         }
       </div>
 
-      <app-surface-card class="order-summary">
+      <app-wkn-surface-card class="order-summary">
         <div class="receipt">
-          <p class="receipt-shop">W Króliczej Norze</p><h3>Podsumowanie</h3>
+          <p class="receipt-shop">W Króliczej Norze</p>
+          <h3>Podsumowanie</h3>
           <div class="receipt-rule"></div>
           @for (item of cart.items(); track item.id) {
-            <div class="receipt-line"><span>{{ item.name }} × {{ item.quantity }}</span><strong>{{ lineTotal(item) | price }}</strong></div>
+            <div class="receipt-line">
+              <span>{{ item.name }} × {{ item.quantity }}</span
+              ><strong>{{ lineTotal(item) | price }}</strong>
+            </div>
           }
           <div class="receipt-rule"></div>
-          <div class="receipt-line receipt-count"><span>Liczba sztuk</span><strong>{{ cart.itemCount() }}</strong></div>
-          <div class="receipt-line receipt-total"><span>Razem</span><strong>{{ cart.totalCents() | price }}</strong></div>
+          <div class="receipt-line receipt-count">
+            <span>Liczba sztuk</span><strong>{{ cart.itemCount() }}</strong>
+          </div>
+          <div class="receipt-line receipt-total">
+            <span>Razem</span><strong>{{ cart.totalCents() | price }}</strong>
+          </div>
           <p class="receipt-thanks">Dziękujemy za zakupy.</p>
         </div>
-      </app-surface-card>
+      </app-wkn-surface-card>
     </div>
   } @else {
-    <div class="cart-empty"><mat-icon aria-hidden="true">shopping_cart</mat-icon><p>Koszyk jest pusty.</p></div>
+    <div class="cart-empty">
+      <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+      <p>Koszyk jest pusty.</p>
+    </div>
   }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
   <button mat-button type="button" (click)="close()">Kontynuuj zakupy</button>
-  <a class="checkout-action" mat-stroked-button routerLink="/zamowienie" (click)="close()" [class.is-disabled]="!cart.items().length">
+  <a
+    class="checkout-action"
+    mat-stroked-button
+    routerLink="/zamowienie"
+    (click)="close()"
+    [class.is-disabled]="!cart.items().length"
+  >
     <span>Przejdź do zamówienia</span><mat-icon aria-hidden="true">chevron_right</mat-icon>
   </a>
 </mat-dialog-actions>

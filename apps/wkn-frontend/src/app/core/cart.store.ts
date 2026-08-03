@@ -65,4 +65,8 @@ export class CartStore {
   removeItem(id: string): void {
     this.itemsState.update((items) => items.filter((item) => item.id !== id));
   }
+
+  clear(): void {
+    this.itemsState.set([]);
+  }
 }

@@ -17,7 +17,6 @@ import { ProductFavoritesDialogComponent } from '../../shared/product-favorites-
 import { ContentApiService } from '../../core/content-api.service';
 import { CommerceApiService } from '../../core/commerce-api.service';
 import { NavLink } from '../../core/cms-content';
-import { fallbackNavigation } from '../../core/cms-fallback.data';
 import { LanguageStore } from '../../core/language.store';
 import { NavigationTreeComponent } from '../navigation-tree/navigation-tree.component';
 import { ShellTextService } from '../shell-text.service';
@@ -63,7 +62,9 @@ export class SiteHeaderComponent {
     distinctUntilChanged(),
     switchMap((query) => this.commerceApi.searchProducts(query)),
   ), { initialValue: [] });
-  protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
+  protected readonly navigation = toSignal(this.contentApi.getNavigation(), {
+    initialValue: { main: [], utility: [] },
+  });
   protected readonly contentNavLinks = computed(() => this.navigation().main);
   protected readonly mainNavLinks = computed(() => [
     { label: this.text().search, path: '__search', icon: 'search' },

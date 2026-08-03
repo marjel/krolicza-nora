@@ -57,7 +57,7 @@ export class AuthController {
   }
 
   @Put('me')
-  updateProfile(@Query('username') username = '', @Body() body: { username?: string; firstName?: string; lastName?: string; phone?: string; city?: string }) {
+  updateProfile(@Query('username') username = '', @Body() body: { username?: string; firstName?: string; lastName?: string; phone?: string; city?: string; deliveryAddresses?: unknown[] }) {
     return this.auth.updateProfile(username, body);
   }
 }

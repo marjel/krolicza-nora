@@ -95,6 +95,12 @@ model Order {
   externalUserId String?
   status         OrderStatus @default(PENDING)
   totalCents     Int         @default(0)
+  customerEmail  String
+  customer       Json
+  delivery       Json
+  deliveryCents  Int         @default(0)
+  paymentMethod  String
+  acceptedTermsAt DateTime
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
   items          OrderItem[]
@@ -194,6 +200,10 @@ enum PaymentProvider {
   P24
   PAYU
   STRIPE
+  BLIK
+  CARD
+  TRANSFER
+  COD
 }
 
 enum PaymentStatus {

@@ -251,5 +251,5 @@ export const fallbackCategoryContent = (slug: string): CategoryContent => ({
 });
 
 export const fallbackCheckoutContent: CheckoutContent = {
-  steps: ['Koszyk', 'Dane', 'Dostawa', 'Płatność', 'Podsumowanie'],
+  steps: ['Koszyk', 'Dane', 'Dostawa', 'Płatność', 'Sprawdź'],
 };

@@ -55,6 +55,11 @@ export class CatalogController {
     return this.catalog.getCheckout(language);
   }
 
+  @Post('orders')
+  createOrder(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    return this.catalog.createOrder(body, authorization);
+  }
+
   @Get('admin/snapshot')
   adminSnapshot() {
     return this.catalog.getAdminSnapshot();

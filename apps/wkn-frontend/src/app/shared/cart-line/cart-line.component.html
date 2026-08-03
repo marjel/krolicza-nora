@@ -1,0 +1,78 @@
+<app-wkn-surface-card class="cart-line"
+  ><div class="cart-line-layout">
+    <div class="cart-line-media">
+      @if (itemImages().length) {
+        <app-product-media-slideshow
+          [images]="itemImages()"
+          [compact]="true"
+          [label]="'Zdjęcia produktu ' + item().name"
+        />
+      }
+    </div>
+    <div class="cart-line-content">
+      <div class="cart-line-heading">
+        <div>
+          <h3>{{ item().name }}</h3>
+          @if (showRating() && item().rating) {
+            <app-product-rating [rating]="item().rating!" />
+          }
+        </div>
+        <button
+          type="button"
+          class="cart-remove"
+          aria-label="Usuń produkt z koszyka"
+          (click)="cart.removeItem(item().id)"
+        >
+          <mat-icon aria-hidden="true">delete_outline</mat-icon>
+        </button>
+      </div>
+      @if (item().description) {
+        <div class="rich-content cart-line-description" [innerHTML]="item().description"></div>
+      }
+      <div class="cart-line-meta">
+        <div class="cart-line-badges">
+          <span
+            class="product-status"
+            [class.is-available]="item().availability !== 'UNAVAILABLE'"
+            [class.is-unavailable]="item().availability === 'UNAVAILABLE'"
+            >{{ item().availability === 'UNAVAILABLE' ? 'Niedostępny' : 'Dostępny' }}</span
+          >
+          @if (item().availableImmediately) {
+            <span class="product-flag">Dostępny od ręki</span>
+          }
+          @if (item().supportsFoundation) {
+            <span class="product-flag is-foundation">Wspiera fundację</span>
+          }
+        </div>
+        @if (showTags() && item().tags?.length) {
+          <span class="cart-line-meta-separator" aria-hidden="true"></span>
+          <div class="cart-line-tags">
+            @for (tag of item().tags; track tag) {
+              <span class="tag-chip">#{{ tag }}</span>
+            }
+          </div>
+        }
+      </div>
+      <div class="cart-line-purchase">
+        <span class="cart-line-unit-price">{{ item() | price }}</span>
+        <div class="quantity-actions">
+          <button
+            type="button"
+            aria-label="Zmniejsz ilość"
+            (click)="cart.setQuantity(item().id, item().quantity - 1)"
+          >
+            <mat-icon aria-hidden="true">remove</mat-icon></button
+          ><span>{{ item().quantity }}</span
+          ><button
+            type="button"
+            aria-label="Zwiększ ilość"
+            (click)="cart.setQuantity(item().id, item().quantity + 1)"
+          >
+            <mat-icon aria-hidden="true">add</mat-icon>
+          </button>
+        </div>
+        <strong>{{ lineTotal() | price }}</strong>
+      </div>
+    </div>
+  </div></app-wkn-surface-card
+>

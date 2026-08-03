@@ -1,9 +1,52 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { MailService } from '../mail.service';
 
 @Injectable()
 export class CatalogService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly mail: MailService) {}
+
+  async createOrder(body: unknown, authorization = '') {
+    const input = body as any;
+    const customer = input.customer ?? {};
+    const delivery = input.delivery ?? {};
+    const items = Array.isArray(input.items) ? input.items : [];
+    if (!/^\S+@\S+\.\S+$/.test(String(customer.email ?? ''))) throw new BadRequestException('Podaj poprawny adres e-mail.');
+    if (!String(customer.firstName ?? '').trim() || !String(customer.lastName ?? '').trim() || !String(customer.phone ?? '').trim()) throw new BadRequestException('Uzupełnij dane osobowe.');
+    if (!items.length) throw new BadRequestException('Koszyk jest pusty.');
+    if (!input.acceptedTerms) throw new BadRequestException('Akceptacja regulaminu jest wymagana.');
+
+    const products = await this.prisma.product.findMany({ where: { sku: { in: items.map((item: any) => String(item.id)) }, isActive: true } });
+    if (products.length !== new Set(items.map((item: any) => String(item.id))).size) throw new BadRequestException('Jeden z produktów nie jest już dostępny.');
+    const normalizedItems = items.map((item: any) => {
+      const product = products.find((entry) => entry.sku === String(item.id));
+      const quantity = Number(item.quantity);
+      if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) throw new BadRequestException('Nieprawidłowa liczba produktów.');
+      return { productId: product.id, quantity, priceCents: product.priceCents };
+    });
+    const deliveryCents = Math.max(0, Number(input.deliveryCents) || 0);
+    const totalCents = normalizedItems.reduce((sum, item) => sum + item.priceCents * item.quantity, 0) + deliveryCents;
+    let externalUserId: string | undefined;
+    if (authorization.startsWith('Bearer ')) externalUserId = (await this.requireSession(authorization)).id;
+    const paymentMethod = String(input.paymentMethod ?? 'TRANSFER').toUpperCase();
+    const providers = ['P24', 'PAYU', 'STRIPE', 'BLIK', 'CARD', 'TRANSFER', 'COD'];
+    if (!providers.includes(paymentMethod)) throw new BadRequestException('Nieobsługiwana metoda płatności.');
+
+    const order = await this.prisma.order.create({ data: {
+      externalUserId, customerEmail: String(customer.email).toLowerCase(), customer, delivery,
+      deliveryCents, totalCents, paymentMethod, acceptedTermsAt: new Date(),
+      items: { create: normalizedItems }, payment: { create: { provider: paymentMethod as any } },
+    } });
+    const orderNumber = `KN-${String(order.id).padStart(6, '0')}`;
+    let emailSent = true;
+    try {
+      await this.mail.sendOrderConfirmation(order.customerEmail, orderNumber, `${(totalCents / 100).toFixed(2)} zł`);
+    } catch (error) {
+      emailSent = false;
+      console.error(`[order:${orderNumber}] confirmation email failed`, error);
+    }
+    return { id: order.id, orderNumber, totalCents, paymentRequired: paymentMethod !== 'COD', emailSent, status: order.status };
+  }
 
   async getCategories(language: string) {
     const categories = await this.prisma.productCategory.findMany({
@@ -170,8 +213,8 @@ export class CatalogService {
   getCheckout(language: string) {
     return {
       steps: this.isEnglish(language)
-        ? ['Cart', 'Details', 'Delivery', 'Payment', 'Summary']
-        : ['Koszyk', 'Dane', 'Dostawa', 'Płatność', 'Podsumowanie'],
+        ? ['Cart', 'Details', 'Delivery', 'Payment', 'Review']
+        : ['Koszyk', 'Dane', 'Dostawa', 'Płatność', 'Sprawdź'],
     };
   }
 

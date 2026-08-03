@@ -23,5 +23,11 @@ h3 { margin: 0; overflow-wrap: anywhere; font-size: 1.35rem; font-weight: 400; }
 .carousel-scrollbar:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 0.2rem; }
 .carousel-thumb { position: absolute; top: 0; display: block; height: 0.95rem; min-width: 1.5rem; border: 1px dashed var(--color-primary); background: var(--color-card); pointer-events: none; transition: left 720ms cubic-bezier(0.16, 1, 0.3, 1); }
 .carousel-scrollbar.is-dragging .carousel-thumb { transition: none; }
-@media (max-width: 720px) { .recommended-carousel-track { grid-auto-columns: minmax(16rem, 84vw); } .carousel-control.previous { left: -0.35rem; } .carousel-control.next { right: -0.35rem; } }
+@media (max-width: 720px) {
+  .recommended-carousel-track { grid-auto-columns: minmax(16rem, 84vw); }
+  .carousel-control { width: 1rem; }
+  .carousel-control .mat-icon { width: 1rem; height: 1rem; font-size: 1rem; line-height: 1rem; }
+  .carousel-control.previous { left: -1.125rem; }
+  .carousel-control.next { right: -1.125rem; }
+}
 @media (prefers-reduced-motion: reduce) { .carousel-thumb { transition: none; } }

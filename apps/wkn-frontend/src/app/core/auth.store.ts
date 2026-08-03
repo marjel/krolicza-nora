@@ -61,6 +61,16 @@ export class AuthStore {
     return this.http.post<{ message: string }>('/api/auth/reset-password', { token, password });
   }
 
+  updateProfile(profile: NonNullable<SessionUser['profile']> & { username?: string }) {
+    return this.http.put<SessionUser>('/api/auth/me', profile, { params: { username: this.session()?.username ?? '' } }).pipe(
+      tap((user) => {
+        const session = { ...user, token: user.token ?? this.session()?.token };
+        this.session.set(session);
+        this.storage?.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+      }),
+    );
+  }
+
   private hasValidToken(token?: string): boolean {
     if (!token) return false;
     try {

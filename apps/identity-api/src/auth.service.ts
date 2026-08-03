@@ -15,6 +15,7 @@ interface UpdateProfileDto {
   lastName?: string;
   phone?: string;
   city?: string;
+  deliveryAddresses?: unknown[];
 }
 
 interface SessionTokenPayload {
@@ -304,6 +305,7 @@ export class AuthService {
         lastName: body.lastName?.trim() || null,
         phone: body.phone?.trim() || null,
         city: body.city?.trim() || null,
+        deliveryAddresses: body.deliveryAddresses === undefined ? undefined : this.normalizeDeliveryAddresses(body.deliveryAddresses),
       },
       include: { scopes: true },
     });
@@ -332,6 +334,7 @@ export class AuthService {
         lastName: user.lastName,
         phone: user.phone,
         city: user.city,
+        deliveryAddresses: Array.isArray(user.deliveryAddresses) ? user.deliveryAddresses : [],
       },
     };
   }
@@ -347,6 +350,17 @@ export class AuthService {
     const signature = createHmac('sha256', this.sessionSecret()).update(payload).digest('base64url');
 
     return `${payload}.${signature}`;
+  }
+
+  private normalizeDeliveryAddresses(value: unknown): Array<{ id: string; label: string; street: string; postalCode: string; city: string }> {
+    if (!Array.isArray(value)) return [];
+    return value.slice(0, 10).map((entry: any, index) => ({
+      id: String(entry?.id ?? `address-${index + 1}`).slice(0, 80),
+      label: String(entry?.label ?? 'Adres').trim().slice(0, 80),
+      street: String(entry?.street ?? '').trim().slice(0, 160),
+      postalCode: String(entry?.postalCode ?? '').trim().slice(0, 12),
+      city: String(entry?.city ?? '').trim().slice(0, 100),
+    })).filter((entry) => entry.street && /^\d{2}-\d{3}$/.test(entry.postalCode) && entry.city);
   }
 
   private verifySessionToken(authorization: string): SessionTokenPayload | null {
