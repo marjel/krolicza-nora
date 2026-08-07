@@ -11,7 +11,7 @@
           <button
             mat-button
             type="button"
-            class="nav-search-button"
+            class="header-nav-button nav-search-button"
             [class.is-active]="isNavActive(link)"
             [attr.aria-expanded]="desktopPanelMode() === 'search' && !desktopPanelCollapsed()"
             aria-controls="desktop-side-panel"
@@ -24,6 +24,7 @@
           <button
             mat-button
             type="button"
+            class="header-nav-button"
             [class.is-featured]="link.featured"
             [class.is-active]="isNavActive(link)"
             [attr.aria-expanded]="activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed()"
@@ -49,6 +50,7 @@
         } @else {
           <a
             mat-button
+            class="header-nav-button"
             [routerLink]="link.path"
             [class.is-featured]="link.featured"
             [class.is-active]="isNavActive(link)"
@@ -81,11 +83,11 @@
         }
       </button>
     }
-    <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="language-menu-button" [attr.aria-label]="text().language">
+    <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="header-nav-button language-menu-button" [attr.aria-label]="text().language">
       <span>{{ activeLanguage().label }}</span>
       <mat-icon aria-hidden="true">expand_more</mat-icon>
     </button>
-    <mat-menu #languageMenu="matMenu" class="language-menu-panel">
+    <mat-menu #languageMenu="matMenu" class="language-menu-panel" xPosition="before" yPosition="below" [overlapTrigger]="false">
       @for (entry of language.languages; track entry.code) {
         <button mat-menu-item type="button" (click)="language.setLanguage(entry.code)">
           <span>{{ entry.label }}</span>

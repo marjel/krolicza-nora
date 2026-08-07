@@ -5,11 +5,10 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, Router } from '@angular/router';
 
 import { AuthStore } from '../../../core/auth.store';
 import { APP_VARIANT } from '../../../core/app-variant';
-import { AccountDialogComponent } from './account-dialog.component';
+import { AccountDialogComponent, AccountDialogData } from './account-dialog.component';
 
 @Component({
   selector: 'app-account-page',
@@ -17,21 +16,15 @@ import { AccountDialogComponent } from './account-dialog.component';
   templateUrl: './account.page.html',
 })
 export class AccountPage {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly fb = inject(FormBuilder);
   protected readonly auth = inject(AuthStore);
   protected readonly variant = inject(APP_VARIANT);
 
-  protected readonly username = signal('');
-  protected readonly password = signal('');
   protected readonly status = signal('');
-  protected readonly showPassword = signal(false);
   protected readonly addresses = signal<Array<{ id: string; label: string; street: string; postalCode: string; city: string }>>([]);
   protected readonly profileForm = this.fb.nonNullable.group({ firstName: ['', Validators.required], lastName: ['', Validators.required], phone: ['', [Validators.required, Validators.pattern(/^\+?[0-9][0-9\s-]{7,14}$/)]], city: [''] });
   protected readonly addressForm = this.fb.nonNullable.group({ label: ['Dom', Validators.required], street: ['', Validators.required], postalCode: ['', [Validators.required, Validators.pattern(/^\d{2}-\d{3}$/)]], city: ['', Validators.required] });
-  protected readonly redirectPath = computed(() => this.route.snapshot.queryParamMap.get('redirect') ?? '/');
 
   constructor() {
     effect(() => {
@@ -42,19 +35,8 @@ export class AccountPage {
     });
   }
 
-  protected login(): void {
-    this.status.set('Logowanie...');
-    this.auth.login(this.username(), this.password()).subscribe({
-      next: (user) => {
-        this.status.set(`Zalogowano jako ${user.username}.`);
-        void this.router.navigateByUrl(this.redirectPath());
-      },
-      error: () => this.status.set('Nieprawidłowa nazwa użytkownika lub hasło.'),
-    });
-  }
-
-  protected forgotPassword(): void {
-    this.dialog.open(AccountDialogComponent, { data: { mode: 'forgot' }, width: 'min(42rem, calc(100vw - 2rem))', panelClass: 'app-dialog-panel' });
+  protected openAccountDialog(mode: AccountDialogData['mode']): void {
+    this.dialog.open(AccountDialogComponent, { data: { mode }, width: 'min(42rem, calc(100vw - 2rem))', maxWidth: 'calc(100vw - 2rem)', panelClass: 'app-dialog-panel' });
   }
 
   protected saveProfile(): void {

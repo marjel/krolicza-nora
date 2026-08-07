@@ -6,9 +6,9 @@
     zamówienia.
   </p>
   @if (!auth.isLoggedIn()) {
-    <a routerLink="/konto" [queryParams]="{ redirect: '/zamowienie' }"
-      >Zaloguj się lub załóż konto — koszyk pozostanie bez zmian.</a
-    >
+    <button class="checkout-account-action" type="button" (click)="openAccountDialog()">
+      Zaloguj się lub załóż konto — koszyk pozostanie bez zmian.
+    </button>
   }
 </section>
 

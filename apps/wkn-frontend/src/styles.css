@@ -467,7 +467,7 @@ body.mobile-menu-is-open {
   color: var(--color-on-primary) !important;
 }
 
-.mat-mdc-button,
+.mat-mdc-button:not(.panel-toggle),
 .mat-mdc-outlined-button,
 .mat-mdc-unelevated-button,
 .mat-mdc-flat-button,
@@ -515,7 +515,7 @@ body.mobile-menu-is-open {
 }
 
 .mat-mdc-outlined-button:not(:disabled),
-.mat-mdc-button:not(:disabled),
+.mat-mdc-button:not(.panel-toggle):not(:disabled),
 .mat-mdc-icon-button:not(:disabled) {
   --mdc-outlined-button-label-text-color: var(--color-primary);
   --mdc-outlined-button-outline-color: var(--color-border);
@@ -541,12 +541,50 @@ body.mobile-menu-is-open {
 }
 
 .language-menu-panel.mat-mdc-menu-panel {
-  border: 1px solid var(--color-border);
+  position: relative;
+  overflow: visible !important;
+  margin-top: .75rem;
+  border: var(--line-card);
   background: #ffffff !important;
   box-shadow: none !important;
 }
 
-.language-menu-panel .mat-mdc-menu-item {
+.account-menu-panel.mat-mdc-menu-panel {
+  position: relative;
+  overflow: visible !important;
+  margin-top: .75rem;
+  border: var(--line-card);
+  background: var(--color-card) !important;
+  box-shadow: none !important;
+}
+
+.language-menu-panel.mat-mdc-menu-panel::before,
+.account-menu-panel.mat-mdc-menu-panel::before {
+  position: absolute;
+  top: -.52rem;
+  right: var(--menu-bubble-tail-right, 1.25rem);
+  z-index: 0;
+  width: .95rem;
+  height: .95rem;
+  border-top: var(--line-card);
+  border-left: var(--line-card);
+  background: var(--color-card);
+  content: '';
+  transform: rotate(45deg);
+}
+
+.language-menu-panel.mat-mdc-menu-panel { --menu-bubble-tail-right: 1.15rem; }
+.account-menu-panel.mat-mdc-menu-panel { --menu-bubble-tail-right: 1.3rem; }
+
+.language-menu-panel .mat-mdc-menu-content,
+.account-menu-panel .mat-mdc-menu-content {
+  position: relative;
+  z-index: 1;
+  background: var(--color-card);
+}
+
+.language-menu-panel .mat-mdc-menu-item,
+.account-menu-panel .mat-mdc-menu-item {
   min-height: 2.35rem;
   color: var(--color-text);
   font-family: var(--font-ui);
@@ -744,6 +782,14 @@ button:focus-visible,
   font-family: var(--font-ui);
   font-weight: 700;
   transform: translateY(0.25rem);
+}
+
+.language-menu-panel .mat-mdc-menu-item:hover,
+.language-menu-panel .mat-mdc-menu-item:focus-visible,
+.account-menu-panel .mat-mdc-menu-item:hover,
+.account-menu-panel .mat-mdc-menu-item:focus-visible {
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
 }
 
 .nora-stepper {
@@ -2504,7 +2550,7 @@ button.product-title-favorite .mat-ripple-element {
 /* Wspólny wygląd przycisków akcji w całym sklepie. Kontrolki ikonowe,
    suwaki i przyciski nawigacji zachowują własne, wyspecjalizowane style. */
 :is(
-  .mat-mdc-button,
+  .mat-mdc-button:not(.panel-toggle),
   .mat-mdc-outlined-button,
   .mat-mdc-unelevated-button,
   .mat-mdc-flat-button,
@@ -2526,7 +2572,7 @@ button.product-title-favorite .mat-ripple-element {
 }
 
 :is(
-  .mat-mdc-button,
+  .mat-mdc-button:not(.panel-toggle),
   .mat-mdc-outlined-button,
   .secondary-action
 ):not(:disabled) {
@@ -2547,7 +2593,7 @@ button.product-title-favorite .mat-ripple-element {
 }
 
 :is(
-  .mat-mdc-button,
+  .mat-mdc-button:not(.panel-toggle),
   .mat-mdc-outlined-button,
   .mat-mdc-unelevated-button,
   .mat-mdc-flat-button,
@@ -2561,7 +2607,7 @@ button.product-title-favorite .mat-ripple-element {
 }
 
 :is(
-  .mat-mdc-button,
+  .mat-mdc-button:not(.panel-toggle),
   .mat-mdc-outlined-button,
   .mat-mdc-unelevated-button,
   .mat-mdc-flat-button,
@@ -2585,4 +2631,10 @@ button.product-title-favorite .mat-ripple-element {
   padding: 0 .75rem !important;
   border: 0 !important;
   background: transparent !important;
+}
+
+.site-header .header-nav-button {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
