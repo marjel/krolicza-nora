@@ -1,0 +1,153 @@
+# Continuous integration: runs on every pull request and on pushes to main/develop.
+# It never touches the server — everything runs on GitHub-hosted runners.
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Prisma needs a connection string to generate clients; no database is contacted.
+  DATABASE_URL: mysql://ci:ci@localhost:3306/krolicza_nora
+  COMMERCE_DATABASE_URL: mysql://ci:ci@localhost:3306/krolicza_nora_commerce
+  IDENTITY_DATABASE_URL: mysql://ci:ci@localhost:3306/krolicza_nora_identity
+
+jobs:
+  build-and-test:
+    name: Build and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma clients
+        run: npm run db:generate
+
+      - name: Build all apps
+        run: npm run build
+
+      - name: Test content-api
+        run: npm test --workspace @krolicza-nora/content-api
+
+      - name: Test commerce-api
+        run: npm test --workspace @krolicza-nora/commerce-api
+
+      - name: Test identity-api
+        run: npm test --workspace @krolicza-nora/identity-api
+
+      - name: Test kn-frontend
+        run: npm test --workspace @krolicza-nora/kn-frontend -- --watch=false
+
+      - name: Test wkn-frontend
+        run: npm test --workspace @krolicza-nora/wkn-frontend -- --watch=false
+
+  migrations:
+    name: Database migrations apply on an empty MySQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pci"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=30
+    env:
+      DATABASE_URL: mysql://root:ci@127.0.0.1:3306/krolicza_nora
+      COMMERCE_DATABASE_URL: mysql://root:ci@127.0.0.1:3306/krolicza_nora_commerce
+      IDENTITY_DATABASE_URL: mysql://root:ci@127.0.0.1:3306/krolicza_nora_identity
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply all migrations (same command the containers run on start)
+        run: npm run db:migrate
+
+  infra-config:
+    name: Infrastructure config (Compose and Caddy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Compose files
+        run: |
+          cp infra/.env.prod.example infra/.env.prod
+          cp infra/.env.staging.example infra/.env.staging
+          docker compose -f infra/docker-compose.yml config --quiet
+          docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod config --quiet
+          docker compose -f infra/docker-compose.staging.yml --env-file infra/.env.staging config --quiet
+
+      - name: Validate Caddyfiles
+        run: |
+          for file in Caddyfile Caddyfile.staging; do
+            docker run --rm -v "$PWD/infra/$file:/etc/caddy/Caddyfile:ro" caddy:2-alpine \
+              caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          done
+
+  docker-images:
+    name: Docker image ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: content-api
+            context: apps/content-api
+            dockerfile: apps/content-api/Dockerfile
+          - service: commerce-api
+            context: apps/commerce-api
+            dockerfile: apps/commerce-api/Dockerfile
+          - service: identity-api
+            context: apps/identity-api
+            dockerfile: apps/identity-api/Dockerfile
+          - service: kn-frontend
+            context: .
+            dockerfile: apps/kn-frontend/Dockerfile
+          - service: wkn-frontend
+            context: .
+            dockerfile: apps/wkn-frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image (not pushed anywhere)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}

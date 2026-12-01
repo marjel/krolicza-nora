@@ -1,0 +1,185 @@
+# Staging: a second, fully separate copy of the whole stack on the same VPS.
+#
+# Run from the staging checkout (/opt/krolicza-nora-staging), never from production:
+#   docker compose -f infra/docker-compose.staging.yml --env-file infra/.env.staging up -d --build
+#
+# Isolation from production (infra/docker-compose.prod.yml):
+# - explicit project name below: production's `down --remove-orphans` can never touch it,
+# - own container names, volumes and network (volumes/network are prefixed by the project name),
+# - does NOT bind ports 80/443; production Caddy is not modified,
+# - reachable only on the server's loopback (127.0.0.1) — use an SSH tunnel,
+# - memory limits on every container so staging cannot starve production.
+# See docs/staging.md for the full procedure.
+name: krolicza-nora-staging
+
+x-api-defaults: &api-defaults
+  restart: unless-stopped
+  mem_limit: 384m
+  env_file:
+    - .env.staging
+  networks:
+    - staging_net
+
+x-db-defaults: &db-defaults
+  image: mysql:8.0
+  restart: unless-stopped
+  mem_limit: 512m
+  # Small footprint: staging holds little data.
+  command:
+    - --default-authentication-plugin=mysql_native_password
+    - --innodb-buffer-pool-size=64M
+    - --performance-schema=OFF
+  networks:
+    - staging_net
+
+services:
+  content-db:
+    <<: *db-defaults
+    container_name: krolicza_nora_content_db_staging
+    environment:
+      MYSQL_ROOT_PASSWORD: ${CONTENT_MYSQL_ROOT_PASSWORD:?set in .env.staging}
+      MYSQL_DATABASE: krolicza_nora
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: ${CONTENT_MYSQL_PASSWORD:?set in .env.staging}
+    # Loopback only, for seeding/debugging through an SSH tunnel. Production uses 3306-3308.
+    ports:
+      - "127.0.0.1:3316:3306"
+    volumes:
+      - content_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  commerce-db:
+    <<: *db-defaults
+    container_name: krolicza_nora_commerce_db_staging
+    environment:
+      MYSQL_ROOT_PASSWORD: ${COMMERCE_MYSQL_ROOT_PASSWORD:?set in .env.staging}
+      MYSQL_DATABASE: krolicza_nora_commerce
+      MYSQL_USER: commerce
+      MYSQL_PASSWORD: ${COMMERCE_MYSQL_PASSWORD:?set in .env.staging}
+    ports:
+      - "127.0.0.1:3317:3306"
+    volumes:
+      - commerce_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  identity-db:
+    <<: *db-defaults
+    container_name: krolicza_nora_identity_db_staging
+    environment:
+      MYSQL_ROOT_PASSWORD: ${IDENTITY_MYSQL_ROOT_PASSWORD:?set in .env.staging}
+      MYSQL_DATABASE: krolicza_nora_identity
+      MYSQL_USER: identity
+      MYSQL_PASSWORD: ${IDENTITY_MYSQL_PASSWORD:?set in .env.staging}
+    ports:
+      - "127.0.0.1:3318:3306"
+    volumes:
+      - identity_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  content-api:
+    <<: *api-defaults
+    build:
+      context: ../apps/content-api
+      dockerfile: Dockerfile
+    image: krolicza-nora-staging/content-api
+    container_name: krolicza_nora_content_api_staging
+    environment:
+      DATABASE_URL: mysql://appuser:${CONTENT_MYSQL_PASSWORD}@content-db:3306/krolicza_nora
+      PORT: 3000
+    depends_on:
+      content-db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
+
+  commerce-api:
+    <<: *api-defaults
+    build:
+      context: ../apps/commerce-api
+      dockerfile: Dockerfile
+    image: krolicza-nora-staging/commerce-api
+    container_name: krolicza_nora_commerce_api_staging
+    environment:
+      COMMERCE_DATABASE_URL: mysql://commerce:${COMMERCE_MYSQL_PASSWORD}@commerce-db:3306/krolicza_nora_commerce
+      IDENTITY_API_URL: http://identity-api:3002
+      PORT: 3001
+    depends_on:
+      commerce-db:
+        condition: service_healthy
+
+  identity-api:
+    <<: *api-defaults
+    build:
+      context: ../apps/identity-api
+      dockerfile: Dockerfile
+    image: krolicza-nora-staging/identity-api
+    container_name: krolicza_nora_identity_api_staging
+    environment:
+      IDENTITY_DATABASE_URL: mysql://identity:${IDENTITY_MYSQL_PASSWORD}@identity-db:3306/krolicza_nora_identity
+      PORT: 3002
+    depends_on:
+      identity-db:
+        condition: service_healthy
+
+  kn-frontend:
+    build:
+      context: ..
+      dockerfile: apps/kn-frontend/Dockerfile
+    image: krolicza-nora-staging/kn-frontend
+    container_name: krolicza_nora_kn_frontend_staging
+    restart: unless-stopped
+    mem_limit: 64m
+    networks:
+      - staging_net
+
+  wkn-frontend:
+    build:
+      context: ..
+      dockerfile: apps/wkn-frontend/Dockerfile
+    image: krolicza-nora-staging/wkn-frontend
+    container_name: krolicza_nora_wkn_frontend_staging
+    restart: unless-stopped
+    mem_limit: 64m
+    networks:
+      - staging_net
+
+  # Staging's own reverse proxy (plain HTTP, loopback only). Production Caddy is untouched.
+  caddy:
+    image: caddy:2-alpine
+    container_name: krolicza_nora_caddy_staging
+    restart: unless-stopped
+    mem_limit: 64m
+    depends_on:
+      - kn-frontend
+      - wkn-frontend
+      - content-api
+      - commerce-api
+      - identity-api
+    ports:
+      - "127.0.0.1:8180:8180"
+      - "127.0.0.1:8181:8181"
+    volumes:
+      - ./Caddyfile.staging:/etc/caddy/Caddyfile:ro
+    networks:
+      - staging_net
+
+volumes:
+  content_db_data:
+  commerce_db_data:
+  identity_db_data:
+  uploads:
+
+networks:
+  staging_net:

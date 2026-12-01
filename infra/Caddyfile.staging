@@ -1,0 +1,54 @@
+# Staging reverse proxy. Plain HTTP on loopback ports, reached through an SSH tunnel:
+#   http://localhost:8180  -> Królicza Nora (kn-frontend)
+#   http://localhost:8181  -> W Króliczej Norze shop (wkn-frontend)
+# Routing mirrors infra/Caddyfile (production).
+{
+	auto_https off
+	admin off
+}
+
+:8180 {
+	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+
+	handle /api/auth/* {
+		reverse_proxy identity-api:3002
+	}
+
+	handle /api/cms/* {
+		reverse_proxy content-api:3000
+	}
+
+	handle /api/uploads/* {
+		reverse_proxy content-api:3000
+	}
+
+	handle {
+		reverse_proxy kn-frontend:80
+	}
+}
+
+:8181 {
+	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+
+	handle /api/auth/* {
+		reverse_proxy identity-api:3002
+	}
+
+	handle /api/commerce/* {
+		reverse_proxy commerce-api:3001
+	}
+
+	handle /api/cms/* {
+		reverse_proxy content-api:3000
+	}
+
+	handle /api/uploads/* {
+		reverse_proxy content-api:3000
+	}
+
+	handle {
+		reverse_proxy wkn-frontend:80
+	}
+}
