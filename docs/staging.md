@@ -41,17 +41,20 @@ budowanie obrazów mocno obciąża procesor serwera.
 
    Staging potrzebuje ok. 2,5 GB RAM i kilku GB dysku.
 
-2. Sklonuj repozytorium na gałęzi `develop`:
+2. Utwórz kopię repozytorium na gałęzi `develop`. Repozytorium jest prywatne, a serwer ma już
+   dostęp do niego (tak pobiera kod deploy produkcji), więc kopię robimy z lokalnego katalogu
+   produkcji i ustawiamy jej ten sam adres zdalny. Dzięki temu nie trzeba żadnego tokenu:
 
    ```bash
-   sudo git clone --branch develop https://github.com/marjel/krolicza-nora.git /opt/krolicza-nora-staging
+   sudo git clone /opt/krolicza-nora /opt/krolicza-nora-staging
+   sudo git -C /opt/krolicza-nora-staging remote set-url origin "$(sudo git -C /opt/krolicza-nora remote get-url origin)"
+   sudo git -C /opt/krolicza-nora-staging fetch origin
+   sudo git -C /opt/krolicza-nora-staging checkout -B develop origin/develop
    ```
 
-   Repozytorium jest prywatne. Najpierw sprawdź, jak pobiera je produkcja:
-   `sudo git -C /opt/krolicza-nora remote -v`. Jeśli adres zaczyna się od `git@github.com:`,
-   serwer ma już klucz do repo i użyj tego samego adresu w `git clone`. Jeśli to `https://`,
-   git poprosi o login: zamiast hasła podaj osobisty token GitHuba z uprawnieniem tylko do
-   odczytu tego repozytorium (GitHub → Settings → Developer settings → Fine-grained tokens).
+   `git clone` z lokalnego katalogu tylko czyta repozytorium produkcji, niczego w nim nie zmienia.
+   Jeśli `fetch` poprosi o login, serwer nie ma zapisanego dostępu do GitHuba. Zatrzymaj się wtedy
+   i poproś admina o klucz wdrożeniowy (deploy key) tylko do odczytu.
 
 3. Utwórz plik z sekretami stagingu:
 
