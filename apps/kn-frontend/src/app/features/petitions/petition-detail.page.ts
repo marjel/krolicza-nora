@@ -1,13 +1,30 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map, switchMap } from 'rxjs';
+import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
-import { PetitionDetailView, PetitionsApiService, petitionErrorCode } from './petitions-api.service';
+import {
+  PetitionDetailView,
+  PetitionDocumentKind,
+  PetitionDocumentView,
+  PetitionsApiService,
+  petitionErrorCode,
+} from './petitions-api.service';
 import { PetitionTextsService } from './petitions.texts';
 
+const KIND_ICONS: Record<PetitionDocumentKind, string> = {
+  LEGISLATIVE_DRAFT: 'gavel',
+  JUSTIFICATION: 'menu_book',
+  OTHER: 'description',
+};
+
+/**
+ * /petycje/:slug and /petycje/:slug/:document — the petition and its documents
+ * (legislative draft, justification, ...) as tabs with their own URLs. The
+ * right block (counter, sign button, all PDFs) stays the same on every tab.
+ */
 @Component({
   selector: 'app-petition-detail-page',
   imports: [DatePipe, DecimalPipe, MatIconModule, RouterLink],
@@ -21,62 +38,144 @@ import { PetitionTextsService } from './petitions.texts';
       </section>
 
       <section class="content-band page-content">
+        @if (p.documents.length) {
+          <nav class="petition-tabs" [attr.aria-label]="t().documentsTitle">
+            <a [routerLink]="['/petycje', p.slug]" [class.is-active]="!documentSlug()" [attr.aria-current]="!documentSlug() ? 'page' : null">
+              <mat-icon aria-hidden="true">article</mat-icon>
+              <span>{{ t().petitionTab }}</span>
+            </a>
+            @for (document of p.documents; track document.slug) {
+              <a
+                [routerLink]="['/petycje', p.slug, document.slug]"
+                [class.is-active]="documentSlug() === document.slug"
+                [attr.aria-current]="documentSlug() === document.slug ? 'page' : null"
+              >
+                <mat-icon aria-hidden="true">{{ icon(document.kind) }}</mat-icon>
+                <span>{{ document.title }}</span>
+                @if (document.statusLabel) {
+                  <small>· {{ document.statusLabel }}</small>
+                }
+              </a>
+            }
+          </nav>
+        }
+
         <div class="petition-layout">
           <div class="petition-main">
-            <p class="petition-lead">{{ p.summary }}</p>
+            @if (documentSlug()) {
+              @if (document(); as d) {
+                <div class="petition-document-head">
+                  <h2>{{ d.title }}</h2>
+                  <p class="petition-meta">
+                    @if (d.statusLabel) { <span class="petition-status">{{ d.statusLabel }}</span> }
+                    <span>{{ t().published }}: {{ d.publishedAt | date: 'longDate' }}</span>
+                    <span>{{ t().documentVersion }} {{ d.version }}</span>
+                  </p>
+                </div>
 
-            <div class="petition-block">
-              <h2>{{ t().recipients }}</h2>
-              <ul class="petition-recipients">
-                @for (recipient of p.recipients; track $index) {
-                  <li>
-                    <strong>{{ recipient.name }}</strong>
-                    @if (recipient.description) { <span>{{ recipient.description }}</span> }
-                    @if (recipient.address) { <span>{{ recipient.address }}</span> }
-                    @if (recipient.websiteUrl) {
-                      <span><a [href]="recipient.websiteUrl" rel="noopener noreferrer" target="_blank">{{ recipient.websiteUrl }}</a></span>
-                    }
-                  </li>
+                <div class="rich-content" [innerHTML]="d.content"></div>
+
+                @if (d.kind === 'LEGISLATIVE_DRAFT') {
+                  <p class="petition-alert">{{ t().draftNote }}</p>
                 }
-              </ul>
-            </div>
 
-            <div class="rich-content" [innerHTML]="p.content"></div>
+                <div class="petition-actions">
+                  @if (d.pdfUrl) {
+                    <a class="secondary-action" [href]="d.pdfUrl" download>
+                      <span>{{ t().downloadPdf }}</span>
+                      <mat-icon aria-hidden="true">download</mat-icon>
+                    </a>
+                  }
+                  @if (p.status === 'ACTIVE') {
+                    <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
+                      <span>{{ t().signButton }}</span>
+                      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                    </a>
+                  }
+                </div>
 
-            <div class="petition-actions">
-              @if (p.status === 'ACTIVE') {
-                <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
-                  <span>{{ t().signButton }}</span>
-                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
-                </a>
+                @if (d.previousVersions.length) {
+                  <div class="petition-block">
+                    <h2>{{ t().previousVersions }}</h2>
+                    <ul class="petition-recipients">
+                      @for (version of d.previousVersions; track version.version) {
+                        <li>
+                          <strong>{{ t().documentVersion }} {{ version.version }}</strong>
+                          <span>
+                            {{ version.publishedAt | date: 'longDate' }}
+                            @if (version.statusLabel) { · {{ version.statusLabel }} }
+                            @if (version.pdfUrl) { · <a [href]="version.pdfUrl" download>PDF</a> }
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+              } @else if (documentError()) {
+                <p class="petition-alert is-error" role="alert">{{ documentError() }}</p>
+              } @else {
+                <p class="petition-small" role="status">…</p>
               }
-              @if (p.pdfUrl) {
-                <a class="secondary-action" [href]="p.pdfUrl" download>
-                  <span>{{ t().downloadPdf }}</span>
-                  <mat-icon aria-hidden="true">download</mat-icon>
-                </a>
-              }
-              <a class="secondary-action" routerLink="/petycje">
-                <span>{{ t().backToList }}</span>
-                <mat-icon aria-hidden="true">chevron_right</mat-icon>
-              </a>
-            </div>
+            } @else {
+              <p class="petition-lead">{{ p.summary }}</p>
 
-            @if (p.previousVersions.length) {
               <div class="petition-block">
-                <h2>{{ t().previousVersions }}</h2>
+                <h2>{{ t().recipients }}</h2>
                 <ul class="petition-recipients">
-                  @for (version of p.previousVersions; track version.version) {
+                  @for (recipient of p.recipients; track $index) {
                     <li>
-                      <strong>{{ t().version }} {{ version.version }}</strong>
-                      <span>
-                        {{ version.publishedAt | date: 'longDate' }}
-                        @if (version.pdfUrl) { · <a [href]="version.pdfUrl" download>PDF</a> }
-                      </span>
+                      <strong>{{ recipient.name }}</strong>
+                      @if (recipient.description) { <span>{{ recipient.description }}</span> }
+                      @if (recipient.address) { <span>{{ recipient.address }}</span> }
+                      @if (recipient.websiteUrl) {
+                        <span><a [href]="recipient.websiteUrl" rel="noopener noreferrer" target="_blank">{{ recipient.websiteUrl }}</a></span>
+                      }
                     </li>
                   }
                 </ul>
               </div>
+
+              <div class="rich-content" [innerHTML]="p.content"></div>
+
+              @if (hasDraft()) {
+                <p class="petition-alert">{{ t().draftNote }}</p>
+              }
+
+              <div class="petition-actions">
+                @if (p.status === 'ACTIVE') {
+                  <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
+                    <span>{{ t().signButton }}</span>
+                    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                  </a>
+                }
+                @if (p.pdfUrl) {
+                  <a class="secondary-action" [href]="p.pdfUrl" download>
+                    <span>{{ t().downloadPdf }}</span>
+                    <mat-icon aria-hidden="true">download</mat-icon>
+                  </a>
+                }
+                <a class="secondary-action" routerLink="/petycje">
+                  <span>{{ t().backToList }}</span>
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </a>
+              </div>
+
+              @if (p.previousVersions.length) {
+                <div class="petition-block">
+                  <h2>{{ t().previousVersions }}</h2>
+                  <ul class="petition-recipients">
+                    @for (version of p.previousVersions; track version.version) {
+                      <li>
+                        <strong>{{ t().version }} {{ version.version }}</strong>
+                        <span>
+                          {{ version.publishedAt | date: 'longDate' }}
+                          @if (version.pdfUrl) { · <a [href]="version.pdfUrl" download>PDF</a> }
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
             }
           </div>
 
@@ -92,24 +191,37 @@ import { PetitionTextsService } from './petitions.texts';
                   <span>{{ t().signButton }}</span>
                   <mat-icon aria-hidden="true">chevron_right</mat-icon>
                 </a>
-                @if (p.pdfUrl) {
-                  <a class="secondary-action" [href]="p.pdfUrl" download>
-                    <span>{{ t().downloadPdf }}</span>
-                    <mat-icon aria-hidden="true">download</mat-icon>
-                  </a>
-                }
               </div>
             } @else {
               <p class="petition-alert">{{ t().closedInfo }}</p>
-              @if (p.pdfUrl) {
-                <div class="petition-actions is-stacked">
-                  <a class="secondary-action" [href]="p.pdfUrl" download>
-                    <span>{{ t().downloadPdf }}</span>
-                    <mat-icon aria-hidden="true">download</mat-icon>
-                  </a>
-                </div>
-              }
             }
+
+            @if (p.pdfUrl || p.documents.length) {
+              <div class="petition-downloads">
+                <p class="petition-status">{{ t().documentsTitle }}</p>
+                <ul>
+                  @if (p.pdfUrl) {
+                    <li>
+                      <a [href]="p.pdfUrl" download>
+                        <mat-icon aria-hidden="true">download</mat-icon>
+                        <span>{{ t().petitionTab }} · {{ t().version }} {{ p.version }}</span>
+                      </a>
+                    </li>
+                  }
+                  @for (document of p.documents; track document.slug) {
+                    @if (document.pdfUrl) {
+                      <li>
+                        <a [href]="document.pdfUrl" download>
+                          <mat-icon aria-hidden="true">download</mat-icon>
+                          <span>{{ document.title }} · {{ document.publishedAt | date: 'shortDate' }}</span>
+                        </a>
+                      </li>
+                    }
+                  }
+                </ul>
+              </div>
+            }
+
             <p class="petition-meta">
               <span>{{ t().published }}: {{ p.publishedAt | date: 'longDate' }}</span>
               <span>{{ t().version }} {{ p.version }}</span>
@@ -138,27 +250,68 @@ export class PetitionDetailPage {
   private readonly api = inject(PetitionsApiService);
   private readonly title = inject(Title);
   private readonly texts = inject(PetitionTextsService);
+  private readonly route = inject(ActivatedRoute);
   protected readonly t = this.texts.t;
 
   protected readonly petition = signal<PetitionDetailView | null>(null);
+  protected readonly document = signal<PetitionDocumentView | null>(null);
+  protected readonly documentSlug = signal<string | null>(null);
+  protected readonly documentError = signal('');
   protected readonly error = signal(false);
   protected readonly errorText = signal('');
+  protected readonly hasDraft = computed(() => this.petition()?.documents.some((d) => d.kind === 'LEGISLATIVE_DRAFT') ?? false);
 
   constructor() {
-    inject(ActivatedRoute)
-      .paramMap.pipe(
+    // The petition is loaded once per slug; switching tabs only loads the document.
+    this.route.paramMap
+      .pipe(
         map((params) => params.get('slug') ?? ''),
+        distinctUntilChanged(),
         switchMap((slug) => this.api.detail(slug)),
       )
       .subscribe({
         next: (petition) => {
           this.petition.set(petition);
-          this.title.setTitle(`${petition.title} | Królicza Nora`);
+          this.updateTitle();
         },
         error: (error) => {
           this.error.set(true);
           this.errorText.set(petitionErrorCode(error) === 'PETITION_NOT_FOUND' ? this.t().notFound : this.t().loadError);
         },
       });
+
+    this.route.paramMap
+      .pipe(
+        map((params) => ({ slug: params.get('slug') ?? '', document: params.get('document') })),
+        distinctUntilChanged((a, b) => a.slug === b.slug && a.document === b.document),
+        switchMap(({ slug, document }) => {
+          this.documentSlug.set(document);
+          this.document.set(null);
+          this.documentError.set('');
+          if (!document) return of(null);
+          // Errors are handled per tab so the stream keeps working for the next one.
+          return this.api.document(slug, document).pipe(
+            catchError((error) => {
+              this.documentError.set(petitionErrorCode(error) === 'PETITION_NOT_FOUND' ? this.t().notFound : this.t().loadError);
+              return of(null);
+            }),
+          );
+        }),
+      )
+      .subscribe((document) => {
+        this.document.set(document);
+        this.updateTitle();
+      });
+  }
+
+  protected icon(kind: PetitionDocumentKind): string {
+    return KIND_ICONS[kind] ?? 'description';
+  }
+
+  private updateTitle(): void {
+    const petition = this.petition();
+    if (!petition) return;
+    const document = this.document();
+    this.title.setTitle(`${document ? `${document.title} — ` : ''}${petition.title} | Królicza Nora`);
   }
 }

@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
+import { PetitionDocumentsService } from './petition-documents.service';
 import { PetitionOriginGuard } from './petition-origin.guard';
 import { PetitionSignaturesService } from './petition-signatures.service';
 import { PetitionsEnabledGuard } from './petitions-enabled.guard';
@@ -25,6 +26,7 @@ export class PetitionsController {
   constructor(
     private readonly petitions: PetitionsService,
     private readonly signatures: PetitionSignaturesService,
+    private readonly documents: PetitionDocumentsService,
   ) {}
 
   @Get()
@@ -76,6 +78,30 @@ export class PetitionsController {
   @Header('Cache-Control', 'no-store')
   stats(@Param('slug') slug: string) {
     return this.petitions.stats(slug);
+  }
+
+  @Get(':slug/documents/:document')
+  document(@Param('slug') slug: string, @Param('document') document: string) {
+    return this.documents.publicDetail(slug, document);
+  }
+
+  @Get(':slug/documents/:document/pdf')
+  async documentPdf(
+    @Param('slug') slug: string,
+    @Param('document') document: string,
+    @Res() response: Response,
+  ) {
+    sendPdf(response, await this.documents.publicPdf(slug, document));
+  }
+
+  @Get(':slug/documents/:document/versions/:version/pdf')
+  async documentVersionPdf(
+    @Param('slug') slug: string,
+    @Param('document') document: string,
+    @Param('version', ParseIntPipe) version: number,
+    @Res() response: Response,
+  ) {
+    sendPdf(response, await this.documents.publicPdf(slug, document, version));
   }
 
   @Get(':slug/pdf')

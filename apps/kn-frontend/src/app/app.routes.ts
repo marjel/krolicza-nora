@@ -33,6 +33,7 @@ export const routes: Routes = [
   { path: 'petycje/:slug/potwierdz', title: 'Potwierdź poparcie', data: { mode: 'confirm' }, loadComponent: () => import('./features/petitions/petition-token-action.page').then((m) => m.PetitionTokenActionPage) },
   { path: 'petycje/:slug/wycofaj', title: 'Wycofaj poparcie', data: { mode: 'withdraw' }, loadComponent: () => import('./features/petitions/petition-token-action.page').then((m) => m.PetitionTokenActionPage) },
   { path: 'petycje/:slug/pdf', title: 'Petycja (PDF)', loadComponent: () => import('./features/petitions/petition-pdf-redirect.page').then((m) => m.PetitionPdfRedirectPage) },
+  { path: 'petycje/:slug/:document', title: 'Petycja', loadComponent: () => import('./features/petitions/petition-detail.page').then((m) => m.PetitionDetailPage) },
   { path: 'admin/petycje', title: 'Petycje — panel', canActivate: [adminGuard], loadComponent: () => import('./features/petitions/admin/admin-petitions.page').then((m) => m.AdminPetitionsPage) },
   { path: 'admin/petycje/:id', title: 'Petycja — panel', canActivate: [adminGuard], loadComponent: () => import('./features/petitions/admin/admin-petition-edit.page').then((m) => m.AdminPetitionEditPage) },
   { path: '**', title: 'Królicza Nora', loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },

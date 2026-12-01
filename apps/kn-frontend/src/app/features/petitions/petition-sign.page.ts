@@ -132,6 +132,9 @@ const COUNTRIES = ['PL', 'DE', 'CZ', 'SK', 'LT', 'UA', 'GB', 'IE', 'NL', 'BE', '
             <p class="petition-status" [class.is-active]="p.status === 'ACTIVE'">{{ t().status[p.status] }}</p>
             <h2>{{ p.title }}</h2>
             <p>{{ p.summary }}</p>
+            @if (hasDraft(p)) {
+              <p class="petition-small">{{ t().draftNote }}</p>
+            }
             <div class="petition-actions is-stacked">
               <a class="secondary-action" [routerLink]="['/petycje', p.slug]">
                 <span>{{ t().readPetition }}</span>
@@ -190,6 +193,11 @@ export class PetitionSignPage {
       next: (petition) => this.petition.set(petition),
       error: (error) => this.loadError.set(this.texts.error(petitionErrorCode(error))),
     });
+  }
+
+  /** Support concerns the petition's demand, not the wording of an attached draft law. */
+  protected hasDraft(petition: PetitionDetailView): boolean {
+    return petition.documents.some((document) => document.kind === 'LEGISLATIVE_DRAFT');
   }
 
   protected countryName(code: string): string {

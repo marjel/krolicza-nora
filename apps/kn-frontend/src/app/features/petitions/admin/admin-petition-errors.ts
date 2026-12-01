@@ -16,10 +16,12 @@ const FIELDS: Record<string, string> = {
   content: 'treść',
   recipients: 'adresaci',
   pdf: 'plik PDF',
+  slug: 'adres (dozwolone małe litery, cyfry i myślniki; nazwy podpisz, potwierdz, wycofaj, pdf są zarezerwowane)',
+  kind: 'rodzaj dokumentu',
 };
 
 export function adminPetitionError(code: string | null, fields: string[] = []): string {
   const base = (code && MESSAGES[code]) || 'Operacja nie powiodła się. Sprawdź uprawnienia i spróbuj ponownie.';
   const names = fields.map((field) => FIELDS[field] ?? field);
-  return names.length ? `${base} Brakuje: ${names.join(', ')}.` : base;
+  return names.length ? `${base} Sprawdź: ${names.join(', ')}.` : base;
 }

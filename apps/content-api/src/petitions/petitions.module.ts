@@ -4,6 +4,7 @@ import { AdminAuthService } from '../cms/admin-auth.service';
 import { MailModule } from '../mail.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PetitionAdminAccessService } from './petition-admin-access.service';
+import { PetitionDocumentsService } from './petition-documents.service';
 import { PetitionMailService } from './petition-mail.service';
 import { PetitionOriginGuard } from './petition-origin.guard';
 import { PetitionRetentionService } from './petition-retention.service';
@@ -20,6 +21,7 @@ import { PetitionsService } from './petitions.service';
   providers: [
     AdminAuthService,
     PetitionAdminAccessService,
+    PetitionDocumentsService,
     PetitionMailService,
     PetitionOriginGuard,
     PetitionRetentionService,

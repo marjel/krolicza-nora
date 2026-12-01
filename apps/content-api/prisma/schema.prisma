@@ -501,6 +501,7 @@ model Petition {
 
   currentVersion PetitionVersion?  @relation("PetitionCurrentVersion", fields: [currentVersionId], references: [id])
   versions       PetitionVersion[] @relation("PetitionVersions")
+  documents      PetitionDocument[]
 
   @@index([status, publishedAt])
 }
@@ -700,4 +701,50 @@ enum PetitionOutboxStatus {
   PENDING
   SENT
   FAILED
+}
+
+// Documents attached to a petition (legislative draft, justification, ...).
+// Versioned independently of the petition: replacing a draft law does not
+// create a new petition version and does not reset the support counter
+// (support concerns the petition's demand, not the wording of the draft).
+model PetitionDocument {
+  id         Int                  @id @default(autoincrement())
+  petitionId Int
+  slug       String               @db.VarChar(80)
+  kind       PetitionDocumentKind @default(OTHER)
+  position   Int                  @default(0)
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  petition Petition                  @relation(fields: [petitionId], references: [id], onDelete: Cascade)
+  versions PetitionDocumentVersion[]
+
+  @@unique([petitionId, slug])
+  @@index([petitionId, position])
+}
+
+model PetitionDocumentVersion {
+  id          Int       @id @default(autoincrement())
+  documentId  Int
+  version     Int
+  title       String    @db.VarChar(300)
+  // Short status shown next to the title, e.g. "wersja robocza".
+  statusLabel String?   @db.VarChar(120)
+  content     String    @db.LongText
+  contentHash String?   @db.Char(64)
+  pdfPath     String?   @db.VarChar(500)
+  pdfHash     String?   @db.Char(64)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  document PetitionDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, version])
+}
+
+enum PetitionDocumentKind {
+  LEGISLATIVE_DRAFT
+  JUSTIFICATION
+  OTHER
 }

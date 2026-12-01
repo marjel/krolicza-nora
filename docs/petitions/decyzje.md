@@ -16,6 +16,7 @@ Tu zapisujemy rozstrzygnięcia luk w specyfikacji. Stan na 1 grudnia 2026.
 | Koniec postępowania | Administrator wpisuje ręcznie w panelu datę zakończenia postępowania przez organ (`Petition.proceedingsEndedAt`). Dane CONFIRMED usuwamy 12 miesięcy po późniejszej z dat `closedAt` i `proceedingsEndedAt`. Bez tej daty dane nie są usuwane automatycznie, a panel przypomina o rocznym przeglądzie. |
 | Małe grupy geograficzne | Próg 5: w każdym zestawieniu według miejscowości lub kraju pozycje z mniej niż 5 deklaracjami łączymy w „Pozostałe”. |
 | Miejsce w menu | „Fundacja” jest osobną pozycją menu głównego, między „Królicza Nora” a „Blog” (wcześniej podpozycja „Królicza Nora”); pod nią Cel, Statut, Dane i Petycje. Etykieta zawsze „Fundacja” / „Foundation”, niezależnie od etykiety w CMS. |
+| Dokumenty petycji | Projekt ustawy, uzasadnienie i inne dokumenty to zakładki na stronie petycji (`/petycje/:slug/:dokument`), z treścią w nurcie strony i PDF-em. Mają własne wersje (`PetitionDocument`, `PetitionDocumentVersion`): publikacja nowej wersji dokumentu nie zmienia wersji petycji i nie zeruje licznika, bo poparcie dotyczy postulatu, a nie brzmienia projektu. Przy projekcie ustawy (rodzaj `LEGISLATIVE_DRAFT`) strona i formularz pokazują notkę, że projekt jest wersją roboczą. Nazwy `podpisz`, `potwierdz`, `wycofaj`, `pdf` są zarezerwowane. |
 | Walidacja wejścia | Projekt nie używa `class-validator`; walidujemy ręcznie z twardą białą listą pól (nieznane pole → 400), co odpowiada `whitelist + forbidNonWhitelisted`. |
 
 ## Wdrożenie
@@ -39,6 +40,7 @@ Zrobione w PR wprowadzającym moduł:
 - [x] Wycofanie poparcia (także po zamknięciu i zmianie wersji) i endpoint wypisania z aktualności.
 - [x] Job retencji (EXPIRED po 24 h, usuwanie niepotwierdzonych po 7 dniach, wycofanych przy najbliższym przebiegu, potwierdzonych 12 miesięcy po końcu postępowania) z dziennikiem usunięć.
 - [x] Raport zbiorczy CSV (próg 5 dla grup geograficznych, ochrona przed formułami), lista podpisów tylko dla ID z `PETITIONS_PERSONAL_DATA_ADMIN_IDS`, audyt operacji.
+- [x] Dokumenty petycji (projekt ustawy, uzasadnienie) jako zakładki z treścią i PDF-em, wersjonowane osobno od petycji; zarządzanie w panelu.
 - [x] Caddy: endpointy petycji zwracają 404 na domenie sklepu, `Referrer-Policy: no-referrer` na `/petycje/*`; wolumen na pliki petycji.
 
 Do zrobienia później:
@@ -49,6 +51,7 @@ Do zrobienia później:
 - [ ] Raport zbiorczy w PDF (jest CSV).
 - [ ] Retencja logów Caddy 30 dni, CSP i HSTS dla domeny Fundacji.
 - [ ] Testy E2E przepływu podpisu i testy integracyjne na bazie.
+- [ ] Dokumentacja OpenAPI (Swagger) — w projekcie nie ma jej dla żadnego API; odłożona do wspólnego wdrożenia dla wszystkich API.
 
 ## Uruchomienie na stagingu i produkcji
 

@@ -8,6 +8,7 @@ import { Observable, firstValueFrom } from 'rxjs';
 import { ConfirmationService } from '../../../core/confirmation.service';
 import { NotificationService } from '../../../core/notification.service';
 import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
+import { AdminPetitionDocumentsComponent } from './admin-petition-documents.component';
 import {
   AdminPetition,
   AdminPetitionStats,
@@ -21,7 +22,7 @@ import { adminPetitionError } from './admin-petition-errors';
 
 @Component({
   selector: 'app-admin-petition-edit-page',
-  imports: [DatePipe, FormsModule, MatButtonModule, RichTextEditorComponent, RouterLink],
+  imports: [AdminPetitionDocumentsComponent, DatePipe, FormsModule, MatButtonModule, RichTextEditorComponent, RouterLink],
   styleUrl: '../petitions.css',
   template: `
     <section class="content-band page-heading">
@@ -140,6 +141,10 @@ import { adminPetitionError } from './admin-petition-errors';
             </div>
           </div>
         }
+
+        <div class="petition-separator" aria-hidden="true"></div>
+        <app-admin-petition-documents [petitionId]="p.id" />
+        <div class="petition-separator" aria-hidden="true"></div>
 
         @if (published().length) {
           <h2>Opublikowane wersje</h2>

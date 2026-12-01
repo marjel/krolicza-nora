@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
 import { PetitionStatus, SignatureStatus } from '../generated/prisma';
 import { PrismaService } from '../prisma/prisma.service';
+import { PetitionDocumentsService } from './petition-documents.service';
 import { readPdf } from './petition-files';
 import { notFound } from './petition-input';
 import {
@@ -24,7 +25,10 @@ const MAX_PAGE_SIZE = 50;
 export class PetitionsService implements OnModuleInit {
   private readonly logger = new Logger('Petitions');
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly documents: PetitionDocumentsService,
+  ) {}
 
   /** Writes the current notice texts to the versioned register. */
   async onModuleInit(): Promise<void> {
@@ -150,6 +154,7 @@ export class PetitionsService implements OnModuleInit {
       closedAt: petition.closedAt?.toISOString() ?? null,
       confirmedCount: await this.confirmedCount(version.id),
       privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
+      documents: await this.documents.publicList(petition.id, petition.slug),
       notices: {
         privacyNotice: CURRENT_NOTICES.PRIVACY_NOTICE.text,
         supportDeclaration: SUPPORT_DECLARATION.replace(

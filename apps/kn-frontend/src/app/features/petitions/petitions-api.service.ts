@@ -29,6 +29,7 @@ export interface PetitionDetailView {
   closedAt: string | null;
   confirmedCount: number;
   privacyNoticeVersion: string;
+  documents: PetitionDocumentSummary[];
   notices: {
     privacyNotice: string;
     supportDeclaration: string;
@@ -36,6 +37,44 @@ export interface PetitionDetailView {
     adultDeclaration: string;
     updatesConsent: string;
   };
+}
+
+export type PetitionDocumentKind = 'LEGISLATIVE_DRAFT' | 'JUSTIFICATION' | 'OTHER';
+
+export interface PetitionDocumentSummary {
+  slug: string;
+  kind: PetitionDocumentKind;
+  title: string;
+  statusLabel: string | null;
+  version: number;
+  publishedAt: string;
+  pdfUrl: string | null;
+}
+
+export interface PetitionDocumentView extends PetitionDocumentSummary {
+  content: string;
+  contentHash: string | null;
+  previousVersions: { version: number; title: string; statusLabel: string | null; publishedAt: string; pdfUrl: string | null }[];
+}
+
+export interface AdminPetitionDocumentVersion {
+  id: number;
+  version: number;
+  title: string;
+  statusLabel: string | null;
+  content: string;
+  contentHash: string | null;
+  pdfHash: string | null;
+  hasPdf: boolean;
+  publishedAt: string | null;
+}
+
+export interface AdminPetitionDocument {
+  id: number;
+  slug: string;
+  kind: PetitionDocumentKind;
+  position: number;
+  versions: AdminPetitionDocumentVersion[];
 }
 
 export type PetitionStatusValue = 'DRAFT' | 'ACTIVE' | 'CLOSED' | 'ARCHIVED';
@@ -152,7 +191,45 @@ export class PetitionsApiService {
     return this.http.post<{ status: string }>(`${this.baseUrl}/petitions/signatures/withdraw`, { token });
   }
 
+  document(slug: string, document: string): Observable<PetitionDocumentView> {
+    return this.http.get<PetitionDocumentView>(`${this.baseUrl}/petitions/${encodeURIComponent(slug)}/documents/${encodeURIComponent(document)}`);
+  }
+
   // --- administration -----------------------------------------------------
+
+  adminDocuments(id: number): Observable<AdminPetitionDocument[]> {
+    return this.http.get<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents`, { headers: this.authHeaders() });
+  }
+
+  adminCreateDocument(id: number, body: { slug: string; kind: PetitionDocumentKind; title: string; statusLabel?: string }): Observable<AdminPetitionDocument[]> {
+    return this.http.post<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents`, body, { headers: this.authHeaders() });
+  }
+
+  adminUpdateDocument(id: number, documentId: number, body: { slug?: string; kind?: PetitionDocumentKind; position?: number }): Observable<AdminPetitionDocument[]> {
+    return this.http.patch<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents/${documentId}`, body, { headers: this.authHeaders() });
+  }
+
+  adminDeleteDocument(id: number, documentId: number): Observable<AdminPetitionDocument[]> {
+    return this.http.delete<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents/${documentId}`, { headers: this.authHeaders() });
+  }
+
+  adminCreateDocumentVersion(id: number, documentId: number): Observable<AdminPetitionDocument[]> {
+    return this.http.post<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents/${documentId}/versions`, {}, { headers: this.authHeaders() });
+  }
+
+  adminUpdateDocumentVersion(id: number, documentId: number, versionId: number, body: { title: string; statusLabel: string | null; content: string }): Observable<AdminPetitionDocument[]> {
+    return this.http.patch<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents/${documentId}/versions/${versionId}`, body, { headers: this.authHeaders() });
+  }
+
+  adminUploadDocumentPdf(id: number, documentId: number, versionId: number, file: File): Observable<AdminPetitionDocument[]> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents/${documentId}/versions/${versionId}/pdf`, form, { headers: this.authHeaders() });
+  }
+
+  adminPublishDocument(id: number, documentId: number, versionId: number): Observable<AdminPetitionDocument[]> {
+    return this.http.post<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents/${documentId}/publish`, { versionId }, { headers: this.authHeaders() });
+  }
 
   adminList(): Observable<AdminPetitionSummary[]> {
     return this.http.get<AdminPetitionSummary[]>(this.adminUrl(), { headers: this.authHeaders() });

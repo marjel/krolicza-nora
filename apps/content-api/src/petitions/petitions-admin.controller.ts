@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Headers,
   Param,
@@ -17,6 +18,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 
 import { PetitionAdminAccessService } from './petition-admin-access.service';
+import { PetitionDocumentsService } from './petition-documents.service';
 import { MAX_PDF_BYTES } from './petition-files';
 import { PetitionsAdminService } from './petitions-admin.service';
 import { PetitionsEnabledGuard } from './petitions-enabled.guard';
@@ -28,6 +30,7 @@ export class PetitionsAdminController {
   constructor(
     private readonly admin: PetitionsAdminService,
     private readonly access: PetitionAdminAccessService,
+    private readonly documents: PetitionDocumentsService,
   ) {}
 
   @Get()
@@ -133,6 +136,123 @@ export class PetitionsAdminController {
     @Headers('authorization') authorization = '',
   ) {
     return this.admin.archive(id, this.access.requireAdmin(authorization));
+  }
+
+  // --- documents (legislative draft, justification, ...) ---
+
+  @Get(':id/documents')
+  listDocuments(
+    @Param('id', ParseIntPipe) id: number,
+    @Headers('authorization') authorization = '',
+  ) {
+    this.access.requireAdmin(authorization);
+    return this.documents.adminList(id);
+  }
+
+  @Post(':id/documents')
+  createDocument(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: unknown,
+    @Headers('authorization') authorization = '',
+  ) {
+    return this.documents.create(
+      id,
+      body,
+      this.access.requireAdmin(authorization),
+    );
+  }
+
+  @Patch(':id/documents/:documentId')
+  updateDocument(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('documentId', ParseIntPipe) documentId: number,
+    @Body() body: unknown,
+    @Headers('authorization') authorization = '',
+  ) {
+    return this.documents.update(
+      id,
+      documentId,
+      body,
+      this.access.requireAdmin(authorization),
+    );
+  }
+
+  @Delete(':id/documents/:documentId')
+  deleteDocument(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('documentId', ParseIntPipe) documentId: number,
+    @Headers('authorization') authorization = '',
+  ) {
+    return this.documents.remove(
+      id,
+      documentId,
+      this.access.requireAdmin(authorization),
+    );
+  }
+
+  @Post(':id/documents/:documentId/versions')
+  createDocumentVersion(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('documentId', ParseIntPipe) documentId: number,
+    @Headers('authorization') authorization = '',
+  ) {
+    return this.documents.createVersion(
+      id,
+      documentId,
+      this.access.requireAdmin(authorization),
+    );
+  }
+
+  @Patch(':id/documents/:documentId/versions/:versionId')
+  updateDocumentVersion(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('documentId', ParseIntPipe) documentId: number,
+    @Param('versionId', ParseIntPipe) versionId: number,
+    @Body() body: unknown,
+    @Headers('authorization') authorization = '',
+  ) {
+    return this.documents.updateVersion(
+      id,
+      documentId,
+      versionId,
+      body,
+      this.access.requireAdmin(authorization),
+    );
+  }
+
+  @Post(':id/documents/:documentId/versions/:versionId/pdf')
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: MAX_PDF_BYTES, files: 1 } }),
+  )
+  uploadDocumentPdf(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('documentId', ParseIntPipe) documentId: number,
+    @Param('versionId', ParseIntPipe) versionId: number,
+    @UploadedFile() file: { buffer: Buffer } | undefined,
+    @Headers('authorization') authorization = '',
+  ) {
+    return this.documents.uploadPdf(
+      id,
+      documentId,
+      versionId,
+      file,
+      this.access.requireAdmin(authorization),
+    );
+  }
+
+  @Post(':id/documents/:documentId/publish')
+  publishDocument(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('documentId', ParseIntPipe) documentId: number,
+    @Body() body: unknown,
+    @Headers('authorization') authorization = '',
+  ) {
+    return this.documents.publish(
+      id,
+      documentId,
+      body,
+      this.access.requireAdmin(authorization),
+    );
   }
 
   @Get(':id/stats')
