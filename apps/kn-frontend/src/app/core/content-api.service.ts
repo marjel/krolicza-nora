@@ -197,7 +197,6 @@ export class ContentApiService {
       ...withDefaults('/adopcje', 'Adopcje/Pomoc', 'favorite'),
       children: [
         withDefaults('/adopcje/kroliczki', 'Króliczki do adopcji', 'pets'),
-        withDefaults('/adopcje/mapa', 'Wyszukiwarka na mapie', 'map'),
         withDefaults('/adopcje/kreator-opiekuna', 'Rejestracja opiekuna', 'person_add'),
       ],
     };

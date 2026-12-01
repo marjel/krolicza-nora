@@ -29,7 +29,6 @@ export const fallbackNavigation: NavigationContent = {
       icon: 'favorite',
       children: [
         { label: 'Kr\u00f3liczki do adopcji', path: '/adopcje/kroliczki', icon: 'pets' },
-        { label: 'Wyszukiwarka na mapie', path: '/adopcje/mapa', icon: 'map' },
         { label: 'Rejestracja opiekuna', path: '/adopcje/kreator-opiekuna', icon: 'person_add' },
       ],
     },
