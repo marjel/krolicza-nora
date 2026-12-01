@@ -1,6 +1,9 @@
 krolicza-nora.com.pl, www.krolicza-nora.com.pl {
     encode gzip
 
+    # Petition pages carry tokens in the URL fragment; never leak the address.
+    header /petycje/* Referrer-Policy no-referrer
+
     handle /api/auth/* {
         reverse_proxy identity-api:3002
     }
@@ -20,6 +23,15 @@ krolicza-nora.com.pl, www.krolicza-nora.com.pl {
 
 wkroliczejnorze.pl, www.wkroliczejnorze.pl {
     encode gzip
+
+    # Petitions belong to the foundation's site only (docs/petitions).
+    handle /api/cms/petitions* {
+        respond 404
+    }
+
+    handle /api/cms/admin/petitions* {
+        respond 404
+    }
 
     handle /api/auth/* {
         reverse_proxy identity-api:3002

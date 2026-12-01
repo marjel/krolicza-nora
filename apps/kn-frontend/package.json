@@ -22,6 +22,7 @@
     "@angular/router": "^21.2.0",
     "@ckeditor/ckeditor5-angular": "^11.1.2",
     "@krolicza-nora/auth": "0.1.0",
+    "@krolicza-nora/contracts": "0.1.0",
     "@krolicza-nora/theme": "0.1.0",
     "@krolicza-nora/ui": "0.1.0",
     "ckeditor5": "^48.2.0",

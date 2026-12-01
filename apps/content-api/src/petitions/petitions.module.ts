@@ -4,18 +4,29 @@ import { AdminAuthService } from '../cms/admin-auth.service';
 import { MailModule } from '../mail.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PetitionAdminAccessService } from './petition-admin-access.service';
+import { PetitionMailService } from './petition-mail.service';
+import { PetitionOriginGuard } from './petition-origin.guard';
+import { PetitionRetentionService } from './petition-retention.service';
+import { PetitionSignaturesService } from './petition-signatures.service';
+import { PetitionsAdminController } from './petitions-admin.controller';
+import { PetitionsAdminService } from './petitions-admin.service';
 import { PetitionsEnabledGuard } from './petitions-enabled.guard';
 import { PetitionsController } from './petitions.controller';
 import { PetitionsService } from './petitions.service';
 
 @Module({
   imports: [PrismaModule, MailModule],
-  controllers: [PetitionsController],
+  controllers: [PetitionsController, PetitionsAdminController],
   providers: [
-    PetitionsService,
-    PetitionsEnabledGuard,
-    PetitionAdminAccessService,
     AdminAuthService,
+    PetitionAdminAccessService,
+    PetitionMailService,
+    PetitionOriginGuard,
+    PetitionRetentionService,
+    PetitionSignaturesService,
+    PetitionsAdminService,
+    PetitionsEnabledGuard,
+    PetitionsService,
   ],
 })
 export class PetitionsModule {}

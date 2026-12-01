@@ -11,6 +11,9 @@
 	encode gzip
 	header X-Robots-Tag "noindex, nofollow"
 
+	# Petition pages carry tokens in the URL fragment; never leak the address.
+	header /petycje/* Referrer-Policy no-referrer
+
 	handle /api/auth/* {
 		reverse_proxy identity-api:3002
 	}
@@ -31,6 +34,15 @@
 :8181 {
 	encode gzip
 	header X-Robots-Tag "noindex, nofollow"
+
+	# Petitions belong to the foundation's site only (docs/petitions).
+	handle /api/cms/petitions* {
+		respond 404
+	}
+
+	handle /api/cms/admin/petitions* {
+		respond 404
+	}
 
 	handle /api/auth/* {
 		reverse_proxy identity-api:3002

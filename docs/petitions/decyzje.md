@@ -28,15 +28,33 @@ Tu zapisujemy rozstrzygnięcia luk w specyfikacji. Stan na 1 grudnia 2026.
 
 ## Zadania
 
+Zrobione w PR wprowadzającym moduł:
+
 - [x] Specyfikacje w repo (`docs/petitions/`).
-- [x] Fundament: modele Prisma i migracja, `PetitionModule` za flagą, kryptografia (tokeny, HMAC, szyfrowanie), kontrakty.
-- [ ] Panel: szkice, wersje, adresaci, upload PDF, publikacja, zamknięcie, archiwizacja, data końca postępowania.
-- [ ] Skan PDF (ClamAV) i osobny, niepubliczny katalog dokumentów.
-- [ ] Publiczna lista i szczegóły, strona `/petycje` z wprowadzeniem z CMS, pozycja menu.
-- [ ] Formularz, klauzula, tokeny, outbox, potwierdzenie, ponowna wysyłka, limity, licznik.
-- [ ] Wycofanie i wypisanie z aktualności.
-- [ ] Joby retencji, dziennik usunięć (do powtórzenia po odtworzeniu kopii).
-- [ ] Raporty i eksport (próg 5 dla grup geograficznych, ochrona CSV przed formułami).
-- [ ] Wysyłka aktualności o petycji: w panelu administrator pisze treść, wysyłka przez outbox do osób CONFIRMED ze zgodą na aktualności, w każdym mailu link do wypisania.
-- [ ] Caddy: operacje petycji tylko na domenie Fundacji, nagłówki (CSP, Referrer-Policy), retencja logów 30 dni.
-- [ ] Testy E2E i kryteria odbioru.
+- [x] Model danych i migracja, `PetitionModule` za flagą, kryptografia (tokeny, HMAC, szyfrowanie), kontrakty.
+- [x] Panel `/admin/petycje`: szkice, wersje, adresaci, upload PDF (sygnatura `%PDF-`, 20 MB, losowa nazwa, katalog poza `/api/uploads`), publikacja w transakcji ze skrótami treści i PDF, zamknięcie, archiwizacja, data końca postępowania, statystyki.
+- [x] Strona `/petycje` (wprowadzenie z CMS, strona `petycje`, z tekstem ze specyfikacji jako zapasowym), `/petycje/:slug`, `/petycje/:slug/pdf`.
+- [x] Formularz z klauzulą i odrębnymi zgodami, rejestr klauzul, tokeny w fragmencie URL, outbox z ponowieniami, potwierdzenie przez POST, ponowna wysyłka, limity (IP i HMAC adresu), licznik.
+- [x] Wycofanie poparcia (także po zamknięciu i zmianie wersji) i endpoint wypisania z aktualności.
+- [x] Job retencji (EXPIRED po 24 h, usuwanie niepotwierdzonych po 7 dniach, wycofanych przy najbliższym przebiegu, potwierdzonych 12 miesięcy po końcu postępowania) z dziennikiem usunięć.
+- [x] Raport zbiorczy CSV (próg 5 dla grup geograficznych, ochrona przed formułami), lista podpisów tylko dla ID z `PETITIONS_PERSONAL_DATA_ADMIN_IDS`, audyt operacji.
+- [x] Caddy: endpointy petycji zwracają 404 na domenie sklepu, `Referrer-Policy: no-referrer` na `/petycje/*`; wolumen na pliki petycji.
+
+Do zrobienia później:
+
+- [ ] Wysyłka aktualności o petycji: w panelu administrator pisze treść, wysyłka przez outbox do osób CONFIRMED ze zgodą na aktualności, w każdym mailu link do wypisania (token UNSUBSCRIBE).
+- [ ] Skan PDF (ClamAV) przed zapisem pliku.
+- [ ] Ponowne wykonanie usunięć po odtworzeniu kopii: dziennik `PetitionErasure` trzeba eksportować poza bazę, bo kopia sprzed usunięcia go nie zawiera.
+- [ ] Raport zbiorczy w PDF (jest CSV).
+- [ ] Retencja logów Caddy 30 dni, CSP i HSTS dla domeny Fundacji.
+- [ ] Testy E2E przepływu podpisu i testy integracyjne na bazie.
+
+## Uruchomienie na stagingu i produkcji
+
+1. W `infra/.env.staging` / `infra/.env.prod` ustaw `PETITIONS_DATA_KEY` i `PETITIONS_EMAIL_HMAC_KEY`
+   (każdy osobno: `openssl rand -hex 32`) oraz `PETITIONS_ENABLED`. Utrata `PETITIONS_DATA_KEY`
+   oznacza utratę dostępu do zapisanych adresów — zachowaj go w menedżerze haseł.
+2. W CMS utwórz stronę `petycje` z tekstem wprowadzenia i dodaj pozycję menu „Petycje” → `/petycje`.
+3. W panelu `/admin/petycje` utwórz petycję (slug `zakaz-sprzedazy-krolikow`), wpisz treść i adresatów,
+   prześlij PDF i opublikuj dopiero po zatwierdzeniu treści.
+4. Na produkcji `PETITIONS_ENABLED=true` dopiero po akceptacji listy kontrolnej RODO przez zarząd.
