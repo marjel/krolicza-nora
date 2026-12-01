@@ -1,17 +1,38 @@
+# Production deploy.
+#
+# Runs only after the CI workflow has passed for a push to `main` (or manually from the
+# Actions tab). New images are built while the old containers keep serving traffic; then
+# `up -d` replaces only the services whose image or config changed, so the sites are
+# unavailable for a few seconds at most instead of the whole build.
+#
+# A merge whose commit message contains [skip ci] skips CI, and therefore this deploy too.
+# Rollback procedure: docs/deploy.md
 name: Deploy to VPS
 
 on:
-  push:
-    branches:
-      - main
-      - multi-app-monorepo
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
     name: Deploy application
     runs-on: ubuntu-latest
-
+    timeout-minutes: 45
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    env:
+      DEPLOY_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1
@@ -20,16 +41,56 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT }}
+          command_timeout: 40m
+          envs: DEPLOY_SHA
           script: |
-            set -e
+            set -eu
 
             cd /opt/krolicza-nora
+            COMPOSE="docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod"
+
+            PREVIOUS_SHA=$(git rev-parse HEAD)
+            echo "Currently deployed: $PREVIOUS_SHA"
+            echo "Deploying:          $DEPLOY_SHA"
 
             git fetch origin
-            git checkout -f ${{ github.ref_name }}
-            git reset --hard origin/${{ github.ref_name }}
+            git checkout -f main
+            git reset --hard "$DEPLOY_SHA"
 
-            docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod down --remove-orphans
-            docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod up -d --build
+            echo "::group::Build images (sites keep running on the old containers)"
+            $COMPOSE build
+            echo "::endgroup::"
+
+            echo "::group::Replace changed containers"
+            $COMPOSE up -d --remove-orphans
+            echo "::endgroup::"
+
+            echo "::group::Health checks"
+            check() {
+              url="$1"; host="$2"
+              for attempt in $(seq 1 30); do
+                code=$(curl -s -o /dev/null -w '%{http_code}' --resolve "$host:443:127.0.0.1" "$url" || true)
+                if [ "$code" = "200" ]; then echo "OK   $url"; return 0; fi
+                sleep 2
+              done
+              echo "FAIL $url (last HTTP status: $code)"; return 1
+            }
+            failed=0
+            check https://krolicza-nora.com.pl/ krolicza-nora.com.pl || failed=1
+            check https://krolicza-nora.com.pl/api/auth/health krolicza-nora.com.pl || failed=1
+            check https://krolicza-nora.com.pl/api/cms/navigation krolicza-nora.com.pl || failed=1
+            check https://wkroliczejnorze.pl/ wkroliczejnorze.pl || failed=1
+            # commerce-api is known to be broken in production (database password mismatch),
+            # so its health is reported but does not fail the deploy yet.
+            check https://wkroliczejnorze.pl/api/commerce/health wkroliczejnorze.pl || echo "WARN commerce-api is not healthy (known issue)"
+            echo "::endgroup::"
+
             docker image prune -f
-            docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod ps
+            $COMPOSE ps
+
+            if [ "$failed" -ne 0 ]; then
+              echo "Deploy finished but health checks FAILED."
+              echo "To roll back, see docs/deploy.md (previous version: $PREVIOUS_SHA)."
+              exit 1
+            fi
+            echo "Deploy OK. Previous version (for rollback): $PREVIOUS_SHA"

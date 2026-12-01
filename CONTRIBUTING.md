@@ -13,9 +13,9 @@ Przepływ zmiany:
 1. Nowa gałąź od `develop`: `feature/krotki-opis` albo `fix/krotki-opis`.
 2. Pull request do `develop`. CI musi być zielone, druga osoba robi review.
 3. Po merge'u deploy na staging i sprawdzenie.
-4. Wydanie: PR z `develop` do `main`. **Merge do `main` od razu wdraża produkcję**
-   (workflow „Deploy to VPS”, obecnie z kilkuminutową przerwą działania stron), więc
-   merge robimy w uzgodnionej porze.
+4. Wydanie: PR z `develop` do `main`. **Merge do `main` wdraża produkcję**: po zielonym CI
+   startuje workflow „Deploy to VPS” (szczegóły i rollback: `docs/deploy.md`). Merge robimy,
+   gdy ktoś może popatrzeć na deploy.
 
 Pilne poprawki produkcji: gałąź `fix/…` od `main`, PR do `main`, a po wdrożeniu merge
 `main` do `develop`, żeby poprawka nie zginęła.
@@ -34,8 +34,8 @@ PR z czerwonym CI nie jest mergowany.
 ### Zmiany, które nie wymagają deployu
 
 Jeśli PR do `main` zmienia tylko dokumentację, testy albo konfigurację CI, wpisz `[skip ci]`
-w tytule commita merge'a. GitHub pominie wtedy workflowy uruchamiane pushem, w tym deploy
-produkcji.
+w tytule commita merge'a. GitHub pominie wtedy CI dla tego pusha, a deploy produkcji
+uruchamia się tylko po zielonym CI, więc też się nie wykona.
 
 ## Konwencje
 
