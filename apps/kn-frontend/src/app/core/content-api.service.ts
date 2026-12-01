@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
-import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthStore } from './auth.store';
 import { AdoptionListing, AdoptionsContent, AnimalOrganization, BlogArticleContent, BlogArticleSummary, BlogContent, CmsContentTag, CmsPageContent, HomeContent, NavLink, NavigationContent } from './cms-content';
@@ -23,8 +23,8 @@ export class ContentApiService {
 
   getNavigation(): Observable<NavigationContent> {
     return this.getWithFallback<NavigationContent>('navigation', fallbackNavigation).pipe(
-      switchMap((navigation) => forkJoin({ blog: this.getBlog(), petitions: this.petitionsEnabled() }).pipe(
-        map(({ blog, petitions }) => this.normalizeNavigation(navigation, blog.articles, petitions)),
+      switchMap((navigation) => this.getBlog().pipe(
+        map((blog) => this.normalizeNavigation(navigation, blog.articles)),
       )),
     );
   }
@@ -147,24 +147,13 @@ export class ContentApiService {
     return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
   }
 
-  /**
-   * The petitions module is behind a server-side flag (PETITIONS_ENABLED); its menu
-   * entry is shown only when the API answers, so a disabled module leaves no dead link.
-   */
-  private petitionsEnabled(): Observable<boolean> {
-    return this.http.get(`${this.baseUrl}/petitions`, { params: { pageSize: '1' } }).pipe(
-      map(() => true),
-      catchError(() => of(false)),
-    );
-  }
-
-  private normalizeNavigation(navigation: NavigationContent, articles: BlogArticleSummary[] = [], petitionsEnabled = false): NavigationContent {
-    const main = this.normalizeContentNavigation(navigation.main, articles, petitionsEnabled);
+  private normalizeNavigation(navigation: NavigationContent, articles: BlogArticleSummary[] = []): NavigationContent {
+    const main = this.normalizeContentNavigation(navigation.main, articles);
 
     return { ...navigation, main, utility: navigation.utility };
   }
 
-  private normalizeContentNavigation(links: NavLink[], articles: BlogArticleSummary[] = [], petitionsEnabled = false): NavLink[] {
+  private normalizeContentNavigation(links: NavLink[], articles: BlogArticleSummary[] = []): NavLink[] {
     const source = [...links];
     const fromAny = (path: string): NavLink | undefined => this.findLink(source, path) ?? this.findLink(fallbackNavigation.main, path);
     const withDefaults = (path: string, label: string, icon: string): NavLink => {
@@ -197,7 +186,7 @@ export class ContentApiService {
         withDefaults('/fundacja/cel', 'Cel', 'flag'),
         withDefaults('/fundacja/statut', 'Statut', 'gavel'),
         withDefaults('/fundacja/dane', 'Dane', 'info'),
-        ...(petitionsEnabled ? [{ ...withDefaults('/petycje', 'Petycje', 'campaign'), label: english ? 'Petitions' : 'Petycje' }] : []),
+        { ...withDefaults('/petycje', 'Petycje', 'campaign'), label: english ? 'Petitions' : 'Petycje' },
       ],
     };
     const blogArticles = this.mergeBlogArticleLinks(

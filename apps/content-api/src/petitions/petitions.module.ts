@@ -11,7 +11,6 @@ import { PetitionRetentionService } from './petition-retention.service';
 import { PetitionSignaturesService } from './petition-signatures.service';
 import { PetitionsAdminController } from './petitions-admin.controller';
 import { PetitionsAdminService } from './petitions-admin.service';
-import { PetitionsEnabledGuard } from './petitions-enabled.guard';
 import { PetitionsController } from './petitions.controller';
 import { PetitionsService } from './petitions.service';
 
@@ -27,7 +26,6 @@ import { PetitionsService } from './petitions.service';
     PetitionRetentionService,
     PetitionSignaturesService,
     PetitionsAdminService,
-    PetitionsEnabledGuard,
     PetitionsService,
   ],
 })

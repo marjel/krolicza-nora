@@ -94,6 +94,14 @@ export function decrypt(payload: string, key = dataKey()): string {
   ]).toString('utf8');
 }
 
+/** Both secrets are present and the data key has the right format. */
+export function petitionSecretsConfigured(): boolean {
+  return (
+    /^[0-9a-fA-F]{64}$/.test(process.env.PETITIONS_DATA_KEY ?? '') &&
+    Boolean(process.env.PETITIONS_EMAIL_HMAC_KEY)
+  );
+}
+
 /** PETITIONS_DATA_KEY: 32 bytes as 64 hex characters (openssl rand -hex 32). */
 export function dataKey(): Buffer {
   const raw = requiredSecret('PETITIONS_DATA_KEY');

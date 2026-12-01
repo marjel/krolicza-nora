@@ -20,6 +20,7 @@ export const fallbackNavigation: NavigationContent = {
         { label: 'Cel', path: '/fundacja/cel', icon: 'flag' },
         { label: 'Statut', path: '/fundacja/statut', icon: 'gavel' },
         { label: 'Dane', path: '/fundacja/dane', icon: 'info' },
+        { label: 'Petycje', path: '/petycje', icon: 'campaign' },
       ],
     },
     { label: 'Blog', path: '/blog', icon: 'article' },

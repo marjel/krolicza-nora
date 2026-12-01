@@ -86,7 +86,8 @@ export type PetitionErrorCode =
   | 'PETITION_CLOSED'
   | 'PETITION_RATE_LIMITED'
   | 'PETITION_TOKEN_INVALID'
-  | 'PETITION_VERSION_INACTIVE';
+  | 'PETITION_VERSION_INACTIVE'
+  | 'PETITION_UNAVAILABLE';
 
 export interface PetitionError {
   code: PetitionErrorCode;

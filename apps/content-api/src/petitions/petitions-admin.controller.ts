@@ -11,7 +11,6 @@ import {
   Query,
   Res,
   UploadedFile,
-  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -21,11 +20,9 @@ import { PetitionAdminAccessService } from './petition-admin-access.service';
 import { PetitionDocumentsService } from './petition-documents.service';
 import { MAX_PDF_BYTES } from './petition-files';
 import { PetitionsAdminService } from './petitions-admin.service';
-import { PetitionsEnabledGuard } from './petitions-enabled.guard';
 
 /** Every handler checks the session on the server; adminGuard in the browser is not enough. */
 @Controller('api/cms/admin/petitions')
-@UseGuards(PetitionsEnabledGuard)
 export class PetitionsAdminController {
   constructor(
     private readonly admin: PetitionsAdminService,

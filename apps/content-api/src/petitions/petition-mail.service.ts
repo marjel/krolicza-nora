@@ -13,7 +13,6 @@ import {
 import { MailService } from '../mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { decrypt, encrypt } from './petition-crypto';
-import { petitionsEnabled } from './petitions-enabled.guard';
 
 export interface OutboxPayload {
   email: string;
@@ -44,7 +43,7 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit(): void {
-    if (!petitionsEnabled() || !process.env.DATABASE_URL) return;
+    if (!process.env.DATABASE_URL) return;
     this.timer = setInterval(() => void this.processDue(), WORKER_INTERVAL_MS);
     this.timer.unref();
   }

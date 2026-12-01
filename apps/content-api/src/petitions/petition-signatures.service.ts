@@ -16,6 +16,7 @@ import {
   generateToken,
   hashToken,
   normalizeEmail,
+  petitionSecretsConfigured,
 } from './petition-crypto';
 import {
   COUNTRY_PATTERN,
@@ -60,6 +61,7 @@ export class PetitionSignaturesService {
   ) {}
 
   async sign(slug: string, raw: unknown, ip: string) {
+    this.ensureConfigured();
     if (!this.ipLimiter.take(`sign:${ip}`)) throw this.rateLimited();
 
     const body = new StrictBody(raw, SIGN_FIELDS);
@@ -441,7 +443,18 @@ export class PetitionSignaturesService {
     };
   }
 
+  /** Without the encryption secrets nothing can be stored safely: answer 503, not a crash. */
+  private ensureConfigured(): void {
+    if (!petitionSecretsConfigured()) {
+      throw petitionError(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        'PETITION_UNAVAILABLE',
+      );
+    }
+  }
+
   private readToken(raw: unknown, ip: string): string {
+    this.ensureConfigured();
     if (!this.tokenIpLimiter.take(`token:${ip}`)) throw this.rateLimited();
     const body = new StrictBody(raw, ['token']);
     const token = body.requiredString('token', 100, 20, /^[A-Za-z0-9_-]+$/);
@@ -450,6 +463,7 @@ export class PetitionSignaturesService {
   }
 
   private readSlugEmail(raw: unknown, ip: string) {
+    this.ensureConfigured();
     if (!this.ipLimiter.take(`sign:${ip}`)) throw this.rateLimited();
     const body = new StrictBody(raw, ['slug', 'email']);
     const slug = body.requiredString('slug', 160, 1, SLUG_PATTERN);

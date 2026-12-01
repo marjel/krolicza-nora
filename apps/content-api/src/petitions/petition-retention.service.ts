@@ -7,7 +7,6 @@ import {
 
 import { PetitionOutboxStatus, SignatureStatus } from '../generated/prisma';
 import { PrismaService } from '../prisma/prisma.service';
-import { petitionsEnabled } from './petitions-enabled.guard';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -28,7 +27,7 @@ export class PetitionRetentionService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly prisma: PrismaService) {}
 
   onModuleInit(): void {
-    if (!petitionsEnabled() || !process.env.DATABASE_URL) return;
+    if (!process.env.DATABASE_URL) return;
     this.timer = setInterval(
       () =>
         void this.run().catch((error: Error) =>

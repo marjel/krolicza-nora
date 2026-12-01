@@ -11,7 +11,7 @@ import {
   PRIVACY_NOTICE_VERSION,
   SUPPORT_DECLARATION,
 } from './petition-notices';
-import { petitionsEnabled } from './petitions-enabled.guard';
+import { petitionSecretsConfigured } from './petition-crypto';
 
 const PUBLIC_STATUSES = [
   PetitionStatus.ACTIVE,
@@ -32,7 +32,12 @@ export class PetitionsService implements OnModuleInit {
 
   /** Writes the current notice texts to the versioned register. */
   async onModuleInit(): Promise<void> {
-    if (!petitionsEnabled() || !process.env.DATABASE_URL) return;
+    if (!petitionSecretsConfigured()) {
+      this.logger.error(
+        'PETITIONS_DATA_KEY and PETITIONS_EMAIL_HMAC_KEY must be set (openssl rand -hex 32); signing petitions is unavailable until then',
+      );
+    }
+    if (!process.env.DATABASE_URL) return;
 
     for (const notice of Object.values(CURRENT_NOTICES)) {
       const existing = await this.prisma.petitionConsentNotice.findUnique({

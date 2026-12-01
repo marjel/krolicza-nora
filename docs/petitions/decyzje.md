@@ -24,9 +24,10 @@ Tu zapisujemy rozstrzygnięcia luk w specyfikacji. Stan na 1 grudnia 2026.
 1. Praca w gałęziach od `develop`, PR-y do `develop`.
 2. Staging (dostęp tylko przez tunel SSH, `noindex`) — tam moduł jest włączony i weryfikuje go admin.
    Staging nie ma SMTP, więc maile z linkami są w logach `content-api`.
-3. Moduł jest za flagą `PETITIONS_ENABLED` (domyślnie wyłączona). Dzięki temu kod może trafić do `main`
-   razem z innymi zmianami, zanim zarząd zatwierdzi listę kontrolną RODO.
-4. Po wyraźnej zgodzie flaga jest włączana na produkcji.
+3. Moduł nie ma flagi włączającej. Pierwotnie był za `PETITIONS_ENABLED`, żeby kod mógł trafić do `main`
+   przed akceptacją listy kontrolnej RODO. 1 grudnia 2026 r. zgoda na publikację została przekazana przez
+   admina, więc flaga została usunięta: po wdrożeniu moduł działa od razu, a „Petycje” są zawsze w menu.
+   Zmiany modułu idą na produkcję razem z najbliższym wydaniem `develop` → `main`.
 
 ## Zadania
 
@@ -56,12 +57,12 @@ Do zrobienia później:
 ## Uruchomienie na stagingu i produkcji
 
 1. W `infra/.env.staging` / `infra/.env.prod` ustaw `PETITIONS_DATA_KEY` i `PETITIONS_EMAIL_HMAC_KEY`
-   (każdy osobno: `openssl rand -hex 32`) oraz `PETITIONS_ENABLED`. Utrata `PETITIONS_DATA_KEY`
+   (każdy osobno: `openssl rand -hex 32`). Bez nich podpisywanie zwraca 503, a w logu `content-api`
+   jest komunikat o brakujących kluczach. Utrata `PETITIONS_DATA_KEY`
    oznacza utratę dostępu do zapisanych adresów — zachowaj go w menedżerze haseł.
 2. W CMS utwórz stronę `petycje` z tekstem wprowadzenia (bez niej strona pokazuje tekst ze specyfikacji).
    Pozycji menu nie dodaje się w CMS: menu główne jest składane w kodzie (`normalizeContentNavigation`
-   w `kn-frontend`). „Petycje” są w menu pod „Fundacja” (obok Cel, Statut, Dane) i pojawiają się
-   automatycznie, gdy moduł jest włączony.
+   w `kn-frontend`). „Petycje” są w menu pod „Fundacja” (obok Cel, Statut, Dane).
 3. W panelu `/admin/petycje` utwórz petycję (slug `zakaz-sprzedazy-krolikow`), wpisz treść i adresatów,
    prześlij PDF i opublikuj dopiero po zatwierdzeniu treści.
-4. Na produkcji `PETITIONS_ENABLED=true` dopiero po akceptacji listy kontrolnej RODO przez zarząd.
+4. Kafelek „Petycje” na stronie Fundacji dodaje się w CMS (przycisk bloku głównego → `/petycje`).

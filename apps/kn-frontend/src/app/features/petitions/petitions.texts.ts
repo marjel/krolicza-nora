@@ -79,6 +79,7 @@ const pl = {
     PETITION_RATE_LIMITED: 'Zbyt wiele prób w krótkim czasie. Spróbuj ponownie później.',
     PETITION_TOKEN_INVALID: 'Link jest nieważny, wygasł albo został już użyty.',
     PETITION_VERSION_INACTIVE: 'Ta wersja petycji nie jest już aktualna albo zbieranie poparcia zostało zakończone.',
+    PETITION_UNAVAILABLE: 'Podpisywanie petycji jest chwilowo niedostępne. Spróbuj ponownie później.',
     default: 'Coś poszło nie tak. Spróbuj ponownie później.',
   } as Record<string, string>,
 };
@@ -154,6 +155,7 @@ const en: PetitionTexts = {
     PETITION_RATE_LIMITED: 'Too many attempts. Please try again later.',
     PETITION_TOKEN_INVALID: 'The link is invalid, expired or has already been used.',
     PETITION_VERSION_INACTIVE: 'This version is no longer current or collection has ended.',
+    PETITION_UNAVAILABLE: 'Signing is temporarily unavailable. Please try again later.',
     default: 'Something went wrong. Please try again later.',
   },
 };

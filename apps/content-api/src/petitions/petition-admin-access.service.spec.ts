@@ -1,9 +1,8 @@
-import { ForbiddenException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
 
 import { AdminAuthService } from '../cms/admin-auth.service';
 import { PetitionAdminAccessService } from './petition-admin-access.service';
-import { PetitionsEnabledGuard } from './petitions-enabled.guard';
 
 const SECRET = 'test-session-secret';
 
@@ -44,25 +43,5 @@ describe('PetitionAdminAccessService', () => {
     expect(access.requirePersonalDataAccess(bearer({ sub: 'u3', role: 'ADMIN' })).sub).toBe('u3');
     expect(() => access.requirePersonalDataAccess(bearer({ sub: 'u1', role: 'ADMIN' }))).toThrow(ForbiddenException);
     expect(() => access.requirePersonalDataAccess(bearer({ sub: 'u2', role: 'CUSTOMER' }))).toThrow(UnauthorizedException);
-  });
-});
-
-describe('PetitionsEnabledGuard', () => {
-  const original = process.env.PETITIONS_ENABLED;
-
-  afterEach(() => {
-    process.env.PETITIONS_ENABLED = original;
-  });
-
-  it('hides the module unless explicitly enabled', () => {
-    delete process.env.PETITIONS_ENABLED;
-    expect(() => new PetitionsEnabledGuard().canActivate()).toThrow(NotFoundException);
-    process.env.PETITIONS_ENABLED = '1';
-    expect(() => new PetitionsEnabledGuard().canActivate()).toThrow(NotFoundException);
-  });
-
-  it('lets requests through when PETITIONS_ENABLED=true', () => {
-    process.env.PETITIONS_ENABLED = 'true';
-    expect(new PetitionsEnabledGuard().canActivate()).toBe(true);
   });
 });

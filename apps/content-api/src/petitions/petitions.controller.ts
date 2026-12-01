@@ -17,11 +17,9 @@ import type { Request, Response } from 'express';
 import { PetitionDocumentsService } from './petition-documents.service';
 import { PetitionOriginGuard } from './petition-origin.guard';
 import { PetitionSignaturesService } from './petition-signatures.service';
-import { PetitionsEnabledGuard } from './petitions-enabled.guard';
 import { PetitionsService } from './petitions.service';
 
 @Controller('api/cms/petitions')
-@UseGuards(PetitionsEnabledGuard)
 export class PetitionsController {
   constructor(
     private readonly petitions: PetitionsService,
