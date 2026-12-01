@@ -37,7 +37,7 @@ const pages: SeedPage[] = [
   {
     slug: 'fundacja',
     eyebrow: 'Fundacja',
-    title: 'Fundacja Kr\u00f3liczej Nory im. Maczka',
+    title: 'Fundacja Kr\u00f3licza Nora',
     body: '<p>Dzia\u0142amy na rzecz kr\u00f3lik\u00f3w potrzebuj\u0105cych leczenia, bezpiecznego domu tymczasowego i odpowiedzialnej adopcji.</p>',
   },
   {
@@ -50,19 +50,19 @@ const pages: SeedPage[] = [
     slug: 'o-fundacji',
     eyebrow: 'Fundacja',
     title: 'O fundacji',
-    body: '<p>Fundacja Kr\u00f3liczej Nory im. Maczka powsta\u0142a z potrzeby stworzenia trwa\u0142ego zaplecza dla ratowania kr\u00f3lik\u00f3w i upowszechniania odpowiedzialnej opieki.</p>',
+    body: '<p>Fundacja Kr\u00f3licza Nora powsta\u0142a z potrzeby stworzenia trwa\u0142ego zaplecza dla ratowania kr\u00f3lik\u00f3w i upowszechniania odpowiedzialnej opieki.</p>',
   },
   {
     slug: 'statut',
     eyebrow: 'Fundacja',
     title: 'Statut',
-    body: '<p>W tym miejscu zostanie opublikowany aktualny statut Fundacji Kr\u00f3liczej Nory im. Maczka.</p>',
+    body: '<p>W tym miejscu zostanie opublikowany aktualny statut Fundacji Kr\u00f3licza Nora.</p>',
   },
   {
     slug: 'dane',
     eyebrow: 'Fundacja',
     title: 'Dane fundacji',
-    body: '<p><strong>Fundacja Kr\u00f3liczej Nory im. Maczka</strong><br>ul. Bli\u017ani\u0105t 14D/9, 61-244 Pozna\u0144<br>E-mail: kroliczanora.poznan@gmail.com<br>Telefon: +48 787 569 833</p>',
+    body: '<h2>Dane Fundacji Królicza Nora</h2><p><strong>Nazwa:</strong> Fundacja Królicza Nora<br><strong>Forma prawna:</strong> fundacja<br><strong>KRS:</strong> 0001279381 (wpis do rejestru stowarzyszeń i rejestru przedsiębiorców 16 listopada 2026 r.)<br><strong>NIP:</strong> 7831967760<br><strong>REGON:</strong> 546191804</p><p><strong>Adres siedziby:</strong> ul. Strzelecka 29A/39, 61-846 Poznań<br><strong>Adres e-mail:</strong> <a href="mailto:fundacja@krolicza-nora.com.pl">fundacja@krolicza-nora.com.pl</a><br><strong>Strona internetowa:</strong> <a href="https://krolicza-nora.com.pl">krolicza-nora.com.pl</a></p><p><em>Statut, sposób reprezentacji oraz numer rachunku bankowego zostaną opublikowane w tym miejscu.</em></p>',
   },
   {
     slug: 'adopcje',
@@ -253,7 +253,7 @@ async function seedAdoptions(): Promise<void> {
     update: { isVisible: true },
     create: {
       slug: 'fundacja-kroliczej-nory',
-      name: 'Fundacja Kr\u00f3liczej Nory im. Maczka',
+      name: 'Fundacja Kr\u00f3licza Nora',
       shortName: 'Kr\u00f3licza Nora',
       type: 'FOUNDATION',
       acceptsRabbits: true,
@@ -309,7 +309,7 @@ async function seedAdoptions(): Promise<void> {
     {
       slug: 'jowisz-szuka-domu',
       title: 'Jowisz szuka domu',
-      organization: 'Fundacja Kr\u00f3liczej Nory im. Maczka',
+      organization: 'Fundacja Kr\u00f3licza Nora',
       location: 'Pozna\u0144',
       regionSlug: 'wielkopolskie',
       contactEmail: 'kroliczanora.poznan@gmail.com',
@@ -319,7 +319,7 @@ async function seedAdoptions(): Promise<void> {
     {
       slug: 'julka-szuka-domu',
       title: 'Julka szuka domu',
-      organization: 'Fundacja Kr\u00f3liczej Nory im. Maczka',
+      organization: 'Fundacja Kr\u00f3licza Nora',
       location: 'Pozna\u0144',
       regionSlug: 'wielkopolskie',
       contactEmail: 'kroliczanora.poznan@gmail.com',
