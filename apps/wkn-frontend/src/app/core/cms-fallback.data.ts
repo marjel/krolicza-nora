@@ -106,7 +106,7 @@ export const fallbackNavigation: NavigationContent = {
           path: '/fundacja',
           icon: 'volunteer_activism',
           children: [
-            { label: 'Fundacja Króliczej Nory im. Maczka', path: '/fundacja/o-fundacji', icon: 'volunteer_activism' },
+            { label: 'Fundacja Królicza Nora', path: '/fundacja/o-fundacji', icon: 'volunteer_activism' },
             { label: 'Statut', path: '/fundacja/statut', icon: 'gavel' },
             { label: 'Króliczki do adopcji', path: '/fundacja/adopcje', icon: 'pets' },
           ],

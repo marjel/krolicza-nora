@@ -45,7 +45,7 @@ export const fallbackHomeContent: HomeContent = {
   body: 'Tu opowiemy o misji, adopcjach, dzia\u0142aniach fundacji i codziennej pracy. Serwis ma prowadzi\u0107 do \u015bwiadomej opieki nad zwierz\u0119tami.',
   sections: [
     { title: 'Misja', body: 'Warto\u015bci, zasady i tre\u015bci edukacyjne zgodne z dobrostanem zwierz\u0105t.', icon: 'eco' },
-    { title: 'Fundacja', body: 'Podstawowe informacje o Fundacji Kr\u00f3liczej Nory im. Maczka.', icon: 'volunteer_activism' },
+    { title: 'Fundacja', body: 'Podstawowe informacje o Fundacji Kr\u00f3licza Nora.', icon: 'volunteer_activism' },
     { title: 'Media spo\u0142eczno\u015bciowe', body: 'Agregacja aktywno\u015bci i kana\u0142\u00f3w, kt\u00f3re p\u00f3\u017aniej podepniemy przez CMS.', icon: 'share' },
     { title: 'Adopcje', body: 'Profile kr\u00f3liczk\u00f3w szukaj\u0105cych odpowiedzialnych opiekun\u00f3w.', icon: 'pets' },
   ],
