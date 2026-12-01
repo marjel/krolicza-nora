@@ -468,7 +468,7 @@ export class CmsEditorDialogComponent {
       organization: 'Fundacja Króliczej Nory',
       location: 'Poznań',
       regionSlug: 'wielkopolskie',
-      contactEmail: 'kroliczanora.poznan@gmail.com',
+      contactEmail: 'fundacja@krolicza-nora.com.pl',
       contactPhone: '+48 787 569 833',
       isPublished: true,
       position: 0,

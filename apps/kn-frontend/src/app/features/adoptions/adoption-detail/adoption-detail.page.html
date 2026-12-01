@@ -9,7 +9,7 @@
   <section class="adoption-contact" aria-label="Kontakt w sprawie adopcji">
     <h2>Kontakt</h2>
     <ul>
-      <li><mat-icon aria-hidden="true">mail</mat-icon><a [href]="'mailto:' + (currentListing().contactEmail || 'kroliczanora.poznan@gmail.com')">{{ currentListing().contactEmail || 'kroliczanora.poznan@gmail.com' }}</a></li>
+      <li><mat-icon aria-hidden="true">mail</mat-icon><a [href]="'mailto:' + (currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl')">{{ currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl' }}</a></li>
       @if (currentListing().contactPhone) {
         <li><mat-icon aria-hidden="true">phone</mat-icon><a [href]="'tel:' + currentListing().contactPhone">{{ currentListing().contactPhone }}</a></li>
       }
@@ -85,7 +85,7 @@
               <li aria-label="Skąd"><mat-icon aria-hidden="true" title="Skąd">business</mat-icon><strong>{{ currentListing().organization }}</strong></li>
               <li aria-label="Województwo"><mat-icon aria-hidden="true" title="Województwo">place</mat-icon><strong>{{ regionLabel() }}</strong></li>
               <li aria-label="Choroby"><mat-icon aria-hidden="true" title="Choroby">medical_services</mat-icon><strong>{{ healthLabel(rabbit) }}</strong></li>
-              <li aria-label="Email"><mat-icon aria-hidden="true" title="Email">mail</mat-icon><strong><a [href]="'mailto:' + (currentListing().contactEmail || 'kroliczanora.poznan@gmail.com')">{{ currentListing().contactEmail || 'kroliczanora.poznan@gmail.com' }}</a></strong></li>
+              <li aria-label="Email"><mat-icon aria-hidden="true" title="Email">mail</mat-icon><strong><a [href]="'mailto:' + (currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl')">{{ currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl' }}</a></strong></li>
               @if (currentListing().contactPhone) {
                 <li aria-label="Telefon"><mat-icon aria-hidden="true" title="Telefon">phone</mat-icon><strong><a [href]="'tel:' + currentListing().contactPhone">{{ currentListing().contactPhone }}</a></strong></li>
               }

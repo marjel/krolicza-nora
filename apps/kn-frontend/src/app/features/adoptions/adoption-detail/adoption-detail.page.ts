@@ -44,7 +44,7 @@ export class AdoptionDetailPage {
     title: '',
     names: [],
     organization: '',
-    contactEmail: 'kroliczanora.poznan@gmail.com',
+    contactEmail: 'fundacja@krolicza-nora.com.pl',
     contactPhone: '+48 787 569 833',
     rabbits: [],
     updatedAt: null,
