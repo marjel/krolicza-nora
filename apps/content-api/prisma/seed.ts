@@ -62,7 +62,7 @@ const pages: SeedPage[] = [
     slug: 'dane',
     eyebrow: 'Fundacja',
     title: 'Dane fundacji',
-    body: '<h2>Dane Fundacji Królicza Nora</h2><p><strong>Nazwa:</strong> Fundacja Królicza Nora<br><strong>Forma prawna:</strong> fundacja<br><strong>KRS:</strong> 0001279381 (wpis do rejestru stowarzyszeń i rejestru przedsiębiorców 16 listopada 2026 r.)<br><strong>NIP:</strong> 7831967760<br><strong>REGON:</strong> 546191804</p><p><strong>Adres siedziby:</strong> ul. Strzelecka 29A/39, 61-846 Poznań<br><strong>Adres e-mail:</strong> <a href="mailto:fundacja@krolicza-nora.com.pl">fundacja@krolicza-nora.com.pl</a><br><strong>Strona internetowa:</strong> <a href="https://krolicza-nora.com.pl">krolicza-nora.com.pl</a></p><p><em>Statut, sposób reprezentacji oraz numer rachunku bankowego zostaną opublikowane w tym miejscu.</em></p>',
+    body: '<h2>Dane Fundacji Królicza Nora</h2><p><strong>Nazwa:</strong> Fundacja Królicza Nora<br><strong>Forma prawna:</strong> fundacja<br><strong>KRS:</strong> 0001279381 (wpis do rejestru stowarzyszeń i rejestru przedsiębiorców 16 listopada 2026 r.)<br><strong>NIP:</strong> 7831967760<br><strong>REGON:</strong> 546191804</p><p><strong>Adres siedziby:</strong> ul. Strzelecka 29A lok. 39, 61-846 Poznań<br><strong>Adres e-mail:</strong> <a href="mailto:fundacja@krolicza-nora.com.pl">fundacja@krolicza-nora.com.pl</a><br><strong>Strona internetowa:</strong> <a href="https://krolicza-nora.com.pl">krolicza-nora.com.pl</a></p><p><em>Statut, sposób reprezentacji oraz numer rachunku bankowego zostaną opublikowane w tym miejscu.</em></p>',
   },
   {
     slug: 'adopcje',
