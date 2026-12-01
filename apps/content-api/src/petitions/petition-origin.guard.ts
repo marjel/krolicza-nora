@@ -6,7 +6,13 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 
-const DEV_ORIGINS = ['http://localhost:4200', 'http://127.0.0.1:4200'];
+// Local dev servers (kn-frontend runs on 4300; same list as CORS in main.ts).
+const DEV_ORIGINS = [
+  'http://localhost:4200',
+  'http://127.0.0.1:4200',
+  'http://localhost:4300',
+  'http://127.0.0.1:4300',
+];
 
 /**
  * Browser POSTs to the petitions API must come from the foundation's site

@@ -8,18 +8,18 @@ export const fallbackNavigation: NavigationContent = {
       icon: 'home',
       children: [
         { label: 'Misja', path: '/misja', icon: 'eco' },
-        {
-          label: 'Fundacja',
-          path: '/fundacja',
-          icon: 'volunteer_activism',
-          children: [
-            { label: 'Cel', path: '/fundacja/cel', icon: 'flag' },
-            { label: 'Statut', path: '/fundacja/statut', icon: 'gavel' },
-            { label: 'Dane', path: '/fundacja/dane', icon: 'info' },
-          ],
-        },
         { label: 'Media spo\u0142eczno\u015bciowe', path: '/media-spolecznosciowe', icon: 'share' },
         { label: 'Kontakt', path: '/kontakt', icon: 'mail' },
+      ],
+    },
+    {
+      label: 'Fundacja',
+      path: '/fundacja',
+      icon: 'volunteer_activism',
+      children: [
+        { label: 'Cel', path: '/fundacja/cel', icon: 'flag' },
+        { label: 'Statut', path: '/fundacja/statut', icon: 'gavel' },
+        { label: 'Dane', path: '/fundacja/dane', icon: 'info' },
       ],
     },
     { label: 'Blog', path: '/blog', icon: 'article' },

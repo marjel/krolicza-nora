@@ -15,6 +15,7 @@ Tu zapisujemy rozstrzygnięcia luk w specyfikacji. Stan na 1 grudnia 2026.
 | Aktualności (MVP) | Zbieramy wyłącznie zgodę i obsługujemy wypisanie. Wysyłka aktualności jest osobnym zadaniem (niżej). |
 | Koniec postępowania | Administrator wpisuje ręcznie w panelu datę zakończenia postępowania przez organ (`Petition.proceedingsEndedAt`). Dane CONFIRMED usuwamy 12 miesięcy po późniejszej z dat `closedAt` i `proceedingsEndedAt`. Bez tej daty dane nie są usuwane automatycznie, a panel przypomina o rocznym przeglądzie. |
 | Małe grupy geograficzne | Próg 5: w każdym zestawieniu według miejscowości lub kraju pozycje z mniej niż 5 deklaracjami łączymy w „Pozostałe”. |
+| Miejsce w menu | „Fundacja” jest osobną pozycją menu głównego, między „Królicza Nora” a „Blog” (wcześniej podpozycja „Królicza Nora”); pod nią Cel, Statut, Dane i Petycje. Etykieta zawsze „Fundacja” / „Foundation”, niezależnie od etykiety w CMS. |
 | Walidacja wejścia | Projekt nie używa `class-validator`; walidujemy ręcznie z twardą białą listą pól (nieznane pole → 400), co odpowiada `whitelist + forbidNonWhitelisted`. |
 
 ## Wdrożenie
@@ -54,7 +55,10 @@ Do zrobienia później:
 1. W `infra/.env.staging` / `infra/.env.prod` ustaw `PETITIONS_DATA_KEY` i `PETITIONS_EMAIL_HMAC_KEY`
    (każdy osobno: `openssl rand -hex 32`) oraz `PETITIONS_ENABLED`. Utrata `PETITIONS_DATA_KEY`
    oznacza utratę dostępu do zapisanych adresów — zachowaj go w menedżerze haseł.
-2. W CMS utwórz stronę `petycje` z tekstem wprowadzenia i dodaj pozycję menu „Petycje” → `/petycje`.
+2. W CMS utwórz stronę `petycje` z tekstem wprowadzenia (bez niej strona pokazuje tekst ze specyfikacji).
+   Pozycji menu nie dodaje się w CMS: menu główne jest składane w kodzie (`normalizeContentNavigation`
+   w `kn-frontend`). „Petycje” są w menu pod „Fundacja” (obok Cel, Statut, Dane) i pojawiają się
+   automatycznie, gdy moduł jest włączony.
 3. W panelu `/admin/petycje` utwórz petycję (slug `zakaz-sprzedazy-krolikow`), wpisz treść i adresatów,
    prześlij PDF i opublikuj dopiero po zatwierdzeniu treści.
 4. Na produkcji `PETITIONS_ENABLED=true` dopiero po akceptacji listy kontrolnej RODO przez zarząd.
