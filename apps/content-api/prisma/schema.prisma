@@ -477,3 +477,227 @@ enum AdoptionHomeType {
   TEMPORARY
   PERMANENT
 }
+
+// ---------------------------------------------------------------------------
+// Petitions — see docs/petitions/. Personal data lives only in
+// PetitionSignature (email encrypted in the application) and is removed by
+// retention jobs; aggregates and audit entries hold no personal data.
+// ---------------------------------------------------------------------------
+
+model Petition {
+  id                 Int            @id @default(autoincrement())
+  slug               String         @unique @db.VarChar(160)
+  status             PetitionStatus @default(DRAFT)
+  currentVersionId   Int?           @unique
+  coverImageUrl      String?        @db.VarChar(500)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  publishedAt        DateTime?
+  closedAt           DateTime?
+  // Entered by an administrator when the authority finishes handling the
+  // petition; retention of confirmed signatures counts from the later of
+  // closedAt and this date.
+  proceedingsEndedAt DateTime?
+
+  currentVersion PetitionVersion?  @relation("PetitionCurrentVersion", fields: [currentVersionId], references: [id])
+  versions       PetitionVersion[] @relation("PetitionVersions")
+
+  @@index([status, publishedAt])
+}
+
+model PetitionVersion {
+  id          Int       @id @default(autoincrement())
+  petitionId  Int
+  version     Int
+  title       String    @db.VarChar(300)
+  summary     String    @db.Text
+  content     String    @db.LongText
+  contentHash String?   @db.Char(64)
+  pdfPath     String?   @db.VarChar(500)
+  pdfHash     String?   @db.Char(64)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  petition   Petition            @relation("PetitionVersions", fields: [petitionId], references: [id], onDelete: Cascade)
+  currentOf  Petition?           @relation("PetitionCurrentVersion")
+  recipients PetitionRecipient[]
+  signatures PetitionSignature[]
+
+  @@unique([petitionId, version])
+}
+
+model PetitionRecipient {
+  id                Int     @id @default(autoincrement())
+  petitionVersionId Int
+  position          Int     @default(0)
+  name              String  @db.VarChar(300)
+  description       String? @db.Text
+  address           String? @db.VarChar(500)
+  websiteUrl        String? @db.VarChar(500)
+
+  version PetitionVersion @relation(fields: [petitionVersionId], references: [id], onDelete: Cascade)
+
+  @@index([petitionVersionId, position])
+}
+
+model PetitionSignature {
+  id                   Int             @id @default(autoincrement())
+  petitionVersionId    Int
+  firstName            String          @db.VarChar(100)
+  lastName             String          @db.VarChar(100)
+  // AES-256-GCM ciphertext of the normalized address (see petition-crypto.ts).
+  emailEncrypted       String          @db.VarChar(1024)
+  // HMAC-SHA256 of the normalized address, used only for deduplication.
+  emailKey             String          @db.Char(64)
+  city                 String?         @db.VarChar(120)
+  countryCode          String?         @db.Char(2)
+  status               SignatureStatus @default(PENDING)
+  privacyNoticeVersion String          @db.VarChar(20)
+  supportDeclaredAt    DateTime
+  adultDeclaredAt      DateTime
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  confirmedAt          DateTime?
+  withdrawnAt          DateTime?
+
+  version  PetitionVersion      @relation(fields: [petitionVersionId], references: [id])
+  consents PetitionConsent[]
+  tokens   PetitionToken[]
+  outbox   PetitionMailOutbox[]
+
+  @@unique([petitionVersionId, emailKey])
+  @@index([petitionVersionId, status, confirmedAt])
+  @@index([status, createdAt])
+}
+
+// Versioned register of the exact texts people agreed to. Published
+// versions are never edited; a change means a new version.
+model PetitionConsentNotice {
+  id          Int                @id @default(autoincrement())
+  kind        PetitionNoticeKind
+  version     String             @db.VarChar(20)
+  text        String             @db.LongText
+  textHash    String             @db.Char(64)
+  createdAt   DateTime           @default(now())
+  publishedAt DateTime?
+
+  @@unique([kind, version])
+}
+
+model PetitionConsent {
+  id            Int                 @id @default(autoincrement())
+  signatureId   Int
+  type          PetitionConsentType
+  noticeVersion String              @db.VarChar(20)
+  textHash      String              @db.Char(64)
+  grantedAt     DateTime
+  revokedAt     DateTime?
+
+  signature PetitionSignature @relation(fields: [signatureId], references: [id], onDelete: Cascade)
+
+  @@index([signatureId, type])
+}
+
+model PetitionToken {
+  id          Int                  @id @default(autoincrement())
+  signatureId Int
+  purpose     PetitionTokenPurpose
+  // SHA-256 of the raw token; the raw token is never stored in plain text.
+  tokenHash   String               @unique @db.Char(64)
+  createdAt   DateTime             @default(now())
+  expiresAt   DateTime
+  usedAt      DateTime?
+  revokedAt   DateTime?
+
+  signature PetitionSignature @relation(fields: [signatureId], references: [id], onDelete: Cascade)
+
+  @@index([signatureId, purpose])
+  @@index([expiresAt])
+}
+
+model PetitionMailOutbox {
+  id               Int                  @id @default(autoincrement())
+  signatureId      Int
+  template         PetitionMailTemplate
+  // AES-256-GCM ciphertext of the template variables (contains the raw token).
+  payloadEncrypted String               @db.Text
+  status           PetitionOutboxStatus @default(PENDING)
+  attempts         Int                  @default(0)
+  nextAttemptAt    DateTime             @default(now())
+  lastError        String?              @db.VarChar(500)
+  createdAt        DateTime             @default(now())
+  sentAt           DateTime?
+
+  signature PetitionSignature @relation(fields: [signatureId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+}
+
+// Administrative actions. actorId is the identity-api session subject, a
+// logical reference and not a foreign key. No personal data in metadata.
+model PetitionAudit {
+  id         Int      @id @default(autoincrement())
+  actorId    String?  @db.VarChar(100)
+  action     String   @db.VarChar(80)
+  entityType String   @db.VarChar(40)
+  entityId   Int?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+// Journal of erased signatures, replayed after restoring a backup so that
+// deletions are not undone. Holds only identifiers.
+model PetitionErasure {
+  id          Int      @id @default(autoincrement())
+  signatureId Int
+  reason      String   @db.VarChar(40)
+  erasedAt    DateTime @default(now())
+
+  @@index([erasedAt])
+}
+
+enum PetitionStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+  ARCHIVED
+}
+
+enum SignatureStatus {
+  PENDING
+  CONFIRMED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum PetitionNoticeKind {
+  PRIVACY_NOTICE
+  PROCESSING_CONSENT
+  UPDATES_CONSENT
+}
+
+enum PetitionConsentType {
+  PROCESSING
+  UPDATES
+}
+
+enum PetitionTokenPurpose {
+  CONFIRM
+  WITHDRAW
+  UNSUBSCRIBE
+}
+
+enum PetitionMailTemplate {
+  CONFIRM_SIGNATURE
+  WITHDRAW_SIGNATURE
+}
+
+enum PetitionOutboxStatus {
+  PENDING
+  SENT
+  FAILED
+}
