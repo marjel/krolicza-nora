@@ -21,6 +21,7 @@ dist/
 # Uploaded CMS media
 apps/content-api/uploads/*
 !apps/content-api/uploads/.gitkeep
+apps/content-api/petition-files/
 node_modules
 apps/commerce-api/generated/
 apps/commerce-api/src/generated/

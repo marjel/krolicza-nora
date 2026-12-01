@@ -77,6 +77,7 @@ services:
       - "3000"
     volumes:
       - krolicza_nora_uploads:/app/uploads
+      - krolicza_nora_petition_files:/app/petition-files
     networks:
       - krolicza_nora_net
 
@@ -163,6 +164,7 @@ volumes:
   krolicza_nora_commerce_db_prod_data:
   krolicza_nora_identity_db_prod_data:
   krolicza_nora_uploads:
+  krolicza_nora_petition_files:
   krolicza_nora_caddy_data:
   krolicza_nora_caddy_config:
 

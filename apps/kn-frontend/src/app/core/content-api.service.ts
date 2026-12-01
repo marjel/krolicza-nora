@@ -168,21 +168,25 @@ export class ContentApiService {
     };
 
     const search = fromAny('__search') ?? { label: 'Szukaj', path: '__search', icon: 'search' };
-    const foundation = {
-      ...withDefaults('/fundacja', 'Fundacja', 'volunteer_activism'),
-      children: [
-        withDefaults('/fundacja/cel', 'Cel', 'flag'),
-        withDefaults('/fundacja/statut', 'Statut', 'gavel'),
-        withDefaults('/fundacja/dane', 'Dane', 'info'),
-      ],
-    };
     const home = {
       ...withDefaults('/', 'Królicza Nora', 'home'),
       children: [
         withDefaults('/misja', 'Misja', 'eco'),
-        foundation,
         withDefaults('/media-spolecznosciowe', 'Media Społecznościowe', 'share'),
         withDefaults('/kontakt', 'Kontakt', 'mail'),
+      ],
+    };
+    // The foundation is a top-level section, always labelled with the single word
+    // "Fundacja" regardless of the label stored in the CMS menu.
+    const english = this.language.activeLanguage() === 'en';
+    const foundation = {
+      ...withDefaults('/fundacja', 'Fundacja', 'volunteer_activism'),
+      label: english ? 'Foundation' : 'Fundacja',
+      children: [
+        withDefaults('/fundacja/cel', 'Cel', 'flag'),
+        withDefaults('/fundacja/statut', 'Statut', 'gavel'),
+        withDefaults('/fundacja/dane', 'Dane', 'info'),
+        { ...withDefaults('/petycje', 'Petycje', 'campaign'), label: english ? 'Petitions' : 'Petycje' },
       ],
     };
     const blogArticles = this.mergeBlogArticleLinks(
@@ -201,7 +205,7 @@ export class ContentApiService {
       ],
     };
 
-    return [search, home, blog, adoptions];
+    return [search, home, foundation, blog, adoptions];
   }
 
   private findLink(links: NavLink[], path: string): NavLink | undefined {
