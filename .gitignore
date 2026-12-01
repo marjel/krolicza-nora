@@ -6,9 +6,11 @@ apps/*/.env.*
 !*.env.example
 !apps/*/.env.example
 !infra/.env.prod.example
+!infra/.env.staging.example
 
 # Production secrets
 infra/.env.prod
+infra/.env.staging
 .run-logs/
 
 # Build output
