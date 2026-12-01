@@ -12,7 +12,8 @@ export const routes: Routes = [
   { path: 'adopcje', title: 'Adopcje', loadComponent: () => import('./features/adoptions/adoptions-home/adoptions-home.page').then((m) => m.AdoptionsHomePage) },
   { path: 'adopcje/kroliczki', title: 'Króliczki do adopcji', loadComponent: () => import('./features/adoptions/adoption-list/adoption-list.page').then((m) => m.AdoptionListPage) },
   { path: 'adopcje/kroliczki/:slug', title: 'Ogłoszenie adopcyjne', loadComponent: () => import('./features/adoptions/adoption-detail/adoption-detail.page').then((m) => m.AdoptionDetailPage) },
-  { path: 'adopcje/mapa', title: 'Wyszukiwarka adopcji na mapie', loadComponent: () => import('./features/adoptions/adoption-map/adoption-map.page').then((m) => m.AdoptionMapPage) },
+  // Mapa adopcji tymczasowo wyłączona (prośba organizacji o usunięcie z mapy). Stare linki przekierowują do listy ogłoszeń.
+  { path: 'adopcje/mapa', pathMatch: 'full', redirectTo: 'adopcje/kroliczki' },
   { path: 'adopcje/kreator-opiekuna', title: 'Kreator opiekuna', loadComponent: () => import('./features/adoptions/guardian-creator/guardian-creator.page').then((m) => m.GuardianCreatorPage) },
   { path: 'fundacja', title: 'Fundacja', data: { cmsSlug: 'fundacja' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'fundacja/cel', title: 'Cel fundacji', data: { cmsSlug: 'cel' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },

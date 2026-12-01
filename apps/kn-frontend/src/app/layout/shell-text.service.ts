@@ -17,7 +17,7 @@ export class ShellTextService {
       credits: '\u00a92026 designed and developed by Kr\u00f3liczaNora',
       footerDescription: english
         ? 'Foundation, adoptions and information in one ecosystem.'
-        : 'Adopcje, ogłoszenia, blog, mapa fundacji, stowarzyszeń oraz domów tymczasowych a także aktualności i inne informacje o królikach i zapewnianiu im właściwej opieki - w jednym ekosystemie.',
+        : 'Adopcje, ogłoszenia, blog, a także aktualności i inne informacje o królikach i zapewnianiu im właściwej opieki - w jednym ekosystemie.',
       footerLabel: english ? 'Footer' : 'Stopka',
       privacy: english ? 'Privacy policy' : 'Polityka prywatno\u015bci',
       headerLabel: english ? 'Site header' : 'Nag\u0142\u00f3wek serwisu',
