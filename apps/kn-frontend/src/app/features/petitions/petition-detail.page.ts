@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
@@ -10,85 +10,127 @@ import { PetitionTextsService } from './petitions.texts';
 
 @Component({
   selector: 'app-petition-detail-page',
-  imports: [DatePipe, DecimalPipe, MatButtonModule, RouterLink],
+  imports: [DatePipe, DecimalPipe, MatIconModule, RouterLink],
   styleUrl: './petitions.css',
   template: `
     @if (petition(); as p) {
       <section class="content-band page-heading" aria-labelledby="petition-title">
-        <p class="eyebrow"><a routerLink="/petycje">{{ t().backToList }}</a></p>
+        <p class="eyebrow"><a routerLink="/petycje">{{ t().pageTitle }}</a></p>
         <h1 id="petition-title">{{ p.title }}</h1>
         <div class="content-title-separator" aria-hidden="true"></div>
       </section>
 
-      <section class="content-band page-content petition-narrow">
-        <p class="petition-meta">
-          <span class="petition-status" [class.is-active]="p.status === 'ACTIVE'">{{ t().status[p.status] }}</span>
-          <span>{{ t().published }}: {{ p.publishedAt | date: 'longDate' }}</span>
-          <span>{{ t().version }} {{ p.version }}</span>
-        </p>
+      <section class="content-band page-content">
+        <div class="petition-layout">
+          <div class="petition-main">
+            <p class="petition-lead">{{ p.summary }}</p>
 
-        <p class="petition-counter" aria-live="polite">
-          <strong>{{ p.confirmedCount | number }}</strong>
-          <span>{{ t().confirmedCount }}</span>
-        </p>
+            <div class="petition-block">
+              <h2>{{ t().recipients }}</h2>
+              <ul class="petition-recipients">
+                @for (recipient of p.recipients; track $index) {
+                  <li>
+                    <strong>{{ recipient.name }}</strong>
+                    @if (recipient.description) { <span>{{ recipient.description }}</span> }
+                    @if (recipient.address) { <span>{{ recipient.address }}</span> }
+                    @if (recipient.websiteUrl) {
+                      <span><a [href]="recipient.websiteUrl" rel="noopener noreferrer" target="_blank">{{ recipient.websiteUrl }}</a></span>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
 
-        <div class="petition-actions">
-          @if (p.status === 'ACTIVE') {
-            <a mat-flat-button [routerLink]="['/petycje', p.slug, 'podpisz']">{{ t().signButton }}</a>
-          } @else {
-            <p class="petition-alert">{{ t().closedInfo }}</p>
-          }
-          @if (p.pdfUrl) {
-            <a mat-stroked-button [href]="p.pdfUrl" download>{{ t().downloadPdf }}</a>
-          }
-        </div>
+            <div class="rich-content" [innerHTML]="p.content"></div>
 
-        <p class="lead">{{ p.summary }}</p>
+            <div class="petition-actions">
+              @if (p.status === 'ACTIVE') {
+                <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
+                  <span>{{ t().signButton }}</span>
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </a>
+              }
+              @if (p.pdfUrl) {
+                <a class="secondary-action" [href]="p.pdfUrl" download>
+                  <span>{{ t().downloadPdf }}</span>
+                  <mat-icon aria-hidden="true">download</mat-icon>
+                </a>
+              }
+              <a class="secondary-action" routerLink="/petycje">
+                <span>{{ t().backToList }}</span>
+                <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </a>
+            </div>
 
-        <h2>{{ t().recipients }}</h2>
-        <ul class="petition-recipients">
-          @for (recipient of p.recipients; track $index) {
-            <li>
-              <strong>{{ recipient.name }}</strong>
-              @if (recipient.description) { <p>{{ recipient.description }}</p> }
-              @if (recipient.address) { <p>{{ recipient.address }}</p> }
-              @if (recipient.websiteUrl) { <p><a [href]="recipient.websiteUrl" rel="noopener noreferrer" target="_blank">{{ recipient.websiteUrl }}</a></p> }
-            </li>
-          }
-        </ul>
-
-        <div class="rich-content" [innerHTML]="p.content"></div>
-
-        <div class="petition-actions">
-          @if (p.status === 'ACTIVE') {
-            <a mat-flat-button [routerLink]="['/petycje', p.slug, 'podpisz']">{{ t().signButton }}</a>
-          }
-          @if (p.pdfUrl) {
-            <a [href]="p.pdfUrl" download>{{ t().downloadPdf }}</a>
-          }
-        </div>
-
-        @if (p.previousVersions.length) {
-          <h2>{{ t().previousVersions }}</h2>
-          <ul>
-            @for (version of p.previousVersions; track version.version) {
-              <li>
-                {{ t().version }} {{ version.version }} ({{ version.publishedAt | date: 'longDate' }})
-                @if (version.pdfUrl) { — <a [href]="version.pdfUrl" download>PDF</a> }
-              </li>
+            @if (p.previousVersions.length) {
+              <div class="petition-block">
+                <h2>{{ t().previousVersions }}</h2>
+                <ul class="petition-recipients">
+                  @for (version of p.previousVersions; track version.version) {
+                    <li>
+                      <strong>{{ t().version }} {{ version.version }}</strong>
+                      <span>
+                        {{ version.publishedAt | date: 'longDate' }}
+                        @if (version.pdfUrl) { · <a [href]="version.pdfUrl" download>PDF</a> }
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </div>
             }
-          </ul>
-        }
+          </div>
 
-        <p class="petition-footer-note">
-          <a [routerLink]="['/petycje', p.slug, 'wycofaj']">{{ t().withdrawLink }}</a>
-        </p>
+          <aside class="petition-block petition-aside" [attr.aria-label]="t().confirmedCount">
+            <p class="petition-status" [class.is-active]="p.status === 'ACTIVE'">{{ t().status[p.status] }}</p>
+            <p class="petition-counter" aria-live="polite">
+              <strong>{{ p.confirmedCount | number }}</strong>
+              <span>{{ t().confirmedCount }}</span>
+            </p>
+            @if (p.status === 'ACTIVE') {
+              <div class="petition-actions is-stacked">
+                <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
+                  <span>{{ t().signButton }}</span>
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </a>
+                @if (p.pdfUrl) {
+                  <a class="secondary-action" [href]="p.pdfUrl" download>
+                    <span>{{ t().downloadPdf }}</span>
+                    <mat-icon aria-hidden="true">download</mat-icon>
+                  </a>
+                }
+              </div>
+            } @else {
+              <p class="petition-alert">{{ t().closedInfo }}</p>
+              @if (p.pdfUrl) {
+                <div class="petition-actions is-stacked">
+                  <a class="secondary-action" [href]="p.pdfUrl" download>
+                    <span>{{ t().downloadPdf }}</span>
+                    <mat-icon aria-hidden="true">download</mat-icon>
+                  </a>
+                </div>
+              }
+            }
+            <p class="petition-meta">
+              <span>{{ t().published }}: {{ p.publishedAt | date: 'longDate' }}</span>
+              <span>{{ t().version }} {{ p.version }}</span>
+            </p>
+            <p class="petition-small">
+              <a [routerLink]="['/petycje', p.slug, 'wycofaj']">{{ t().withdrawLink }}</a>
+            </p>
+          </aside>
+        </div>
       </section>
     } @else {
-      <section class="content-band page-content petition-narrow">
-        <p [class.petition-alert]="error()" [class.is-error]="error()" role="status">{{ error() ? errorText() : '…' }}</p>
-        <p><a routerLink="/petycje">{{ t().backToList }}</a></p>
+      <section class="content-band page-heading">
+        <p class="eyebrow"><a routerLink="/petycje">{{ t().pageTitle }}</a></p>
+        <h1>{{ error() ? t().notFound : '…' }}</h1>
+        <div class="content-title-separator" aria-hidden="true"></div>
       </section>
+      @if (error()) {
+        <section class="content-band page-content">
+          <p class="petition-alert is-error" role="alert">{{ errorText() }}</p>
+        </section>
+      }
     }
   `,
 })

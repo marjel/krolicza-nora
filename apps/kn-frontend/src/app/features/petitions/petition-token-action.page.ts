@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -18,7 +18,7 @@ type Mode = 'confirm' | 'withdraw';
  */
 @Component({
   selector: 'app-petition-token-action-page',
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [FormsModule, MatIconModule, RouterLink],
   styleUrl: './petitions.css',
   template: `
     <section class="content-band page-heading" aria-labelledby="action-title">
@@ -27,22 +27,28 @@ type Mode = 'confirm' | 'withdraw';
       <div class="content-title-separator" aria-hidden="true"></div>
     </section>
 
-    <section class="content-band page-content petition-narrow">
+    <section class="content-band page-content"><div class="petition-main petition-narrow">
       @if (done()) {
         <p class="petition-alert is-success" role="status">{{ done() }}</p>
-        <p><a [routerLink]="['/petycje', slug]">{{ t().backToPetition }}</a></p>
+        <div class="petition-actions">
+          <a class="secondary-action" [routerLink]="['/petycje', slug]">
+            <span>{{ t().backToPetition }}</span>
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </div>
       } @else if (token) {
-        <p>{{ mode === 'confirm' ? t().confirmBody : t().withdrawConfirmBody }}</p>
+        <p class="petition-lead">{{ mode === 'confirm' ? t().confirmBody : t().withdrawConfirmBody }}</p>
         @if (error()) { <p class="petition-alert is-error" role="alert">{{ error() }}</p> }
         <div class="petition-actions">
-          <button mat-flat-button type="button" (click)="run()" [disabled]="busy()">
-            {{ mode === 'confirm' ? t().confirmButton : t().withdrawConfirmButton }}
+          <button class="primary-action" type="button" (click)="run()" [disabled]="busy()">
+            <span>{{ mode === 'confirm' ? t().confirmButton : t().withdrawConfirmButton }}</span>
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
           </button>
         </div>
       } @else if (mode === 'confirm') {
         <p class="petition-alert is-error" role="alert">{{ t().missingToken }}</p>
       } @else {
-        <p>{{ t().withdrawRequestBody }}</p>
+        <p class="petition-lead">{{ t().withdrawRequestBody }}</p>
         <form class="petition-form" (ngSubmit)="requestWithdrawal()">
           <div class="petition-field">
             <label for="withdraw-email">{{ t().email }}</label>
@@ -50,10 +56,14 @@ type Mode = 'confirm' | 'withdraw';
           </div>
           @if (error()) { <p class="petition-alert is-error" role="alert">{{ error() }}</p> }
           <div class="petition-actions">
-            <button mat-flat-button type="submit" [disabled]="busy() || !email.trim()">{{ t().withdrawRequestButton }}</button>
+            <button class="primary-action" type="submit" [disabled]="busy() || !email.trim()">
+              <span>{{ t().withdrawRequestButton }}</span>
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </button>
           </div>
         </form>
       }
+      </div>
     </section>
   `,
 })

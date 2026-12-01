@@ -1,76 +1,210 @@
+/*
+ * Petitions pages follow the CMS site page template (site-page-template.component.css):
+ * heading with eyebrow and dashed separator, dashed "card" blocks, secondary/primary
+ * action tiles from styles.css.
+ */
 :host {
   display: block;
+  min-width: 0;
 }
 
-.petition-narrow {
-  max-width: 52rem;
+.page-heading {
+  padding-bottom: 0;
 }
 
-.petition-list {
+.page-heading .eyebrow a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page-heading .eyebrow a:hover,
+.page-heading .eyebrow a:focus-visible {
+  text-decoration: underline;
+}
+
+.page-content {
+  width: 100%;
+  padding-top: 2rem;
+}
+
+.petition-separator {
+  height: 0;
+  padding: 0;
+  border-top: var(--line-major);
+}
+
+/* Two-column layout like a CMS page with a right block. */
+.petition-layout {
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 7fr) minmax(16rem, 3fr);
+  gap: clamp(1rem, 3vw, 3rem);
+  align-items: start;
+}
+
+.petition-main {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.petition-main > * {
+  margin: 0;
+}
+
+.petition-block {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: var(--line-card);
+  background: var(--color-card);
+}
+
+.petition-block > * {
+  margin: 0;
+}
+
+.petition-aside {
+  position: sticky;
+  top: 6rem;
+}
+
+.petition-block h2,
+.petition-block h3,
+.petition-section-head h2 {
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.petition-block h2 {
+  padding-bottom: 0.75rem;
+  border-bottom: var(--line-major);
+}
+
+.petition-lead {
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+/* Petitions list */
+.petition-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.petition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.petition-card {
-  display: grid;
-  gap: 0.6rem;
-  padding: 1.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
-  background: var(--color-card);
+.petition-grid > li {
+  display: flex;
 }
 
-.petition-card h2,
-.petition-card h3 {
+.petition-grid .petition-block {
+  flex: 1;
+  grid-template-rows: auto auto 1fr auto auto;
+}
+
+.petition-grid h3 a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.petition-grid h3 a:hover,
+.petition-grid h3 a:focus-visible {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.petition-status {
   margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.petition-status.is-active {
+  color: var(--color-eyebrow);
 }
 
 .petition-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  gap: 0.35rem 1.25rem;
   margin: 0;
   color: var(--color-text-muted);
   font-size: 0.92rem;
 }
 
-.petition-status {
-  display: inline-block;
-  padding: 0.15rem 0.65rem;
-  border-radius: 999px;
-  background: var(--color-surface-muted);
+.petition-meta strong {
   color: var(--color-text);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.petition-status.is-active {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
 }
 
 .petition-counter {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin: 1rem 0;
+  display: grid;
+  gap: 0.25rem;
 }
 
 .petition-counter strong {
   color: var(--color-primary);
-  font-size: 2.2rem;
+  font-size: clamp(2.4rem, 5vw, 3.2rem);
+  font-weight: 400;
   line-height: 1;
 }
 
+.petition-counter span {
+  color: var(--color-text-muted);
+}
+
+/* Action tiles, same look as CMS buttons ("Cel Fundacji >"). */
 .petition-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
-  margin: 1.25rem 0;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: var(--line-major);
+}
+
+.petition-actions.is-plain {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.petition-actions.is-stacked {
+  display: grid;
+}
+
+.petition-actions .primary-action,
+.petition-actions .secondary-action {
+  gap: 0.35rem;
+  min-height: 2.6rem;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.petition-actions .primary-action:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.petition-actions mat-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  font-size: 1.2rem;
 }
 
 .petition-recipients {
@@ -82,27 +216,110 @@
 }
 
 .petition-recipients li {
-  padding: 0.75rem 1rem;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.25rem 0 0.25rem 1rem;
   border-left: 3px solid var(--color-primary);
-  background: var(--color-surface-muted);
 }
 
-.petition-recipients p {
-  margin: 0.25rem 0 0;
+.petition-recipients span {
   color: var(--color-text-muted);
 }
 
+.petition-small {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.petition-small a {
+  color: inherit;
+}
+
+/* Messages */
+.petition-alert {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: var(--line-card);
+  border-left: 4px solid var(--color-text-muted);
+  background: var(--color-card);
+}
+
+.petition-alert.is-error {
+  border-left-color: #b3261e;
+}
+
+.petition-alert.is-success {
+  border-left-color: var(--color-primary);
+}
+
+.petition-alert > * {
+  margin: 0;
+}
+
+.petition-alert > * + * {
+  margin-top: 0.5rem;
+}
+
+/* Forms */
 .petition-form {
   display: grid;
-  gap: 1rem;
+  gap: 0.25rem;
 }
 
 .petition-form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0 1rem;
 }
 
+.petition-form mat-form-field {
+  width: 100%;
+}
+
+.petition-consents {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: var(--line-major);
+}
+
+.petition-consents legend {
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.petition-consents mat-checkbox {
+  line-height: 1.5;
+}
+
+.petition-error-text {
+  margin: 0;
+  color: #b3261e;
+  font-size: 0.9rem;
+}
+
+.petition-notice {
+  padding: 1rem 1.25rem;
+  border: var(--line-card);
+  background: var(--color-card);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.petition-notice summary {
+  font-weight: 700;
+  cursor: pointer;
+  white-space: normal;
+}
+
+/* Simple fields (admin, withdrawal request) */
 .petition-field {
   display: grid;
   gap: 0.35rem;
@@ -118,8 +335,7 @@
 .petition-field textarea {
   min-height: 2.75rem;
   padding: 0.55rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border: var(--line-card);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -133,22 +349,12 @@
   outline-offset: 2px;
 }
 
-.petition-field [aria-invalid='true'] {
-  border-color: #b3261e;
-}
-
-.petition-error-text {
-  margin: 0;
-  color: #b3261e;
-  font-size: 0.9rem;
-}
-
 .petition-check {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.75rem;
   align-items: start;
-  padding: 0.75rem 0;
+  padding: 0.5rem 0;
 }
 
 .petition-check input {
@@ -163,41 +369,44 @@ fieldset {
   border: 0;
 }
 
-.petition-notice {
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface-muted);
-  font-size: 0.92rem;
-  white-space: pre-line;
+.petition-narrow {
+  max-width: 52rem;
 }
 
-.petition-notice summary {
-  font-weight: 700;
-  cursor: pointer;
+/* Admin list cards reuse the dashed block look. */
+.petition-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.petition-alert {
-  padding: 1rem 1.25rem;
-  border-radius: 0.75rem;
-  background: var(--color-surface-muted);
+.petition-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border: var(--line-card);
+  background: var(--color-card);
 }
 
-.petition-alert.is-error {
-  border-left: 4px solid #b3261e;
+.petition-card > * {
+  margin: 0;
 }
 
-.petition-alert.is-success {
-  border-left: 4px solid var(--color-primary);
-}
+@media (max-width: 900px) {
+  .petition-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.petition-footer-note {
-  color: var(--color-text-muted);
-  font-size: 0.88rem;
+  .petition-aside {
+    position: static;
+    order: -1;
+  }
 }
 
 @media (max-width: 640px) {
   .petition-form-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

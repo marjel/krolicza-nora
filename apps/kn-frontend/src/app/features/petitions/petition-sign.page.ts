@@ -1,6 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -11,114 +15,137 @@ const COUNTRIES = ['PL', 'DE', 'CZ', 'SK', 'LT', 'UA', 'GB', 'IE', 'NL', 'BE', '
 
 @Component({
   selector: 'app-petition-sign-page',
-  imports: [MatButtonModule, ReactiveFormsModule, RouterLink],
+  imports: [MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, ReactiveFormsModule, RouterLink],
   styleUrl: './petitions.css',
   template: `
     <section class="content-band page-heading" aria-labelledby="sign-title">
-      @if (petition(); as p) {
-        <p class="eyebrow"><a [routerLink]="['/petycje', p.slug]">{{ t().backToPetition }}</a></p>
-      }
+      <p class="eyebrow">
+        @if (petition(); as p) {
+          <a [routerLink]="['/petycje', p.slug]">{{ p.title }}</a>
+        } @else {
+          <a routerLink="/petycje">{{ t().pageTitle }}</a>
+        }
+      </p>
       <h1 id="sign-title">{{ t().signTitle }}</h1>
       <div class="content-title-separator" aria-hidden="true"></div>
     </section>
 
-    <section class="content-band page-content petition-narrow">
+    <section class="content-band page-content">
       @if (petition(); as p) {
-        <h2>{{ p.title }}</h2>
-
-        @if (sent()) {
-          <div class="petition-alert is-success" role="status">
-            <p><strong>{{ t().afterSubmitTitle }}</strong></p>
-            <p>{{ t().afterSubmitBody }}</p>
-          </div>
-          <div class="petition-actions">
-            <button mat-stroked-button type="button" (click)="resend()" [disabled]="busy()">{{ t().resend }}</button>
-            <a [routerLink]="['/petycje', p.slug]">{{ t().backToPetition }}</a>
-          </div>
-          @if (info()) { <p role="status">{{ info() }}</p> }
-        } @else if (p.status !== 'ACTIVE') {
-          <p class="petition-alert" role="status">{{ t().closedInfo }}</p>
-        } @else {
-          <p>{{ t().signIntro }}</p>
-
-          <form class="petition-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <div class="petition-form-row">
-              <div class="petition-field">
-                <label for="firstName">{{ t().firstName }} *</label>
-                <input id="firstName" formControlName="firstName" autocomplete="given-name" maxlength="100" [attr.aria-invalid]="invalid('firstName')" aria-describedby="firstName-error" />
-                @if (invalid('firstName')) { <p class="petition-error-text" id="firstName-error">{{ t().fieldRequired }}</p> }
+        <div class="petition-layout">
+          <div class="petition-main">
+            @if (sent()) {
+              <div class="petition-alert is-success" role="status">
+                <p><strong>{{ t().afterSubmitTitle }}</strong></p>
+                <p>{{ t().afterSubmitBody }}</p>
               </div>
-              <div class="petition-field">
-                <label for="lastName">{{ t().lastName }} *</label>
-                <input id="lastName" formControlName="lastName" autocomplete="family-name" maxlength="100" [attr.aria-invalid]="invalid('lastName')" aria-describedby="lastName-error" />
-                @if (invalid('lastName')) { <p class="petition-error-text" id="lastName-error">{{ t().fieldRequired }}</p> }
+              <div class="petition-actions">
+                <button class="secondary-action" type="button" (click)="resend()" [disabled]="busy()">
+                  <span>{{ t().resend }}</span>
+                  <mat-icon aria-hidden="true">refresh</mat-icon>
+                </button>
+                <a class="secondary-action" [routerLink]="['/petycje', p.slug]">
+                  <span>{{ t().backToPetition }}</span>
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </a>
               </div>
-            </div>
+              @if (info()) { <p class="petition-small" role="status">{{ info() }}</p> }
+            } @else if (p.status !== 'ACTIVE') {
+              <p class="petition-alert" role="status">{{ t().closedInfo }}</p>
+            } @else {
+              <p class="petition-lead">{{ t().signIntro }}</p>
 
-            <div class="petition-field">
-              <label for="email">{{ t().email }} *</label>
-              <input id="email" type="email" formControlName="email" autocomplete="email" maxlength="254" [attr.aria-invalid]="invalid('email')" aria-describedby="email-error" />
-              @if (invalid('email')) { <p class="petition-error-text" id="email-error">{{ t().fieldInvalid }}</p> }
-            </div>
+              <form class="petition-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+                <div class="petition-form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ t().firstName }}</mat-label>
+                    <input matInput formControlName="firstName" autocomplete="given-name" maxlength="100" required />
+                    <mat-error>{{ t().fieldRequired }}</mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ t().lastName }}</mat-label>
+                    <input matInput formControlName="lastName" autocomplete="family-name" maxlength="100" required />
+                    <mat-error>{{ t().fieldRequired }}</mat-error>
+                  </mat-form-field>
+                </div>
 
-            <div class="petition-form-row">
-              <div class="petition-field">
-                <label for="city">{{ t().city }}</label>
-                <input id="city" formControlName="city" autocomplete="address-level2" maxlength="120" [attr.aria-invalid]="invalid('city')" />
-              </div>
-              <div class="petition-field">
-                <label for="countryCode">{{ t().country }}</label>
-                <select id="countryCode" formControlName="countryCode" [attr.aria-invalid]="invalid('countryCode')">
-                  <option value="">{{ t().noCountry }}</option>
-                  @for (code of countries; track code) {
-                    <option [value]="code">{{ countryName(code) }}</option>
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ t().email }}</mat-label>
+                  <input matInput type="email" formControlName="email" autocomplete="email" maxlength="254" required />
+                  <mat-error>{{ t().fieldInvalid }}</mat-error>
+                </mat-form-field>
+
+                <div class="petition-form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ t().city }}</mat-label>
+                    <input matInput formControlName="city" autocomplete="address-level2" maxlength="120" />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ t().country }}</mat-label>
+                    <mat-select formControlName="countryCode">
+                      <mat-option value="">{{ t().noCountry }}</mat-option>
+                      @for (code of countries; track code) {
+                        <mat-option [value]="code">{{ countryName(code) }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+
+                <details class="petition-notice" #notice>
+                  <summary>{{ t().showPrivacyNotice }}</summary>
+                  <p>{{ p.notices.privacyNotice }}</p>
+                </details>
+
+                <fieldset class="petition-consents">
+                  <legend>{{ t().requiredFields }}</legend>
+                  <mat-checkbox formControlName="supportDeclared">{{ p.notices.supportDeclaration }}</mat-checkbox>
+                  <mat-checkbox formControlName="processingConsent">
+                    {{ p.notices.processingConsent }}
+                    <a href="#" (click)="openNotice($event, notice)">[{{ t().privacyNoticeTitle }}]</a>
+                  </mat-checkbox>
+                  <mat-checkbox formControlName="adultDeclared">{{ p.notices.adultDeclaration }}</mat-checkbox>
+                  @if (invalid('supportDeclared') || invalid('processingConsent') || invalid('adultDeclared')) {
+                    <p class="petition-error-text">{{ t().consentRequired }}</p>
                   }
-                </select>
-              </div>
-            </div>
+                </fieldset>
 
-            <details class="petition-notice">
-              <summary>{{ t().showPrivacyNotice }}</summary>
-              <h3>{{ t().privacyNoticeTitle }}</h3>
-              <p>{{ p.notices.privacyNotice }}</p>
-            </details>
+                <fieldset class="petition-consents">
+                  <legend>{{ t().optionalField }}</legend>
+                  <mat-checkbox formControlName="updatesConsent">{{ p.notices.updatesConsent }}</mat-checkbox>
+                </fieldset>
 
-            <fieldset>
-              <legend class="petition-legend">{{ t().requiredFields }}</legend>
-              <label class="petition-check">
-                <input type="checkbox" formControlName="supportDeclared" [attr.aria-invalid]="invalid('supportDeclared')" />
-                <span>{{ p.notices.supportDeclaration }}</span>
-              </label>
-              <label class="petition-check">
-                <input type="checkbox" formControlName="processingConsent" [attr.aria-invalid]="invalid('processingConsent')" />
-                <span>{{ p.notices.processingConsent }} <a href="#" (click)="openNotice($event)">[{{ t().privacyNoticeTitle }}]</a></span>
-              </label>
-              <label class="petition-check">
-                <input type="checkbox" formControlName="adultDeclared" [attr.aria-invalid]="invalid('adultDeclared')" />
-                <span>{{ p.notices.adultDeclaration }}</span>
-              </label>
-              @if (invalid('supportDeclared') || invalid('processingConsent') || invalid('adultDeclared')) {
-                <p class="petition-error-text">{{ t().consentRequired }}</p>
-              }
-            </fieldset>
+                @if (errorMessage()) {
+                  <p class="petition-alert is-error" role="alert">{{ errorMessage() }}</p>
+                }
 
-            <fieldset>
-              <legend class="petition-legend">{{ t().optionalField }}</legend>
-              <label class="petition-check">
-                <input type="checkbox" formControlName="updatesConsent" />
-                <span>{{ p.notices.updatesConsent }}</span>
-              </label>
-            </fieldset>
-
-            @if (errorMessage()) {
-              <p class="petition-alert is-error" role="alert">{{ errorMessage() }}</p>
+                <div class="petition-actions">
+                  <button class="primary-action" type="submit" [disabled]="busy()">
+                    <span>{{ busy() ? t().sending : t().submit }}</span>
+                    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                  </button>
+                </div>
+              </form>
             }
+          </div>
 
-            <div class="petition-actions">
-              <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? t().sending : t().submit }}</button>
+          <aside class="petition-block petition-aside">
+            <p class="petition-status" [class.is-active]="p.status === 'ACTIVE'">{{ t().status[p.status] }}</p>
+            <h2>{{ p.title }}</h2>
+            <p>{{ p.summary }}</p>
+            <div class="petition-actions is-stacked">
+              <a class="secondary-action" [routerLink]="['/petycje', p.slug]">
+                <span>{{ t().readPetition }}</span>
+                <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </a>
+              @if (p.pdfUrl) {
+                <a class="secondary-action" [href]="p.pdfUrl" download>
+                  <span>{{ t().downloadPdf }}</span>
+                  <mat-icon aria-hidden="true">download</mat-icon>
+                </a>
+              }
             </div>
-          </form>
-        }
+          </aside>
+        </div>
       } @else {
         <p [class.petition-alert]="loadError()" [class.is-error]="loadError()" role="status">{{ loadError() || '…' }}</p>
       }
@@ -174,13 +201,12 @@ export class PetitionSignPage {
     return (this.submitted() && !!control?.invalid) || this.serverInvalid().includes(name);
   }
 
-  protected openNotice(event: Event): void {
+  protected openNotice(event: Event, details: HTMLDetailsElement): void {
+    // The link sits inside the checkbox label: do not toggle the consent.
     event.preventDefault();
-    const details = document.querySelector<HTMLDetailsElement>('.petition-notice');
-    if (details) {
-      details.open = true;
-      details.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    event.stopPropagation();
+    details.open = true;
+    details.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected submit(): void {
@@ -189,6 +215,7 @@ export class PetitionSignPage {
     this.errorMessage.set('');
     const petition = this.petition();
     if (!petition || this.form.invalid) {
+      this.form.markAllAsTouched();
       this.errorMessage.set(this.texts.error('PETITION_VALIDATION'));
       return;
     }
