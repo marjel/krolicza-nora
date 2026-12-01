@@ -268,7 +268,7 @@ export class ContentApiService {
 
   private fallbackOrganizations(): AnimalOrganization[] {
     return [
-      { slug: 'fundacja-kroliczej-nory', name: 'Fundacja Królicza Nora', type: 'foundation', acceptsRabbits: true, phone: '+48 787 569 833', email: 'kroliczanora.poznan@gmail.com', website: 'https://www.facebook.com/kroliczanora', street: 'Bliźniąt', buildingNo: '14d/9', postalCode: '61-244', city: 'Poznań', region: 'wielkopolskie', country: 'Polska' },
+      { slug: 'fundacja-kroliczej-nory', name: 'Fundacja Królicza Nora', type: 'foundation', acceptsRabbits: true, phone: '+48 787 569 833', email: 'fundacja@krolicza-nora.com.pl', website: 'https://www.facebook.com/kroliczanora', street: 'Bliźniąt', buildingNo: '14d/9', postalCode: '61-244', city: 'Poznań', region: 'wielkopolskie', country: 'Polska' },
       { slug: 'dom-tymczasowy-nori', name: 'Dom tymczasowy Nori', type: 'foster-home', acceptsRabbits: true, phone: '+48 600 000 111', city: 'Wrocław', region: 'dolnoslaskie', country: 'Polska' },
     ];
   }
