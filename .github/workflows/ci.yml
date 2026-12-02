@@ -93,6 +93,11 @@ jobs:
       - name: Apply all migrations (same command the containers run on start)
         run: npm run db:migrate
 
+      - name: Petition mail and signature flow on a real database
+        run: |
+          npm run db:generate --workspace @krolicza-nora/content-api
+          npm run test:integration --workspace @krolicza-nora/content-api
+
   infra-config:
     name: Infrastructure config (Compose and Caddy)
     runs-on: ubuntu-latest

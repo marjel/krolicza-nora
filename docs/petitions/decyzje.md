@@ -17,6 +17,8 @@ Tu zapisujemy rozstrzygnięcia luk w specyfikacji. Stan na 1 grudnia 2026.
 | Małe grupy geograficzne | Próg 5: w każdym zestawieniu według miejscowości lub kraju pozycje z mniej niż 5 deklaracjami łączymy w „Pozostałe”. |
 | Miejsce w menu | „Fundacja” jest osobną pozycją menu głównego, między „Królicza Nora” a „Blog” (wcześniej podpozycja „Królicza Nora”); pod nią Cel, Statut, Dane i Petycje. Etykieta zawsze „Fundacja” / „Foundation”, niezależnie od etykiety w CMS. |
 | Dokumenty petycji | Projekt ustawy, uzasadnienie i inne dokumenty to zakładki na stronie petycji (`/petycje/:slug/:dokument`), z treścią w nurcie strony i PDF-em. Mają własne wersje (`PetitionDocument`, `PetitionDocumentVersion`): publikacja nowej wersji dokumentu nie zmienia wersji petycji i nie zeruje licznika, bo poparcie dotyczy postulatu, a nie brzmienia projektu. Przy projekcie ustawy (rodzaj `LEGISLATIVE_DRAFT`) strona i formularz pokazują notkę, że projekt jest wersją roboczą. Nazwy `podpisz`, `potwierdz`, `wycofaj`, `pdf` są zarezerwowane. |
+| Wysyłka maili | Od 3 grudnia 2026 r. petycje i formularz kontaktowy wysyłają przez Brevo (300 maili dziennie w darmowym planie), a rejestracja przez Resend (100 dziennie). Gdy dostawca odmawia wszystkiego (limit, płatność, klucz), cała kolejka czeka i próbuje co 15 minut, bez zużywania prób. Wiadomość przepada dopiero po 5 dniach albo po 6 odrzuceniach tej konkretnej wiadomości. Przyczyna jest w logu (`PetitionMail`), bez adresów. |
+| Ważność linku i licznik | 24 godziny liczą się od wysłania maila, a nie od podpisania. Podpis nie wygasa, dopóki osoba ma ważny link albo link czeka w kolejce. Ważny link zawsze zwiększa licznik. Usunięcie po 7 dniach od zgłoszenia bez zmian. |
 | Walidacja wejścia | Projekt nie używa `class-validator`; walidujemy ręcznie z twardą białą listą pól (nieznane pole → 400), co odpowiada `whitelist + forbidNonWhitelisted`. |
 
 ## Wdrożenie
@@ -51,7 +53,7 @@ Do zrobienia później:
 - [ ] Ponowne wykonanie usunięć po odtworzeniu kopii: dziennik `PetitionErasure` trzeba eksportować poza bazę, bo kopia sprzed usunięcia go nie zawiera.
 - [ ] Raport zbiorczy w PDF (jest CSV).
 - [ ] Retencja logów Caddy 30 dni, CSP i HSTS dla domeny Fundacji.
-- [ ] Testy E2E przepływu podpisu i testy integracyjne na bazie.
+- [ ] Testy E2E przepływu podpisu i pozostałe testy integracyjne na bazie (maile i licznik są w `test/petition-mail.int-spec.ts`).
 - [ ] Dokumentacja OpenAPI (Swagger) — w projekcie nie ma jej dla żadnego API; odłożona do wspólnego wdrożenia dla wszystkich API.
 
 ## Uruchomienie na stagingu i produkcji
@@ -66,3 +68,18 @@ Do zrobienia później:
 3. W panelu `/admin/petycje` utwórz petycję (slug `zakaz-sprzedazy-krolikow`), wpisz treść i adresatów,
    prześlij PDF i opublikuj dopiero po zatwierdzeniu treści.
 4. Kafelek „Petycje” na stronie Fundacji dodaje się w CMS (przycisk bloku głównego → `/petycje`).
+
+## Maile, które nie doszły
+
+Skrypt `petition-links` wystawia nowe linki i przywraca potwierdzenia, które nie weszły do licznika.
+Na wejściu dostaje numery podpisów, po jednym w wierszu. Bez `--apply` tylko pokazuje, co by zrobił,
+i wypisuje same liczby. Nowe linki rozsyła działający `content-api`, zwykle w ciągu minuty.
+
+```bash
+# numery podpisów z porzuconymi mailami
+echo "SELECT DISTINCT signatureId FROM PetitionMailOutbox WHERE status='FAILED';" | sudo docker exec -i krolicza_nora_content_db_prod sh -c 'mysql -N -uroot -p"$MYSQL_ROOT_PASSWORD" krolicza_nora' > ~/podpisy.txt
+
+# podgląd, a potem to samo z --apply
+sudo docker exec -i krolicza_nora_content_api_prod node dist/src/scripts/petition-links.js < ~/podpisy.txt
+sudo docker exec -i krolicza_nora_content_api_prod node dist/src/scripts/petition-links.js --apply < ~/podpisy.txt
+```

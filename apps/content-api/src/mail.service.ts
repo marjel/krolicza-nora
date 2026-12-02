@@ -12,6 +12,33 @@ export interface MailMessage {
 
 type MailTransport = 'api' | 'smtp' | 'log';
 
+/**
+ * The mail provider answered with an error. `code` is the provider's
+ * machine-readable reason (e.g. daily_quota_exceeded) and is safe to log;
+ * `message` may echo the recipient's address and is not.
+ */
+export class MailDeliveryError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(message);
+    this.name = 'MailDeliveryError';
+  }
+}
+
+/** Brevo reports the reason in "code", Resend in "name". */
+export function providerErrorCode(body: string): string {
+  try {
+    const parsed = JSON.parse(body) as { code?: unknown; name?: unknown };
+    const code = parsed.code ?? parsed.name;
+    return typeof code === 'string' && /^[\w.-]{1,60}$/.test(code) ? code : '';
+  } catch {
+    return '';
+  }
+}
+
 @Injectable()
 export class MailService {
   async send(message: MailMessage): Promise<{ ok: true; transport: MailTransport }> {
@@ -48,7 +75,11 @@ export class MailService {
 
     if (!response.ok) {
       const details = await response.text().catch(() => '');
-      throw new Error(`Mail API responded with ${response.status}${details ? `: ${details}` : ''}`);
+      throw new MailDeliveryError(
+        `Mail API responded with ${response.status}${details ? `: ${details}` : ''}`,
+        response.status,
+        providerErrorCode(details),
+      );
     }
   }
 
