@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { MailService } from './mail.service';
 import { PrismaService } from './prisma.service';
@@ -23,6 +23,7 @@ interface SessionTokenPayload {
   username?: string;
   email?: string;
   role?: string;
+  scopes?: string[];
   exp?: number;
 }
 
@@ -45,24 +46,16 @@ export class AuthService {
     if (!user.emailConfirmedAt && user.role !== 'ADMIN') {
       throw new UnauthorizedException('Potwierdź adres e-mail przed logowaniem.');
     }
+    const scopes = user.scopes.map(({ scope }) => scope);
     return {
-      id: user.id,
-      username: user.username,
-      email: user.email,
+      ...this.profileResponse(user),
       token: this.createSessionToken({
         id: user.id,
         username: user.username,
         email: user.email,
         role: user.role,
+        scopes,
       }),
-      role: user.role === 'ADMIN' ? 'admin' : 'user',
-      scopes: user.scopes.map(({ scope }) => scope),
-      profile: {
-        firstName: user.firstName,
-        lastName: user.lastName,
-        phone: user.phone,
-        city: user.city,
-      },
     };
   }
 
@@ -189,6 +182,8 @@ export class AuthService {
           create: [
             { scope: 'content:read' },
             { scope: 'blog:comment' },
+            { scope: 'commerce:order' },
+            { scope: 'commerce:addresses' },
           ],
         },
       },
@@ -281,13 +276,84 @@ export class AuthService {
     return result;
   }
 
-  async profile(username: string) {
-    const user = await this.requireUser(username);
+  async profile(authorization: string) {
+    const user = await this.requireAuthenticatedUser(authorization);
     return this.profileResponse(user);
   }
 
-  async updateProfile(username: string, body: UpdateProfileDto) {
-    const user = await this.requireUser(username);
+  async shopProfile(authorization: string) {
+    const user = await this.requireAuthenticatedUser(authorization);
+    if (!this.hasAnyScope(user, ['commerce:addresses', 'commerce:order'])) {
+      throw new ForbiddenException('Brak uprawnień do danych sklepowych konta.');
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phone: user.phone,
+      city: user.city,
+      deliveryAddresses: Array.isArray(user.deliveryAddresses) ? user.deliveryAddresses : [],
+    };
+  }
+
+  async socialProfile(authorization: string) {
+    const user = await this.requireAuthenticatedUser(authorization);
+    if (!user.socialTermsAcceptedAt || !this.hasAnyScope(user, ['social:profile'])) {
+      throw new ForbiddenException('Udział w społeczności jest wyłączony. Zaakceptuj regulamin społeczności, aby go włączyć.');
+    }
+
+    return {
+      id: user.id,
+      username: user.username,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      city: user.city,
+      socialTermsAcceptedAt: user.socialTermsAcceptedAt,
+      scopes: user.scopes.map(({ scope }) => scope).filter((scope) => scope.startsWith('social:')),
+    };
+  }
+
+  async optInSocial(authorization: string, acceptedTerms: boolean) {
+    if (!acceptedTerms) {
+      throw new BadRequestException('Akceptacja regulaminu społeczności jest wymagana.');
+    }
+
+    const user = await this.requireAuthenticatedUser(authorization);
+    const socialScopes = ['social:profile', 'social:rabbit', 'social:post'];
+
+    for (const scope of socialScopes) {
+      await this.prisma.userScope.upsert({
+        where: { userId_scope: { userId: user.id, scope } },
+        update: {},
+        create: { userId: user.id, scope },
+      });
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        socialTermsAcceptedAt: user.socialTermsAcceptedAt ?? new Date(),
+      },
+      include: { scopes: true },
+    });
+
+    const scopes = updated.scopes.map(({ scope }) => scope);
+    return {
+      ...this.profileResponse(updated),
+      token: this.createSessionToken({
+        id: updated.id,
+        username: updated.username,
+        email: updated.email,
+        role: updated.role,
+        scopes,
+      }),
+    };
+  }
+
+  async updateProfile(authorization: string, body: UpdateProfileDto) {
+    const user = await this.requireAuthenticatedUser(authorization);
     const nextUsername = body.username?.trim() || user.username;
 
     if (nextUsername !== user.username) {
@@ -295,6 +361,10 @@ export class AuthService {
       if (existing) {
         throw new BadRequestException('Ta nazwa użytkownika jest już zajęta.');
       }
+    }
+
+    if (body.deliveryAddresses !== undefined && !this.hasAnyScope(user, ['commerce:addresses'])) {
+      throw new ForbiddenException('Brak uprawnień do zapisu adresów dostawy.');
     }
 
     const updated = await this.prisma.user.update({
@@ -310,41 +380,67 @@ export class AuthService {
       include: { scopes: true },
     });
 
-    return this.profileResponse(updated);
+    const scopes = updated.scopes.map(({ scope }) => scope);
+    return {
+      ...this.profileResponse(updated),
+      token: this.createSessionToken({
+        id: updated.id,
+        username: updated.username,
+        email: updated.email,
+        role: updated.role,
+        scopes,
+      }),
+    };
   }
 
-  private async requireUser(username: string) {
-    const user = await this.prisma.user.findUnique({ where: { username }, include: { scopes: true } });
-    if (!user) {
-      throw new UnauthorizedException('Nieprawidłowa sesja.');
+  private async requireAuthenticatedUser(authorization: string) {
+    const session = this.verifySessionToken(authorization);
+    if (!session?.sub) {
+      throw new UnauthorizedException('Sesja użytkownika jest nieprawidłowa lub wygasła.');
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { id: session.sub }, include: { scopes: true } });
+    if (!user?.isActive) {
+      throw new UnauthorizedException('Użytkownik nie jest aktywny.');
     }
 
     return user;
   }
 
-  private profileResponse(user: Awaited<ReturnType<AuthService['requireUser']>>) {
+  private hasAnyScope(user: { role: string; scopes: Array<{ scope: string }> }, required: string[]): boolean {
+    if (user.role === 'ADMIN') return true;
+    const userScopes = new Set(user.scopes.map(({ scope }) => scope));
+    return required.some((scope) => userScopes.has(scope));
+  }
+
+  private profileResponse(user: Awaited<ReturnType<AuthService['requireAuthenticatedUser']>>) {
+    const canReadAddresses = this.hasAnyScope(user, ['commerce:addresses']);
     return {
       id: user.id,
       username: user.username,
       email: user.email,
       role: user.role === 'ADMIN' ? 'admin' : 'user',
       scopes: user.scopes.map(({ scope }) => scope),
+      socialTermsAcceptedAt: user.socialTermsAcceptedAt,
       profile: {
         firstName: user.firstName,
         lastName: user.lastName,
         phone: user.phone,
         city: user.city,
-        deliveryAddresses: Array.isArray(user.deliveryAddresses) ? user.deliveryAddresses : [],
+        ...(canReadAddresses
+          ? { deliveryAddresses: Array.isArray(user.deliveryAddresses) ? user.deliveryAddresses : [] }
+          : {}),
       },
     };
   }
 
-  private createSessionToken(user: { id: string; username: string; email: string; role: string }): string {
+  private createSessionToken(user: { id: string; username: string; email: string; role: string; scopes?: string[] }): string {
     const payload = Buffer.from(JSON.stringify({
       sub: user.id,
       username: user.username,
       email: user.email,
       role: user.role,
+      scopes: user.scopes ?? [],
       exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
     })).toString('base64url');
     const signature = createHmac('sha256', this.sessionSecret()).update(payload).digest('base64url');

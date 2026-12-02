@@ -241,8 +241,10 @@ export class CmsService {
     }));
   }
 
-  async getArticle(slug: string, language: string, username = '') {
+  async getArticle(slug: string, language: string, username = '', authorization = '') {
     return this.withFallback(async () => {
+      const session = authorization ? this.verifySessionToken(authorization) : null;
+      const viewerUserId = session?.sub ?? username.trim();
       const article = await this.prisma.cmsPage.findFirst({
         where: { slug, template: 'article', isPublished: true },
         include: {
@@ -253,12 +255,10 @@ export class CmsService {
           },
           comments: {
             where: { isHidden: false },
-            include: { user: true, votes: { include: { user: true } } },
+            include: { votes: true },
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           },
-          ratings: {
-            include: { user: true },
-          },
+          ratings: true,
           tags: { include: { tag: true } },
         },
       });
@@ -269,7 +269,9 @@ export class CmsService {
 
       const translation = this.pickTranslation(article.translations, language);
       const ratingValues = article.ratings.map((rating) => rating.value);
-      const userRating = article.ratings.find((rating) => rating.user.email === username)?.value ?? null;
+      const userRating = viewerUserId
+        ? article.ratings.find((rating) => rating.userId === viewerUserId)?.value ?? null
+        : null;
       const rightBlock = article.sections.find((section) => this.sectionArea(section.area) === 'RIGHT');
       const mainBlock = this.localizeMainBlock({
         ...article,
@@ -294,7 +296,7 @@ export class CmsService {
         sections: article.sections
           .filter((section) => this.sectionArea(section.area) !== 'RIGHT')
           .map((section) => this.localizeSection(section, language)),
-        comments: this.buildArticleCommentTree(article.comments, username),
+        comments: this.buildArticleCommentTree(article.comments, viewerUserId),
         rating: {
           average: ratingValues.length ? ratingValues.reduce((sum, value) => sum + value, 0) / ratingValues.length : 0,
           count: ratingValues.length,
@@ -352,7 +354,14 @@ export class CmsService {
     }
 
     const comment = await this.prisma.articleComment.create({
-      data: { articleId: article.id, userId: user.id, parentId, body: commentBody, status: 'APPROVED' },
+      data: {
+        articleId: article.id,
+        userId: user.id,
+        author: user.username || user.email,
+        parentId,
+        body: commentBody,
+        status: 'APPROVED',
+      },
     });
 
     return { ok: true, id: comment.id, status: comment.status };
@@ -704,7 +713,7 @@ export class CmsService {
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
         }),
         this.prisma.articleComment.findMany({
-          include: { article: true, user: true },
+          include: { article: true },
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         }),
         this.prisma.cmsMenuItem.findMany({
@@ -808,7 +817,7 @@ export class CmsService {
           id: comment.id,
           parentId: comment.parentId,
           articleSlug: comment.article.slug,
-          author: comment.user.email,
+          author: comment.author,
           body: comment.body,
           status: comment.status,
           isHidden: comment.isHidden,
@@ -1451,21 +1460,20 @@ export class CmsService {
 
   private async requireUser(username: string, authorization = '') {
     const session = this.verifySessionToken(authorization);
-    const email = (session?.email ?? username).trim().toLowerCase();
+    const id = session?.sub?.trim();
+    const email = (session?.email ?? '').trim().toLowerCase();
+    const displayName = (session?.username ?? email ?? username).trim();
 
-    if (!session || !email || (username && username.trim().toLowerCase() !== email)) {
+    if (!session || !id) {
       throw new Error('Logged-in user is required');
     }
 
-    return this.prisma.user.upsert({
-      where: { email },
-      update: {},
-      create: {
-        email,
-        password: 'identity-managed',
-        role: session.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER',
-      },
-    });
+    return {
+      id,
+      email,
+      username: displayName || id,
+      role: session.role === 'ADMIN' ? 'ADMIN' : 'USER',
+    };
   }
 
   private verifySessionToken(authorization: string): SessionTokenPayload | null {
@@ -1746,16 +1754,18 @@ export class CmsService {
     };
   }
 
-  private buildArticleCommentTree(comments: any[], username: string) {
+  private buildArticleCommentTree(comments: any[], viewerUserId: string) {
     const mapped = comments.map((comment) => {
       const upVotes = (comment.votes ?? []).filter((vote: any) => vote.value > 0).length;
       const downVotes = (comment.votes ?? []).filter((vote: any) => vote.value < 0).length;
-      const userVote = (comment.votes ?? []).find((vote: any) => vote.user?.email === username)?.value ?? null;
+      const userVote = viewerUserId
+        ? (comment.votes ?? []).find((vote: any) => vote.userId === viewerUserId)?.value ?? null
+        : null;
 
       return {
         id: comment.id,
         parentId: comment.parentId ?? null,
-        author: comment.user.email,
+        author: comment.author,
         body: comment.body,
         createdAt: comment.createdAt,
         upVotes,

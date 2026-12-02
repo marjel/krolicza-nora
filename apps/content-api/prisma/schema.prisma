@@ -8,19 +8,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  role      Role     @default(CUSTOMER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  articleComments ArticleComment[]
-  articleRatings  ArticleRating[]
-  articleCommentVotes ArticleCommentVote[]
-}
-
 model CmsAsset {
   id        Int      @id @default(autoincrement())
   folderId  Int?
@@ -81,11 +68,28 @@ model AnimalOrganization {
   createdAt      DateTime               @default(now())
   updatedAt      DateTime               @updatedAt
 
+  members        AnimalOrganizationMember[]
+  ownedRabbits   AdoptionRabbit[]
+
   @@index([type])
   @@index([acceptsRabbits])
   @@index([region])
   @@index([city])
   @@index([position])
+}
+
+model AnimalOrganizationMember {
+  id             Int                @id @default(autoincrement())
+  organizationId Int
+  userId         String
+  role           String             @default("MEMBER")
+  createdAt      DateTime           @default(now())
+
+  organization   AnimalOrganization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([organizationId])
+  @@index([userId])
 }
 
 model Region {
@@ -123,25 +127,30 @@ model AdoptionListing {
 }
 
 model AdoptionRabbit {
-  id           Int              @id @default(autoincrement())
-  listingId    Int
-  name         String
-  birthDate    DateTime?
-  sex          RabbitSex        @default(UNKNOWN)
-  homeType     AdoptionHomeType @default(PERMANENT)
-  seekingSince DateTime         @default(now())
-  isVaccinated Boolean          @default(false)
-  isCastrated  Boolean          @default(false)
-  description  String?          @db.LongText
-  position     Int              @default(0)
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  id                  Int              @id @default(autoincrement())
+  listingId           Int?
+  ownerOrganizationId Int?             @default(1)
+  carerUserId         String?
+  name                String
+  birthDate           DateTime?
+  sex                 RabbitSex        @default(UNKNOWN)
+  homeType            AdoptionHomeType @default(PERMANENT)
+  seekingSince        DateTime         @default(now())
+  isVaccinated        Boolean          @default(false)
+  isCastrated         Boolean          @default(false)
+  description         String?          @db.LongText
+  position            Int              @default(0)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
-  listing      AdoptionListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  diseases     AdoptionRabbitDisease[]
-  media        AdoptionRabbitMedia[]
+  listing             AdoptionListing?    @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  ownerOrganization   AnimalOrganization? @relation(fields: [ownerOrganizationId], references: [id], onDelete: SetNull)
+  diseases            AdoptionRabbitDisease[]
+  media               AdoptionRabbitMedia[]
 
   @@index([listingId, position])
+  @@index([ownerOrganizationId])
+  @@index([carerUserId])
 }
 
 model RabbitDisease {
@@ -323,7 +332,8 @@ model CmsPageTranslation {
 model ArticleComment {
   id        Int           @id @default(autoincrement())
   articleId Int
-  userId    Int
+  userId    String
+  author    String
   parentId  Int?
   body      String        @db.Text
   status    CommentStatus @default(APPROVED)
@@ -332,7 +342,6 @@ model ArticleComment {
   updatedAt DateTime      @updatedAt
 
   article   CmsPage       @relation(fields: [articleId], references: [id], onDelete: Cascade)
-  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   parent    ArticleComment? @relation("ArticleCommentThread", fields: [parentId], references: [id], onDelete: Cascade)
   replies   ArticleComment[] @relation("ArticleCommentThread")
   votes     ArticleCommentVote[]
@@ -346,13 +355,12 @@ model ArticleComment {
 model ArticleCommentVote {
   id        Int      @id @default(autoincrement())
   commentId Int
-  userId    Int
+  userId    String
   value     Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   comment   ArticleComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([commentId, userId])
   @@index([commentId])
@@ -362,13 +370,12 @@ model ArticleCommentVote {
 model ArticleRating {
   id        Int      @id @default(autoincrement())
   articleId Int
-  userId    Int
+  userId    String
   value     Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   article   CmsPage  @relation(fields: [articleId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([articleId, userId])
   @@index([articleId])
@@ -431,11 +438,6 @@ model CmsSectionTranslation {
 
   @@unique([sectionId, language])
   @@index([language])
-}
-
-enum Role {
-  ADMIN
-  CUSTOMER
 }
 
 enum MediaKind {
