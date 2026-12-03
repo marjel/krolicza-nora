@@ -199,6 +199,11 @@ describe('petition mail delivery on a real database', () => {
       data: { status: 'FAILED', payloadEncrypted: '' },
     });
     await age(id, 40);
+    // Its link was valid for 24 hours from signing and was never sent.
+    await prisma.petitionToken.updateMany({
+      where: { signatureId: id },
+      data: { expiresAt: new Date(Date.now() - 16 * HOUR) },
+    });
     await retention.run();
     expect(await status(id)).toBe('EXPIRED');
 
