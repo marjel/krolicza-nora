@@ -6,13 +6,19 @@ import {
 } from '@nestjs/common';
 
 import {
+  PetitionMailOutbox,
   PetitionMailTemplate,
   PetitionOutboxStatus,
   Prisma,
 } from '../generated/prisma';
-import { MailService } from '../mail.service';
+import { MailDeliveryError, MailService } from '../mail.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { decrypt, encrypt } from './petition-crypto';
+import {
+  PETITION_TOKEN_TTL_MS,
+  decrypt,
+  encrypt,
+  hashToken,
+} from './petition-crypto';
 
 export interface OutboxPayload {
   email: string;
@@ -22,13 +28,49 @@ export interface OutboxPayload {
   version: number;
 }
 
-const MAX_ATTEMPTS = 6;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 const WORKER_INTERVAL_MS = 30_000;
+
+/** The provider rejected this very message (bad address); retrying rarely helps. */
+const MAX_REJECTIONS = 6;
+/** How long to wait before asking a provider that refuses everything again. */
+const PROVIDER_PAUSE_MS = 15 * MINUTE;
+const MAX_RETRY_DELAY_MS = 6 * HOUR;
+/**
+ * Unconfirmed signatures are erased after 7 days. Giving up after 5 leaves the
+ * recipient time to use the link.
+ */
+const MAX_MESSAGE_AGE_MS = 5 * 24 * HOUR;
+
+type Failure = 'provider' | 'rejected' | 'temporary';
+
+/**
+ * - provider: quota, billing or key problem; concerns every message, so it
+ *   must not use up the attempts of this one,
+ * - rejected: the provider refuses this message,
+ * - temporary: network or server error.
+ */
+export function classifyMailError(error: unknown): Failure {
+  if (!(error instanceof MailDeliveryError)) return 'temporary';
+  if ([401, 402, 403, 429].includes(error.status)) return 'provider';
+  if ([400, 422].includes(error.status)) return 'rejected';
+  return 'temporary';
+}
+
+/** Reason for logs and the database; never contains addresses or tokens. */
+export function describeMailError(error: unknown): string {
+  if (error instanceof MailDeliveryError) {
+    return `${error.status} ${error.code}`.trim();
+  }
+  return error instanceof Error ? error.name.slice(0, 100) : 'Error';
+}
 
 /**
  * Transactional e-mails go through PetitionMailOutbox: the row is written in
  * the same transaction as the signature, then sent by this worker with
- * retries. The payload (with the raw token) is encrypted and wiped once sent.
+ * retries. When the provider's quota runs out the whole queue waits for it.
+ * The payload (with the raw token) is encrypted and wiped once sent.
  * Logs never contain addresses or tokens.
  */
 @Injectable()
@@ -36,6 +78,7 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger('PetitionMail');
   private timer?: NodeJS.Timeout;
   private running = false;
+  private pausedUntil = 0;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -52,12 +95,17 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
     if (this.timer) clearInterval(this.timer);
   }
 
-  enqueue(
+  async enqueue(
     tx: Prisma.TransactionClient,
     signatureId: number,
     template: PetitionMailTemplate,
     payload: OutboxPayload,
   ) {
+    // The new link revokes the previous one, so a queued message with the old
+    // link would only confuse the recipient and use up the quota.
+    await tx.petitionMailOutbox.deleteMany({
+      where: { signatureId, template, status: PetitionOutboxStatus.PENDING },
+    });
     return tx.petitionMailOutbox.create({
       data: {
         signatureId,
@@ -69,7 +117,7 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
 
   /** Sends due messages; called after each enqueue and by the interval worker. */
   async processDue(): Promise<void> {
-    if (this.running) return;
+    if (this.running || Date.now() < this.pausedUntil) return;
     this.running = true;
 
     try {
@@ -83,12 +131,10 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
       });
 
       for (const message of due) {
-        await this.sendOne(
-          message.id,
-          message.template,
-          message.payloadEncrypted,
-          message.attempts,
-        );
+        if ((await this.sendOne(message)) === 'provider') {
+          this.pausedUntil = Date.now() + PROVIDER_PAUSE_MS;
+          break;
+        }
       }
     } catch (error) {
       this.logger.error(`Outbox processing failed: ${(error as Error).name}`);
@@ -98,48 +144,81 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async sendOne(
-    id: number,
-    template: PetitionMailTemplate,
-    payloadEncrypted: string,
-    attempts: number,
-  ) {
+    message: PetitionMailOutbox,
+  ): Promise<'sent' | Failure> {
+    const { id, template, attempts } = message;
+    let payload: OutboxPayload;
+
     try {
-      const payload = JSON.parse(decrypt(payloadEncrypted)) as OutboxPayload;
+      payload = JSON.parse(decrypt(message.payloadEncrypted)) as OutboxPayload;
       await this.mail.send({
         to: payload.email,
         ...this.render(template, payload),
       });
-      await this.prisma.petitionMailOutbox.update({
-        where: { id },
-        data: {
-          status: PetitionOutboxStatus.SENT,
-          sentAt: new Date(),
-          attempts: attempts + 1,
-          payloadEncrypted: '',
-          lastError: null,
-        },
-      });
     } catch (error) {
-      const nextAttempts = attempts + 1;
-      const failed = nextAttempts >= MAX_ATTEMPTS;
-      // Error names only: messages from mail providers may echo the address.
-      const lastError = (error as Error).name?.slice(0, 100) ?? 'Error';
-      this.logger.warn(
-        `Outbox message ${id} attempt ${nextAttempts} failed (${lastError})${failed ? '; giving up' : ''}`,
-      );
-      await this.prisma.petitionMailOutbox.update({
-        where: { id },
-        data: {
-          attempts: nextAttempts,
-          lastError,
-          status: failed
-            ? PetitionOutboxStatus.FAILED
-            : PetitionOutboxStatus.PENDING,
-          nextAttemptAt: new Date(Date.now() + 60_000 * 2 ** nextAttempts),
-          ...(failed ? { payloadEncrypted: '' } : {}),
-        },
-      });
+      return this.recordFailure(message, error);
     }
+
+    // updateMany: the row may have been replaced by a newer link or erased
+    // together with the signature while the message was being sent.
+    const sentAt = new Date();
+    await this.prisma.petitionMailOutbox.updateMany({
+      where: { id },
+      data: {
+        status: PetitionOutboxStatus.SENT,
+        sentAt,
+        attempts: attempts + 1,
+        payloadEncrypted: '',
+        lastError: null,
+      },
+    });
+    // The message promises a link valid for 24 hours, counted from when it was
+    // sent, not from when it entered the queue.
+    await this.prisma.petitionToken.updateMany({
+      where: {
+        tokenHash: hashToken(payload.token),
+        usedAt: null,
+        revokedAt: null,
+      },
+      data: { expiresAt: new Date(sentAt.getTime() + PETITION_TOKEN_TTL_MS) },
+    });
+    return 'sent';
+  }
+
+  private async recordFailure(
+    message: PetitionMailOutbox,
+    error: unknown,
+  ): Promise<Failure> {
+    const failure = classifyMailError(error);
+    const lastError = describeMailError(error);
+    const now = Date.now();
+    const attempts = message.attempts + (failure === 'provider' ? 0 : 1);
+    const failed =
+      now - message.createdAt.getTime() >= MAX_MESSAGE_AGE_MS ||
+      (failure === 'rejected' && attempts >= MAX_REJECTIONS);
+    const delay =
+      failure === 'provider'
+        ? PROVIDER_PAUSE_MS
+        : Math.min(MINUTE * 2 ** attempts, MAX_RETRY_DELAY_MS);
+
+    this.logger.warn(
+      failure === 'provider' && !failed
+        ? `Mail provider refuses messages (${lastError}); the queue waits ${PROVIDER_PAUSE_MS / MINUTE} minutes`
+        : `Outbox message ${message.id} attempt ${attempts} failed (${lastError})${failed ? '; giving up' : ''}`,
+    );
+    await this.prisma.petitionMailOutbox.updateMany({
+      where: { id: message.id },
+      data: {
+        attempts,
+        lastError,
+        status: failed
+          ? PetitionOutboxStatus.FAILED
+          : PetitionOutboxStatus.PENDING,
+        nextAttemptAt: new Date(now + delay),
+        ...(failed ? { payloadEncrypted: '' } : {}),
+      },
+    });
+    return failure;
   }
 
   render(

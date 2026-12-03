@@ -5,7 +5,12 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 
-import { PetitionOutboxStatus, SignatureStatus } from '../generated/prisma';
+import {
+  PetitionMailTemplate,
+  PetitionOutboxStatus,
+  PetitionTokenPurpose,
+  SignatureStatus,
+} from '../generated/prisma';
 import { PrismaService } from '../prisma/prisma.service';
 
 const HOUR = 60 * 60 * 1000;
@@ -13,7 +18,7 @@ const DAY = 24 * HOUR;
 
 /**
  * Retention rules from docs/petitions/ochrona-danych.md, section 4:
- * - PENDING older than 24 h becomes EXPIRED; PENDING/EXPIRED are erased 7 days after submission,
+ * - PENDING older than 24 h without a valid or queued link becomes EXPIRED; PENDING/EXPIRED are erased 7 days after submission,
  * - WITHDRAWN is erased at the next run,
  * - CONFIRMED is erased 12 months after the later of closedAt and proceedingsEndedAt
  *   (only once an administrator has entered the end of the proceedings).
@@ -48,6 +53,21 @@ export class PetitionRetentionService implements OnModuleInit, OnModuleDestroy {
       where: {
         status: SignatureStatus.PENDING,
         createdAt: { lt: new Date(now.getTime() - DAY) },
+        // Not while the person still has a valid link or one is on its way.
+        tokens: {
+          none: {
+            purpose: PetitionTokenPurpose.CONFIRM,
+            usedAt: null,
+            revokedAt: null,
+            expiresAt: { gt: now },
+          },
+        },
+        outbox: {
+          none: {
+            template: PetitionMailTemplate.CONFIRM_SIGNATURE,
+            status: PetitionOutboxStatus.PENDING,
+          },
+        },
       },
       data: { status: SignatureStatus.EXPIRED },
     });
@@ -76,11 +96,11 @@ export class PetitionRetentionService implements OnModuleInit, OnModuleDestroy {
       )) +
       (await this.erase(confirmed, 'RETENTION_ENDED'));
 
+    // FAILED rows hold no payload and show who never got a link; they go away
+    // together with the signature.
     await this.prisma.petitionMailOutbox.deleteMany({
       where: {
-        status: {
-          in: [PetitionOutboxStatus.SENT, PetitionOutboxStatus.FAILED],
-        },
+        status: PetitionOutboxStatus.SENT,
         createdAt: { lt: new Date(now.getTime() - DAY) },
       },
     });

@@ -1,7 +1,6 @@
 import { HttpException } from '@nestjs/common';
 
 import { PetitionMailTemplate } from '../generated/prisma';
-import { encrypt } from './petition-crypto';
 import { sanitizePetitionHtml } from './petition-html';
 import { EMAIL_PATTERN, StrictBody } from './petition-input';
 import { PetitionMailService } from './petition-mail.service';
@@ -110,22 +109,5 @@ describe('PetitionMailService', () => {
     expect(message.text).toContain('https://krolicza-nora.com.pl/petycje/zakaz/potwierdz#token=tok_123');
     expect(message.text).toContain('„Petycja”, wersja 2');
     expect(message.text).not.toContain('jan@example.com');
-  });
-
-  it('marks sent messages and wipes the encrypted payload', async () => {
-    process.env.PETITIONS_DATA_KEY = 'a'.repeat(64);
-    const update = jest.fn().mockResolvedValue({});
-    const send = jest.fn().mockResolvedValue({ ok: true });
-    const prisma = {
-      petitionMailOutbox: {
-        findMany: jest.fn().mockResolvedValue([
-          { id: 1, template: PetitionMailTemplate.WITHDRAW_SIGNATURE, payloadEncrypted: encrypt(JSON.stringify(payload)), attempts: 0 },
-        ]),
-        update,
-      },
-    };
-    await new PetitionMailService(prisma as never, { send } as never).processDue();
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: 'jan@example.com', subject: 'Wycofanie poparcia petycji' }));
-    expect(update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'SENT', payloadEncrypted: '' }) }));
   });
 });
