@@ -22,7 +22,8 @@ import {
 
 export interface OutboxPayload {
   email: string;
-  token: string;
+  /** Absent in ALREADY_CONFIRMED, which carries no one-time link. */
+  token?: string;
   slug: string;
   title: string;
   version: number;
@@ -174,14 +175,16 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
     });
     // The message promises a link valid for 24 hours, counted from when it was
     // sent, not from when it entered the queue.
-    await this.prisma.petitionToken.updateMany({
-      where: {
-        tokenHash: hashToken(payload.token),
-        usedAt: null,
-        revokedAt: null,
-      },
-      data: { expiresAt: new Date(sentAt.getTime() + PETITION_TOKEN_TTL_MS) },
-    });
+    if (payload.token) {
+      await this.prisma.petitionToken.updateMany({
+        where: {
+          tokenHash: hashToken(payload.token),
+          usedAt: null,
+          revokedAt: null,
+        },
+        data: { expiresAt: new Date(sentAt.getTime() + PETITION_TOKEN_TTL_MS) },
+      });
+    }
     return 'sent';
   }
 
@@ -228,6 +231,25 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
     const base = (
       process.env.APP_PUBLIC_URL ?? 'https://krolicza-nora.com.pl'
     ).replace(/\/+$/, '');
+
+    if (template === PetitionMailTemplate.ALREADY_CONFIRMED) {
+      return {
+        subject: 'Twój podpis jest już policzony — Królicza Nora',
+        text: [
+          `Otrzymaliśmy ponowną deklarację poparcia petycji „${payload.title}”, wersja ${payload.version}, z tego adresu e-mail.`,
+          '',
+          'Twój podpis jest już potwierdzony i policzony. Z jednego adresu e-mail liczymy jeden podpis, dlatego ponowna deklaracja nie została doliczona. Nie musisz nic więcej robić.',
+          '',
+          'Jeśli ponowna deklaracja nie pochodzi od Ciebie, zignoruj tę wiadomość.',
+          '',
+          'Poparcie możesz wycofać w każdej chwili:',
+          `${base}/petycje/${payload.slug}/wycofaj`,
+          '',
+          'Fundacja Królicza Nora',
+        ].join('\n'),
+      };
+    }
+
     // The token travels in the URL fragment, so it never reaches server logs or Referer headers.
     const path =
       template === PetitionMailTemplate.CONFIRM_SIGNATURE

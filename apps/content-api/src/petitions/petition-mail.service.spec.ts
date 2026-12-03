@@ -139,6 +139,21 @@ describe('petition mail queue', () => {
   });
 });
 
+describe('already confirmed notice', () => {
+  it('says the signature counts once and contains no one-time link', () => {
+    const { service } = setup();
+    const { subject, text } = service.render(
+      PetitionMailTemplate.ALREADY_CONFIRMED,
+      { email: 'jan@example.com', slug: 'zakaz', title: 'Petycja', version: 1 },
+    );
+    expect(subject).toContain('już policzony');
+    expect(text).toContain('ponowna deklaracja nie została doliczona');
+    expect(text).toContain('/petycje/zakaz/wycofaj');
+    expect(text).not.toContain('token');
+    expect(text).not.toContain('jan@example.com');
+  });
+});
+
 describe('parseSignatureIds', () => {
   it('reads one id per line and refuses anything else', () => {
     expect(parseSignatureIds('12\n7\r\n12\n\n')).toEqual([12, 7]);
