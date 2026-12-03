@@ -134,7 +134,16 @@ export class PetitionSignaturesService {
       });
 
       // A confirmed declaration is never overwritten by a new submission.
-      if (existing?.status === SignatureStatus.CONFIRMED) return false;
+      // The page answers the same to everyone, so only the owner of the mailbox
+      // learns that the address has already signed.
+      if (existing?.status === SignatureStatus.CONFIRMED) {
+        return this.notifyAlreadyConfirmed(tx, existing.id, {
+          email: normalizedEmail,
+          slug: petition.slug,
+          title: version.title,
+          version: version.version,
+        });
+      }
 
       let signatureId: number;
       if (!existing) {
@@ -410,6 +419,31 @@ export class PetitionSignaturesService {
     ]);
 
     return { status: 'UNSUBSCRIBED' };
+  }
+
+  /** At most one notice a day, so nobody can flood a signatory's mailbox. */
+  private async notifyAlreadyConfirmed(
+    tx: Prisma.TransactionClient,
+    signatureId: number,
+    payload: { email: string; slug: string; title: string; version: number },
+  ): Promise<boolean> {
+    const recent = await tx.petitionMailOutbox.findFirst({
+      where: {
+        signatureId,
+        template: PetitionMailTemplate.ALREADY_CONFIRMED,
+        createdAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      },
+      select: { id: true },
+    });
+    if (recent) return false;
+
+    await this.mail.enqueue(
+      tx,
+      signatureId,
+      PetitionMailTemplate.ALREADY_CONFIRMED,
+      payload,
+    );
+    return true;
   }
 
   /** Creates a one-time link, revokes earlier ones and queues the e-mail. */

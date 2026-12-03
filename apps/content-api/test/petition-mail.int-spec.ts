@@ -50,9 +50,8 @@ describe('petition mail delivery on a real database', () => {
     new PetitionDocumentsService(prisma),
   );
 
-  const sign = async () => {
-    const email = `person${(person += 1)}@example.com`;
-    await idle().sign(
+  const declare = (email: string) =>
+    idle().sign(
       slug,
       {
         petitionVersionId: versionId,
@@ -64,8 +63,11 @@ describe('petition mail delivery on a real database', () => {
         adultDeclared: true,
         privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
       },
-      `ip-${person}`,
+      `ip-${email}`,
     );
+  const sign = async () => {
+    const email = `person${(person += 1)}@example.com`;
+    await declare(email);
     const signature = await prisma.petitionSignature.findFirstOrThrow({
       where: { petitionVersionId: versionId },
       orderBy: { id: 'desc' },
@@ -175,6 +177,26 @@ describe('petition mail delivery on a real database', () => {
     await idle().confirm({ token: tokenFor(email) }, 'ip');
     await idle().confirm({ token: tokenFor(email) }, 'ip');
     expect(await count()).toBe(before + 1);
+  });
+
+  it('tells only the mailbox owner that the address has already signed', async () => {
+    const { id, email } = await sign();
+    const firstAnswer = await declare(`person${(person += 1)}@example.com`);
+    await queue().processDue();
+    await idle().confirm({ token: tokenFor(email) }, 'ip');
+    const before = await count();
+
+    expect(await declare(email)).toEqual(firstAnswer);
+    await queue().processDue();
+    await declare(email);
+    await queue().processDue();
+
+    const received = inbox.filter((m) => m.to === email);
+    expect(received).toHaveLength(2);
+    expect(received[1].subject).toContain('już policzony');
+    expect(received[1].text).not.toContain('token');
+    expect(await status(id)).toBe('CONFIRMED');
+    expect(await count()).toBe(before);
   });
 
   it('still expires signatures whose link has run out', async () => {
