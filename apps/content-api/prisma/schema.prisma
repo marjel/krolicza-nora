@@ -695,6 +695,7 @@ enum PetitionTokenPurpose {
 enum PetitionMailTemplate {
   CONFIRM_SIGNATURE
   WITHDRAW_SIGNATURE
+  ALREADY_CONFIRMED
 }
 
 enum PetitionOutboxStatus {
