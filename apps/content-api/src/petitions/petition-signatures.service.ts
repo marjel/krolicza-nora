@@ -3,6 +3,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   PetitionConsentType,
   PetitionMailTemplate,
+  PetitionOutboxStatus,
   PetitionStatus,
   PetitionTokenPurpose,
   Prisma,
@@ -228,10 +229,17 @@ export class PetitionSignaturesService {
       });
       if (used.count !== 1) return;
 
-      await tx.petitionSignature.updateMany({
-        where: { id: record.signatureId, status: SignatureStatus.PENDING },
+      // A valid link counts even when the signature has been marked EXPIRED in
+      // the meantime. Never report success for a signature that is not counted:
+      // throwing also rolls back the use of the token.
+      const confirmed = await tx.petitionSignature.updateMany({
+        where: {
+          id: record.signatureId,
+          status: { in: [SignatureStatus.PENDING, SignatureStatus.EXPIRED] },
+        },
         data: { status: SignatureStatus.CONFIRMED, confirmedAt: new Date() },
       });
+      if (confirmed.count !== 1) throw this.invalidToken();
     });
 
     return { status: 'CONFIRMED' };
@@ -256,8 +264,17 @@ export class PetitionSignaturesService {
             },
           },
         });
-        if (signature?.status !== SignatureStatus.PENDING) return false;
+        if (
+          signature?.status !== SignatureStatus.PENDING &&
+          signature?.status !== SignatureStatus.EXPIRED
+        )
+          return false;
 
+        // createdAt stays: a new link must not extend the 7-day retention.
+        await tx.petitionSignature.update({
+          where: { id: signature.id },
+          data: { status: SignatureStatus.PENDING },
+        });
         await this.issueToken(
           tx,
           signature.id,
@@ -335,9 +352,21 @@ export class PetitionSignaturesService {
       await tx.petitionSignature.updateMany({
         where: {
           id: record.signatureId,
-          status: { in: [SignatureStatus.PENDING, SignatureStatus.CONFIRMED] },
+          status: {
+            in: [
+              SignatureStatus.PENDING,
+              SignatureStatus.EXPIRED,
+              SignatureStatus.CONFIRMED,
+            ],
+          },
         },
         data: { status: SignatureStatus.WITHDRAWN, withdrawnAt: now },
+      });
+      await tx.petitionMailOutbox.deleteMany({
+        where: {
+          signatureId: record.signatureId,
+          status: PetitionOutboxStatus.PENDING,
+        },
       });
       await tx.petitionConsent.updateMany({
         where: { signatureId: record.signatureId, revokedAt: null },
@@ -383,7 +412,8 @@ export class PetitionSignaturesService {
     return { status: 'UNSUBSCRIBED' };
   }
 
-  private async issueToken(
+  /** Creates a one-time link, revokes earlier ones and queues the e-mail. */
+  async issueToken(
     tx: Prisma.TransactionClient,
     signatureId: number,
     purpose: PetitionTokenPurpose,

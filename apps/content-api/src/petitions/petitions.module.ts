@@ -7,6 +7,7 @@ import { PetitionAdminAccessService } from './petition-admin-access.service';
 import { PetitionDocumentsService } from './petition-documents.service';
 import { PetitionMailService } from './petition-mail.service';
 import { PetitionOriginGuard } from './petition-origin.guard';
+import { PetitionRecoveryService } from './petition-recovery.service';
 import { PetitionRetentionService } from './petition-retention.service';
 import { PetitionSignaturesService } from './petition-signatures.service';
 import { PetitionsAdminController } from './petitions-admin.controller';
@@ -23,6 +24,7 @@ import { PetitionsService } from './petitions.service';
     PetitionDocumentsService,
     PetitionMailService,
     PetitionOriginGuard,
+    PetitionRecoveryService,
     PetitionRetentionService,
     PetitionSignaturesService,
     PetitionsAdminService,
