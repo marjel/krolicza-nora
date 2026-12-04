@@ -159,6 +159,23 @@ services:
     networks:
       - krolicza_nora_net
 
+  telegram-monitor:
+    build:
+      context: ./telegram-monitor
+      dockerfile: Dockerfile
+    container_name: krolicza_nora_telegram_monitor_prod
+    restart: unless-stopped
+    env_file:
+      - .env.telegram
+    environment:
+      ALERT_ENVIRONMENT: prod
+      WATCH_CONTAINER_PREFIX: krolicza_nora_
+      SELF_CONTAINER_NAME: krolicza_nora_telegram_monitor_prod
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - krolicza_nora_net
+
 volumes:
   krolicza_nora_mysql_prod_data:
   krolicza_nora_commerce_db_prod_data:
