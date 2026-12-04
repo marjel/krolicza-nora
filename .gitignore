@@ -7,10 +7,12 @@ apps/*/.env.*
 !apps/*/.env.example
 !infra/.env.prod.example
 !infra/.env.staging.example
+!infra/.env.telegram.example
 
 # Production secrets
 infra/.env.prod
 infra/.env.staging
+infra/.env.telegram
 .run-logs/
 
 # Build output
