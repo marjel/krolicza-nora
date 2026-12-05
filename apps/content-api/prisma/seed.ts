@@ -382,7 +382,7 @@ async function seedAdoptions(): Promise<void> {
 const socialProfiles = [
   { key: 'facebook', title: 'Facebook', body: '<p>Aktualno\u015bci, interwencje i kr\u00f3liki szukaj\u0105ce domu.</p>', linkLabel: 'Fundacja Kr\u00f3licza Nora', linkUrl: 'https://www.facebook.com/profile.php?id=61571878157420' },
   { key: 'instagram', title: 'Instagram', body: '<p>Zdj\u0119cia i relacje z \u017cycia naszych kr\u00f3lik\u00f3w.</p>', linkLabel: '@kroliczanora2025', linkUrl: 'https://www.instagram.com/kroliczanora2025/' },
-  { key: 'youtube', title: 'YouTube', body: '<p>Filmy o opiece nad kr\u00f3likami i naszych podopiecznych.</p>', linkLabel: '@kroliczanorapoznan', linkUrl: 'https://www.youtube.com/@kroliczanorapoznan' },
+  { key: 'youtube', title: 'YouTube', body: '<p>Filmy o opiece nad kr\u00f3likami i naszych podopiecznych.</p>', linkLabel: '@Kr\u00f3liczaNoraPozna\u0144', linkUrl: 'https://www.youtube.com/@Kr%C3%B3liczaNoraPozna%C5%84' },
 ];
 
 async function seedSocialProfiles(): Promise<void> {

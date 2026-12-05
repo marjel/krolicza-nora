@@ -37,10 +37,10 @@ JOIN (
     '@kroliczanora2025', 'https://www.instagram.com/kroliczanora2025/'
   UNION ALL SELECT 'youtube', 'pl', 'YouTube',
     '<p>Filmy o opiece nad królikami i naszych podopiecznych.</p>',
-    '@kroliczanorapoznan', 'https://www.youtube.com/@kroliczanorapoznan'
+    '@KróliczaNoraPoznań', 'https://www.youtube.com/@Kr%C3%B3liczaNoraPozna%C5%84'
   UNION ALL SELECT 'youtube', 'en', 'YouTube',
     '<p>Videos about rabbit care and the rabbits we look after.</p>',
-    '@kroliczanorapoznan', 'https://www.youtube.com/@kroliczanorapoznan'
+    '@KróliczaNoraPoznań', 'https://www.youtube.com/@Kr%C3%B3liczaNoraPozna%C5%84'
 ) t ON t.`sectionKey` = section.`sectionKey`
 WHERE NOT EXISTS (
   SELECT 1 FROM `CmsSectionTranslation` existing
