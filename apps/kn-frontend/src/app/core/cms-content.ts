@@ -61,6 +61,8 @@ export interface CmsPageContent {
 export interface CmsSlideshowSlide {
   src: string;
   alt: string;
+  focusX?: number | null;
+  focusY?: number | null;
   textPosition: 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left' | 'center';
   buttonPosition: 'above' | 'right' | 'below' | 'left';
   body: string;

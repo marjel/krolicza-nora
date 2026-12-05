@@ -20,6 +20,7 @@ gsap.registerPlugin(SplitText);
   styleUrl: './home-page-template.component.css',
 })
 export class HomePageTemplateComponent {
+  protected readonly imageFocus = imageFocus;
   readonly content = input.required<CmsPageContent>();
   private readonly contentApi = inject(ContentApiService);
   protected readonly text = inject(ShellTextService).text;

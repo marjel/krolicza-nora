@@ -128,12 +128,16 @@ export interface AdminPage {
   shortImagePosition?: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
   shortImageSizeMode?: 'WIDTH' | 'HEIGHT';
   shortImageMaxSize?: number | null;
+  shortImageFocusX?: number;
+  shortImageFocusY?: number;
   mainImageSrc?: string | null;
   mainImageAlt?: string | null;
   mainImageDescription?: string | null;
   mainImageAlign?: 'TOP' | 'TOP_LEFT' | 'TOP_RIGHT' | 'LEFT' | 'RIGHT';
   mainImageSizeMode?: 'WIDTH' | 'HEIGHT';
   mainImageMaxSize?: number | null;
+  mainImageFocusX?: number;
+  mainImageFocusY?: number;
   mainButtonsAlign?: 'LEFT' | 'RIGHT';
   tagSlugs?: string[];
   tags?: AdminTag[];
@@ -146,6 +150,8 @@ export interface AdminSlideshowSlide {
   name?: string | null;
   src: string;
   alt: string;
+  focusX?: number;
+  focusY?: number;
   textPosition: 'TOP_LEFT' | 'TOP_RIGHT' | 'BOTTOM_RIGHT' | 'BOTTOM_LEFT' | 'CENTER';
   buttonPosition: 'ABOVE' | 'RIGHT' | 'BELOW' | 'LEFT';
   position: number;

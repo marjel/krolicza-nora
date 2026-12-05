@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
-import { CmsAsideContent } from '../../core/cms-content';
+import { CmsAsideContent, imageFocus } from '../../core/cms-content';
 
 @Component({
   selector: 'app-content-aside',
@@ -10,5 +10,6 @@ import { CmsAsideContent } from '../../core/cms-content';
   styleUrl: './content-aside.component.css',
 })
 export class ContentAsideComponent {
+  protected readonly imageFocus = imageFocus;
   readonly content = input.required<CmsAsideContent>();
 } 
