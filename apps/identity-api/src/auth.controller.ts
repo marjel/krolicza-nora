@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Param, Post, Put, Query, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Post, Put, UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 
 @Controller('api/auth')
@@ -52,12 +52,33 @@ export class AuthController {
   }
 
   @Get('me')
-  profile(@Query('username') username = '') {
-    return this.auth.profile(username);
+  profile(@Headers('authorization') authorization = '') {
+    return this.auth.profile(authorization);
+  }
+
+  @Get('me/shop')
+  shopProfile(@Headers('authorization') authorization = '') {
+    return this.auth.shopProfile(authorization);
+  }
+
+  @Get('me/social')
+  socialProfile(@Headers('authorization') authorization = '') {
+    return this.auth.socialProfile(authorization);
+  }
+
+  @Post('me/social/opt-in')
+  optInSocial(
+    @Headers('authorization') authorization = '',
+    @Body() body: { acceptedTerms?: boolean },
+  ) {
+    return this.auth.optInSocial(authorization, Boolean(body?.acceptedTerms));
   }
 
   @Put('me')
-  updateProfile(@Query('username') username = '', @Body() body: { username?: string; firstName?: string; lastName?: string; phone?: string; city?: string; deliveryAddresses?: unknown[] }) {
-    return this.auth.updateProfile(username, body);
+  updateProfile(
+    @Headers('authorization') authorization = '',
+    @Body() body: { username?: string; firstName?: string; lastName?: string; phone?: string; city?: string; deliveryAddresses?: unknown[] },
+  ) {
+    return this.auth.updateProfile(authorization, body);
   }
 }

@@ -241,8 +241,10 @@ export class CmsService {
     }));
   }
 
-  async getArticle(slug: string, language: string, username = '') {
+  async getArticle(slug: string, language: string, _username = '', authorization = '') {
     return this.withFallback(async () => {
+      const session = authorization ? this.verifySessionToken(authorization) : null;
+      const viewerUserId = session?.sub?.trim() ?? '';
       const article = await this.prisma.cmsPage.findFirst({
         where: { slug, template: 'article', isPublished: true },
         include: {
@@ -253,12 +255,10 @@ export class CmsService {
           },
           comments: {
             where: { isHidden: false },
-            include: { user: true, votes: { include: { user: true } } },
+            include: { votes: true },
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           },
-          ratings: {
-            include: { user: true },
-          },
+          ratings: true,
           tags: { include: { tag: true } },
         },
       });
@@ -269,7 +269,9 @@ export class CmsService {
 
       const translation = this.pickTranslation(article.translations, language);
       const ratingValues = article.ratings.map((rating) => rating.value);
-      const userRating = article.ratings.find((rating) => rating.user.email === username)?.value ?? null;
+      const userRating = viewerUserId
+        ? article.ratings.find((rating) => rating.userId === viewerUserId)?.value ?? null
+        : null;
       const rightBlock = article.sections.find((section) => this.sectionArea(section.area) === 'RIGHT');
       const mainBlock = this.localizeMainBlock({
         ...article,
@@ -294,7 +296,7 @@ export class CmsService {
         sections: article.sections
           .filter((section) => this.sectionArea(section.area) !== 'RIGHT')
           .map((section) => this.localizeSection(section, language)),
-        comments: this.buildArticleCommentTree(article.comments, username),
+        comments: this.buildArticleCommentTree(article.comments, viewerUserId),
         rating: {
           average: ratingValues.length ? ratingValues.reduce((sum, value) => sum + value, 0) / ratingValues.length : 0,
           count: ratingValues.length,
@@ -352,7 +354,14 @@ export class CmsService {
     }
 
     const comment = await this.prisma.articleComment.create({
-      data: { articleId: article.id, userId: user.id, parentId, body: commentBody, status: 'APPROVED' },
+      data: {
+        articleId: article.id,
+        userId: user.id,
+        author: user.username || user.email,
+        parentId,
+        body: commentBody,
+        status: 'APPROVED',
+      },
     });
 
     return { ok: true, id: comment.id, status: comment.status };
@@ -572,29 +581,60 @@ export class CmsService {
       },
     });
 
-    await (this.prisma as any).adoptionRabbit.deleteMany({ where: { listingId: listing.id } });
+    const existingRabbits: Array<{
+      id: number;
+      carerUserId: string | null;
+      registerAnimalId: string | null;
+      status: string;
+    }> = await (this.prisma as any).adoptionRabbit.findMany({
+      where: { listingId: listing.id },
+      select: { id: true, carerUserId: true, registerAnimalId: true, status: true },
+    });
+    const existingById = new Map(existingRabbits.map((entry) => [entry.id, entry]));
+    const defaultOwnerOrg = await (this.prisma as any).animalOrganization?.findUnique({
+      where: { slug: 'fundacja-kroliczej-nory' },
+      select: { id: true },
+    });
+    const defaultOwnerOrganizationId: number | null = defaultOwnerOrg?.id ?? null;
+    const retainedIds = new Set<number>();
 
     for (const [position, rabbit] of rabbits.entries()) {
       const name = String(rabbit.name ?? '').trim();
       if (!name) continue;
 
-      const savedRabbit = await (this.prisma as any).adoptionRabbit.create({
-        data: {
-          listingId: listing.id,
-          name,
-          birthDate: rabbit.birthDate ? new Date(rabbit.birthDate) : null,
-          sex: String(rabbit.sex ?? 'UNKNOWN').toUpperCase(),
-          homeType: String(rabbit.homeType ?? rabbit.homeTypes?.[0] ?? 'PERMANENT').toUpperCase() === 'TEMPORARY'
-            ? 'TEMPORARY'
-            : 'PERMANENT',
-          seekingSince: rabbit.seekingSince ? new Date(rabbit.seekingSince) : new Date(),
-          isVaccinated: Boolean(rabbit.isVaccinated),
-          isCastrated: Boolean(rabbit.isCastrated),
-          description: rabbit.description ?? null,
-          position,
-        },
-      });
+      const rabbitFields = {
+        listingId: listing.id,
+        name,
+        birthDate: rabbit.birthDate ? new Date(rabbit.birthDate) : null,
+        sex: String(rabbit.sex ?? 'UNKNOWN').toUpperCase(),
+        homeType: String(rabbit.homeType ?? rabbit.homeTypes?.[0] ?? 'PERMANENT').toUpperCase() === 'TEMPORARY'
+          ? 'TEMPORARY'
+          : 'PERMANENT',
+        seekingSince: rabbit.seekingSince ? new Date(rabbit.seekingSince) : new Date(),
+        isVaccinated: Boolean(rabbit.isVaccinated),
+        isCastrated: Boolean(rabbit.isCastrated),
+        description: rabbit.description ?? null,
+        position,
+      };
 
+      const incomingId = Number(rabbit.id);
+      const savedRabbit = Number.isInteger(incomingId) && existingById.has(incomingId)
+        ? await (this.prisma as any).adoptionRabbit.update({
+            where: { id: incomingId },
+            data: rabbitFields,
+          })
+        : await (this.prisma as any).adoptionRabbit.create({
+            data: {
+              ...rabbitFields,
+              ownerOrganizationId: rabbit.ownerOrganizationId !== undefined
+                ? (rabbit.ownerOrganizationId === null ? null : Number(rabbit.ownerOrganizationId))
+                : defaultOwnerOrganizationId,
+            },
+          });
+
+      retainedIds.add(savedRabbit.id);
+
+      await (this.prisma as any).adoptionRabbitDisease.deleteMany({ where: { rabbitId: savedRabbit.id } });
       const diseaseSlugs = Array.isArray(rabbit.diseaseSlugs)
         ? rabbit.diseaseSlugs
         : Array.isArray(rabbit.diseases)
@@ -608,6 +648,7 @@ export class CmsService {
         }
       }
 
+      await (this.prisma as any).adoptionRabbitMedia.deleteMany({ where: { rabbitId: savedRabbit.id } });
       const images = Array.isArray(rabbit.images) ? rabbit.images : [];
       for (const [imagePosition, image] of images.entries()) {
         if (!image?.src && !image?.assetId) continue;
@@ -623,6 +664,16 @@ export class CmsService {
         await (this.prisma as any).adoptionRabbitMedia.create({
           data: { rabbitId: savedRabbit.id, assetId: asset.id, alt: image.alt ?? asset.alt ?? name, position: imagePosition },
         });
+      }
+    }
+
+    const removedRabbits = existingRabbits.filter((entry) => !retainedIds.has(entry.id));
+    for (const removed of removedRabbits) {
+      const canDelete = !removed.carerUserId && !removed.registerAnimalId && ['DRAFT', 'AVAILABLE'].includes(removed.status);
+      if (canDelete) {
+        await (this.prisma as any).adoptionRabbit.delete({ where: { id: removed.id } });
+      } else {
+        await (this.prisma as any).adoptionRabbit.update({ where: { id: removed.id }, data: { listingId: null } });
       }
     }
 
@@ -643,7 +694,21 @@ export class CmsService {
   }
 
   async deleteAdoptionListing(slug: string) {
-    await (this.prisma as any).adoptionListing.delete({ where: { slug } });
+    const listing = await (this.prisma as any).adoptionListing.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+    if (listing) {
+      await (this.prisma as any).adoptionRabbit.deleteMany({
+        where: {
+          listingId: listing.id,
+          carerUserId: null,
+          registerAnimalId: null,
+          status: { in: ['DRAFT', 'AVAILABLE'] },
+        },
+      });
+      await (this.prisma as any).adoptionListing.delete({ where: { id: listing.id } });
+    }
     return { ok: true, slug };
   }
 
@@ -704,7 +769,7 @@ export class CmsService {
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
         }),
         this.prisma.articleComment.findMany({
-          include: { article: true, user: true },
+          include: { article: true },
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         }),
         this.prisma.cmsMenuItem.findMany({
@@ -808,7 +873,7 @@ export class CmsService {
           id: comment.id,
           parentId: comment.parentId,
           articleSlug: comment.article.slug,
-          author: comment.user.email,
+          author: comment.author,
           body: comment.body,
           status: comment.status,
           isHidden: comment.isHidden,
@@ -1451,21 +1516,20 @@ export class CmsService {
 
   private async requireUser(username: string, authorization = '') {
     const session = this.verifySessionToken(authorization);
-    const email = (session?.email ?? username).trim().toLowerCase();
+    const id = session?.sub?.trim();
+    const email = (session?.email ?? '').trim().toLowerCase();
+    const displayName = (session?.username ?? email ?? username).trim();
 
-    if (!session || !email || (username && username.trim().toLowerCase() !== email)) {
+    if (!session || !id) {
       throw new Error('Logged-in user is required');
     }
 
-    return this.prisma.user.upsert({
-      where: { email },
-      update: {},
-      create: {
-        email,
-        password: 'identity-managed',
-        role: session.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER',
-      },
-    });
+    return {
+      id,
+      email,
+      username: displayName || id,
+      role: session.role === 'ADMIN' ? 'ADMIN' : 'USER',
+    };
   }
 
   private verifySessionToken(authorization: string): SessionTokenPayload | null {
@@ -1580,6 +1644,7 @@ export class CmsService {
       }));
 
       return {
+        id: rabbit.id,
         name: rabbit.name,
         birthDate: rabbit.birthDate,
         sex: String(rabbit.sex ?? 'UNKNOWN').toLowerCase(),
@@ -1746,16 +1811,18 @@ export class CmsService {
     };
   }
 
-  private buildArticleCommentTree(comments: any[], username: string) {
+  private buildArticleCommentTree(comments: any[], viewerUserId: string) {
     const mapped = comments.map((comment) => {
       const upVotes = (comment.votes ?? []).filter((vote: any) => vote.value > 0).length;
       const downVotes = (comment.votes ?? []).filter((vote: any) => vote.value < 0).length;
-      const userVote = (comment.votes ?? []).find((vote: any) => vote.user?.email === username)?.value ?? null;
+      const userVote = viewerUserId
+        ? (comment.votes ?? []).find((vote: any) => vote.userId === viewerUserId)?.value ?? null
+        : null;
 
       return {
         id: comment.id,
         parentId: comment.parentId ?? null,
-        author: comment.user.email,
+        author: comment.author,
         body: comment.body,
         createdAt: comment.createdAt,
         upVotes,

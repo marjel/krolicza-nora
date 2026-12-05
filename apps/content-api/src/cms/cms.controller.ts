@@ -42,8 +42,13 @@ export class CmsController {
   }
 
   @Get('blog/articles/:slug')
-  getArticle(@Param('slug') slug: string, @Query('lang') language = 'pl', @Query('username') username = '') {
-    return this.cmsService.getArticle(slug, language, username);
+  getArticle(
+    @Param('slug') slug: string,
+    @Query('lang') language = 'pl',
+    @Query('username') username = '',
+    @Headers('authorization') authorization = '',
+  ) {
+    return this.cmsService.getArticle(slug, language, username, authorization);
   }
 
   @Post('blog/articles/:slug/comments')

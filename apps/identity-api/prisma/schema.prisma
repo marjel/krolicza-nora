@@ -16,6 +16,7 @@ model User {
   role                   Role      @default(USER)
   isActive               Boolean   @default(true)
   emailConfirmedAt       DateTime?
+  socialTermsAcceptedAt  DateTime?
   emailConfirmationToken String?   @unique
   passwordResetTokenHash String?   @unique
   passwordResetExpiresAt DateTime?

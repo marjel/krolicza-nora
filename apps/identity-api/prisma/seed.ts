@@ -39,7 +39,15 @@ async function main(): Promise<void> {
     },
   });
 
-  const scopes = ['content:read', 'content:write', 'cms:admin', 'blog:comment'];
+  const scopes = [
+    'content:read',
+    'content:write',
+    'cms:admin',
+    'blog:comment',
+    'commerce:order',
+    'commerce:manage',
+    'commerce:addresses',
+  ];
   for (const scope of scopes) {
     await prisma.userScope.upsert({
       where: { userId_scope: { userId: user.id, scope } },

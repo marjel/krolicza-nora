@@ -61,14 +61,33 @@ export class AuthStore {
     return this.http.post<{ message: string }>('/api/auth/reset-password', { token, password });
   }
 
-  updateProfile(profile: NonNullable<SessionUser['profile']> & { username?: string }) {
-    return this.http.put<SessionUser>('/api/auth/me', profile, { params: { username: this.session()?.username ?? '' } }).pipe(
+  refreshProfile() {
+    return this.http.get<SessionUser>('/api/auth/me', {
+      headers: this.authHeaders(),
+    }).pipe(
       tap((user) => {
         const session = { ...user, token: user.token ?? this.session()?.token };
         this.session.set(session);
         this.storage?.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
       }),
     );
+  }
+
+  updateProfile(profile: NonNullable<SessionUser['profile']> & { username?: string }) {
+    return this.http.put<SessionUser>('/api/auth/me', profile, {
+      headers: this.authHeaders(),
+    }).pipe(
+      tap((user) => {
+        const session = { ...user, token: user.token ?? this.session()?.token };
+        this.session.set(session);
+        this.storage?.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+      }),
+    );
+  }
+
+  private authHeaders(): Record<string, string> {
+    const token = this.session()?.token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
   private hasValidToken(token?: string): boolean {
