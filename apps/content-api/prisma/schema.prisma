@@ -278,12 +278,16 @@ model CmsPage {
       shortImagePosition ArticleImagePosition @default(TOP)
       shortImageSizeMode String @default("WIDTH")
       shortImageMaxSize Int?
+      shortImageFocusX Int @default(50)
+      shortImageFocusY Int @default(50)
     mainImageSrc String?
     mainImageAlt String?
     mainImageDescription String?
     mainImageAlign String @default("TOP")
       mainImageSizeMode String @default("WIDTH")
       mainImageMaxSize Int?
+      mainImageFocusX Int @default(50)
+      mainImageFocusY Int @default(50)
       mainButtonsAlign String @default("LEFT")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -421,6 +425,9 @@ model CmsSectionMedia {
   usage     String   @default("BOTH")
   description String?
   position  Int      @default(0)
+  /// Crop point in percent (0–100) from the left and top.
+  focusX    Int      @default(50)
+  focusY    Int      @default(50)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

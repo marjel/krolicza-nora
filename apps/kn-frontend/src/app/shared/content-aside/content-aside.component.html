@@ -1,6 +1,6 @@
 <aside class="content-aside">
   @if (content().image; as image) {
-    <img [src]="image.src" [alt]="image.alt" />
+    <img [src]="image.src" [alt]="image.alt" [style.object-position]="imageFocus(image)" />
   }
   <div class="content-aside-copy">
     @if (content().icon) {

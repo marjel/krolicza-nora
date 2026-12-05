@@ -12,10 +12,11 @@ import { ImageLibraryService } from '../../../../shared/image-library-dialog/ima
 import { RichTextEditorComponent } from '../../../../shared/rich-text-editor/rich-text-editor.component';
 import { AdminMenuItem, AdminPage, AdminSlideshowSlide } from '../../admin/admin-api.service';
 import { CmsHierarchyOption } from '../cms-hierarchy';
+import { ImageFocusPickerComponent } from '../image-focus-picker/image-focus-picker.component';
 
 @Component({
   selector: 'app-cms-slideshow-editor',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent],
+  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, ImageFocusPickerComponent, RichTextEditorComponent],
   templateUrl: './cms-slideshow-editor.component.html',
   styleUrl: './cms-slideshow-editor.component.css',
 })
@@ -57,6 +58,8 @@ export class CmsSlideshowEditorComponent {
       slide.name = asset.name;
       slide.src = asset.src;
       slide.alt = asset.alt ?? asset.name;
+      slide.focusX = 50;
+      slide.focusY = 50;
     });
   }
 

@@ -16,17 +16,18 @@ import { NotificationService } from '../../../core/notification.service';
 import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
 import { ImageLibraryService } from '../../../shared/image-library-dialog/image-library.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
-import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminMedia, AdminMenuItem, AdminOrganization, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
+import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminMenuItem, AdminOrganization, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
 import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.component';
 import { CmsSlideshowEditorComponent } from './cms-slideshow-editor/cms-slideshow-editor.component';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 import { buildCmsHierarchy } from './cms-hierarchy';
+import { ImageFocusPickerComponent } from './image-focus-picker/image-focus-picker.component';
 
 const LANGUAGES = ['pl', 'en'] as const;
 
 @Component({
   selector: 'app-cms-editor-dialog',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, PreloaderComponent, RichTextEditorComponent, CmsAsideEditorComponent, CmsSlideshowEditorComponent],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, PreloaderComponent, RichTextEditorComponent, CmsAsideEditorComponent, CmsSlideshowEditorComponent, ImageFocusPickerComponent],
   templateUrl: './cms-editor-dialog.component.html',
   styleUrl: './cms-editor-dialog.component.css',
 })
@@ -147,6 +148,8 @@ export class CmsEditorDialogComponent {
     this.imageLibrary.open('Wybierz obraz głównej zawartości').subscribe((asset) => {
       if (!asset) return;
       page.mainImageSrc = asset.src;
+      page.mainImageFocusX = 50;
+      page.mainImageFocusY = 50;
       page.mainImageAlt = asset.alt ?? asset.name;
     });
   }
@@ -168,6 +171,8 @@ export class CmsEditorDialogComponent {
     this.imageLibrary.open('Wybierz obraz wersji short').subscribe((asset) => {
       if (!asset) return;
       page.shortImageSrc = asset.src;
+      page.shortImageFocusX = 50;
+      page.shortImageFocusY = 50;
       page.shortImageAlt = asset.alt ?? asset.name;
     });
   }
@@ -229,25 +234,6 @@ export class CmsEditorDialogComponent {
       if (!asset) return;
       rabbit.images.push({ assetId: asset.id, src: asset.src, alt: asset.alt ?? asset.name, name: asset.name, kind: 'IMAGE', position: rabbit.images.length });
     });
-  }
-
-  /** Sets the photo crop point to where the admin clicked on the whole photo. */
-  protected setImageFocus(image: AdminMedia, event: MouseEvent): void {
-    if (event.detail === 0) return; // keyboard "click" (Enter/Space) keeps the point
-    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    image.focusX = Math.round(Math.min(100, Math.max(0, ((event.clientX - box.left) / box.width) * 100)));
-    image.focusY = Math.round(Math.min(100, Math.max(0, ((event.clientY - box.top) / box.height) * 100)));
-  }
-
-  /** Arrow keys move the crop point in 5% steps. */
-  protected moveImageFocus(image: AdminMedia, event: KeyboardEvent): void {
-    const step: Record<string, [number, number]> = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] };
-    const delta = step[event.key];
-    if (!delta) return;
-    event.preventDefault();
-    image.focusX = Math.min(100, Math.max(0, (image.focusX ?? 50) + delta[0]));
-    image.focusY = Math.min(100, Math.max(0, (image.focusY ?? 50) + delta[1]));
   }
 
   protected removeRabbitImage(rabbit: AdminAdoptionRabbit, index: number): void {

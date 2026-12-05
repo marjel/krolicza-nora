@@ -79,7 +79,7 @@
       <a class="blog-card" [routerLink]="'/blog/' + article.slug">
         <span class="blog-card-photo">
           @if (article.image; as image) {
-            <img [src]="image.src" [alt]="image.description || ''" loading="lazy" />
+            <img [src]="image.src" [alt]="image.description || ''" [style.object-position]="imageFocus(image)" loading="lazy" />
           }
         </span>
         <span class="blog-card-copy">

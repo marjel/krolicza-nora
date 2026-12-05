@@ -33,7 +33,7 @@
         </div>
       </header>
 
-      <img class="cms-slideshow-preview" [src]="slide.src" [alt]="slide.alt" />
+      <app-image-focus-picker [src]="slide.src" [alt]="slide.alt" [x]="slide.focusX" [y]="slide.focusY" (focusChange)="slide.focusX = $event.x; slide.focusY = $event.y" />
 
       <div class="cms-slideshow-grid">
         <mat-form-field>
