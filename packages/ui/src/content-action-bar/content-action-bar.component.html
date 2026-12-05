@@ -1,9 +1,14 @@
 @if (actions().length) {
   <div class="content-action-bar" [class.align-right]="align() === 'right'">
     @for (action of actions(); track action.url + action.label) {
-      <a class="secondary-action" [href]="action.url">
+      <a
+        class="secondary-action"
+        [href]="action.url"
+        [attr.target]="isExternal(action.url) ? '_blank' : null"
+        [attr.rel]="isExternal(action.url) ? 'noopener' : null"
+      >
         <span>{{ action.label }}</span>
-        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        <mat-icon aria-hidden="true">{{ isExternal(action.url) ? 'open_in_new' : 'chevron_right' }}</mat-icon>
       </a>
     }
   </div>

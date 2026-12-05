@@ -12,6 +12,7 @@ import { AnnouncementsPageTemplateComponent } from './templates/announcements-pa
 import { ArticlePageTemplateComponent } from './templates/article-page-template.component';
 import { BlogPageTemplateComponent } from './templates/blog-page-template.component';
 import { ContactPageTemplateComponent } from './templates/contact-page-template.component';
+import { FundraisersPageTemplateComponent } from './templates/fundraisers-page-template.component';
 import { HomePageTemplateComponent } from './templates/home-page-template.component';
 import { VideoPageTemplateComponent } from './templates/video-page-template.component';
 
@@ -25,6 +26,7 @@ import { VideoPageTemplateComponent } from './templates/video-page-template.comp
     ArticlePageTemplateComponent,
     BlogPageTemplateComponent,
     ContactPageTemplateComponent,
+    FundraisersPageTemplateComponent,
     HomePageTemplateComponent,
     VideoPageTemplateComponent,
   ],

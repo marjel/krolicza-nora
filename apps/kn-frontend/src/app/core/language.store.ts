@@ -9,10 +9,16 @@ export class LanguageStore {
     { code: 'en', label: 'EN' },
   ];
 
+  /**
+   * The English version is switched off for now: the switcher is hidden and the site always
+   * starts in Polish, even for visitors who chose English before. Set to true to bring it back.
+   */
+  readonly switchingEnabled = false;
+
   readonly activeLanguage = signal<LanguageCode>('pl');
 
   constructor() {
-    const storedLanguage = localStorage.getItem('krolicza-nora-language');
+    const storedLanguage = this.switchingEnabled ? localStorage.getItem('krolicza-nora-language') : null;
     this.setLanguage(storedLanguage === 'en' ? 'en' : 'pl', false);
   }
 

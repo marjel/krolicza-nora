@@ -3,11 +3,21 @@
     <img src="assets/brand/kn.svg" alt="Królicza Nora" />
   </a>
   <p class="footer-description">{{ text().footerDescription }}</p>
+  <section class="footer-urgent" [attr.aria-label]="text().urgentHelp">
+    <mat-icon aria-hidden="true">call</mat-icon>
+    <p><strong>{{ text().urgentFooterTitle }}</strong> {{ text().urgentFooterBody }}</p>
+    <p class="footer-urgent-contacts">
+      <a href="tel:+48787569833">+48 787 569 833</a>
+      <a href="mailto:interwencje@krolicza-nora.com.pl">interwencje&#64;krolicza-nora.com.pl</a>
+      <a routerLink="/pilna-pomoc">{{ text().urgentFooterLink }}</a>
+    </p>
+  </section>
   <span class="footer-description-separator" aria-hidden="true"></span>
   <nav [attr.aria-label]="text().footerLabel">
     @for (link of mainNavLinks(); track link.path) {
       <a [routerLink]="link.path">{{ link.label }}</a>
     }
+    <a routerLink="/kontakt">{{ text().contact }}</a>
     @for (link of utilityLinks(); track link.path) {
       <a [routerLink]="link.path">{{ link.label }}</a>
     }

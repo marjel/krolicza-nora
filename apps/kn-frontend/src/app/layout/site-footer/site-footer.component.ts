@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -14,7 +15,7 @@ import { LanguageStore } from '../../core/language.store';
 
 @Component({
   selector: 'app-site-footer',
-  imports: [RouterLink],
+  imports: [MatIconModule, RouterLink],
   templateUrl: './site-footer.component.html',
   styleUrl: './site-footer.component.css',
 })

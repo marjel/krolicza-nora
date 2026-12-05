@@ -145,15 +145,6 @@
   color: var(--color-accent);
 }
 
-.site-nav .nav-button-content.is-adoptions > span,
-.site-nav .nav-button-content.is-adoptions > .expand-icon {
-  transform: translateY(0.16rem);
-}
-
-.site-nav .expand-icon {
-  margin: 0 0.35rem 0 0;
-}
-
 .desktop-side-panel {
   position: fixed;
   left: 0;
@@ -561,15 +552,108 @@
   }
 }
 
-.favorites-header-button {
+.account-header-button {
   position: relative;
 }
 
-.favorites-header-button mat-icon {
+/* Six sections must fit on one line next to the actions. */
+.site-header .site-nav {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.site-header .site-nav .header-nav-button {
+  min-width: 0;
+  padding-inline: 0.55rem;
+}
+
+.site-header .site-nav mat-icon {
+  margin-left: 0.05rem;
+}
+
+/* Between the mobile menu breakpoint and wide screens, the search button shows only its icon
+   (it keeps its aria-label) and the tabs get a little tighter, so six tabs still fit. */
+@media (max-width: 1440px) {
+  .site-actions .nav-search-button .action-label {
+    display: none;
+  }
+
+  .site-actions .nav-search-button {
+    min-width: 2.75rem;
+    padding-inline: 0.4rem;
+  }
+
+  .site-actions .nav-search-button mat-icon {
+    margin: 0;
+  }
+
+  .site-header .site-nav .header-nav-button {
+    padding-inline: 0.4rem;
+  }
+}
+
+@media (min-width: 1181px) and (max-width: 1320px) {
+  .site-header {
+    gap: 0.6rem;
+    padding-inline: 1.5rem;
+  }
+
+  .site-header .brand-mark img {
+    width: 7rem;
+  }
+
+  .site-header .site-nav .header-nav-button {
+    padding-inline: 0.3rem;
+  }
+}
+
+.site-actions .nav-search-button.is-active {
+  color: var(--color-text);
+}
+
+.site-actions .urgent-help-button {
+  margin-right: 0.35rem;
+  border: 1px solid var(--color-accent) !important;
+  color: var(--color-accent-text, var(--color-accent));
+  font-weight: 600;
+}
+
+.site-actions .urgent-help-button mat-icon {
+  margin-right: 0.35rem;
   color: var(--color-accent);
 }
 
-.favorites-header-button strong {
+.site-actions .urgent-help-button.is-active {
+  background: var(--color-accent) !important;
+  color: var(--color-on-primary);
+}
+
+.site-actions .urgent-help-button.is-active mat-icon {
+  color: var(--color-on-primary);
+}
+
+@media (max-width: 720px) {
+  .site-actions .action-label {
+    display: none;
+  }
+
+  .site-actions .urgent-help-button,
+  .site-actions .nav-search-button {
+    min-width: 2.75rem;
+    padding-inline: 0.4rem;
+  }
+
+  .site-actions .urgent-help-button mat-icon,
+  .site-actions .nav-search-button mat-icon {
+    margin: 0;
+  }
+}
+
+.account-menu-favorites mat-icon {
+  color: var(--color-accent);
+}
+
+.account-header-button strong {
   position: absolute;
   right: -0.25rem;
   top: -0.25rem;

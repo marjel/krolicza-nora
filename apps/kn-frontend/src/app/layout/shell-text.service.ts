@@ -41,6 +41,18 @@ export class ShellTextService {
       theme: english ? 'Color theme' : 'Motyw kolorystyczny',
       toggleCategory: english ? 'Toggle category' : 'Prze\u0142\u0105cz kategori\u0119',
       toggleMenu: english ? 'Toggle menu' : 'Prze\u0142\u0105cz menu',
+      urgentHelp: english ? 'Urgent help' : 'Pilna pomoc',
+      favorites: english ? 'Watched' : 'Obserwowane',
+      contact: english ? 'Contact' : 'Kontakt',
+      myAccount: english ? 'My account' : 'Moje konto',
+      urgentHelpHint: english
+        ? 'A rabbit in need? Intervention and capture help in Wielkopolska'
+        : 'Kr\u00f3lik w potrzebie? Pomoc w interwencji i od\u0142owie w Wielkopolsce',
+      urgentFooterTitle: english ? 'A rabbit in need?' : 'Kr\u00f3lik w potrzebie?',
+      urgentFooterBody: english
+        ? 'We advise and help with interventions and capturing rabbits in Wielkopolska.'
+        : 'Doradzimy i pomo\u017cemy w interwencji lub z\u0142apaniu kr\u00f3lika w Wielkopolsce.',
+      urgentFooterLink: english ? 'How we can help' : 'Jak mo\u017cemy pom\u00f3c',
       on: english ? 'on' : 'w\u0142\u0105czony',
       off: english ? 'off' : 'wy\u0142\u0105czony',
     };
