@@ -6,6 +6,7 @@ import { combineLatest, filter, map, startWith, switchMap } from 'rxjs';
 
 import { CmsRefreshService } from '../../core/cms-refresh.service';
 import { ContentApiService } from '../../core/content-api.service';
+import { DEFAULT_PAGES } from '../../core/default-pages';
 import { isEmptyCmsPage } from '../../core/empty-page';
 import { UnderConstructionComponent } from './under-construction.component';
 import { SitePageTemplateComponent } from './templates/site-page-template.component';
@@ -54,10 +55,12 @@ export class ContentPageComponent {
       toObservable(this.cmsRefresh.revision),
     ]).pipe(
       // A route can fix the template (e.g. the social media page), whatever the CMS page says.
+      // Some pages have default content in code, used while their CMS page is still empty.
       switchMap(([data, url]) =>
-        this.contentApi
-          .getPage(this.resolveSlug(data['cmsSlug'], url))
-          .pipe(map((page) => (data['template'] ? { ...page, template: String(data['template']) } : page))),
+        this.contentApi.getPage(this.resolveSlug(data['cmsSlug'], url)).pipe(
+          map((page) => (data['template'] ? { ...page, template: String(data['template']) } : page)),
+          map((page) => (isEmptyCmsPage(page) && DEFAULT_PAGES[page.slug] ? DEFAULT_PAGES[page.slug] : page)),
+        ),
       ),
     ),
     { initialValue: { slug: '', template: 'site', eyebrow: '', title: '', body: '', sections: [] } },
