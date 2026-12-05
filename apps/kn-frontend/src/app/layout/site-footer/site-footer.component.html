@@ -1,20 +1,27 @@
 <footer class="site-footer">
-  <a class="footer-brand" routerLink="/" aria-label="Królicza Nora">
-    <img src="assets/brand/kn.svg" alt="Królicza Nora" />
-  </a>
-  <p class="footer-description">{{ text().footerDescription }}</p>
-  <section class="footer-urgent" [attr.aria-label]="text().urgentHelp">
-    <mat-icon aria-hidden="true">call</mat-icon>
-    <p><strong>{{ text().urgentFooterTitle }}</strong> {{ text().urgentFooterBody }}</p>
-    <p class="footer-urgent-contacts">
-      <a href="tel:+48787569833">+48 787 569 833</a>
-      <a href="mailto:interwencje@krolicza-nora.com.pl">interwencje&#64;krolicza-nora.com.pl</a>
-      <a routerLink="/pilna-pomoc">{{ text().urgentFooterLink }}</a>
-    </p>
-  </section>
-  <span class="footer-description-separator" aria-hidden="true"></span>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a routerLink="/" aria-label="Królicza Nora">
+        <img src="assets/brand/kn.svg" alt="Królicza Nora" />
+      </a>
+      <p>{{ text().footerDescription }}</p>
+    </div>
+
+    <section class="footer-urgent" [attr.aria-label]="text().urgentHelp">
+      <mat-icon aria-hidden="true">call</mat-icon>
+      <div>
+        <p><strong>{{ text().urgentFooterTitle }}</strong> {{ text().urgentFooterBody }}</p>
+        <p class="footer-urgent-contacts">
+          <a href="tel:+48787569833">+48 787 569 833</a>
+          <a href="mailto:interwencje@krolicza-nora.com.pl">interwencje&#64;krolicza-nora.com.pl</a>
+          <a routerLink="/pilna-pomoc">{{ text().urgentFooterLink }} →</a>
+        </p>
+      </div>
+    </section>
+  </div>
+
   <!-- Only the key links: the full menu is in the header. -->
-  <nav [attr.aria-label]="text().footerLabel">
+  <nav class="footer-links" [attr.aria-label]="text().footerLabel">
     <a routerLink="/kontakt">{{ text().contact }}</a>
     <a routerLink="/jak-pomoc">{{ text().howToHelp }}</a>
     <a routerLink="/adopcje">{{ text().adoptions }}</a>

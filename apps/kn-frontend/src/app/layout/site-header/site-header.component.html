@@ -1,256 +1,225 @@
-<mat-toolbar class="site-header" [attr.aria-label]="text().headerLabel">
-  <a class="brand-mark" routerLink="/" aria-label="Królicza Nora" (click)="closeMobileMenu(); closeDesktopMenu()">
-    <img src="assets/brand/kn.svg" alt="Królicza Nora" />
-  </a>
-  <span class="header-separator brand-separator" aria-hidden="true"></span>
+<header class="header-shell" [attr.aria-label]="text().headerLabel">
+  <div class="site-header">
+    <a class="brand-mark" routerLink="/" aria-label="Królicza Nora" (click)="closeMobileMenu(); closeDesktopMenu()">
+      <img src="assets/brand/kn.svg" alt="Królicza Nora" />
+    </a>
 
-  <nav id="main-navigation" class="site-nav" [attr.aria-label]="text().mainMenu">
-    @for (link of mainNavLinks(); track link.path) {
-      <div class="nav-item" [class.has-children]="link.children?.length">
-        @if (link.children?.length) {
-          <button
-            mat-button
-            type="button"
-            class="header-nav-button"
-            [class.is-featured]="link.featured"
-            [class.is-active]="isNavActive(link)"
-            [attr.aria-expanded]="activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed()"
-            aria-controls="desktop-side-panel"
-            (click)="openDesktopMenuRoot(link)"
-          >
-            <span class="nav-button-content" [class.is-adoptions]="link.path === '/adopcje'">
-              <span>{{ link.label }}</span>
+    <nav id="main-navigation" class="site-nav" [attr.aria-label]="text().mainMenu">
+      @for (link of mainNavLinks(); track link.path) {
+        <div class="nav-item" [class.is-open]="isDesktopMenuOpen(link)">
+          @if (link.children?.length) {
+            <button
+              type="button"
+              class="nav-link"
+              [class.is-featured]="link.featured"
+              [class.is-active]="isNavActive(link)"
+              [attr.aria-expanded]="isDesktopMenuOpen(link)"
+              [attr.aria-controls]="'nav-panel-' + $index"
+              (click)="toggleDesktopMenu(link.path)"
+            >
               @if (link.path === '/adopcje') {
-                <mat-icon class="adoptions-icon" aria-hidden="true">{{ link.icon }}</mat-icon>
+                <mat-icon class="nav-heart" aria-hidden="true">favorite</mat-icon>
               }
-              <mat-icon aria-hidden="true">
-                {{ activeDesktopMenuPath() === link.path && desktopPanelMode() === 'menu' && !desktopPanelCollapsed() ? 'expand_less' : 'expand_more' }}
-              </mat-icon>
-            </span>
-          </button>
-        } @else {
-          <a
-            mat-button
-            class="header-nav-button"
-            [routerLink]="link.path"
-            [class.is-featured]="link.featured"
-            [class.is-active]="isNavActive(link)"
-            (click)="closeDesktopMenu()"
+              <span>{{ link.label }}</span>
+              <mat-icon class="nav-chevron" aria-hidden="true">expand_more</mat-icon>
+            </button>
+            @if (isDesktopMenuOpen(link)) {
+              <div class="nav-panel" [id]="'nav-panel-' + $index">
+                <a class="nav-panel-title" [routerLink]="routePath(link.path)" [fragment]="routeFragment(link.path)" (click)="closeDesktopMenu()">
+                  {{ link.label }}
+                  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                </a>
+                <app-navigation-tree
+                  class="desktop-submenu-tree"
+                  [nodes]="link.children ?? []"
+                  [toggleLabel]="text().toggleCategory"
+                  (navigate)="closeDesktopMenu()"
+                  (action)="handleTreeAction($event)"
+                  (rename)="renameTreeItem($event)"
+                />
+              </div>
+            }
+          } @else {
+            <a
+              class="nav-link"
+              [routerLink]="link.path"
+              [class.is-featured]="link.featured"
+              [class.is-active]="isNavActive(link)"
+              (click)="closeDesktopMenu()"
+            >
+              <span>{{ link.label }}</span>
+            </a>
+          }
+        </div>
+      }
+    </nav>
+
+    <section class="site-actions" [attr.aria-label]="text().quickActions">
+      <div class="tool-group">
+        <button
+          type="button"
+          class="tool-button"
+          [class.is-active]="isSearchOpen()"
+          [attr.aria-expanded]="isSearchOpen()"
+          [attr.aria-label]="text().search"
+          [title]="text().search"
+          aria-controls="search-panel"
+          (click)="toggleSearchPanel()"
+        >
+          <mat-icon aria-hidden="true">search</mat-icon>
+        </button>
+        @if (accountLink(); as account) {
+          <button
+            type="button"
+            class="tool-button account-button"
+            [matMenuTriggerFor]="accountMenu"
+            [attr.aria-label]="account.label"
+            [title]="account.label"
           >
-            <span>{{ link.label }}</span>
-          </a>
+            <mat-icon aria-hidden="true">{{ auth.isLoggedIn() ? 'person' : 'person_outline' }}</mat-icon>
+            @if (favorites.count()) {
+              <strong class="favorites-badge" [attr.aria-label]="text().favorites + ': ' + favorites.count()">{{ favorites.count() }}</strong>
+            }
+          </button>
+        }
+        @if (language.switchingEnabled) {
+          <button type="button" class="tool-button language-button" [matMenuTriggerFor]="languageMenu" [attr.aria-label]="text().language">
+            <span>{{ activeLanguage().label }}</span>
+          </button>
         }
       </div>
-    }
-  </nav>
-  <span class="header-separator actions-separator" aria-hidden="true"></span>
 
-  <section class="site-actions" [attr.aria-label]="text().quickActions">
-    <a
-      mat-button
-      class="header-nav-button urgent-help-button"
-      routerLink="/pilna-pomoc"
-      routerLinkActive="is-active"
-      [attr.aria-label]="text().urgentHelp"
-      [title]="text().urgentHelpHint"
-      (click)="closeMobileMenu(); closeDesktopMenu()"
-    >
-      <mat-icon aria-hidden="true">call</mat-icon>
-      <span class="action-label">{{ text().urgentHelp }}</span>
-    </a>
-    <button
-      mat-button
-      type="button"
-      class="header-nav-button nav-search-button"
-      [class.is-active]="desktopPanelMode() === 'search' && !desktopPanelCollapsed()"
-      [attr.aria-expanded]="desktopPanelMode() === 'search' && !desktopPanelCollapsed()"
-      [attr.aria-label]="text().search"
-      aria-controls="desktop-side-panel"
-      (click)="toggleSearchPanel()"
-    >
-      <mat-icon aria-hidden="true">search</mat-icon>
-      <span class="action-label">{{ text().search }}</span>
-    </button>
-    @if (accountLink(); as account) {
+      <a
+        class="urgent-button"
+        routerLink="/pilna-pomoc"
+        routerLinkActive="is-active"
+        [attr.aria-label]="text().urgentHelp"
+        [title]="text().urgentHelpHint"
+        (click)="closeMobileMenu(); closeDesktopMenu()"
+      >
+        <mat-icon aria-hidden="true">call</mat-icon>
+        <span class="urgent-label">{{ text().urgentHelp }}</span>
+      </a>
+
       <button
-        mat-icon-button
         type="button"
-        class="account-header-button"
-        [matMenuTriggerFor]="accountMenu"
-        [attr.aria-label]="account.label"
-        [title]="account.label"
+        class="menu-button"
+        [attr.aria-label]="text().toggleMenu"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="mobile-navigation"
+        (click)="toggleMobileMenu()"
       >
-        <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
-        @if (favorites.count()) {
-          <strong [attr.aria-label]="text().favorites + ': ' + favorites.count()">{{ favorites.count() }}</strong>
-        }
+        <mat-icon aria-hidden="true">menu</mat-icon>
+        <span>Menu</span>
       </button>
-      <mat-menu
-        #accountMenu="matMenu"
-        class="account-menu-panel"
-        xPosition="before"
-        yPosition="below"
-        [overlapTrigger]="false"
-      >
-        @if (auth.isLoggedIn()) {
-          <a mat-menu-item [routerLink]="account.path">
-            <span>{{ text().myAccount }}</span>
-          </a>
-        } @else {
-          <button mat-menu-item type="button" (click)="openAccountDialog('login')">
-            <span>Logowanie</span>
-          </button>
-          <button mat-menu-item type="button" (click)="openAccountDialog('register')">
-            <span>Rejestracja</span>
-          </button>
-        }
-        <button mat-menu-item type="button" class="account-menu-favorites" (click)="openFavorites()">
-          <mat-icon aria-hidden="true">favorite</mat-icon>
-          <span>{{ text().favorites }}@if (favorites.count()) { ({{ favorites.count() }}) }</span>
-        </button>
-      </mat-menu>
-    }
-    @if (language.switchingEnabled) {
-      <button mat-button type="button" [matMenuTriggerFor]="languageMenu" class="header-nav-button language-menu-button" [attr.aria-label]="text().language">
-        <span>{{ activeLanguage().label }}</span>
-        <mat-icon aria-hidden="true">expand_more</mat-icon>
-      </button>
-      <mat-menu
-        #languageMenu="matMenu"
-        class="language-menu-panel"
-        xPosition="before"
-        yPosition="below"
-        [overlapTrigger]="false"
-      >
-        @for (entry of language.languages; track entry.code) {
-          <button mat-menu-item type="button" (click)="language.setLanguage(entry.code)">
-            <span>{{ entry.label }}</span>
-          </button>
-        }
-      </mat-menu>
-    }
-  </section>
+    </section>
 
-  <button
-    mat-icon-button
-    class="mobile-menu-button"
-    type="button"
-    [attr.aria-label]="text().toggleMenu"
-    [attr.aria-expanded]="mobileMenuOpen()"
-    aria-controls="mobile-navigation"
-    (click)="toggleMobileMenu()"
-  >
-    <mat-icon aria-hidden="true">{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
-  </button>
-</mat-toolbar>
-
-@if (desktopPanelMode()) {
-  @if (!desktopPanelCollapsed()) {
-    <button
-      type="button"
-      class="desktop-panel-backdrop"
-      [attr.aria-label]="text().hidePanel"
-      (click)="collapseDesktopPanel()"
-    ></button>
-  }
-
-  <aside
-    id="desktop-side-panel"
-    class="desktop-side-panel"
-    [class.is-menu-panel]="desktopPanelMode() === 'menu'"
-    [class.is-search-panel]="desktopPanelMode() === 'search'"
-    [class.is-collapsed]="desktopPanelCollapsed()"
-    [attr.aria-label]="desktopPanelMode() === 'search' ? text().searchPanel : text().submenuPanel"
-  >
-    <button
-      mat-button
-      type="button"
-      class="panel-toggle"
-      [attr.aria-label]="desktopPanelCollapsed() ? text().showPanel : text().hidePanel"
-      (click)="toggleDesktopPanel()"
-    >
-      <mat-icon aria-hidden="true">{{ desktopPanelCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
-      <span>{{ desktopPanelCollapsed() ? text().showPanel : text().hidePanel }}</span>
-    </button>
-
-    <div class="panel-content">
-      @if (desktopPanelMode() === 'search') {
-        <form class="content-search" role="search" (submit)="submitSearch($event)">
-          <label for="content-search-input">{{ text().searchContent }}</label>
-          <div class="search-row">
-            <div class="search-field">
-              <mat-icon aria-hidden="true">search</mat-icon>
-              <input
-                id="content-search-input"
-                type="search"
-                [value]="searchQuery()"
-                [placeholder]="text().searchPlaceholder"
-                (input)="updateSearchQuery($event)"
-              />
-            </div>
-            <button mat-icon-button type="submit" class="search-submit-button" [attr.aria-label]="text().search">
-              <mat-icon aria-hidden="true">search</mat-icon>
-            </button>
+    @if (isSearchOpen()) {
+      <form id="search-panel" class="search-panel" role="search" [attr.aria-label]="text().searchPanel" (submit)="submitSearch($event)">
+        <label for="content-search-input">{{ text().searchContent }}</label>
+        <div class="search-field">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            id="content-search-input"
+            type="search"
+            autocomplete="off"
+            [value]="searchQuery()"
+            [placeholder]="text().searchPlaceholder"
+            (input)="updateSearchQuery($event)"
+          />
+          <button type="submit" class="search-submit">{{ text().search }}</button>
+        </div>
+        @if (submittedSearchQuery()) {
+          <div class="search-results" aria-live="polite">
+            @for (result of searchResults(); track result.path) {
+              <a
+                class="search-result"
+                [routerLink]="routePath(result.path)"
+                [fragment]="routeFragment(result.path)"
+                (click)="closeDesktopMenu()"
+              >
+                <span class="search-result-type">{{ searchResultTypeLabel(result) }}</span>
+                <strong>{{ result.title }}</strong>
+                <small>{{ result.excerpt }}</small>
+              </a>
+            } @empty {
+              <p>Brak wyników dla frazy „{{ submittedSearchQuery() }}”.</p>
+            }
           </div>
-          @if (submittedSearchQuery()) {
-            <div class="search-results" aria-live="polite">
-              @for (result of searchResults(); track result.path) {
-                <a
-                  class="search-result-link"
-                  [routerLink]="routePath(result.path)"
-                  [fragment]="routeFragment(result.path)"
-                  (click)="collapseDesktopPanel()"
-                >
-                  <span class="search-result-type">{{ searchResultTypeLabel(result) }}</span>
-                  <strong>{{ result.title }}</strong>
-                  <small>{{ result.excerpt }}</small>
-                </a>
-              } @empty {
-                <p>Brak wyników dla frazy „{{ submittedSearchQuery() }}”.</p>
-              }
-            </div>
-          }
-        </form>
-      } @else if (activeDesktopMenu(); as activeMenu) {
-        <a class="panel-title" [routerLink]="routePath(activeMenu.path)" [fragment]="routeFragment(activeMenu.path)" (click)="collapseDesktopPanel()">
-          {{ activeMenu.label }}
-        </a>
-        @for (_ of [activeDesktopMenuChildrenKey()]; track _) {
-          <app-navigation-tree
-            class="desktop-submenu-tree"
-            [nodes]="activeDesktopMenuChildren()"
-            [toggleLabel]="text().toggleCategory"
-            (navigate)="collapseDesktopPanel()"
-            (action)="handleTreeAction($event)"
-            (rename)="renameTreeItem($event)"
-          />
         }
-        @if (panelTags().length) {
-          <div class="panel-tags-separator" aria-hidden="true"></div>
-          <app-content-tags
-            class="panel-tags"
-            [tags]="panelTags()"
-            [selectable]="true"
-            [selectedSlugs]="panelSelectedTags()"
-            [showSelectAll]="true"
-            selectAllLabel="Wszystkie"
-            (tagToggle)="togglePanelTag($event)"
-            (selectAll)="selectAllPanelTags()"
-          />
-        }
-      }
-    </div>
-  </aside>
-}
+      </form>
+    }
+  </div>
+</header>
+
+<mat-menu #accountMenu="matMenu" class="account-menu-panel" xPosition="before" yPosition="below" [overlapTrigger]="false">
+  @if (accountLink(); as account) {
+    @if (auth.isLoggedIn()) {
+      <a mat-menu-item [routerLink]="account.path" (click)="closeMobileMenu()">
+        <span>{{ text().myAccount }}</span>
+      </a>
+    } @else {
+      <button mat-menu-item type="button" (click)="openAccountDialog('login')">
+        <span>Logowanie</span>
+      </button>
+      <button mat-menu-item type="button" (click)="openAccountDialog('register')">
+        <span>Rejestracja</span>
+      </button>
+    }
+  }
+  <button mat-menu-item type="button" class="account-menu-favorites" (click)="openFavorites()">
+    <mat-icon aria-hidden="true">favorite</mat-icon>
+    <span>{{ text().favorites }}@if (favorites.count()) { ({{ favorites.count() }}) }</span>
+  </button>
+</mat-menu>
+
+<mat-menu #languageMenu="matMenu" class="language-menu-panel" xPosition="before" yPosition="below" [overlapTrigger]="false">
+  @for (entry of language.languages; track entry.code) {
+    <button mat-menu-item type="button" (click)="language.setLanguage(entry.code)">
+      <span>{{ entry.label }}</span>
+    </button>
+  }
+</mat-menu>
 
 @if (mobileMenuOpen()) {
-  <nav id="mobile-navigation" class="mobile-panel" [attr.aria-label]="text().mobileMenu">
-    <app-navigation-tree
-      [nodes]="mainNavLinks()"
-      [toggleLabel]="text().toggleCategory"
-      (navigate)="closeMobileMenu()"
-      (action)="handleTreeAction($event)"
-      (rename)="renameTreeItem($event)"
-    />
-  </nav>
+  <div id="mobile-navigation" class="menu-sheet" role="dialog" aria-modal="true" [attr.aria-label]="text().mobileMenu">
+    <div class="sheet-head">
+      <strong>Menu</strong>
+      <button type="button" class="sheet-close" [attr.aria-label]="text().toggleMenu" (click)="closeMobileMenu()">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </div>
+
+    <a class="sheet-urgent" routerLink="/pilna-pomoc" (click)="closeMobileMenu()">
+      <mat-icon aria-hidden="true">call</mat-icon>
+      <span>
+        <strong>{{ text().urgentHelp }}</strong>
+        <small>{{ text().urgentHelpHint }}</small>
+      </span>
+    </a>
+
+    <nav class="sheet-nav" [attr.aria-label]="text().mobileMenu">
+      <app-navigation-tree
+        class="sheet-tree"
+        [nodes]="mainNavLinks()"
+        [toggleLabel]="text().toggleCategory"
+        (navigate)="closeMobileMenu()"
+        (action)="handleTreeAction($event)"
+        (rename)="renameTreeItem($event)"
+      />
+    </nav>
+
+    <div class="sheet-tools">
+      <button type="button" (click)="toggleSearchPanel()">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <span>{{ text().search }}</span>
+      </button>
+      @if (accountLink(); as account) {
+        <button type="button" [matMenuTriggerFor]="accountMenu">
+          <mat-icon aria-hidden="true">person_outline</mat-icon>
+          <span>{{ account.label }}</span>
+        </button>
+      }
+    </div>
+  </div>
 }

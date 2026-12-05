@@ -9,19 +9,16 @@
 
 
 
-@font-face {
-  font-family: "Krolicza UI";
-  src: url("/assets/fonts/bahnschrift.woff2") format("woff2");
-  font-display: swap;
-  font-style: normal;
-  font-stretch: 75% 100%;
-  font-weight: 300 700;
-}
+@import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 
 :root {
   color-scheme: light;
-  --font-ui: "Krolicza UI", "Bahnschrift", "Segoe UI", Arial, sans-serif;
+  --font-ui: "Atkinson Hyperlegible Next Variable", "Segoe UI", Arial, sans-serif;
   --font-sans: var(--font-ui);
+  --font-display: "Bricolage Grotesque Variable", var(--font-ui);
+  --app-control-font: var(--font-ui);
+  --app-content-font: var(--font-ui);
   --mat-button-filled-label-text-font: var(--font-ui);
   --mat-button-outlined-label-text-font: var(--font-ui);
   --mat-button-protected-label-text-font: var(--font-ui);
@@ -66,16 +63,16 @@
   --color-footer: #eef3e7;
   --color-on-primary: #ffffff;
   --color-text: #1c211c;
-  --color-text-muted: #919b8b;
-  --color-border: #d6dfcd;
+  --color-text-muted: #4d564a;
+  --color-border: #dfe6d6;
   --color-on-hero: #ffffff;
   --color-on-hero-muted: #eaf2e4;
   --color-eyebrow: #f2a33d;
   --color-focus: #ffd166;
   --color-focus-text: #171d13;
-  --line-major-color: color-mix(in srgb, var(--color-text-muted) 42%, transparent);
-  --line-subtle-color: color-mix(in srgb, var(--color-text-muted) 34%, transparent);
-  --line-card-color: color-mix(in srgb, var(--color-text-muted) 38%, transparent);
+  --line-major-color: color-mix(in srgb, var(--color-text) 16%, var(--color-border));
+  --line-subtle-color: var(--color-border);
+  --line-card-color: var(--color-border);
   --line-major-pattern: linear-gradient(var(--line-major-color), var(--line-major-color));
   --line-major: 1px solid var(--line-major-color);
   --line-subtle: 1px solid var(--line-subtle-color);
@@ -810,6 +807,15 @@ h2,
 h3,
 p {
   margin-block-start: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 h1 {
