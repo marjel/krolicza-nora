@@ -378,7 +378,7 @@ async function seedAdoptions(): Promise<void> {
   }
 }
 
-/** Social profiles live as sections of the social media page (see migration 20261205120000). */
+/** Social profiles live as sections of the social media page (see migration 20261206090000). */
 const socialProfiles = [
   { key: 'facebook', title: 'Facebook', body: '<p>Aktualno\u015bci, interwencje i kr\u00f3liki szukaj\u0105ce domu.</p>', linkLabel: 'Fundacja Kr\u00f3licza Nora', linkUrl: 'https://www.facebook.com/profile.php?id=61571878157420' },
   { key: 'instagram', title: 'Instagram', body: '<p>Zdj\u0119cia i relacje z \u017cycia naszych kr\u00f3lik\u00f3w.</p>', linkLabel: '@kroliczanora2025', linkUrl: 'https://www.instagram.com/kroliczanora2025/' },

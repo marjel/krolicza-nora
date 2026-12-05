@@ -75,7 +75,7 @@ stron CMS, więc nie trzeba nowego panelu):
 - stopka czyta oba miejsca przez `SiteContactsStore` i po zalogowaniu
   admina pokazuje przyciski „Profile społecznościowe” i „Kontakt pilny”,
   które otwierają edytor tych stron;
-- obecne wartości wpisuje migracja `20261205120000_cms_social_profiles_urgent_contacts`
+- obecne wartości wpisuje migracja `20261206090000_cms_social_profiles_urgent_contacts`
   (pomija wiersze, które już istnieją). Migracja musi wejść razem z nowym
   frontendem, bo frontend nie ma już tych wartości w kodzie.
 
