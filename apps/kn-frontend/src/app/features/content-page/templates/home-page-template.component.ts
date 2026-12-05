@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ContentAsideComponent, ContentTagsComponent } from '@krolicza-nora/ui';
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { AdoptionRabbit, CmsPageContent } from '../../../core/cms-content';
+import { AdoptionRabbit, CmsPageContent, imageFocus } from '../../../core/cms-content';
 import { ContentApiService } from '../../../core/content-api.service';
 import { ShellTextService } from '../../../layout/shell-text.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
@@ -48,6 +48,7 @@ export class HomePageTemplateComponent {
         name: listing.rabbits.length > 1 ? listing.names.join(' i ') : rabbit.name,
         sex: listing.rabbits.length > 1 ? '' : rabbit.sex === 'female' ? '♀' : rabbit.sex === 'male' ? '♂' : '',
         image: rabbit.images[0]?.src ?? null,
+        imagePosition: imageFocus(rabbit.images[0]),
         details: [this.age(rabbit), listing.location].filter(Boolean).join(' · '),
       })),
     ),

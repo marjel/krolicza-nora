@@ -208,6 +208,8 @@ export interface AdminMedia {
   kind?: string;
   usage?: 'SHORT' | 'LONG' | 'BOTH';
   position?: number;
+  focusX?: number;
+  focusY?: number;
 }
 
 export interface AdminSnapshot {

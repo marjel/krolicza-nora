@@ -191,6 +191,9 @@ model AdoptionRabbitMedia {
   assetId   Int
   alt       String?
   position  Int      @default(0)
+  /// Crop point in percent (0–100) from the left and top; tiles crop around it.
+  focusX    Int      @default(50)
+  focusY    Int      @default(50)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

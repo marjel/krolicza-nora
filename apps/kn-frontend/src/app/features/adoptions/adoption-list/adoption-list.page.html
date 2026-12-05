@@ -110,7 +110,7 @@
         <article class="adoption-card">
           <span class="adoption-photo">
             @if (images.length) {
-              <img [src]="images[0].src" [alt]="rabbitNames(listing)" loading="lazy" />
+              <img [src]="images[0].src" [alt]="rabbitNames(listing)" [style.object-position]="imageFocus(images[0])" loading="lazy" />
             } @else {
               <mat-icon class="adoption-photo-placeholder" aria-hidden="true">pets</mat-icon>
             }

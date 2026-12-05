@@ -11,8 +11,8 @@
       @for (listing of listings(); track listing.slug) {
         <article class="favorite-item">
           <a class="favorite-link" [routerLink]="['/adopcje/kroliczki', listing.slug]" (click)="close()">
-            @if (imageSrc(listing.slug); as src) {
-              <img [src]="src" [alt]="names(listing)" />
+            @if (firstImage(listing.slug); as image) {
+              <img [src]="image.src" [alt]="names(listing)" [style.object-position]="imageFocus(image)" />
             } @else {
               <span class="favorite-placeholder"><mat-icon aria-hidden="true">pets</mat-icon></span>
             }

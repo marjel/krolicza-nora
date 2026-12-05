@@ -19,13 +19,11 @@ const COUNTRIES = ['PL', 'DE', 'CZ', 'SK', 'LT', 'UA', 'GB', 'IE', 'NL', 'BE', '
   styleUrl: './petitions.css',
   template: `
     <section class="content-band page-heading" aria-labelledby="sign-title">
-      <p class="eyebrow">
-        @if (petition(); as p) {
-          <a [routerLink]="['/petycje', p.slug]">{{ p.title }}</a>
-        } @else {
-          <a routerLink="/petycje">{{ t().pageTitle }}</a>
-        }
-      </p>
+      @if (petition(); as p) {
+        <a class="petition-back-link" [routerLink]="['/petycje', p.slug]"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToPetition }}</span></a>
+      } @else {
+        <a class="petition-back-link" routerLink="/petycje"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToList }}</span></a>
+      }
       <h1 id="sign-title">{{ t().signTitle }}</h1>
       <div class="content-title-separator" aria-hidden="true"></div>
     </section>

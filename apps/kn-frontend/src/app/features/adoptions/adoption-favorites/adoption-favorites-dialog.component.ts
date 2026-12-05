@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
-import { AdoptionListing, AdoptionRabbit } from '../../../core/cms-content';
+import { AdoptionListing, AdoptionRabbit, CmsImage, imageFocus } from '../../../core/cms-content';
 import { ContentApiService } from '../../../core/content-api.service';
 
 @Component({
@@ -28,9 +28,11 @@ export class AdoptionFavoritesDialogComponent {
     return this.adoptions().listings.filter((listing) => selected.has(listing.slug));
   });
 
-  protected imageSrc(slug: string): string {
+  protected readonly imageFocus = imageFocus;
+
+  protected firstImage(slug: string): CmsImage | null {
     const listing = this.listings().find((entry) => entry.slug === slug);
-    return listing?.rabbits.flatMap((rabbit) => rabbit.images)[0]?.src ?? '';
+    return listing?.rabbits.flatMap((rabbit) => rabbit.images)[0] ?? null;
   }
 
   protected names(listing: { names: string[]; title: string }): string {
