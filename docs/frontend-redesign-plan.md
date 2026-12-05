@@ -63,11 +63,24 @@ z CMS. Dziś na sztywno w kodzie są:
   Zostają tylko jako treść pustej strony, ale ich wartości powinny trafić
   do CMS.
 
-Plan: wspólny wpis „Ustawienia strony” w CMS (kontakt pilny, profile
-społecznościowe), edytowany kontekstowo ze stopki i ze strony „Media
-społecznościowe”. To jedyna zmiana w `content-api` w całej przebudowie.
-Przy wdrożeniu jednorazowy skrypt wpisuje do CMS obecne wartości z kodu,
-a frontend ma te same wartości jako zapas, więc na produkcji nic nie znika.
+Zrobione (zamiast osobnego wpisu „Ustawienia strony” używamy istniejących
+stron CMS, więc nie trzeba nowego panelu):
+
+- profile społecznościowe to **sekcje strony „Media społecznościowe”**:
+  ikona sekcji = sieć (`facebook`, `instagram`, `youtube`, `tiktok`; bez
+  ikony sieć jest rozpoznawana po linku), tytuł = nazwa, treść = opis,
+  etykieta buttonu = nazwa profilu, link buttonu = adres profilu;
+- telefon i e-mail interwencyjny to **buttony głównego bloku nowej strony
+  „Pilna pomoc”** (`tel:` / `mailto:`), do której prowadzi przycisk w nagłówku;
+- stopka czyta oba miejsca przez `SiteContactsStore` i po zalogowaniu
+  admina pokazuje przyciski „Profile społecznościowe” i „Kontakt pilny”,
+  które otwierają edytor tych stron;
+- obecne wartości wpisuje migracja `20261205120000_cms_social_profiles_urgent_contacts`
+  (pomija wiersze, które już istnieją). Migracja musi wejść razem z nowym
+  frontendem, bo frontend nie ma już tych wartości w kodzie.
+
+Teksty z `shell-text.service.ts` (np. „Królik w potrzebie?”) zostają
+tekstami interfejsu.
 
 Zbiórki i bazarek są już edytowalne (sekcje z `linkUrl`/`linkLabel`
 i przyciski w szablonie `fundraisers`), nie wymagają zmian.

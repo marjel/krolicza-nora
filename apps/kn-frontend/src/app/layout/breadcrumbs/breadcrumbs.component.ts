@@ -152,7 +152,10 @@ export class BreadcrumbsComponent {
     return undefined;
   }
 
+  /** Pages outside the menu (e.g. "Pilna pomoc") use their route title. */
   private manualTrail(path: string): BreadcrumbItem[] {
-    return [{ label: 'Strona' }];
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+    return [{ label: route.title || 'Strona', path }];
   }
 }

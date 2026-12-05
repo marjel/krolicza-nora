@@ -5,6 +5,22 @@
         <img src="assets/brand/kn.svg" alt="Królicza Nora" />
       </a>
       <p>{{ text().footerDescription }}</p>
+      @if (contacts.socialProfiles().length) {
+        <ul class="footer-social">
+          @for (profile of contacts.socialProfiles(); track profile.url) {
+            <li>
+              <a [href]="profile.url" target="_blank" rel="noopener" [attr.aria-label]="profile.name">
+                <app-social-icon [network]="profile.network" />
+              </a>
+            </li>
+          }
+        </ul>
+      }
+      @if (auth.isAdmin()) {
+        <button type="button" class="footer-edit" (click)="cmsEditor.openEdit(socialPagePath)">
+          <mat-icon aria-hidden="true">edit</mat-icon> Profile społecznościowe
+        </button>
+      }
     </div>
 
     <section class="footer-urgent" [attr.aria-label]="text().urgentHelp">
@@ -12,11 +28,17 @@
       <div>
         <p><strong>{{ text().urgentFooterTitle }}</strong> {{ text().urgentFooterBody }}</p>
         <p class="footer-urgent-contacts">
-          <a href="tel:+48787569833">+48 787 569 833</a>
-          <a href="mailto:interwencje@krolicza-nora.com.pl">interwencje&#64;krolicza-nora.com.pl</a>
-          <a routerLink="/pilna-pomoc">{{ text().urgentFooterLink }} →</a>
+          @for (contact of contacts.urgentContacts(); track contact.url) {
+            <a [href]="contact.url">{{ contact.label }}</a>
+          }
+          <a [routerLink]="urgentPagePath">{{ text().urgentFooterLink }} →</a>
         </p>
       </div>
+      @if (auth.isAdmin()) {
+        <button type="button" class="footer-edit" (click)="cmsEditor.openEdit(urgentPagePath)">
+          <mat-icon aria-hidden="true">edit</mat-icon> Kontakt pilny
+        </button>
+      }
     </section>
   </div>
 

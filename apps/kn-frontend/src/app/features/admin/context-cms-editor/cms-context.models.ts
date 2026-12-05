@@ -22,6 +22,7 @@ const PAGE_SLUG_BY_PATH: Record<string, string> = {
   '/fundacja/statut': 'statut',
   '/fundacja/dane': 'dane',
   '/media-spolecznosciowe': 'media-spolecznosciowe',
+  '/pilna-pomoc': 'pilna-pomoc',
   '/kontakt': 'kontakt',
   '/blog': 'blog',
   '/adopcje': 'adopcje',

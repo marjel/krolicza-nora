@@ -378,9 +378,36 @@ async function seedAdoptions(): Promise<void> {
   }
 }
 
+/** Social profiles live as sections of the social media page (see migration 20261205120000). */
+const socialProfiles = [
+  { key: 'facebook', title: 'Facebook', body: '<p>Aktualno\u015bci, interwencje i kr\u00f3liki szukaj\u0105ce domu.</p>', linkLabel: 'Fundacja Kr\u00f3licza Nora', linkUrl: 'https://www.facebook.com/profile.php?id=61571878157420' },
+  { key: 'instagram', title: 'Instagram', body: '<p>Zdj\u0119cia i relacje z \u017cycia naszych kr\u00f3lik\u00f3w.</p>', linkLabel: '@kroliczanora2025', linkUrl: 'https://www.instagram.com/kroliczanora2025/' },
+  { key: 'youtube', title: 'YouTube', body: '<p>Filmy o opiece nad kr\u00f3likami i naszych podopiecznych.</p>', linkLabel: '@kroliczanorapoznan', linkUrl: 'https://www.youtube.com/@kroliczanorapoznan' },
+];
+
+async function seedSocialProfiles(): Promise<void> {
+  const page = await prisma.cmsPage.findUnique({ where: { slug: 'media-spolecznosciowe' }, include: { sections: true } });
+  if (!page || page.sections.length) return;
+
+  for (const [position, profile] of socialProfiles.entries()) {
+    await prisma.cmsSection.create({
+      data: {
+        pageId: page.id,
+        sectionKey: profile.key,
+        icon: profile.key,
+        position,
+        translations: {
+          create: { language: 'pl', title: profile.title, body: profile.body, linkLabel: profile.linkLabel, linkUrl: profile.linkUrl },
+        },
+      },
+    });
+  }
+}
+
 async function main(): Promise<void> {
   requireLocalDatabase();
   await seedPages();
+  await seedSocialProfiles();
   await seedMenu();
   await seedAdoptions();
   console.log('Local content seed complete.');

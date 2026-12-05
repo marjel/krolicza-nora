@@ -29,6 +29,7 @@ export class ContextCmsEditorService {
       '/fundacja/statut',
       '/fundacja/dane',
       '/media-spolecznosciowe',
+      '/pilna-pomoc',
       '/kontakt',
       '/blog',
       '/adopcje',

@@ -7,10 +7,14 @@ import { PrivacyDialogComponent, PrivacyDialogData } from '../../shared/privacy-
 import { ShellTextService } from '../shell-text.service';
 import { CookieConsentService } from '../../core/cookie-consent.service';
 import { LanguageStore } from '../../core/language.store';
+import { AuthStore } from '../../core/auth.store';
+import { SOCIAL_PAGE_PATH, SiteContactsStore, URGENT_PAGE_PATH } from '../../core/site-contacts.store';
+import { ContextCmsEditorService } from '../../features/admin/context-cms-editor/context-cms-editor.service';
+import { SocialIconComponent } from '../../shared/social-icon/social-icon.component';
 
 @Component({
   selector: 'app-site-footer',
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule, RouterLink, SocialIconComponent],
   templateUrl: './site-footer.component.html',
   styleUrl: './site-footer.component.css',
 })
@@ -19,6 +23,12 @@ export class SiteFooterComponent {
   private readonly language = inject(LanguageStore);
   protected readonly cookieConsent = inject(CookieConsentService);
   protected readonly text = inject(ShellTextService).text;
+  protected readonly auth = inject(AuthStore);
+  protected readonly cmsEditor = inject(ContextCmsEditorService);
+  /** Social profiles and urgent contacts come from the CMS (see SiteContactsStore). */
+  protected readonly contacts = inject(SiteContactsStore);
+  protected readonly socialPagePath = SOCIAL_PAGE_PATH;
+  protected readonly urgentPagePath = URGENT_PAGE_PATH;
 
   protected openPrivacyPolicy(): void {
     const text = this.text();
