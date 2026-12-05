@@ -1,75 +1,158 @@
 @if (content().slideshowEnabled && slides().length && activeSlide(); as slide) {
-  <section class="content-band page-heading">
-    <p class="eyebrow">{{ content().eyebrow }}</p>
-    <h1>{{ content().title }}</h1>
-    <div class="content-title-separator" aria-hidden="true"></div>
-    <app-content-tags [tags]="content().tags ?? []" />
-  </section>
+  <div class="home-bento">
+    <section class="tile tile-hero" aria-labelledby="home-title">
+      <div>
+        @if (content().eyebrow) {
+          <p class="tile-hero-eyebrow">{{ content().eyebrow }}</p>
+        }
+        <h1 id="home-title">{{ content().title }}</h1>
+        @if (content().tags?.length) {
+          <app-content-tags class="tile-hero-tags" [tags]="content().tags ?? []" />
+        }
+      </div>
+      <div class="tile-hero-actions">
+        @for (button of heroButtons(); track button.url; let first = $first) {
+          <a class="hero-pill" [class.is-primary]="first" [href]="button.url">{{ button.label }}</a>
+        }
+      </div>
+    </section>
 
-  <section class="content-band home-slideshow-band">
+    <section class="tile tile-slideshow">
     <div
-      class="home-slideshow"
-      role="region"
-      aria-roledescription="slideshow"
-      aria-live="off"
-      [attr.aria-label]="content().title"
-    >
-      @for (image of slides(); track $index; let index = $index) {
-        <img
-          class="home-slideshow-image"
-          [class.is-active]="index === currentIndex()"
-          [class.is-leaving]="index === previousIndex()"
-          [class.is-reverse]="slideDirection() < 0 && (index === currentIndex() || index === previousIndex())"
-          [src]="image.src"
-          [alt]="index === currentIndex() ? image.alt : ''"
-          [attr.aria-hidden]="index === currentIndex() ? null : true"
-          (load)="markSlideImageLoaded(image.src)"
-          (error)="markSlideImageLoaded(image.src)"
-        />
-      }
+        class="home-slideshow"
+        role="region"
+        aria-roledescription="slideshow"
+        aria-live="off"
+        [attr.aria-label]="content().title"
+      >
+        @for (image of slides(); track $index; let index = $index) {
+          <img
+            class="home-slideshow-image"
+            [class.is-active]="index === currentIndex()"
+            [class.is-leaving]="index === previousIndex()"
+            [class.is-reverse]="slideDirection() < 0 && (index === currentIndex() || index === previousIndex())"
+            [src]="image.src"
+            [alt]="index === currentIndex() ? image.alt : ''"
+            [attr.aria-hidden]="index === currentIndex() ? null : true"
+            (load)="markSlideImageLoaded(image.src)"
+            (error)="markSlideImageLoaded(image.src)"
+          />
+        }
 
-      @if (!isSlideImageLoaded(slide.src)) {
-        <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + slide.alt" />
-      }
+        @if (!isSlideImageLoaded(slide.src)) {
+          <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + slide.alt" />
+        }
 
-      @if (hasOverlay()) {
-        <div class="home-slideshow-overlay position-{{ slide.textPosition }}">
-          <div class="home-slideshow-content button-{{ slide.buttonPosition }}">
-            <span #slideshowBackdrop class="home-slideshow-backdrop" aria-hidden="true"></span>
-            <div
-              #slideshowText
-              class="home-slideshow-text rich-content"
-              [attr.data-slide-index]="currentIndex()"
-              [innerHTML]="slide.body"
-            ></div>
-            @if (slide.button; as button) {
-              <a #slideshowAction class="home-slideshow-action" [href]="button.url || '#main-content'">
-                <span>{{ button.label }}</span>
-                <mat-icon aria-hidden="true">chevron_right</mat-icon>
-              </a>
+        @if (hasOverlay()) {
+          <div class="home-slideshow-overlay position-{{ slide.textPosition }}">
+            <div class="home-slideshow-content button-{{ slide.buttonPosition }}">
+              <span #slideshowBackdrop class="home-slideshow-backdrop" aria-hidden="true"></span>
+              <div
+                #slideshowText
+                class="home-slideshow-text rich-content"
+                [attr.data-slide-index]="currentIndex()"
+                [innerHTML]="slide.body"
+              ></div>
+              @if (slide.button; as button) {
+                <a #slideshowAction class="home-slideshow-action" [href]="button.url || '#main-content'">
+                  <span>{{ button.label }}</span>
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </a>
+              }
+            </div>
+          </div>
+        }
+
+        @if (slides().length > 1) {
+          <button type="button" class="home-slideshow-control previous" aria-label="Poprzedni slajd" (click)="move(-1)">
+            <mat-icon aria-hidden="true">chevron_left</mat-icon>
+          </button>
+          <button type="button" class="home-slideshow-control next" aria-label="Następny slajd" (click)="move(1)">
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </button>
+          <div class="home-slideshow-dots" aria-label="Wybór slajdu">
+            @for (item of slides(); track $index; let index = $index) {
+              <button type="button" [class.is-active]="index === currentIndex()" [attr.aria-label]="'Pokaż slajd ' + (index + 1)" (click)="select(index)"></button>
             }
           </div>
-        </div>
-      }
+        }
+      </div>
+    </section>
 
-      @if (slides().length > 1) {
-        <button type="button" class="home-slideshow-control previous" aria-label="Poprzedni slajd" (click)="move(-1)">
-          <mat-icon aria-hidden="true">chevron_left</mat-icon>
-        </button>
-        <button type="button" class="home-slideshow-control next" aria-label="Następny slajd" (click)="move(1)">
-          <mat-icon aria-hidden="true">chevron_right</mat-icon>
-        </button>
-        <div class="home-slideshow-dots" aria-label="Wybór slajdu">
-          @for (item of slides(); track $index; let index = $index) {
-            <button type="button" [class.is-active]="index === currentIndex()" [attr.aria-label]="'Pokaż slajd ' + (index + 1)" (click)="select(index)"></button>
+    <a class="tile tile-urgent" routerLink="/pilna-pomoc">
+      <span>
+        <strong>{{ text().urgentFooterTitle }}</strong>
+        <span>{{ text().urgentFooterBody }}</span>
+      </span>
+      <span class="tile-arrow" aria-hidden="true"><mat-icon>arrow_forward</mat-icon></span>
+    </a>
+
+    @if (latestArticle(); as article) {
+      <a class="tile tile-article" [routerLink]="'/blog/' + article.slug">
+        @if (article.image; as image) {
+          <span class="tile-article-photo"><img [src]="image.src" [alt]="image.description || ''" loading="lazy" /></span>
+        }
+        <span class="tile-article-copy">
+          <span>
+            <small class="tile-kicker">Najnowszy tekst</small>
+            <strong class="tile-article-title">{{ article.title }}</strong>
+            <span class="tile-article-excerpt">{{ plainText(article.excerpt) }}</span>
+          </span>
+          <span class="tile-link">Czytaj <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+        </span>
+      </a>
+    }
+
+    @if (rabbits().length) {
+      <section class="tile tile-rail" aria-labelledby="home-rabbits-title">
+        <div class="tile-rail-head">
+          <h2 id="home-rabbits-title">Szukają domu</h2>
+          <a class="tile-link" routerLink="/adopcje/kroliczki">Wszystkie <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </div>
+        <div class="rail">
+          @for (rabbit of rabbits(); track rabbit.slug) {
+            <a class="rail-card" [routerLink]="'/adopcje/kroliczki/' + rabbit.slug">
+              <span class="rail-photo">
+                @if (rabbit.image) {
+                  <img [src]="rabbit.image" [alt]="rabbit.name" loading="lazy" />
+                }
+              </span>
+              <span class="rail-copy">
+                <strong>{{ rabbit.name }} <span class="rail-sex" aria-hidden="true">{{ rabbit.sex }}</span></strong>
+                <small>{{ rabbit.details }}</small>
+              </span>
+            </a>
           }
         </div>
-      }
-    </div>
-  </section>
+      </section>
+    }
+
+    @if (moreArticles().length) {
+      <section class="tile-posts" aria-labelledby="home-posts-title">
+        <div class="tile-rail-head tile-posts-head">
+          <h2 id="home-posts-title">Z bloga</h2>
+          <a class="tile-link" routerLink="/blog">Wszystkie artykuły <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </div>
+        @for (article of moreArticles(); track article.slug) {
+          <a class="post-card" [routerLink]="'/blog/' + article.slug">
+            <span class="post-photo">
+              @if (article.image; as image) {
+                <img [src]="image.src" alt="" loading="lazy" />
+              }
+            </span>
+            <span class="post-copy">
+              @if (article.tags?.[0]; as tag) {
+                <small class="tile-kicker">{{ tag.label }}</small>
+              }
+              <strong>{{ article.title }}</strong>
+            </span>
+          </a>
+        }
+      </section>
+    }
+  </div>
 
   @if (content().sections.length) {
-    <div class="content-band sections-separator" aria-hidden="true"></div>
     <section class="content-band content-aside-grid">
       @for (section of content().sections; track section.key) {
         <app-content-aside [content]="section" />

@@ -5,216 +5,145 @@
 </section>
 
 <section class="content-band adoption-browser">
-  <aside class="adoption-controls" aria-label="Filtry i sortowanie ogłoszeń adopcyjnych">
-    <section class="adoption-filter-section" aria-label="Filtry">
-      <h4>Filtry</h4>
-      <div class="adoption-filter-row">
-        <mat-form-field appearance="outline">
-          <mat-label>Płeć</mat-label>
-          <mat-select [ngModel]="sexFilter()" (ngModelChange)="setSexFilter($event)">
-            <mat-option value="all">wszystkie</mat-option>
-            <mat-option value="female">Samiczki</mat-option>
-            <mat-option value="male">Samce</mat-option>
-            <mat-option value="unknown">Do ustalenia</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Wiek</mat-label>
-          <mat-select [ngModel]="ageFilter()" (ngModelChange)="setAgeFilter($event)">
-            <mat-option value="all">wszystkie</mat-option>
-            <mat-option value="young">Młode, do 2 lat</mat-option>
-            <mat-option value="adult">Dorosłe, 2-6 lat</mat-option>
-            <mat-option value="senior">Seniorki i seniorzy</mat-option>
-            <mat-option value="unknown">Do ustalenia</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Zdrowie</mat-label>
-          <mat-select [ngModel]="healthFilter()" (ngModelChange)="setHealthFilter($event)">
-            <mat-option value="all">wszystkie</mat-option>
-            <mat-option value="healthy">Zdrowe</mat-option>
-            <mat-option value="treatment">W trakcie leczenia</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Szukany dom</mat-label>
-          <mat-select [ngModel]="homeFilter()" (ngModelChange)="setHomeFilter($event)">
-            <mat-option value="all">wszystkie</mat-option>
-            <mat-option value="temporary">Dom tymczasowy</mat-option>
-            <mat-option value="permanent">Dom stały</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Województwo</mat-label>
-          <mat-select [ngModel]="regionFilter()" (ngModelChange)="setRegionFilter($event)">
-            <mat-option value="all">wszystkie</mat-option>
-            @for (region of regionOptions(); track region.slug) {
-              <mat-option [value]="region.slug">{{ region.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </section>
+  <div class="adoption-toolbar" aria-label="Filtry i sortowanie ogłoszeń adopcyjnych">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Płeć</mat-label>
+      <mat-select [ngModel]="sexFilter()" (ngModelChange)="setSexFilter($event)">
+        <mat-option value="all">wszystkie</mat-option>
+        <mat-option value="female">Samiczki</mat-option>
+        <mat-option value="male">Samce</mat-option>
+        <mat-option value="unknown">Do ustalenia</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Wiek</mat-label>
+      <mat-select [ngModel]="ageFilter()" (ngModelChange)="setAgeFilter($event)">
+        <mat-option value="all">wszystkie</mat-option>
+        <mat-option value="young">Młode, do 2 lat</mat-option>
+        <mat-option value="adult">Dorosłe, 2-6 lat</mat-option>
+        <mat-option value="senior">Seniorki i seniorzy</mat-option>
+        <mat-option value="unknown">Do ustalenia</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Zdrowie</mat-label>
+      <mat-select [ngModel]="healthFilter()" (ngModelChange)="setHealthFilter($event)">
+        <mat-option value="all">wszystkie</mat-option>
+        <mat-option value="healthy">Zdrowe</mat-option>
+        <mat-option value="treatment">W trakcie leczenia</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Szukany dom</mat-label>
+      <mat-select [ngModel]="homeFilter()" (ngModelChange)="setHomeFilter($event)">
+        <mat-option value="all">wszystkie</mat-option>
+        <mat-option value="temporary">Dom tymczasowy</mat-option>
+        <mat-option value="permanent">Dom stały</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Województwo</mat-label>
+      <mat-select [ngModel]="regionFilter()" (ngModelChange)="setRegionFilter($event)">
+        <mat-option value="all">wszystkie</mat-option>
+        @for (region of regionOptions(); track region.slug) {
+          <mat-option [value]="region.slug">{{ region.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Sortowanie</mat-label>
+      <mat-select [ngModel]="sortMode()" (ngModelChange)="setSortMode($event)">
+        <mat-option value="newest">Najnowsze ogłoszenia</mat-option>
+        <mat-option value="oldest">Najstarsze ogłoszenia</mat-option>
+        <mat-option value="age-asc">Wiek rosnąco</mat-option>
+        <mat-option value="age-desc">Wiek malejąco</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
 
-    <section class="adoption-sort-section" aria-label="Sortowanie">
-      <div class="adoption-sort-control">
-        <h4>Sortowanie</h4>
-        <mat-form-field appearance="outline">
-          <mat-label>Sortowanie</mat-label>
-          <mat-select [ngModel]="sortMode()" (ngModelChange)="setSortMode($event)">
-            <mat-option value="newest">Najnowsze ogłoszenia</mat-option>
-            <mat-option value="oldest">Najstarsze ogłoszenia</mat-option>
-            <mat-option value="age-asc">Wiek królika rosnąco</mat-option>
-            <mat-option value="age-desc">Wiek królika malejąco</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
-      <div class="adoption-sort-control">
-        <h4>Liczba wszystkich ogłoszeń: {{ filteredListings().length }}</h4>
-        <mat-form-field appearance="outline" class="adoption-page-size-field">
-          <mat-label>Ogłoszeń na stronie</mat-label>
-          <mat-select aria-label="Liczba ogłoszeń na stronie" [disabled]="pageSizeDisabled()" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
-            @for (size of pageSizeOptions; track size) {
-              <mat-option [value]="size">{{ size }} na stronie</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </section>
-  </aside>
+  <div class="adoption-summary">
+    <p>{{ filteredListings().length }} {{ listingsLabel(filteredListings().length) }}</p>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="adoption-page-size-field">
+      <mat-label>Na stronie</mat-label>
+      <mat-select aria-label="Liczba ogłoszeń na stronie" [disabled]="pageSizeDisabled()" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
+        @for (size of pageSizeOptions; track size) {
+          <mat-option [value]="size">{{ size }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
 
-  <div class="adoption-results">
-    @if (adoptionsLoaded()) {
-      <div class="adoption-grid">
+  @if (adoptionsLoaded()) {
+    <div class="adoption-grid">
       @for (listing of pagedListings(); track listing.slug) {
         @let rabbit = primaryRabbit(listing);
         @let images = slideImages(listing);
-        <app-surface-card class="adoption-card">
-          <article class="adoption-short">
-            <header class="adoption-short-heading">
-              <p class="eyebrow">{{ listing.location || listing.organization }}</p>
-              <h2>
-                <a [routerLink]="['/adopcje/kroliczki', listing.slug]">
-                  {{ rabbitNames(listing) }}
-                  @if (rabbit) {
-                    <mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon>
-                  }
-                  @if (hasDiseases(listing)) {
-                    <mat-icon aria-label="Choroby lub specjalne potrzeby zdrowotne">medical_services</mat-icon>
-                  }
-                </a>
-                <span class="adoption-heading-separator" aria-hidden="true"></span>
-                <button type="button" class="favorite-action" [class.is-active]="isFavorite(listing.slug)" [attr.aria-label]="isFavorite(listing.slug) ? 'Usuń z obserwowanych' : 'Dodaj do obserwowanych'" (click)="toggleFavorite(listing.slug)">
-                  <mat-icon aria-hidden="true">{{ isFavorite(listing.slug) ? 'favorite' : 'favorite_border' }}</mat-icon>
-                </button>
-              </h2>
-              <p class="adoption-source">{{ listing.organization }}</p>
-            </header>
-
-            <div class="adoption-slideshow" aria-label="Zdjęcia królików">
-              @if (images.length) {
-                @let activeSlideImage = images[activeSlide(listing.slug) % images.length];
-                @if (images.length > 1) {
-                  <button type="button" class="slide-control previous" aria-label="Poprzednie zdjęcie" (click)="moveSlide(listing.slug, images.length, -1)">
-                    <mat-icon aria-hidden="true">chevron_left</mat-icon>
-                  </button>
-                }
-                @for (image of images; track $index; let index = $index) {
-                  <button
-                    type="button"
-                    class="slide-image-trigger"
-                    [class.is-active]="index === activeSlide(listing.slug)"
-                    [class.is-leaving]="index === previousSlide(listing.slug)"
-                    [class.is-reverse]="slideDirection(listing.slug) < 0 && (index === activeSlide(listing.slug) || index === previousSlide(listing.slug))"
-                    [attr.aria-label]="'Powiększ zdjęcie: ' + image.alt"
-                    [attr.aria-hidden]="index === activeSlide(listing.slug) ? null : true"
-                    [attr.tabindex]="index === activeSlide(listing.slug) ? 0 : -1"
-                    (click)="openImagePreview(image)"
-                  >
-                    <img [src]="image.src" [alt]="image.alt" (load)="markImageLoaded(image.src)" (error)="markImageLoaded(image.src)" />
-                  </button>
-                }
-                @if (!isImageLoaded(activeSlideImage.src)) {
-                  <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + activeSlideImage.alt" />
-                }
-                @if (images.length > 1) {
-                  <button type="button" class="slide-control next" aria-label="Następne zdjęcie" (click)="moveSlide(listing.slug, images.length, 1)">
-                    <mat-icon aria-hidden="true">chevron_right</mat-icon>
-                  </button>
-                  <div class="slide-dots">
-                    @for (image of images; track image.src; let index = $index) {
-                      <button type="button" [class.is-active]="index === activeSlide(listing.slug)" [attr.aria-label]="'Pokaż zdjęcie ' + (index + 1)" (click)="setActiveSlide(listing.slug, index)"></button>
-                    }
-                  </div>
-                }
-              } @else {
-                <div class="adoption-image-placeholder"><mat-icon aria-hidden="true">pets</mat-icon></div>
+        <article class="adoption-card">
+          <span class="adoption-photo">
+            @if (images.length) {
+              <img [src]="images[0].src" [alt]="rabbitNames(listing)" loading="lazy" />
+            } @else {
+              <mat-icon class="adoption-photo-placeholder" aria-hidden="true">pets</mat-icon>
+            }
+          </span>
+          @if (listing.location) {
+            <span class="adoption-badge">{{ listing.location }}</span>
+          }
+          <button
+            type="button"
+            class="adoption-favorite"
+            [class.is-active]="isFavorite(listing.slug)"
+            [attr.aria-pressed]="isFavorite(listing.slug)"
+            [attr.aria-label]="(isFavorite(listing.slug) ? 'Usuń z obserwowanych: ' : 'Dodaj do obserwowanych: ') + rabbitNames(listing)"
+            (click)="toggleFavorite(listing.slug)"
+          >
+            <mat-icon aria-hidden="true">{{ isFavorite(listing.slug) ? 'favorite' : 'favorite_border' }}</mat-icon>
+          </button>
+          <div class="adoption-panel">
+            <h2>
+              <a class="adoption-link" [routerLink]="['/adopcje/kroliczki', listing.slug]">{{ rabbitNames(listing) }}</a>
+              @if (rabbit && listing.rabbits.length === 1 && rabbit.sex !== 'unknown') {
+                <span class="adoption-sex" [attr.aria-label]="sexLabel(rabbit.sex)">{{ rabbit.sex === 'female' ? '♀' : '♂' }}</span>
               }
-            </div>
-
-            <div class="adoption-actions">
-              <a class="secondary-action" [routerLink]="['/adopcje/kroliczki', listing.slug]">
-                <span>Zobacz ogłoszenie</span>
-                <mat-icon aria-hidden="true">chevron_right</mat-icon>
-              </a>
-            </div>
-
-            <div class="adoption-copy">
-              <hr />
-
-              <dl class="adoption-facts">
-                <div><dt>Wiek</dt><dd>{{ ageLabel(rabbit) }}</dd></div>
-                <div><dt>Płeć</dt><dd>{{ rabbit ? sexLabel(rabbit.sex) : 'do ustalenia' }}</dd></div>
-                <div><dt>Kastracja</dt><dd>{{ allCastrated(listing) }}</dd></div>
-                <div><dt>Szczepienie</dt><dd>{{ allVaccinated(listing) }}</dd></div>
-                <div><dt>Choroby</dt><dd><mat-icon aria-hidden="true">medical_services</mat-icon>{{ healthLabel(listing) }}</dd></div>
-                <div><dt>Szuka</dt><dd>{{ homeLabel(rabbit) }}</dd></div>
-              </dl>
-            </div>
-          </article>
-        </app-surface-card>
+            </h2>
+            <p class="adoption-source">{{ listing.organization }}</p>
+            <ul class="adoption-facts" aria-label="Najważniejsze informacje">
+              <li>{{ ageLabel(rabbit) }}</li>
+              <li>szuka {{ homeLabel(rabbit) }}</li>
+              @if (allCastrated(listing) === 'tak') {
+                <li>kastracja ✓</li>
+              }
+              @if (allVaccinated(listing) === 'tak') {
+                <li>szczepienie ✓</li>
+              }
+              @if (hasDiseases(listing)) {
+                <li class="is-warning">zdrowie: wymaga uwagi</li>
+              }
+            </ul>
+          </div>
+        </article>
       } @empty {
-        <app-surface-card>
+        <div class="adoption-empty">
           <h2>Brak ogłoszeń</h2>
-          <p>Zmień ustawienia filtrów lub wyszukiwania.</p>
-        </app-surface-card>
+          <p>Zmień ustawienia filtrów.</p>
+        </div>
       }
-      </div>
-    } @else {
-      <app-preloader mode="module" label="Ładowanie ogłoszeń adopcyjnych..." />
-    }
+    </div>
+  } @else {
+    <app-preloader mode="module" label="Ładowanie ogłoszeń adopcyjnych..." />
+  }
 
-    @if (adoptionsLoaded()) {
-      <nav
-        class="adoption-pagination"
-        [class.is-disabled]="!hasMultiplePages()"
-        [attr.aria-disabled]="!hasMultiplePages()"
-        aria-label="Stronicowanie ogłoszeń adopcyjnych"
-      >
-        <button type="button" class="secondary-action" [disabled]="pageIndex() === 0" (click)="previousPage()">
-          <mat-icon aria-hidden="true">chevron_left</mat-icon>
-          <span>Poprzednia</span>
-        </button>
-        <span>Strona {{ pageIndex() + 1 }} / {{ totalPages() }}</span>
-        <button type="button" class="secondary-action" [disabled]="pageIndex() + 1 >= totalPages()" (click)="nextPage()">
-          <span>Następna</span>
-          <mat-icon aria-hidden="true">chevron_right</mat-icon>
-        </button>
-      </nav>
-    }
-  </div>
-</section>
-
-@if (previewImage(); as image) {
-  <div class="image-preview-backdrop" role="dialog" aria-modal="true" aria-label="Podgląd zdjęcia" (click)="closeImagePreview()">
-    <figure class="image-preview" (click)="$event.stopPropagation()">
-      <button type="button" class="image-preview-close" aria-label="Zamknij podgląd zdjęcia" (click)="closeImagePreview()">
-        <mat-icon aria-hidden="true">close</mat-icon>
+  @if (adoptionsLoaded() && hasMultiplePages()) {
+    <nav class="adoption-pagination" aria-label="Stronicowanie ogłoszeń adopcyjnych">
+      <button type="button" class="secondary-action" [disabled]="pageIndex() === 0" (click)="previousPage()">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        <span>Poprzednia</span>
       </button>
-      <img [src]="image.src" [alt]="image.alt" />
-      @if (image.alt) {
-        <figcaption>{{ image.alt }}</figcaption>
-      }
-    </figure>
-  </div>
-}
+      <span>Strona {{ pageIndex() + 1 }} / {{ totalPages() }}</span>
+      <button type="button" class="secondary-action" [disabled]="pageIndex() + 1 >= totalPages()" (click)="nextPage()">
+        <span>Następna</span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    </nav>
+  }
+</section>

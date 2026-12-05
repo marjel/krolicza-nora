@@ -8,7 +8,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
 
-import { SurfaceCardComponent } from '@krolicza-nora/ui';
 import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, CmsImage } from '../../../core/cms-content';
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { ContentApiService } from '../../../core/content-api.service';
@@ -22,7 +21,7 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 
 @Component({
   selector: 'app-adoption-list-page',
-  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatSelectModule, PreloaderComponent, RouterLink, SurfaceCardComponent],
+  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatSelectModule, PreloaderComponent, RouterLink],
   templateUrl: './adoption-list.page.html',
   styleUrl: './adoption-list.page.css',
 })
@@ -190,6 +189,13 @@ export class AdoptionListPage {
 
   protected isFavorite(slug: string): boolean {
     return this.favorites.isFavorite(slug);
+  }
+
+  protected listingsLabel(count: number): string {
+    if (count === 1) return 'og\u0142oszenie';
+    const lastDigit = count % 10;
+    const lastTwo = count % 100;
+    return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'og\u0142oszenia' : 'og\u0142osze\u0144';
   }
 
   protected primaryRabbit(listing: AdoptionListing): AdoptionRabbit | null {

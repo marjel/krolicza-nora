@@ -27,6 +27,13 @@
   --tag-letter-spacing: 0;
   --tag-padding: 0.35rem 0.8rem;
   --tag-text-transform: none;
+  --tag-filter-height: 2.5rem;
+  --tag-filter-border: 1.5px solid var(--color-border);
+  --tag-filter-font-size: 0.88rem;
+  --tag-filter-padding: 0.4rem 0.9rem;
+  --tag-filter-color: var(--color-text-muted);
+  --tag-filter-active-background: color-mix(in srgb, var(--color-primary) 10%, var(--color-card));
+  --tag-filter-active-color: var(--color-text-strong);
   --app-content-font: var(--font-ui);
   --mat-button-filled-label-text-font: var(--font-ui);
   --mat-button-outlined-label-text-font: var(--font-ui);

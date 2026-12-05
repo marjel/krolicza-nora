@@ -1,498 +1,259 @@
+/* Adoption list (prototype C): one filter row, big photo cards. */
 .page-intro {
-  padding-bottom: clamp(1rem, 2.25vw, 2rem);
+  padding-bottom: 0;
 }
 
-.adoption-browser {
-  padding-top: clamp(1rem, 2.25vw, 2rem);
+.page-intro p:not(.eyebrow) {
+  max-width: var(--measure, 68ch);
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
 }
 
 .adoption-browser {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(1rem, 2vw, 1.5rem);
-  align-items: start;
-}
-
-.adoption-controls {
-  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
-  border: var(--line-card);
-  border-radius: var(--radius-md);
-  padding: 1rem;
-  align-content: start;
+  padding-top: 0.5rem;
 }
 
-.adoption-filter-section,
-.adoption-sort-section {
+.adoption-toolbar {
   display: grid;
-  gap: 0.75rem;
-  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-muted);
 }
 
-.adoption-controls h2,
-.adoption-controls h4 {
-  line-height: 1;
-  margin-top: -0.15rem;
-}
-
-.adoption-controls mat-form-field {
+.adoption-toolbar mat-form-field {
   width: 100%;
 }
 
-.adoption-filter-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+:host ::ng-deep .adoption-toolbar .mat-mdc-text-field-wrapper {
+  background: var(--color-card);
+}
+
+.adoption-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 1rem;
 }
 
-.adoption-sort-section {
-  grid-template-columns: repeat(2, minmax(14rem, 22rem));
-  align-items: start;
-}
-
-.adoption-sort-control {
-  display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.adoption-sort-control mat-form-field {
-  width: 100%;
+.adoption-summary p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-weight: 700;
 }
 
 .adoption-page-size-field {
-  width: 100%;
+  width: 8rem;
 }
 
 :host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mat-mdc-text-field-wrapper,
 :host ::ng-deep .adoption-page-size-field .mat-mdc-select-disabled {
-  background: color-mix(in srgb, var(--color-text-muted) 8%, var(--color-card)) !important;
-  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent) !important;
-}
-
-:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mdc-notched-outline__leading,
-:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mdc-notched-outline__notch,
-:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mdc-notched-outline__trailing {
-  border-color: color-mix(in srgb, var(--color-text-muted) 35%, transparent) !important;
-}
-
-:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mat-mdc-floating-label,
-:host ::ng-deep .adoption-page-size-field.mat-form-field-disabled .mat-mdc-select-arrow {
-  color: color-mix(in srgb, var(--color-text-muted) 65%, transparent) !important;
-}
-
-.adoption-controls h2,
-.adoption-controls h4,
-.adoption-list-summary p {
-  margin: 0;
-  font-weight: 700;
-}
-
-.adoption-copy hr {
-  border: var(--line-card);
-  border-top: var(--line-dashed);
-}
-
-.adoption-results {
-  display: grid;
-  gap: clamp(1rem, 2vw, 1.5rem);
+  opacity: 0.55;
 }
 
 .adoption-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 1.5rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: var(--space-gutter, 1rem);
 }
 
-:host ::ng-deep .adoption-controls .mat-mdc-form-field-subscript-wrapper {
-  display: none;
-}
-
-.adoption-short {
-  display: grid;
-  grid-template-columns: minmax(160px, 210px) minmax(0, 1fr);
-  column-gap: clamp(0.85rem, 1.4vw, 1.2rem);
-  row-gap: 0.85rem;
-  align-items: start;
-}
-
-.adoption-short-heading {
-  display: grid;
-  grid-column: 1 / -1;
-  justify-items: start;
-  gap: 0.4rem;
-  min-width: 0;
-}
-
-.adoption-short-heading .eyebrow,
-.adoption-short-heading h2,
-.adoption-source {
-  margin: 0;
-  text-align: left;
-}
-
-.adoption-source {
-  color: var(--color-text-muted);
-  font-size: clamp(1rem, 1.2vw, 1.15rem);
-  line-height: 1.45;
-}
-
-.adoption-slideshow {
+.adoption-card {
   position: relative;
-  overflow: hidden;
-  width: clamp(160px, 16vw, 210px);
-  aspect-ratio: 1;
-  border: var(--line-card);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-}
-
-.adoption-slideshow img,
-.adoption-image-placeholder {
   display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-muted);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-slow, 0.45s) var(--ease-out, ease), box-shadow var(--duration-slow, 0.45s);
 }
 
-.slide-image-trigger {
+.adoption-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-6px);
+}
+
+.adoption-photo {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  display: block;
+  display: grid;
+  place-items: center;
+}
+
+.adoption-photo img {
   width: 100%;
   height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: zoom-in;
-  opacity: 0;
-  transform: translate3d(0, 0, 0);
-  pointer-events: none;
-  will-change: opacity, transform;
+  object-fit: cover;
+  transition: transform 1s var(--ease-out, ease);
 }
 
-.slide-image-trigger.is-active {
-  z-index: 1;
-  opacity: 1;
-  pointer-events: auto;
-  animation: adoption-list-film-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.adoption-card:hover .adoption-photo img {
+  transform: scale(1.05);
 }
 
-.slide-image-trigger.is-active.is-reverse {
-  animation-name: adoption-list-film-enter-reverse;
+.adoption-photo-placeholder {
+  width: 4rem;
+  height: 4rem;
+  color: var(--color-text-muted);
+  font-size: 4rem;
 }
 
-.slide-image-trigger.is-leaving {
-  z-index: 1;
-  opacity: 1;
-  animation: adoption-list-film-leave 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.slide-image-trigger.is-leaving.is-reverse {
-  animation-name: adoption-list-film-leave-reverse;
-}
-
-@keyframes adoption-list-film-enter {
-  from { transform: translate3d(100%, 0, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-@keyframes adoption-list-film-enter-reverse {
-  from { transform: translate3d(-100%, 0, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-@keyframes adoption-list-film-leave {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-100%, 0, 0); }
-}
-
-@keyframes adoption-list-film-leave-reverse {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(100%, 0, 0); }
-}
-
-.adoption-image-placeholder {
-  display: grid;
-  place-items: center;
-}
-
-.slide-control {
+.adoption-badge {
   position: absolute;
-  top: 50%;
+  top: 0.9rem;
+  left: 0.9rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-forest);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.adoption-favorite {
+  position: absolute;
   z-index: 2;
+  top: 0.65rem;
+  right: 0.65rem;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--tap-target, 44px);
+  height: var(--tap-target, 44px);
   border: 0;
-  background: transparent;
-  color: var(--color-text);
-  transform: translateY(-50%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-forest);
   cursor: pointer;
+  transition: transform var(--duration-fast, 0.2s) var(--ease-out, ease);
 }
 
-.slide-control.previous {
-  left: 0.5rem;
+.adoption-favorite:hover {
+  transform: scale(1.08);
 }
 
-.slide-control.next {
-  right: 0.5rem;
+.adoption-favorite.is-active {
+  color: var(--color-accent);
 }
 
-.slide-dots {
+.adoption-panel {
   position: absolute;
-  left: 50%;
+  right: 0.75rem;
   bottom: 0.75rem;
-  z-index: 2;
+  left: 0.75rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: var(--radius-lg);
+  background: rgb(255 255 255 / 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--color-text);
+}
+
+.adoption-panel h2 {
   display: flex;
-  gap: 0.3rem;
-  transform: translateX(-50%);
-}
-
-.slide-dots button {
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  width: 1.5rem;
-  height: 0.16rem;
-  background: color-mix(in srgb, var(--color-card) 55%, transparent);
-}
-
-.slide-dots button.is-active {
-  background: var(--color-card);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slide-image-trigger,
-  .slide-image-trigger.is-active,
-  .slide-image-trigger.is-leaving {
-    animation: none;
-    transform: none;
-  }
-}
-
-.adoption-copy {
-  display: grid;
-  align-content: start;
-  gap: 0.85rem;
-  min-width: 0;
-}
-
-.adoption-short-heading h2 {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-}
-
-.adoption-short-heading h2 a {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.4rem;
+  margin: 0;
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem);
+  line-height: 1.05;
+}
+
+/* The whole card opens the listing; the heart stays a separate button above it. */
+.adoption-link {
   color: inherit;
   text-decoration: none;
 }
 
-.adoption-heading-separator {
-  align-self: stretch;
-  border-left: var(--line-dotted);
-  min-height: 1.8rem;
+.adoption-link::after {
+  content: "";
+  position: absolute;
+  inset: -100vh -100vw;
 }
 
-.adoption-short-heading h2 mat-icon,
-.adoption-facts mat-icon {
+.adoption-card {
+  isolation: isolate;
+}
+
+.adoption-panel {
+  overflow: visible;
+}
+
+.adoption-link:focus-visible {
+  outline: none;
+}
+
+.adoption-card:has(.adoption-link:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.adoption-sex {
   color: var(--color-primary);
-  font-size: 1.15rem;
-  width: 1.15rem;
-  height: 1.15rem;
+  font-size: 0.7em;
 }
 
-.adoption-copy hr {
-  width: 100%;
-  margin: 0;
+.adoption-source {
+  margin: 0.2rem 0 0.7rem;
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
 }
 
 .adoption-facts {
-  display: grid;
-  gap: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.adoption-facts div {
-  display: grid;
-  grid-template-columns: minmax(5.4rem, 6.5rem) minmax(0, 1fr);
-  gap: 0.3rem;
-  align-items: baseline;
-}
-
-.adoption-facts dt {
-  color: var(--color-text-muted);
+.adoption-facts li {
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text-strong);
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
-.adoption-facts dd {
-  margin: 0;
+.adoption-facts li.is-warning {
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-card));
 }
 
-.adoption-facts dd:has(mat-icon) {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.adoption-actions {
-  margin-top: 0;
-  padding-top: 0.85rem;
-  border: 0;
-  border-top: var(--line-dashed);
-  display: flex;
-  justify-content: flex-start;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  grid-column: 1;
-  grid-row: 3;
-  width: 100%;
+.adoption-empty {
+  grid-column: 1 / -1;
+  padding: 2rem;
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
 }
 
 .adoption-pagination {
-  width: 100%;
-  box-sizing: border-box;
-  border-top: var(--line-major);
-  padding-top: 1rem;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.adoption-pagination.is-disabled,
-.adoption-pagination button:disabled {
-  color: var(--color-text-muted);
+  justify-content: center;
+  gap: 1rem;
 }
 
 .adoption-pagination button:disabled {
-  border-color: color-mix(in srgb, var(--color-text-muted) 35%, transparent);
-  background: color-mix(in srgb, var(--color-text-muted) 8%, var(--color-card));
-  cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.45;
+  cursor: default;
 }
 
-@media (max-width: 1180px) {
-  .adoption-filter-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 980px) {
-  .adoption-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .adoption-short {
-    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
-  }
-
-  .adoption-slideshow {
-    width: clamp(200px, 28vw, 250px);
+@media (max-width: 720px) {
+  .adoption-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.6rem;
   }
 }
 
-@media (max-width: 760px) {
-  .adoption-controls,
-  .adoption-filter-row {
-    grid-template-columns: 1fr;
-    align-items: stretch;
-  }
-
-  .adoption-pagination {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .adoption-pagination button {
-    justify-content: center;
-    min-width: 0;
-    width: 100%;
-  }
-
-  .adoption-sort-section {
-    grid-template-columns: 1fr;
-  }
-
-  .adoption-short {
-    grid-template-columns: 1fr;
-  }
-
-  .adoption-short-heading {
-    order: 0;
-  }
-
-  .adoption-slideshow {
-    order: 1;
-    width: 100%;
-    aspect-ratio: 1;
-    justify-self: stretch;
-  }
-
-  .adoption-copy {
-    display: contents;
-  }
-
-  .adoption-copy > hr {
-    display: none;
-  }
-
-  .adoption-facts {
-    order: 2;
-  }
-
-  .adoption-facts div {
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: 0.35rem;
-  }
-
-  .adoption-facts dt::after {
-    content: ':';
-  }
-
-  .adoption-actions {
-    order: 3;
-    grid-column: auto;
-    grid-row: auto;
-    justify-content: flex-end;
-    flex-direction: row;
-  }
-}
-
-.favorite-action {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 0;
-  background: transparent;
-  color: var(--color-primary);
-  cursor: pointer;
-}
-
-.favorite-action mat-icon {
-  font-size: 1.7rem;
-  width: 1.7rem;
-  height: 1.7rem;
-}
-
-.favorite-action.is-active {
-  color: var(--color-accent);
+:host-context([data-theme="high-contrast"]) .adoption-panel,
+:host-context([data-theme="high-contrast"]) .adoption-badge,
+:host-context([data-theme="high-contrast"]) .adoption-favorite {
+  background: var(--color-card);
+  color: var(--color-text);
 }
 
 .image-preview-backdrop {

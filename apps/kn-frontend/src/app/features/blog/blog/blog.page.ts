@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
+import { RouterLink } from '@angular/router';
 
 import { BlogArticleSummary } from '../../../core/cms-content';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
@@ -31,6 +32,7 @@ interface StoredBlogTagSelection {
     MatFormFieldModule,
     MatIconModule,
     MatSelectModule,
+    RouterLink,
     ContentActionBarComponent,
     ContentAsideComponent,
     ContentMediaComponent,
@@ -178,6 +180,17 @@ export class BlogPage {
       tags: article.tags ?? [],
       buttonsAlign: 'right' as const,
     };
+  }
+
+  protected plainText(value: string | null | undefined): string {
+    return (value ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  protected articlesLabel(count: number): string {
+    if (count === 1) return 'artyku\u0142';
+    const lastDigit = count % 10;
+    const lastTwo = count % 100;
+    return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'artyku\u0142y' : 'artyku\u0142\u00f3w';
   }
 
   protected articleSummaryBody(article: BlogArticleSummary): string {
