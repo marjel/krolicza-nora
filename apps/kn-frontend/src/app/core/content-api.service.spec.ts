@@ -25,14 +25,27 @@ describe('ContentApiService navigation', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
   });
 
-  it('places "Fundacja" in the main menu between "Królicza Nora" and "Blog"', () => {
+  it('shows six sections: about, activities, volunteering, blog, how to help, adoptions', () => {
     const main = loadNavigation();
-    expect(main.map((link) => link.path)).toEqual(['__search', '/', '/fundacja', '/blog', '/adopcje']);
-    expect(main[2].label).toBe('Fundacja');
-    expect(main[1].children?.some((link) => link.path === '/fundacja')).toBe(false);
+    expect(main.map((link) => link.path)).toEqual(['/fundacja', '/dzialania', '/wolontariat', '/blog', '/jak-pomoc', '/adopcje']);
+    expect(main.map((link) => link.label)).toEqual(['O fundacji', 'Działania fundacji', 'Wolontariat', 'Blog', 'Jak pomóc', 'Adopcje']);
   });
 
-  it('lists Cel, Statut, Dane and Petycje under Fundacja', () => {
-    expect(loadNavigation()[2].children?.map((link) => link.label)).toEqual(['Cel', 'Statut', 'Dane', 'Petycje']);
+  it('keeps registry facts and contact under "O fundacji", petitions and interventions under "Działania fundacji"', () => {
+    const [foundation, activities, volunteering] = loadNavigation();
+    expect(foundation.children?.map((link) => link.label)).toEqual([
+      'Historia Króliczej Nory', 'Cel', 'Statut', 'Dane i kontakt', 'Media społecznościowe',
+    ]);
+    expect(activities.children?.map((link) => link.path)).toEqual(['/petycje', '/dzialania/interwencje']);
+    expect(volunteering.children?.map((link) => link.label)).toEqual(['Jak zostać wolontariuszem']);
+  });
+
+  it('groups the bazaar, fundraisers and bank account under "Jak pomóc"', () => {
+    const support = loadNavigation().find((link) => link.path === '/jak-pomoc');
+    expect(support?.children?.map((link) => link.path)).toEqual(['/jak-pomoc/bazarek', '/jak-pomoc/zbiorki', '/jak-pomoc/konto']);
+  });
+
+  it('has no search item in the menu', () => {
+    expect(loadNavigation().some((link) => link.path === '__search')).toBe(false);
   });
 });

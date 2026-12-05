@@ -67,3 +67,37 @@
   font-size: 0.8rem;
   font-weight: 200;
 }
+
+.footer-urgent {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: min(100%, 40rem);
+  border: 1px solid var(--color-accent);
+  padding: 0.9rem 1.1rem;
+  background: var(--color-card);
+}
+
+.footer-urgent mat-icon {
+  color: var(--color-accent);
+}
+
+.site-footer .footer-urgent p {
+  max-width: none;
+  color: var(--color-text);
+  font-size: 0.92rem;
+}
+
+.footer-urgent-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.1rem;
+}
+
+.site-footer .footer-urgent-contacts a {
+  color: var(--color-text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: underline;
+}

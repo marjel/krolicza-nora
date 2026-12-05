@@ -167,28 +167,47 @@ export class ContentApiService {
       };
     };
 
-    const search = fromAny('__search') ?? { label: 'Szukaj', path: '__search', icon: 'search' };
-    const home = {
-      ...withDefaults('/', 'Królicza Nora', 'home'),
-      children: [
-        withDefaults('/misja', 'Misja', 'eco'),
-        withDefaults('/media-spolecznosciowe', 'Media Społecznościowe', 'share'),
-        withDefaults('/kontakt', 'Kontakt', 'mail'),
-      ],
-    };
-    // The foundation is a top-level section, always labelled with the single word
-    // "Fundacja" regardless of the label stored in the CMS menu.
     const english = this.language.activeLanguage() === 'en';
-    const foundation = {
-      ...withDefaults('/fundacja', 'Fundacja', 'volunteer_activism'),
-      label: english ? 'Foundation' : 'Fundacja',
-      children: [
-        withDefaults('/fundacja/cel', 'Cel', 'flag'),
-        withDefaults('/fundacja/statut', 'Statut', 'gavel'),
-        withDefaults('/fundacja/dane', 'Dane', 'info'),
-        { ...withDefaults('/petycje', 'Petycje', 'campaign'), label: english ? 'Petitions' : 'Petycje' },
-      ],
+    // Sub-items keep the label stored in the CMS menu; pages that are not in the CMS menu yet
+    // get the default label in the active language.
+    const item = (path: string, pl: string, en: string, icon: string): NavLink => {
+      const link = withDefaults(path, pl, icon);
+      return english && !fromAny(path) ? { ...link, label: en } : link;
     };
+    // Top-level sections are fixed in code and always use these labels.
+    const section = (path: string, pl: string, en: string, icon: string, children?: NavLink[]): NavLink => ({
+      ...withDefaults(path, pl, icon),
+      label: english ? en : pl,
+      children,
+    });
+
+    // Facts about the foundation: history, legal documents and registry data.
+    const foundation = section('/fundacja', 'O fundacji', 'About', 'volunteer_activism', [
+      item('/fundacja/historia', 'Historia Króliczej Nory', 'Our story', 'history_edu'),
+      item('/fundacja/cel', 'Cel', 'Purpose', 'flag'),
+      item('/fundacja/statut', 'Statut', 'Statute', 'gavel'),
+      // Registry data sits on the contact page, next to the contact form.
+      { ...item('/kontakt', 'Dane i kontakt', 'Details & contact', 'mail'), label: english ? 'Details & contact' : 'Dane i kontakt' },
+      item('/media-spolecznosciowe', 'Media społecznościowe', 'Social media', 'share'),
+    ]);
+    // What the foundation does.
+    const activities = section('/dzialania', 'Działania fundacji', 'Our work', 'campaign', [
+      { ...item('/petycje', 'Petycje', 'Petitions', 'campaign'), label: english ? 'Petitions' : 'Petycje' },
+      item('/dzialania/interwencje', 'Interwencje', 'Interventions', 'health_and_safety'),
+    ]);
+    const adoptions = section('/adopcje', 'Adopcje', 'Adoptions', 'favorite', [
+      withDefaults('/adopcje/kroliczki', 'Króliczki do adopcji', 'pets'),
+      withDefaults('/adopcje/kreator-opiekuna', 'Rejestracja opiekuna', 'person_add'),
+    ]);
+    const volunteering = section('/wolontariat', 'Wolontariat', 'Volunteering', 'diversity_3', [
+      item('/wolontariat/jak-zostac-wolontariuszem', 'Jak zostać wolontariuszem', 'How to volunteer', 'how_to_reg'),
+    ]);
+    // Ways to support the foundation: fundraisers, the charity bazaar group and bank transfers.
+    const support = section('/jak-pomoc', 'Jak pomóc', 'How to help', 'handshake', [
+      item('/jak-pomoc/bazarek', 'Bazarek na Facebooku', 'Charity bazaar', 'storefront'),
+      item('/jak-pomoc/zbiorki', 'Zbiórki', 'Fundraisers', 'savings'),
+      item('/jak-pomoc/konto', 'Konto fundacji', 'Bank account', 'account_balance'),
+    ]);
     const blogArticles = this.mergeBlogArticleLinks(
       this.collectLinks(source, (link) => link.path.startsWith('/blog/') && link.path !== '/blog'),
       articles,
@@ -197,15 +216,8 @@ export class ContentApiService {
       ...withDefaults('/blog', 'Blog', 'article'),
       children: blogArticles.length ? blogArticles : undefined,
     };
-    const adoptions = {
-      ...withDefaults('/adopcje', 'Adopcje/Pomoc', 'favorite'),
-      children: [
-        withDefaults('/adopcje/kroliczki', 'Króliczki do adopcji', 'pets'),
-        withDefaults('/adopcje/kreator-opiekuna', 'Rejestracja opiekuna', 'person_add'),
-      ],
-    };
 
-    return [search, home, foundation, blog, adoptions];
+    return [foundation, activities, volunteering, blog, support, adoptions];
   }
 
   private findLink(links: NavLink[], path: string): NavLink | undefined {

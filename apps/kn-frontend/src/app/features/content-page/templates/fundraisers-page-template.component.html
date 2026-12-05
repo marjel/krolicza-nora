@@ -1,0 +1,51 @@
+<section class="content-band page-heading">
+  <p class="eyebrow">{{ content().eyebrow }}</p>
+  <h1>{{ content().title }}</h1>
+  <div class="content-title-separator" aria-hidden="true"></div>
+  <app-content-tags [tags]="content().tags ?? []" />
+</section>
+
+<section class="content-band page-content">
+  @if (content().main?.body || content().body; as intro) {
+    <div class="rich-content fundraisers-intro" [innerHTML]="intro"></div>
+  }
+
+  @if (featured(); as tile) {
+    <ng-container *ngTemplateOutlet="fundraiserTile; context: { $implicit: tile, featured: true }" />
+  }
+
+  @if (others().length) {
+    <h2 class="fundraisers-heading">Zbiórki na konkretne króliki</h2>
+    <div class="fundraisers-grid">
+      @for (tile of others(); track tile.key ?? tile.title) {
+        <ng-container *ngTemplateOutlet="fundraiserTile; context: { $implicit: tile, featured: false }" />
+      }
+    </div>
+  }
+</section>
+
+<ng-template #fundraiserTile let-tile let-featured="featured">
+  <article class="fundraiser-tile" [class.is-featured]="featured">
+    @if (tile.image; as image) {
+      <img [src]="image.src" [alt]="image.alt" />
+    }
+    <div class="fundraiser-copy">
+      @if (featured) {
+        <p class="fundraiser-badge"><mat-icon aria-hidden="true">favorite</mat-icon> Zbiórka ogólna</p>
+      }
+      <h2>{{ tile.title }}</h2>
+      <div class="rich-content" [innerHTML]="tile.body"></div>
+      @if (tile.linkUrl) {
+        <a
+          [class]="featured ? 'primary-action' : 'secondary-action'"
+          [href]="tile.linkUrl"
+          [attr.target]="isExternal(tile.linkUrl) ? '_blank' : null"
+          [attr.rel]="isExternal(tile.linkUrl) ? 'noopener' : null"
+        >
+          <span>{{ tile.linkLabel || 'Wesprzyj zbiórkę' }}</span>
+          <mat-icon aria-hidden="true">{{ isExternal(tile.linkUrl) ? 'open_in_new' : 'chevron_right' }}</mat-icon>
+        </a>
+      }
+    </div>
+  </article>
+</ng-template>

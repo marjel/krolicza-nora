@@ -3,29 +3,47 @@ import { HomeContent, NavigationContent } from './cms-content';
 export const fallbackNavigation: NavigationContent = {
   main: [
     {
-      label: 'Kr\u00f3licza Nora',
-      path: '/',
-      icon: 'home',
-      children: [
-        { label: 'Misja', path: '/misja', icon: 'eco' },
-        { label: 'Media spo\u0142eczno\u015bciowe', path: '/media-spolecznosciowe', icon: 'share' },
-        { label: 'Kontakt', path: '/kontakt', icon: 'mail' },
-      ],
-    },
-    {
-      label: 'Fundacja',
+      label: 'O fundacji',
       path: '/fundacja',
       icon: 'volunteer_activism',
       children: [
+        { label: 'Historia Kr\u00f3liczej Nory', path: '/fundacja/historia', icon: 'history_edu' },
         { label: 'Cel', path: '/fundacja/cel', icon: 'flag' },
         { label: 'Statut', path: '/fundacja/statut', icon: 'gavel' },
-        { label: 'Dane', path: '/fundacja/dane', icon: 'info' },
+        { label: 'Dane i kontakt', path: '/kontakt', icon: 'mail' },
+        { label: 'Media spo\u0142eczno\u015bciowe', path: '/media-spolecznosciowe', icon: 'share' },
+      ],
+    },
+    {
+      label: 'Dzia\u0142ania fundacji',
+      path: '/dzialania',
+      icon: 'campaign',
+      children: [
         { label: 'Petycje', path: '/petycje', icon: 'campaign' },
+        { label: 'Interwencje', path: '/dzialania/interwencje', icon: 'health_and_safety' },
+      ],
+    },
+    {
+      label: 'Wolontariat',
+      path: '/wolontariat',
+      icon: 'diversity_3',
+      children: [
+        { label: 'Jak zosta\u0107 wolontariuszem', path: '/wolontariat/jak-zostac-wolontariuszem', icon: 'how_to_reg' },
       ],
     },
     { label: 'Blog', path: '/blog', icon: 'article' },
     {
-      label: 'Adopcje/Pomoc',
+      label: 'Jak pom\u00f3c',
+      path: '/jak-pomoc',
+      icon: 'handshake',
+      children: [
+        { label: 'Bazarek na Facebooku', path: '/jak-pomoc/bazarek', icon: 'storefront' },
+        { label: 'Zbi\u00f3rki', path: '/jak-pomoc/zbiorki', icon: 'savings' },
+        { label: 'Konto fundacji', path: '/jak-pomoc/konto', icon: 'account_balance' },
+      ],
+    },
+    {
+      label: 'Adopcje',
       path: '/adopcje',
       icon: 'favorite',
       children: [

@@ -1,10 +1,16 @@
-@switch (content().template) {
-  @case ('adoptions') { <app-adoptions-page-template [content]="content()" /> }
-  @case ('blog') { <app-blog-page-template [content]="content()" /> }
-  @case ('article') { <app-article-page-template [content]="content()" /> }
-  @case ('video') { <app-video-page-template [content]="content()" /> }
-  @case ('contact') { <app-contact-page-template [content]="content()" /> }
-  @case ('home') { <app-home-page-template [content]="content()" /> }
-  @case ('announcements') { <app-announcements-page-template [content]="content()" /> }
-  @default { <app-site-page-template [content]="content()" /> }
+@if (isEmpty()) {
+  <app-under-construction [title]="emptyPageTitle()" />
+} @else {
+  @switch (content().template) {
+    @case ('adoptions') { <app-adoptions-page-template [content]="content()" /> }
+    @case ('blog') { <app-blog-page-template [content]="content()" /> }
+    @case ('article') { <app-article-page-template [content]="content()" /> }
+    @case ('video') { <app-video-page-template [content]="content()" /> }
+    @case ('contact') { <app-contact-page-template [content]="content()" /> }
+    @case ('fundraisers') { <app-fundraisers-page-template [content]="content()" /> }
+    @case ('social') { <app-social-page-template [content]="content()" /> }
+    @case ('home') { <app-home-page-template [content]="content()" /> }
+    @case ('announcements') { <app-announcements-page-template [content]="content()" /> }
+    @default { <app-site-page-template [content]="content()" /> }
+  }
 }
