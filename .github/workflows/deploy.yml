@@ -48,23 +48,44 @@ jobs:
 
             cd /opt/krolicza-nora
             COMPOSE="docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod"
+            STAGE="inicjalizacja"
+
+            notify_deploy_failed() {
+              if [ -f infra/.env.telegram ]; then
+                set -a
+                . infra/.env.telegram
+                set +a
+                if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
+                  msg=$(printf '❌ <b>Deploy się nie udał</b>\nEtap: %s' "$STAGE")
+                  curl -s -m 8 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+                    --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+                    --data-urlencode "parse_mode=HTML" \
+                    --data-urlencode "text=${msg}" >/dev/null || true
+                fi
+              fi
+            }
+            trap 'exit_code=$?; if [ "$exit_code" -ne 0 ]; then notify_deploy_failed; fi' EXIT
 
             PREVIOUS_SHA=$(git rev-parse HEAD)
             echo "Currently deployed: $PREVIOUS_SHA"
             echo "Deploying:          $DEPLOY_SHA"
 
+            STAGE="pobieranie kodu z repozytorium"
             git fetch origin
             git checkout -f main
             git reset --hard "$DEPLOY_SHA"
 
+            STAGE="budowanie obrazów"
             echo "::group::Build images (sites keep running on the old containers)"
             $COMPOSE build
             echo "::endgroup::"
 
+            STAGE="uruchamianie kontenerów"
             echo "::group::Replace changed containers"
             $COMPOSE up -d --remove-orphans
             echo "::endgroup::"
 
+            STAGE="sprawdzanie zdrowia (health check)"
             echo "::group::Health checks"
             check() {
               url="$1"; host="$2"

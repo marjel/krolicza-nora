@@ -109,6 +109,7 @@ jobs:
         run: |
           cp infra/.env.prod.example infra/.env.prod
           cp infra/.env.staging.example infra/.env.staging
+          cp infra/.env.telegram.example infra/.env.telegram
           docker compose -f infra/docker-compose.yml config --quiet
           docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod config --quiet
           docker compose -f infra/docker-compose.staging.yml --env-file infra/.env.staging config --quiet
@@ -143,6 +144,9 @@ jobs:
           - service: wkn-frontend
             context: .
             dockerfile: apps/wkn-frontend/Dockerfile
+          - service: telegram-monitor
+            context: infra/telegram-monitor
+            dockerfile: infra/telegram-monitor/Dockerfile
     steps:
       - uses: actions/checkout@v4
 
