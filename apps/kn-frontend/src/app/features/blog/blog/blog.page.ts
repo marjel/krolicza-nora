@@ -7,7 +7,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
-import { BlogArticleSummary } from '../../../core/cms-content';
+import { BlogArticleSummary, imageFocus } from '../../../core/cms-content';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import {
@@ -42,6 +42,7 @@ interface StoredBlogTagSelection {
   styleUrl: './blog.page.css',
 })
 export class BlogPage {
+  protected readonly imageFocus = imageFocus;
   private readonly contentApi = inject(ContentApiService);
   private readonly cmsRefresh = inject(CmsRefreshService);
   private tagsInitialized = false;

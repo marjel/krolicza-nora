@@ -100,7 +100,7 @@
                 </div>
               </div>
               @if ($any(entity).shortImageSrc) {
-                <img class="cms-short-image-preview" [src]="$any(entity).shortImageSrc" [alt]="$any(entity).shortImageAlt || ''" />
+                <app-image-focus-picker [src]="$any(entity).shortImageSrc" [alt]="$any(entity).shortImageAlt" [x]="$any(entity).shortImageFocusX" [y]="$any(entity).shortImageFocusY" (focusChange)="$any(entity).shortImageFocusX = $event.x; $any(entity).shortImageFocusY = $event.y" />
               }
               <div class="cms-dialog-grid">
                 <mat-form-field><mat-label>Alt obrazu short</mat-label><input matInput [(ngModel)]="$any(entity).shortImageAlt" /></mat-form-field>
@@ -178,7 +178,7 @@
             </div>
           </div>
           @if ($any(entity).mainImageSrc) {
-            <img class="cms-main-image-preview" [src]="$any(entity).mainImageSrc" [alt]="$any(entity).mainImageAlt || ''" />
+            <app-image-focus-picker [src]="$any(entity).mainImageSrc" [alt]="$any(entity).mainImageAlt" [x]="$any(entity).mainImageFocusX" [y]="$any(entity).mainImageFocusY" (focusChange)="$any(entity).mainImageFocusX = $event.x; $any(entity).mainImageFocusY = $event.y" />
           }
           <div class="cms-dialog-grid">
             <mat-form-field><mat-label>Alt obrazu</mat-label><input matInput [(ngModel)]="$any(entity).mainImageAlt" /></mat-form-field>
@@ -351,7 +351,7 @@
               <div class="cms-rabbit-images">
                 @for (image of rabbit.images; track $index; let imageIndex = $index) {
                   <figure>
-                    <img [src]="image.src" [alt]="image.alt" />
+                    <app-image-focus-picker [src]="image.src" [alt]="image.alt" [x]="image.focusX" [y]="image.focusY" (focusChange)="image.focusX = $event.x; image.focusY = $event.y" />
                     <figcaption>{{ image.alt }}</figcaption>
                     <button mat-stroked-button type="button" (click)="removeRabbitImage(rabbit, imageIndex)">Usuń obraz</button>
                   </figure>

@@ -32,7 +32,7 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
   template: `
     @if (petition(); as p) {
       <section class="content-band page-heading" aria-labelledby="petition-title">
-        <p class="eyebrow"><a routerLink="/petycje">{{ t().pageTitle }}</a></p>
+        <a class="petition-back-link" routerLink="/petycje"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToList }}</span></a>
         <h1 id="petition-title">{{ p.title }}</h1>
         <div class="content-title-separator" aria-hidden="true"></div>
       </section>
@@ -234,7 +234,7 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
       </section>
     } @else {
       <section class="content-band page-heading">
-        <p class="eyebrow"><a routerLink="/petycje">{{ t().pageTitle }}</a></p>
+        <a class="petition-back-link" routerLink="/petycje"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToList }}</span></a>
         <h1>{{ error() ? t().notFound : '…' }}</h1>
         <div class="content-title-separator" aria-hidden="true"></div>
       </section>

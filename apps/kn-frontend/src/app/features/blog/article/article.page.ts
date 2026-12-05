@@ -7,7 +7,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { combineLatest, switchMap } from 'rxjs';
 
 import { AuthStore } from '../../../core/auth.store';
-import { BlogArticleComment } from '../../../core/cms-content';
+import { BlogArticleComment, imageFocus } from '../../../core/cms-content';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import { NotificationService } from '../../../core/notification.service';
@@ -36,6 +36,7 @@ import {
   styleUrl: './article.page.css',
 })
 export class ArticlePage {
+  protected readonly imageFocus = imageFocus;
   private readonly route = inject(ActivatedRoute);
   private readonly contentApi = inject(ContentApiService);
   private readonly auth = inject(AuthStore);

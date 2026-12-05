@@ -10,10 +10,11 @@ import { ImageLibraryService } from '../../../../shared/image-library-dialog/ima
 import { RichTextEditorComponent } from '../../../../shared/rich-text-editor/rich-text-editor.component';
 import { AdminMenuItem, AdminPageSection } from '../../admin/admin-api.service';
 import { CmsHierarchyOption } from '../cms-hierarchy';
+import { ImageFocusPickerComponent } from '../image-focus-picker/image-focus-picker.component';
 
 @Component({
   selector: 'app-cms-aside-editor',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule, RichTextEditorComponent],
+  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule, ImageFocusPickerComponent, RichTextEditorComponent],
   templateUrl: './cms-aside-editor.component.html',
   styleUrl: './cms-aside-editor.component.css',
 })

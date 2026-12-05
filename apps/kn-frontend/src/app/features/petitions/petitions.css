@@ -12,14 +12,29 @@
   padding-bottom: 0;
 }
 
-.page-heading .eyebrow a {
-  color: inherit;
+/* Back pill at the top left, same as on blog articles. */
+.petition-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: var(--tap-target, 44px);
+  margin-bottom: 1.25rem;
+  padding: 0 1rem 0 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text-strong);
+  font-weight: 700;
   text-decoration: none;
 }
 
-.page-heading .eyebrow a:hover,
-.page-heading .eyebrow a:focus-visible {
-  text-decoration: underline;
+.petition-back-link:hover {
+  background: var(--color-border);
+}
+
+.petition-back-link mat-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 1.1rem;
 }
 
 .page-content {

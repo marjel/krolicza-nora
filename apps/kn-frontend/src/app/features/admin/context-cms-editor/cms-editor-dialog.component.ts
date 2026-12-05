@@ -21,12 +21,13 @@ import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.com
 import { CmsSlideshowEditorComponent } from './cms-slideshow-editor/cms-slideshow-editor.component';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 import { buildCmsHierarchy } from './cms-hierarchy';
+import { ImageFocusPickerComponent } from './image-focus-picker/image-focus-picker.component';
 
 const LANGUAGES = ['pl', 'en'] as const;
 
 @Component({
   selector: 'app-cms-editor-dialog',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, PreloaderComponent, RichTextEditorComponent, CmsAsideEditorComponent, CmsSlideshowEditorComponent],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTabsModule, PreloaderComponent, RichTextEditorComponent, CmsAsideEditorComponent, CmsSlideshowEditorComponent, ImageFocusPickerComponent],
   templateUrl: './cms-editor-dialog.component.html',
   styleUrl: './cms-editor-dialog.component.css',
 })
@@ -147,6 +148,8 @@ export class CmsEditorDialogComponent {
     this.imageLibrary.open('Wybierz obraz głównej zawartości').subscribe((asset) => {
       if (!asset) return;
       page.mainImageSrc = asset.src;
+      page.mainImageFocusX = 50;
+      page.mainImageFocusY = 50;
       page.mainImageAlt = asset.alt ?? asset.name;
     });
   }
@@ -168,6 +171,8 @@ export class CmsEditorDialogComponent {
     this.imageLibrary.open('Wybierz obraz wersji short').subscribe((asset) => {
       if (!asset) return;
       page.shortImageSrc = asset.src;
+      page.shortImageFocusX = 50;
+      page.shortImageFocusY = 50;
       page.shortImageAlt = asset.alt ?? asset.name;
     });
   }

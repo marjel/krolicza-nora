@@ -8,7 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
 
-import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, CmsImage } from '../../../core/cms-content';
+import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, CmsImage, imageFocus } from '../../../core/cms-content';
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
@@ -26,6 +26,7 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
   styleUrl: './adoption-list.page.css',
 })
 export class AdoptionListPage {
+  protected readonly imageFocus = imageFocus;
   private readonly contentApi = inject(ContentApiService);
   private readonly slideTransitionTimers = new Map<string, number>();
   protected readonly favorites = inject(AdoptionFavoritesStore);

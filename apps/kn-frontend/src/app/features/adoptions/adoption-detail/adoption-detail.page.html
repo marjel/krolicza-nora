@@ -40,7 +40,7 @@
                   [attr.tabindex]="index === activeImage(rabbit.name) ? 0 : -1"
                   (click)="openImagePreview(image)"
                 >
-                  <img [src]="image.src" [alt]="image.alt" (load)="markImageLoaded(image.src)" (error)="markImageLoaded(image.src)" />
+                  <img [src]="image.src" [alt]="image.alt" [style.object-position]="imageFocus(image)" (load)="markImageLoaded(image.src)" (error)="markImageLoaded(image.src)" />
                 </button>
               }
               @if (!isImageLoaded(activeRabbitImage.src)) {
@@ -70,7 +70,7 @@
                   [attr.aria-current]="index === activeImage(rabbit.name) ? 'true' : null"
                   (click)="setActiveImage(rabbit.name, index)"
                 >
-                  <img [src]="image.src" alt="" loading="lazy" />
+                  <img [src]="image.src" alt="" [style.object-position]="imageFocus(image)" loading="lazy" />
                 </button>
               }
             </div>
