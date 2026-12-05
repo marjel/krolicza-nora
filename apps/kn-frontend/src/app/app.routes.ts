@@ -20,7 +20,7 @@ export const routes: Routes = [
   { path: 'fundacja/o-fundacji', title: 'Fundacja Króliczej Nory', data: { cmsSlug: 'o-fundacji' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'fundacja/statut', title: 'Statut', data: { cmsSlug: 'statut' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'fundacja/dane', title: 'Dane fundacji', data: { cmsSlug: 'dane' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
-  { path: 'fundacja/historia', title: 'Historia fundacji', data: { cmsSlug: 'historia' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
+  { path: 'fundacja/historia', title: 'Historia Króliczej Nory', data: { cmsSlug: 'historia' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'dzialania', title: 'Działania fundacji', data: { cmsSlug: 'dzialania' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'dzialania/interwencje', title: 'Interwencje', data: { cmsSlug: 'interwencje' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'wolontariat', title: 'Wolontariat', data: { cmsSlug: 'wolontariat' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },

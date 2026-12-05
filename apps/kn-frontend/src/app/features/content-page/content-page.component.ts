@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
@@ -6,6 +6,8 @@ import { combineLatest, filter, map, startWith, switchMap } from 'rxjs';
 
 import { CmsRefreshService } from '../../core/cms-refresh.service';
 import { ContentApiService } from '../../core/content-api.service';
+import { isEmptyCmsPage } from '../../core/empty-page';
+import { UnderConstructionComponent } from './under-construction.component';
 import { SitePageTemplateComponent } from './templates/site-page-template.component';
 import { AdoptionsPageTemplateComponent } from './templates/adoptions-page-template.component';
 import { AnnouncementsPageTemplateComponent } from './templates/announcements-page-template.component';
@@ -29,6 +31,7 @@ import { VideoPageTemplateComponent } from './templates/video-page-template.comp
     ContactPageTemplateComponent,
     FundraisersPageTemplateComponent,
     SocialPageTemplateComponent,
+    UnderConstructionComponent,
     HomePageTemplateComponent,
     VideoPageTemplateComponent,
   ],
@@ -59,6 +62,10 @@ export class ContentPageComponent {
     ),
     { initialValue: { slug: '', template: 'site', eyebrow: '', title: '', body: '', sections: [] } },
   );
+
+  /** Pages added to the menu before the editors filled them in show an "under construction" notice. */
+  protected readonly isEmpty = computed(() => isEmptyCmsPage(this.content()));
+  protected readonly emptyPageTitle = computed(() => this.route.snapshot.title ?? this.content().title);
 
   private resolveSlug(configuredSlug: unknown, url: string): string {
     if (configuredSlug) return String(configuredSlug);
