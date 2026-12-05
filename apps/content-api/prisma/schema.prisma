@@ -131,7 +131,7 @@ model AdoptionRabbit {
   listingId           Int?
   registerAnimalId    String?              @unique
   slug                String?              @unique
-  ownerOrganizationId Int?                 @default(1)
+  ownerOrganizationId Int?
   carerUserId         String?
   status              AdoptionRabbitStatus @default(AVAILABLE)
   postAdoptionPublic  Boolean              @default(false)

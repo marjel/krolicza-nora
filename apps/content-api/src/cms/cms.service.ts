@@ -241,10 +241,10 @@ export class CmsService {
     }));
   }
 
-  async getArticle(slug: string, language: string, username = '', authorization = '') {
+  async getArticle(slug: string, language: string, _username = '', authorization = '') {
     return this.withFallback(async () => {
       const session = authorization ? this.verifySessionToken(authorization) : null;
-      const viewerUserId = session?.sub ?? username.trim();
+      const viewerUserId = session?.sub?.trim() ?? '';
       const article = await this.prisma.cmsPage.findFirst({
         where: { slug, template: 'article', isPublished: true },
         include: {
@@ -581,29 +581,60 @@ export class CmsService {
       },
     });
 
-    await (this.prisma as any).adoptionRabbit.deleteMany({ where: { listingId: listing.id } });
+    const existingRabbits: Array<{
+      id: number;
+      carerUserId: string | null;
+      registerAnimalId: string | null;
+      status: string;
+    }> = await (this.prisma as any).adoptionRabbit.findMany({
+      where: { listingId: listing.id },
+      select: { id: true, carerUserId: true, registerAnimalId: true, status: true },
+    });
+    const existingById = new Map(existingRabbits.map((entry) => [entry.id, entry]));
+    const defaultOwnerOrg = await (this.prisma as any).animalOrganization?.findUnique({
+      where: { slug: 'fundacja-kroliczej-nory' },
+      select: { id: true },
+    });
+    const defaultOwnerOrganizationId: number | null = defaultOwnerOrg?.id ?? null;
+    const retainedIds = new Set<number>();
 
     for (const [position, rabbit] of rabbits.entries()) {
       const name = String(rabbit.name ?? '').trim();
       if (!name) continue;
 
-      const savedRabbit = await (this.prisma as any).adoptionRabbit.create({
-        data: {
-          listingId: listing.id,
-          name,
-          birthDate: rabbit.birthDate ? new Date(rabbit.birthDate) : null,
-          sex: String(rabbit.sex ?? 'UNKNOWN').toUpperCase(),
-          homeType: String(rabbit.homeType ?? rabbit.homeTypes?.[0] ?? 'PERMANENT').toUpperCase() === 'TEMPORARY'
-            ? 'TEMPORARY'
-            : 'PERMANENT',
-          seekingSince: rabbit.seekingSince ? new Date(rabbit.seekingSince) : new Date(),
-          isVaccinated: Boolean(rabbit.isVaccinated),
-          isCastrated: Boolean(rabbit.isCastrated),
-          description: rabbit.description ?? null,
-          position,
-        },
-      });
+      const rabbitFields = {
+        listingId: listing.id,
+        name,
+        birthDate: rabbit.birthDate ? new Date(rabbit.birthDate) : null,
+        sex: String(rabbit.sex ?? 'UNKNOWN').toUpperCase(),
+        homeType: String(rabbit.homeType ?? rabbit.homeTypes?.[0] ?? 'PERMANENT').toUpperCase() === 'TEMPORARY'
+          ? 'TEMPORARY'
+          : 'PERMANENT',
+        seekingSince: rabbit.seekingSince ? new Date(rabbit.seekingSince) : new Date(),
+        isVaccinated: Boolean(rabbit.isVaccinated),
+        isCastrated: Boolean(rabbit.isCastrated),
+        description: rabbit.description ?? null,
+        position,
+      };
 
+      const incomingId = Number(rabbit.id);
+      const savedRabbit = Number.isInteger(incomingId) && existingById.has(incomingId)
+        ? await (this.prisma as any).adoptionRabbit.update({
+            where: { id: incomingId },
+            data: rabbitFields,
+          })
+        : await (this.prisma as any).adoptionRabbit.create({
+            data: {
+              ...rabbitFields,
+              ownerOrganizationId: rabbit.ownerOrganizationId !== undefined
+                ? (rabbit.ownerOrganizationId === null ? null : Number(rabbit.ownerOrganizationId))
+                : defaultOwnerOrganizationId,
+            },
+          });
+
+      retainedIds.add(savedRabbit.id);
+
+      await (this.prisma as any).adoptionRabbitDisease.deleteMany({ where: { rabbitId: savedRabbit.id } });
       const diseaseSlugs = Array.isArray(rabbit.diseaseSlugs)
         ? rabbit.diseaseSlugs
         : Array.isArray(rabbit.diseases)
@@ -617,6 +648,7 @@ export class CmsService {
         }
       }
 
+      await (this.prisma as any).adoptionRabbitMedia.deleteMany({ where: { rabbitId: savedRabbit.id } });
       const images = Array.isArray(rabbit.images) ? rabbit.images : [];
       for (const [imagePosition, image] of images.entries()) {
         if (!image?.src && !image?.assetId) continue;
@@ -632,6 +664,16 @@ export class CmsService {
         await (this.prisma as any).adoptionRabbitMedia.create({
           data: { rabbitId: savedRabbit.id, assetId: asset.id, alt: image.alt ?? asset.alt ?? name, position: imagePosition },
         });
+      }
+    }
+
+    const removedRabbits = existingRabbits.filter((entry) => !retainedIds.has(entry.id));
+    for (const removed of removedRabbits) {
+      const canDelete = !removed.carerUserId && !removed.registerAnimalId && ['DRAFT', 'AVAILABLE'].includes(removed.status);
+      if (canDelete) {
+        await (this.prisma as any).adoptionRabbit.delete({ where: { id: removed.id } });
+      } else {
+        await (this.prisma as any).adoptionRabbit.update({ where: { id: removed.id }, data: { listingId: null } });
       }
     }
 
@@ -652,7 +694,21 @@ export class CmsService {
   }
 
   async deleteAdoptionListing(slug: string) {
-    await (this.prisma as any).adoptionListing.delete({ where: { slug } });
+    const listing = await (this.prisma as any).adoptionListing.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+    if (listing) {
+      await (this.prisma as any).adoptionRabbit.deleteMany({
+        where: {
+          listingId: listing.id,
+          carerUserId: null,
+          registerAnimalId: null,
+          status: { in: ['DRAFT', 'AVAILABLE'] },
+        },
+      });
+      await (this.prisma as any).adoptionListing.delete({ where: { id: listing.id } });
+    }
     return { ok: true, slug };
   }
 

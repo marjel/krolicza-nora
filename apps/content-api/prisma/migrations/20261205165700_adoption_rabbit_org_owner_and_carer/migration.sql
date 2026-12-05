@@ -1,17 +1,18 @@
 -- Drop existing listingId foreign key so listingId can become nullable with ON DELETE SET NULL
 ALTER TABLE `AdoptionRabbit` DROP FOREIGN KEY `AdoptionRabbit_listingId_fkey`;
 
--- Make listingId nullable, add ownerOrganizationId (default 1) and carerUserId (identity-db CUID)
+-- Make listingId nullable, add ownerOrganizationId (nullable, no hardcoded numeric default) and carerUserId (identity-db CUID)
 ALTER TABLE `AdoptionRabbit`
   MODIFY COLUMN `listingId` INTEGER NULL,
-  ADD COLUMN `ownerOrganizationId` INTEGER NULL DEFAULT 1,
+  ADD COLUMN `ownerOrganizationId` INTEGER NULL,
   ADD COLUMN `carerUserId` VARCHAR(191) NULL;
 
--- Ensure existing rows do not violate FK if organization id 1 does not exist yet
+-- Backfill existing rabbits to the foundation organization by slug if it exists
 UPDATE `AdoptionRabbit`
-  SET `ownerOrganizationId` = NULL
-  WHERE `ownerOrganizationId` = 1
-    AND NOT EXISTS (SELECT 1 FROM `AnimalOrganization` WHERE `id` = 1);
+  SET `ownerOrganizationId` = (
+    SELECT `id` FROM `AnimalOrganization` WHERE `slug` = 'fundacja-kroliczej-nory' LIMIT 1
+  )
+  WHERE `ownerOrganizationId` IS NULL;
 
 -- Add indexes for organization owner and user carer lookups
 CREATE INDEX `AdoptionRabbit_ownerOrganizationId_idx` ON `AdoptionRabbit`(`ownerOrganizationId`);
