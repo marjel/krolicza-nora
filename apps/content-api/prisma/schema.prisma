@@ -127,21 +127,27 @@ model AdoptionListing {
 }
 
 model AdoptionRabbit {
-  id                  Int              @id @default(autoincrement())
+  id                  Int                  @id @default(autoincrement())
   listingId           Int?
-  ownerOrganizationId Int?             @default(1)
+  registerAnimalId    String?              @unique
+  slug                String?              @unique
+  ownerOrganizationId Int?                 @default(1)
   carerUserId         String?
+  status              AdoptionRabbitStatus @default(AVAILABLE)
+  postAdoptionPublic  Boolean              @default(false)
   name                String
   birthDate           DateTime?
-  sex                 RabbitSex        @default(UNKNOWN)
-  homeType            AdoptionHomeType @default(PERMANENT)
-  seekingSince        DateTime         @default(now())
-  isVaccinated        Boolean          @default(false)
-  isCastrated         Boolean          @default(false)
-  description         String?          @db.LongText
-  position            Int              @default(0)
-  createdAt           DateTime         @default(now())
-  updatedAt           DateTime         @updatedAt
+  sex                 RabbitSex            @default(UNKNOWN)
+  homeType            AdoptionHomeType     @default(PERMANENT)
+  seekingSince        DateTime             @default(now())
+  isVaccinated        Boolean              @default(false)
+  isCastrated         Boolean              @default(false)
+  description         String?              @db.LongText
+  position            Int                  @default(0)
+  lastVerifiedAt      DateTime?
+  lastSyncedAt        DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 
   listing             AdoptionListing?    @relation(fields: [listingId], references: [id], onDelete: SetNull)
   ownerOrganization   AnimalOrganization? @relation(fields: [ownerOrganizationId], references: [id], onDelete: SetNull)
@@ -151,6 +157,7 @@ model AdoptionRabbit {
   @@index([listingId, position])
   @@index([ownerOrganizationId])
   @@index([carerUserId])
+  @@index([status])
 }
 
 model RabbitDisease {
@@ -478,6 +485,16 @@ enum RabbitSex {
 enum AdoptionHomeType {
   TEMPORARY
   PERMANENT
+}
+
+enum AdoptionRabbitStatus {
+  DRAFT
+  AVAILABLE
+  IN_ADOPTION
+  TEMPORARILY_UNAVAILABLE
+  ADOPTED
+  RETURNED_FOR_ADOPTION
+  DECEASED
 }
 
 // ---------------------------------------------------------------------------
