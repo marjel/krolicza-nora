@@ -18,6 +18,15 @@
   --font-sans: var(--font-ui);
   --font-display: "Bricolage Grotesque Variable", var(--font-ui);
   --app-control-font: var(--font-ui);
+  --color-text-strong: var(--color-forest);
+  --tag-border: 0;
+  --tag-background: var(--color-surface-muted);
+  --tag-color: var(--color-text-strong);
+  --tag-font-size: 0.8rem;
+  --tag-font-weight: 700;
+  --tag-letter-spacing: 0;
+  --tag-padding: 0.35rem 0.8rem;
+  --tag-text-transform: none;
   --app-content-font: var(--font-ui);
   --mat-button-filled-label-text-font: var(--font-ui);
   --mat-button-outlined-label-text-font: var(--font-ui);
@@ -67,7 +76,7 @@
   --color-border: #dfe6d6;
   --color-on-hero: #ffffff;
   --color-on-hero-muted: #eaf2e4;
-  --color-eyebrow: #f2a33d;
+  --color-eyebrow: #a8520e;
   --color-focus: #ffd166;
   --color-focus-text: #171d13;
   --line-major-color: color-mix(in srgb, var(--color-text) 16%, var(--color-border));
@@ -77,7 +86,7 @@
   --line-major: 1px solid var(--line-major-color);
   --line-subtle: 1px solid var(--line-subtle-color);
   --line-card: 1px solid var(--line-card-color);
-  --shadow-color: var(--color-forest);
+  --shadow-color: var(--color-text-strong);
   --shadow-sm: 0 1px 2px color-mix(in srgb, var(--shadow-color) 7%, transparent),
     0 1px 3px color-mix(in srgb, var(--shadow-color) 6%, transparent);
   --shadow-md: 0 2px 4px color-mix(in srgb, var(--shadow-color) 6%, transparent),
@@ -180,6 +189,8 @@
   --color-eyebrow: #ffcf33;
   --color-focus: #ffffff;
   --color-focus-text: #000000;
+  --color-text-strong: var(--color-text);
+  --tag-border: 1px solid var(--color-border);
   --line-major-color: color-mix(in srgb, var(--color-text) 76%, transparent);
   --line-subtle-color: color-mix(in srgb, var(--color-text) 68%, transparent);
   --line-card-color: color-mix(in srgb, var(--color-text) 72%, transparent);
@@ -753,9 +764,15 @@ button:focus-visible,
   gap: 0.85rem;
 }
 
-.hero-page,
-.content-band {
+.hero-page {
   padding: clamp(2.5rem, 5vw, 5rem) clamp(1rem, 5vw, 5rem);
+}
+
+/* Page sections share one centred container, aligned with the header bar. */
+.content-band {
+  width: min(100% - 2 * var(--space-gutter, 1rem), 84rem);
+  margin-inline: auto;
+  padding: clamp(1.75rem, 3.5vw, 3rem) 0;
 }
 
 .content-aside-grid {
@@ -862,25 +879,38 @@ label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.2rem;
+  gap: 0.35rem;
+  min-height: var(--tap-target, 44px);
+  border-radius: var(--radius-pill);
   font-family: var(--font-ui);
-  font-weight: 400;
-  padding: 0.2rem 0.6rem;
+  font-weight: 700;
+  padding: 0.35rem 1.15rem;
   text-decoration: none;
+  transition: background-color var(--duration-fast, 0.2s), transform var(--duration-fast, 0.2s) var(--ease-out, ease);
 }
 
 .primary-action {
-  border: 1px solid var(--color-primary);
+  border: 0;
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
 
+.primary-action:hover {
+  background: color-mix(in srgb, var(--color-primary) 86%, #000);
+  transform: translateY(-1px);
+}
+
 .secondary-action,
 .settings-list button {
-  border: var(--line-card);
-  border-radius: var(--radius-sm);
+  border: 0;
   background: var(--color-card);
-  color: var(--color-text);
+  box-shadow: inset 0 0 0 1.5px var(--color-border);
+  color: var(--color-text-strong);
+}
+
+.secondary-action:hover,
+.settings-list button:hover {
+  background: var(--color-surface-muted);
 }
 
 .mat-mdc-outlined-button:not(.header-nav-button),
@@ -1458,7 +1488,7 @@ label {
 }
 
 .adoption-map-marker.association {
-  color: var(--color-forest);
+  color: var(--color-text-strong);
 }
 
 .adoption-map-marker.foster-home {
@@ -1591,38 +1621,50 @@ label {
 
 .rich-content {
   line-height: 1.7;
+  overflow-wrap: break-word;
 }
 
 .rich-content h2,
 .rich-content h3,
 .rich-content h4 {
   color: var(--color-text);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 700;
   line-height: 1.15;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 6.5rem;
 }
 
 .rich-content h2 {
-  margin: 1.5rem 0 0.75rem;
-  font-size: 2.25rem;
+  margin: 2.25rem 0 0.75rem;
+  font-size: clamp(1.55rem, 2.6vw, 2rem);
 }
 
 .rich-content h3 {
-  margin: 1.25rem 0 0.625rem;
-  font-size: 1.75rem;
+  margin: 1.75rem 0 0.6rem;
+  font-size: clamp(1.3rem, 2vw, 1.5rem);
 }
 
 .rich-content h4 {
-  margin: 1rem 0 0.5rem;
-  font-size: 1.35rem;
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.rich-content > :first-child {
+  margin-top: 0;
 }
 
 .rich-content p {
-  margin: 0;
+  margin: 0 0 1em;
+}
+
+.rich-content p:last-child {
+  margin-bottom: 0;
 }
 
 .rich-content ul,
 .rich-content ol {
-  margin: 0.75rem 0;
+  margin: 0.75rem 0 1em;
   padding-left: 1.75rem;
 }
 
@@ -1640,10 +1682,25 @@ label {
 }
 
 .rich-content blockquote {
-  margin: 1rem 0;
-  border-left: 3px solid var(--color-accent);
+  margin: 1.75rem 0;
+  padding: 1.25rem 1.5rem;
+  border: 0;
+  border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
-  padding: 0.75rem 1rem;
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: 1.2em;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.rich-content blockquote p {
+  margin: 0;
+}
+
+.rich-content blockquote i,
+.rich-content blockquote em {
+  font-style: italic;
 }
 
 .rich-content a {
@@ -1658,7 +1715,19 @@ label {
 
 .rich-content figure.image,
 .rich-content .image {
-  margin: 1rem 0;
+  margin: 1.5rem 0;
+}
+
+.rich-content figure.image img,
+.rich-content .image img {
+  border-radius: var(--radius-lg);
+}
+
+.rich-content figcaption {
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
 }
 
 .rich-content figure.image img,
@@ -1709,10 +1778,23 @@ label {
   }
 }
 
-.content-title-separator {
-  border-top: var(--line-major);
-  height: 0;
-  margin: 1rem 0 0;
+/* The redesign drops the rule lines under titles and between sections; spacing does the job. */
+.content-title-separator,
+.sections-separator {
+  display: none !important;
+}
+
+.page-heading {
+  padding-bottom: 0 !important;
+}
+
+.page-heading h1 {
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.035em;
+}
+
+.page-heading .eyebrow {
+  margin-bottom: 0.5rem;
 }
 
 .article-comment,
@@ -2664,7 +2746,7 @@ label {
 }
 
 .maplibregl-marker.adoption-map-marker.association .adoption-map-marker-bubble {
-  color: var(--color-forest) !important;
+  color: var(--color-text-strong) !important;
 }
 
 .maplibregl-marker.adoption-map-marker.foster-home .adoption-map-marker-bubble {

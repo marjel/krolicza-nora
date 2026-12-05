@@ -138,7 +138,7 @@
 
 :host(.desktop-submenu-tree) .tree-row:hover a,
 :host(.desktop-submenu-tree) .tree-row a:focus-visible {
-  color: var(--color-forest);
+  color: var(--color-text-strong);
 }
 
 :host(.desktop-submenu-tree) .tree-children {

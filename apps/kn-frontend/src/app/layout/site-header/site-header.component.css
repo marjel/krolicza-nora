@@ -77,7 +77,7 @@
 .nav-link.is-active,
 .nav-item.is-open .nav-link {
   background: var(--color-surface-muted);
-  color: var(--color-forest);
+  color: var(--color-text-strong);
 }
 
 .nav-link.is-featured {
@@ -146,7 +146,7 @@
 }
 
 .nav-panel-title:hover {
-  color: var(--color-forest);
+  color: var(--color-text-strong);
 }
 
 .nav-panel-title:hover mat-icon {
@@ -180,7 +180,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: none;
-  color: var(--color-forest);
+  color: var(--color-text-strong);
   font: 700 0.85rem var(--font-ui);
   cursor: pointer;
   transition: background-color var(--duration-fast, 0.2s);

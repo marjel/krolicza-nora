@@ -1,91 +1,128 @@
-<article class="content-band article-page">
-  <a class="text-link article-back-link" routerLink="/blog">Powrót do bloga</a>
+<article class="article-page">
+  <aside class="article-rail" aria-label="Nawigacja artykułu">
+    <a class="article-back-link" routerLink="/blog">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      <span>Blog</span>
+    </a>
+    @if (toc().length > 1) {
+      <nav class="article-toc" aria-labelledby="article-toc-title">
+        <p id="article-toc-title" class="article-toc-title">W tym tekście</p>
+        <ol>
+          @for (entry of toc(); track entry.id) {
+            <li>
+              <a [href]="'#' + entry.id" [class.is-active]="activeHeading() === entry.id" (click)="scrollToHeading(entry.id, $event)">{{ entry.label }}</a>
+            </li>
+          }
+        </ol>
+      </nav>
+    }
+  </aside>
 
-  <section class="page-heading">
-    <p class="eyebrow">{{ article().eyebrow }}</p>
-    <h1>{{ article().title }}</h1>
-    <div class="content-title-separator" aria-hidden="true"></div>
-    <p class="blog-article-meta">{{ articleMeta() }}</p>
-    <app-content-tags [tags]="article().tags ?? []" />
-  </section>
-
-  <section class="page-content">
-    <div class="page-main-layout" [class.has-right-block]="article().rightBlock">
-      <div class="page-main-block" [class]="'image-' + normalizedImageAlign()">
-        @if (article().main?.image; as image) {
-          <app-content-media
-            class="content-image-frame"
-            [image]="image"
-            [imageDescription]="article().main?.imageDescription"
-            [imageSizeMode]="article().main?.imageSizeMode ?? 'width'"
-            [imageMaxSize]="article().main?.imageMaxSize"
-          />
-        }
-        <div class="page-main-copy">
-          <div class="rich-content" [innerHTML]="article().main?.body || article().body"></div>
-          <app-content-action-bar
-            [actions]="article().main?.buttons ?? []"
-            [align]="article().main?.buttonsAlign ?? 'left'"
-          />
-        </div>
-      </div>
-      @if (article().rightBlock; as rightBlock) {
-        <app-content-aside class="page-right-block" [content]="rightBlock" />
+  <div class="article-column">
+    <header class="article-header">
+      @if (article().tags?.length) {
+        <app-content-tags [tags]="article().tags ?? []" />
+      } @else if (article().eyebrow) {
+        <p class="eyebrow">{{ article().eyebrow }}</p>
       }
-    </div>
-  </section>
+      <h1>{{ article().title }}</h1>
+      <div class="article-byline">
+        <span class="article-avatar" aria-hidden="true">{{ authorInitial() }}</span>
+        <span>
+          <strong>{{ article().author || 'Królicza Nora' }}</strong>
+          <small>
+            @if (articleDate(); as date) {
+              <span>{{ date }}</span>
+            }
+            @if (readingMinutes()) {
+              <span>{{ readingMinutes() }} min czytania</span>
+            }
+          </small>
+        </span>
+      </div>
+    </header>
 
-  @if (article().sections.length) {
-    <div class="sections-separator" aria-hidden="true"></div>
-    <section class="content-aside-grid" aria-label="Sekcje artykułu">
-      @for (section of article().sections; track section.key ?? $index) {
-        <app-content-aside [content]="section" />
+    @if (article().main?.image; as image) {
+      <app-content-media
+        class="article-cover"
+        [class]="'image-' + normalizedImageAlign()"
+        [image]="image"
+        [imageDescription]="article().main?.imageDescription"
+        [imageSizeMode]="article().main?.imageSizeMode ?? 'width'"
+        [imageMaxSize]="article().main?.imageMaxSize"
+      />
+    } @else if (coverImage(); as cover) {
+      <figure class="article-cover article-cover-teaser">
+        <img [src]="cover.src" [alt]="cover.description || ''" />
+        @if (cover.description) {
+          <figcaption>{{ cover.description }}</figcaption>
+        }
+      </figure>
+    }
+
+    <div #body class="rich-content article-body" [innerHTML]="article().main?.body || article().body"></div>
+    <app-content-action-bar
+      [actions]="article().main?.buttons ?? []"
+      [align]="article().main?.buttonsAlign ?? 'left'"
+    />
+
+    @if (article().rightBlock; as rightBlock) {
+      <app-content-aside class="article-right-block" [content]="rightBlock" />
+    }
+
+    @if (article().sections.length) {
+      <section class="content-aside-grid article-sections" aria-label="Sekcje artykułu">
+        @for (section of article().sections; track section.key ?? $index) {
+          <app-content-aside [content]="section" />
+        }
+      </section>
+    }
+
+    <section class="article-rating" aria-labelledby="article-rating-title">
+      <div>
+        <h2 id="article-rating-title">Jak oceniasz ten tekst?</h2>
+        <p>Średnia: {{ article().rating.average.toFixed(1) }} / 5 ({{ article().rating.count }})</p>
+      </div>
+      @if (user()) {
+        <div class="star-rating" aria-label="Twoja ocena">
+          @for (star of [1, 2, 3, 4, 5]; track star) {
+            <button mat-icon-button type="button" [attr.aria-label]="'Oceń na ' + star" (click)="rate(star)">
+              <mat-icon aria-hidden="true">{{ (article().rating.userValue ?? 0) >= star ? 'star' : 'star_border' }}</mat-icon>
+            </button>
+          }
+        </div>
+      } @else {
+        <a class="article-login-link" routerLink="/konto">Zaloguj się, aby ocenić</a>
       }
     </section>
-  }
 
-  <section class="article-rating" aria-labelledby="article-rating-title">
-    <h2 id="article-rating-title">Ocena artykułu</h2>
-    <p>Średnia: {{ article().rating.average.toFixed(1) }} / 5 ({{ article().rating.count }})</p>
-    @if (user()) {
-      <div class="star-rating" aria-label="Twoja ocena">
-        @for (star of [1, 2, 3, 4, 5]; track star) {
-          <button mat-icon-button type="button" [attr.aria-label]="'Oceń na ' + star" (click)="rate(star)">
-            <mat-icon aria-hidden="true">{{ (article().rating.userValue ?? 0) >= star ? 'star' : 'star_border' }}</mat-icon>
-          </button>
-        }
-      </div>
-    } @else {
-      <p><a class="text-link" routerLink="/konto">Zaloguj się, aby ocenić artykuł.</a></p>
-    }
-  </section>
+    <section class="article-comments" aria-labelledby="article-comments-title">
+      <h2 id="article-comments-title">Komentarze @if (article().comments.length) { <span>({{ article().comments.length }})</span> }</h2>
+      @if (article().comments.length) {
+        <app-article-comment-tree
+          [comments]="article().comments"
+          [canComment]="!!user()"
+          [currentUsername]="user()?.username ?? ''"
+          [isAdmin]="isAdmin()"
+          [replyBodies]="replyBodies()"
+          (replyChange)="updateReplyBody($event.commentId, $event.body)"
+          (replySubmit)="submitComment($event)"
+          (vote)="voteComment($event)"
+          (deleteComment)="deleteComment($event)"
+        />
+      } @else {
+        <p class="comments-empty">Nikt jeszcze nie skomentował. Możesz być pierwszy.</p>
+      }
 
-  <section class="article-comments" aria-labelledby="article-comments-title">
-    <h2 id="article-comments-title">Komentarze</h2>
-    @if (article().comments.length) {
-      <app-article-comment-tree
-        [comments]="article().comments"
-        [canComment]="!!user()"
-        [currentUsername]="user()?.username ?? ''"
-        [isAdmin]="isAdmin()"
-        [replyBodies]="replyBodies()"
-        (replyChange)="updateReplyBody($event.commentId, $event.body)"
-        (replySubmit)="submitComment($event)"
-        (vote)="voteComment($event)"
-        (deleteComment)="deleteComment($event)"
-      />
-    } @else {
-      <p class="comments-empty">Brak komentarzy.</p>
-    }
-
-    @if (user()) {
-      <form class="comment-form" (ngSubmit)="submitComment()">
-        <label for="comment-body">Dodaj komentarz:</label>
-        <textarea id="comment-body" name="comment-body" rows="5" [ngModel]="commentBody()" (ngModelChange)="commentBody.set($event)"></textarea>
-        <button mat-flat-button type="submit">Dodaj komentarz</button>
-      </form>
-    } @else {
-      <p><a class="text-link" routerLink="/konto">Zaloguj się, aby dodać komentarz.</a></p>
-    }
-  </section>
+      @if (user()) {
+        <form class="comment-form" (ngSubmit)="submitComment()">
+          <label for="comment-body">Dodaj komentarz</label>
+          <textarea id="comment-body" name="comment-body" rows="5" [ngModel]="commentBody()" (ngModelChange)="commentBody.set($event)"></textarea>
+          <button mat-flat-button type="submit">Dodaj komentarz</button>
+        </form>
+      } @else {
+        <a class="article-login-link" routerLink="/konto">Zaloguj się, aby dodać komentarz</a>
+      }
+    </section>
+  </div>
 </article>

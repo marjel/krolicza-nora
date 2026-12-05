@@ -20,9 +20,20 @@
 }
 
 .page-content {
-  width: 100%;
-  max-width: none;
-  padding-top: 2rem;
+  padding-top: 1rem;
+}
+
+/* Text keeps a readable line length; a top image follows the same column. */
+.page-main-copy {
+  max-width: var(--measure, 68ch);
+}
+
+.page-main-copy .rich-content {
+  font-size: 1.0625rem;
+}
+
+.page-main-layout:not(.has-right-block) .page-main-block:is(.image-top-left, .image-top-right) {
+  max-width: var(--measure, 68ch);
 }
 
 .page-main-layout {
@@ -34,7 +45,8 @@
 }
 
 .page-main-layout.has-right-block {
-  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: clamp(1.5rem, 4vw, 4rem);
 }
 
 .page-main-block {

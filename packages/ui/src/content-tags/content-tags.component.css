@@ -12,15 +12,18 @@
   padding-bottom: 8px;
 }
 
+/* Apps can restyle tags through --tag-* variables; defaults keep the original look. */
 .content-tags li {
-  border: var(--line-card);
+  border: var(--tag-border, var(--line-card));
   border-radius: var(--radius-pill);
-  color: var(--color-text-muted);
+  background: var(--tag-background, transparent);
+  color: var(--tag-color, var(--color-text-muted));
   font-family: var(--font-ui);
-  font-size: 0.56rem;
-  letter-spacing: 0.03em;
-  padding: 0.2rem 0.3rem;
-  text-transform: uppercase;
+  font-size: var(--tag-font-size, 0.56rem);
+  font-weight: var(--tag-font-weight, 400);
+  letter-spacing: var(--tag-letter-spacing, 0.03em);
+  padding: var(--tag-padding, 0.2rem 0.3rem);
+  text-transform: var(--tag-text-transform, uppercase);
 }
 
 .content-tags-selectable {

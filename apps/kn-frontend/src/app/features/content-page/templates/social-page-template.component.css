@@ -16,8 +16,6 @@
 .page-content {
   display: grid;
   gap: clamp(1.25rem, 2vw, 2rem);
-  width: 100%;
-  max-width: none;
   padding-top: 2rem;
 }
 
@@ -38,8 +36,10 @@
   display: grid;
   gap: 0.6rem;
   align-content: start;
-  border: var(--line-card);
+  border: 0;
+  border-radius: var(--radius-xl);
   background: var(--color-card);
+  box-shadow: var(--shadow-md);
   padding: clamp(1.25rem, 2vw, 1.75rem);
 }
 
