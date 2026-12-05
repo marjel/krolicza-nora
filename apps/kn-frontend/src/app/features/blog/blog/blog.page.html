@@ -78,6 +78,9 @@
     @for (article of pagedArticles(); track article.slug) {
       <a class="blog-card" [routerLink]="'/blog/' + article.slug">
         <span class="blog-card-photo">
+          @if (article.isDraft) {
+            <span class="draft-badge">Szkic</span>
+          }
           @if (article.image; as image) {
             <img [src]="image.src" [alt]="image.description || ''" [style.object-position]="imageFocus(image)" loading="lazy" />
           }

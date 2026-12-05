@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
-import { finalize } from 'rxjs';
+import { finalize, of } from 'rxjs';
 
 import { ConfirmationService } from '../../../core/confirmation.service';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
@@ -49,6 +49,9 @@ export class CmsEditorDialogComponent {
   protected readonly parentPath = signal<string>('root');
   protected readonly newTagLabel = signal('');
   protected readonly slideshowEditorOpen = signal(false);
+  /** Whether the page was published when the editor opened (drives the draft/publish buttons). */
+  protected readonly wasPublished = signal(false);
+  protected readonly isPageDraft = computed(() => this.kind() === 'page' && !!this.draft());
   protected readonly menuOptions = computed(() => {
     const items = this.snapshot()?.menuItems ?? [];
     const currentPath = this.kind() === 'page' && this.data.mode === 'edit' ? cleanCmsPath(this.data.path) : null;
@@ -87,29 +90,59 @@ export class CmsEditorDialogComponent {
     if (snapshot) this.initializeDraft(snapshot);
   }
 
-  protected save(): void {
+  /**
+   * Pages: `draft` saves as unpublished (only admins see it), `publish` saves and publishes.
+   * Other content has no publishing state and just saves.
+   */
+  protected save(mode?: 'draft' | 'publish'): void {
     const draft = this.draft();
     if (!draft || this.saving()) return;
+    const previousPublished = (draft as AdminPage).isPublished;
+    if (mode && this.kind() === 'page') {
+      (draft as AdminPage).isPublished = mode === 'publish';
+    }
     if (!this.prepareDraft(draft)) return;
 
-    const action = this.data.mode === 'add' ? 'dodać' : 'zaktualizować';
-    this.confirmation.confirm({
-      title: this.data.mode === 'add' ? 'Dodać zawartość?' : 'Zaktualizować zawartość?',
-      message: `Czy chcesz ${action} „${this.label(draft)}”?`,
-    }).subscribe((confirmed) => {
-      if (!confirmed) return;
+    const confirmation = this.saveConfirmation(draft, mode);
+    const confirmed$ = confirmation ? this.confirmation.confirm(confirmation) : of(true);
+    confirmed$.subscribe((confirmed) => {
+      if (!confirmed) {
+        if (mode && this.kind() === 'page') (draft as AdminPage).isPublished = previousPublished;
+        return;
+      }
 
       const request = this.requestFor(draft);
       this.saving.set(true);
       request.pipe(finalize(() => this.saving.set(false))).subscribe({
         next: () => {
           this.refresh.notifyContentChanged();
-          this.notifications.success(this.data.mode === 'add' ? 'Dodano zawartość.' : 'Zaktualizowano zawartość.');
+          this.notifications.success(
+            mode === 'draft' ? 'Zapisano szkic.'
+              : mode === 'publish' && !this.wasPublished() ? 'Opublikowano.'
+              : this.data.mode === 'add' ? 'Dodano zawartość.' : 'Zapisano zmiany.',
+          );
           this.dialogRef.close(true);
         },
         error: (error) => this.notifications.error(error?.error?.message || 'Nie udało się zapisać zawartości.'),
       });
     });
+  }
+
+  /** Saving a draft needs no confirmation; publishing, unpublishing and other saves do. */
+  private saveConfirmation(draft: AdminPage | AdminAdoptionListing | AdminOrganization, mode?: 'draft' | 'publish'): { title: string; message: string } | null {
+    const name = `„${this.label(draft)}”`;
+    if (mode === 'draft') {
+      return this.wasPublished()
+        ? { title: 'Cofnąć do szkicu?', message: `${name} zniknie ze strony i będzie widoczna tylko dla administratorów.` }
+        : null;
+    }
+    if (mode === 'publish') {
+      return this.wasPublished()
+        ? { title: 'Zapisać zmiany?', message: `Zmiany w ${name} od razu będą widoczne na stronie.` }
+        : { title: 'Opublikować?', message: `${name} będzie widoczna dla wszystkich.` };
+    }
+    const action = this.data.mode === 'add' ? 'dodać' : 'zapisać';
+    return { title: this.data.mode === 'add' ? 'Dodać zawartość?' : 'Zapisać zmiany?', message: `Czy chcesz ${action} ${name}?` };
   }
 
   protected menuLabel(path: string, label: string): string {
@@ -257,8 +290,11 @@ export class CmsEditorDialogComponent {
           : null;
         this.parentPath.set(parentItem?.path ?? this.parentPathFromRoute(cleanPath));
       }
+      this.wasPublished.set(resolved.kind === 'page' && !!resolved.value && !!(resolved.value as AdminPage).isPublished);
       return;
     }
+
+    this.wasPublished.set(false);
 
     const cleanPath = cleanCmsPath(this.data.path);
     if (this.kind() === 'adoption') {
@@ -399,7 +435,7 @@ export class CmsEditorDialogComponent {
     return {
       slug: '',
       template: template === 'page' ? 'site' : template,
-      isPublished: true,
+      isPublished: false, // new pages start as drafts until "Opublikuj"
       slideshowEnabled: false,
       slideshowIntervalSeconds: 10,
       slideshow: [],

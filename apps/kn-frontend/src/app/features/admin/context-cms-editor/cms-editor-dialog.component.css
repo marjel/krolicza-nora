@@ -252,3 +252,239 @@
 .cms-rabbit-images {
   grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
 }
+
+/* ---------------------------------------------------------------------------
+ * Redesign: same look as the site (prototype C). Readable type, content in
+ * rounded cards, a side column for publishing settings, a sticky action bar.
+ * ------------------------------------------------------------------------- */
+:host {
+  font-size: 1rem;
+  background: var(--color-surface-muted, #f3f1ea);
+}
+
+.cms-dialog-header {
+  border-bottom: 0;
+  background: var(--color-card, #fff);
+  box-shadow: var(--shadow-sm);
+}
+
+.cms-dialog-header h2 {
+  font: 750 clamp(1.3rem, 1.1rem + 0.6vw, 1.7rem) / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.cms-dialog-content {
+  padding: clamp(1rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3rem) !important;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.cms-dialog-content h3,
+.cms-dialog-content h4 {
+  margin: 0;
+  color: var(--color-text-strong, var(--color-text));
+}
+
+.cms-dialog-content h4 {
+  font: 700 1.05rem var(--font-ui);
+}
+
+.cms-kind-picker {
+  max-width: 24rem;
+  margin: 0 auto 1rem;
+}
+
+.cms-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  align-items: start;
+  max-width: 84rem;
+  margin: 0 auto;
+}
+
+.cms-editor-main,
+.cms-editor-side {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+
+.cms-card,
+.cms-dialog-form {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  border-radius: var(--radius-xl, 28px);
+  background: var(--color-card, #fff);
+  box-shadow: var(--shadow-sm);
+}
+
+.cms-dialog-form {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.cms-card-title {
+  font: 750 1.35rem / 1.15 var(--font-display) !important;
+  letter-spacing: -0.015em;
+}
+
+.cms-card mat-form-field,
+.cms-card .mat-mdc-form-field {
+  width: 100%;
+}
+
+.cms-section-heading {
+  margin-bottom: 0;
+}
+
+.cms-section-heading button mat-icon,
+.cms-inline-actions button mat-icon,
+.cms-new-tag button mat-icon {
+  margin-right: 0.25rem;
+}
+
+.cms-language-tabs {
+  margin-inline: calc(-1 * clamp(0.25rem, 1vw, 0.5rem));
+}
+
+.cms-language-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 0.5rem 0;
+}
+
+.cms-title-field input {
+  font: 750 1.4rem var(--font-display);
+}
+
+.cms-field-block {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.cms-field-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.cms-button-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.cms-new-tag {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: start;
+}
+
+.cms-new-tag button {
+  min-height: 3.5rem;
+}
+
+.cms-narrow-field {
+  max-width: 18rem;
+}
+
+.cms-advanced {
+  border-radius: var(--radius-lg, 1rem);
+  background: var(--color-surface-muted);
+  padding: 0.25rem 1rem;
+}
+
+.cms-advanced[open] {
+  padding-bottom: 1rem;
+}
+
+.cms-advanced summary {
+  min-height: var(--tap-target, 44px);
+  display: flex;
+  align-items: center;
+  color: var(--color-text-strong, var(--color-text));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cms-advanced .cms-dialog-grid {
+  margin: 0.5rem 0 0;
+}
+
+.cms-status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-lg, 1rem);
+  background: var(--color-primary-soft, #e4efe6);
+  color: var(--color-forest, #12402c);
+  font-weight: 700;
+}
+
+.cms-status.is-draft {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* Sticky action bar */
+.cms-dialog-actions {
+  gap: 0.6rem;
+  justify-content: flex-end;
+  border-top: 0;
+  background: var(--color-card, #fff);
+  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
+}
+
+.cms-dialog-actions button {
+  --mat-button-outlined-container-shape: var(--radius-pill);
+  --mat-button-filled-container-shape: var(--radius-pill);
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+}
+
+.cms-actions-spacer {
+  flex: 1;
+}
+
+.cms-actions-status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1023px) {
+  .cms-editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 720px) {
+  .cms-button-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cms-button-row > mat-form-field {
+    grid-column: 1 / -1;
+  }
+
+  .cms-actions-status,
+  .cms-actions-spacer {
+    display: none;
+  }
+
+  .cms-dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  .cms-dialog-actions button {
+    flex: 1 1 auto;
+  }
+}

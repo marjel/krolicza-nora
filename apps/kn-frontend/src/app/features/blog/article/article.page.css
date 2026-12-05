@@ -259,3 +259,14 @@
     max-height: min(420px, 75vw);
   }
 }
+
+.article-draft-note {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg, 1rem);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}

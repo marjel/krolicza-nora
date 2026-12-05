@@ -8,6 +8,7 @@ import { switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
 import { BlogArticleSummary, imageFocus } from '../../../core/cms-content';
+import { AuthStore } from '../../../core/auth.store';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import {
@@ -45,10 +46,14 @@ export class BlogPage {
   protected readonly imageFocus = imageFocus;
   private readonly contentApi = inject(ContentApiService);
   private readonly cmsRefresh = inject(CmsRefreshService);
+  private readonly auth = inject(AuthStore);
   private tagsInitialized = false;
 
-  protected readonly content = toSignal(toObservable(this.cmsRefresh.revision).pipe(
-    switchMap(() => this.contentApi.getBlog()),
+  // An admin also sees drafts here, so a saved draft can be found and edited again.
+  private readonly request = computed(() => ({ revision: this.cmsRefresh.revision(), drafts: this.auth.isAdmin() }));
+
+  protected readonly content = toSignal(toObservable(this.request).pipe(
+    switchMap(({ drafts }) => this.contentApi.getBlog(drafts)),
   ), {
     initialValue: {
       eyebrow: 'Blog',
