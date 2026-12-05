@@ -43,6 +43,7 @@
   display: grid;
   gap: 1.25rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   padding: 1rem;
   align-content: start;
 }

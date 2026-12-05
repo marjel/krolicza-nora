@@ -28,7 +28,7 @@
   width: 1px;
   height: 2rem;
   margin-right: 0.5rem;
-  background-image: repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 3px);
+  background: var(--color-border);
 }
 
 .breadcrumbs ol {

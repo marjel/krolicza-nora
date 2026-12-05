@@ -17,6 +17,7 @@
   display: grid;
   gap: 1.25rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   padding: 1rem;
   align-content: start;
 }
@@ -142,6 +143,7 @@
   width: clamp(160px, 16vw, 210px);
   aspect-ratio: 1;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-surface-muted);
 }
 
@@ -516,6 +518,8 @@
   max-height: calc(100dvh - clamp(2rem, 8vw, 6rem));
   padding: var(--preview-frame-padding);
   border: var(--line-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   background: var(--color-card);
   cursor: default;
 }

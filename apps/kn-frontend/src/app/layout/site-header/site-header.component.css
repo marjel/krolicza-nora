@@ -153,6 +153,7 @@
   z-index: 34;
   width: min(25rem, calc(100vw - 3.5rem));
   border: var(--line-card);
+  border-radius: var(--radius-md);
   border-left: 0;
   border-top: 0;
   background-color: var(--color-card);
@@ -198,6 +199,7 @@
   min-width: 2.65rem;
   height: 8rem;
   border: var(--line-card);
+  border-radius: var(--radius-sm);
   border-left: 0;
   background-color: var(--color-card);
   color: var(--color-text-muted);
@@ -281,6 +283,7 @@
   gap: 0.6rem;
   align-items: center;
   border: var(--line-card);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   padding: 0.7rem 0.85rem;
 }
@@ -306,6 +309,7 @@
   height: 100%;
   min-height: 3.05rem;
   border: var(--line-card) !important;
+  border-radius: var(--radius-sm);
   background: var(--color-surface) !important;
   color: var(--color-primary) !important;
   padding: 0 !important;
@@ -340,6 +344,7 @@
   display: grid;
   gap: 0.25rem;
   border: var(--line-card);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   padding: 0.75rem;
@@ -449,6 +454,7 @@
 
   .panel-toggle {
     border: var(--line-card);
+    border-radius: var(--radius-sm);
   }
 
   .brand-mark {
@@ -506,6 +512,7 @@
     width: 7rem;
     height: 2.65rem;
     border: var(--line-card);
+    border-radius: var(--radius-sm);
     writing-mode: horizontal-tb;
   }
 
@@ -532,6 +539,7 @@
 
   .panel-toggle {
     border: var(--line-card);
+    border-radius: var(--radius-sm);
   }
 
   .site-actions {

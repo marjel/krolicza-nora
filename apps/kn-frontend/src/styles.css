@@ -28,17 +28,6 @@
   --mat-button-text-label-text-font: var(--font-ui);
   --mat-button-tonal-label-text-font: var(--font-ui);
   --mat-checkbox-label-text-font: var(--font-ui);
-  --mdc-checkbox-selected-checkmark-color: var(--color-on-primary);
-  --mdc-checkbox-selected-focus-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-hover-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-pressed-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-focus-state-layer-color: var(--color-accent);
-  --mdc-checkbox-selected-hover-state-layer-color: var(--color-accent);
-  --mdc-checkbox-selected-pressed-state-layer-color: var(--color-accent);
-  --mdc-checkbox-unselected-focus-state-layer-color: var(--color-primary);
-  --mdc-checkbox-unselected-hover-state-layer-color: var(--color-primary);
-  --mdc-checkbox-unselected-pressed-state-layer-color: var(--color-primary);
   --mat-menu-item-label-text-font: var(--font-ui);
   --mat-option-label-text-font: var(--font-ui);
   --mat-select-trigger-text-font: var(--font-ui);
@@ -62,21 +51,6 @@
   --mat-filled-button-state-layer-color: var(--color-accent);
   --mat-outlined-button-state-layer-color: var(--color-accent);
   --mat-text-button-state-layer-color: var(--color-accent);
-  --mdc-filled-button-container-color: var(--color-primary);
-  --mdc-filled-button-label-text-color: var(--color-on-primary);
-  --mdc-outlined-button-label-text-color: var(--color-primary);
-  --mdc-outlined-button-outline-color: var(--color-border);
-  --mdc-text-button-label-text-color: var(--color-primary);
-  --mdc-filled-button-label-text-font: var(--font-ui);
-  --mdc-form-field-label-text-font: var(--font-ui);
-  --mdc-outlined-button-label-text-font: var(--font-ui);
-  --mdc-protected-button-label-text-font: var(--font-ui);
-  --mdc-text-button-label-text-font: var(--font-ui);
-  --mdc-tonal-button-label-text-font: var(--font-ui);
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --shadow-soft: none;
   --color-primary: #1f7a3f;
   --color-secondary: #6f8f3a;
   --color-accent: #ef7f22;
@@ -102,14 +76,61 @@
   --line-major-color: color-mix(in srgb, var(--color-text-muted) 42%, transparent);
   --line-subtle-color: color-mix(in srgb, var(--color-text-muted) 34%, transparent);
   --line-card-color: color-mix(in srgb, var(--color-text-muted) 38%, transparent);
-  --line-major-pattern: repeating-linear-gradient(
-    to right,
-    var(--line-major-color) 0 4px,
-    transparent 4px 7px
-  );
-  --line-major: 1px dashed var(--line-major-color);
-  --line-subtle: 1px dotted var(--line-subtle-color);
-  --line-card: 1px dashed var(--line-card-color);
+  --line-major-pattern: linear-gradient(var(--line-major-color), var(--line-major-color));
+  --line-major: 1px solid var(--line-major-color);
+  --line-subtle: 1px solid var(--line-subtle-color);
+  --line-card: 1px solid var(--line-card-color);
+  --shadow-color: var(--color-forest);
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--shadow-color) 7%, transparent),
+    0 1px 3px color-mix(in srgb, var(--shadow-color) 6%, transparent);
+  --shadow-md: 0 2px 4px color-mix(in srgb, var(--shadow-color) 6%, transparent),
+    0 8px 20px -4px color-mix(in srgb, var(--shadow-color) 12%, transparent);
+  --shadow-lg: 0 4px 8px color-mix(in srgb, var(--shadow-color) 6%, transparent),
+    0 24px 48px -12px color-mix(in srgb, var(--shadow-color) 20%, transparent);
+
+  /* Angular Material system tokens mapped to our palette, so every Material
+     component follows the active theme (default, sunrise, high-contrast). */
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-on-primary);
+  --mat-sys-primary-container: color-mix(in srgb, var(--color-primary) 14%, var(--color-card));
+  --mat-sys-on-primary-container: var(--color-text);
+  --mat-sys-inverse-primary: color-mix(in srgb, var(--color-primary) 45%, #ffffff);
+  --mat-sys-surface-tint: var(--color-primary);
+  --mat-sys-secondary: var(--color-secondary);
+  --mat-sys-on-secondary: var(--color-on-primary);
+  --mat-sys-secondary-container: var(--color-surface-muted);
+  --mat-sys-on-secondary-container: var(--color-text);
+  --mat-sys-tertiary: var(--color-accent);
+  --mat-sys-on-tertiary: var(--color-accent-text);
+  --mat-sys-tertiary-container: color-mix(in srgb, var(--color-accent) 18%, var(--color-card));
+  --mat-sys-on-tertiary-container: var(--color-text);
+  --mat-sys-background: var(--color-surface);
+  --mat-sys-on-background: var(--color-text);
+  --mat-sys-surface: var(--color-surface);
+  --mat-sys-surface-bright: var(--color-surface);
+  --mat-sys-surface-dim: color-mix(in srgb, var(--color-surface-muted) 70%, var(--color-border));
+  --mat-sys-surface-variant: var(--color-surface-muted);
+  --mat-sys-on-surface: var(--color-text);
+  --mat-sys-on-surface-variant: color-mix(in srgb, var(--color-text) 74%, var(--color-surface));
+  --mat-sys-surface-container-lowest: var(--color-card);
+  --mat-sys-surface-container-low: color-mix(in srgb, var(--color-surface-muted) 35%, var(--color-card));
+  --mat-sys-surface-container: color-mix(in srgb, var(--color-surface-muted) 60%, var(--color-card));
+  --mat-sys-surface-container-high: var(--color-surface-muted);
+  --mat-sys-surface-container-highest: color-mix(in srgb, var(--color-surface-muted) 80%, var(--color-border));
+  --mat-sys-inverse-surface: var(--color-forest);
+  --mat-sys-inverse-on-surface: var(--color-on-hero);
+  --mat-sys-outline: color-mix(in srgb, var(--color-text) 45%, var(--color-surface));
+  --mat-sys-outline-variant: var(--color-border);
+  --mat-sys-corner-extra-small: var(--radius-xs);
+  --mat-sys-corner-extra-small-top: var(--radius-xs) var(--radius-xs) 0 0;
+  --mat-sys-corner-small: var(--radius-sm);
+  --mat-sys-corner-medium: var(--radius-md);
+  --mat-sys-corner-large: var(--radius-lg);
+  --mat-sys-corner-large-top: var(--radius-lg) var(--radius-lg) 0 0;
+  --mat-sys-corner-large-start: var(--radius-lg) 0 0 var(--radius-lg);
+  --mat-sys-corner-large-end: 0 var(--radius-lg) var(--radius-lg) 0;
+  --mat-sys-corner-extra-large: var(--radius-xl);
+  --mat-sys-corner-extra-large-top: var(--radius-xl) var(--radius-xl) 0 0;
 }
 
 :root[data-theme="sunrise"] {
@@ -135,7 +156,11 @@
 
 :root[data-theme="high-contrast"] {
   color-scheme: dark;
-  --shadow-soft: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --mat-sys-on-surface-variant: var(--color-text);
+  --mat-sys-outline: var(--color-text);
   --color-primary: #52ff8a;
   --color-secondary: #c6ff4e;
   --color-accent: #ffb000;
@@ -165,7 +190,6 @@
 
 * {
   box-sizing: border-box;
-  border-radius: 0 !important;
 }
 
 html {
@@ -207,27 +231,9 @@ body.mobile-menu-is-open {
 }
 
 .mat-mdc-checkbox {
-  --mdc-checkbox-selected-checkmark-color: var(--color-on-primary);
-  --mdc-checkbox-selected-focus-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-hover-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-pressed-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-focus-state-layer-color: var(--color-accent);
-  --mdc-checkbox-selected-hover-state-layer-color: var(--color-accent);
-  --mdc-checkbox-selected-pressed-state-layer-color: var(--color-accent);
-  --mdc-checkbox-unselected-focus-icon-color: var(--color-text-muted);
-  --mdc-checkbox-unselected-hover-icon-color: var(--color-primary);
-  --mdc-checkbox-unselected-icon-color: var(--color-border);
-  --mdc-checkbox-unselected-pressed-icon-color: var(--color-primary);
-}
-
-.mat-mdc-checkbox.mat-accent,
-.mat-mdc-checkbox.mat-primary,
-.mat-mdc-checkbox.mat-warn {
-  --mdc-checkbox-selected-focus-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-hover-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-icon-color: var(--color-primary);
-  --mdc-checkbox-selected-pressed-icon-color: var(--color-primary);
+  --mat-checkbox-selected-focus-state-layer-color: var(--color-accent);
+  --mat-checkbox-selected-hover-state-layer-color: var(--color-accent);
+  --mat-checkbox-selected-pressed-state-layer-color: var(--color-accent);
 }
 
 .mat-mdc-checkbox .mdc-checkbox__native-control:enabled:checked ~ .mdc-checkbox__background,
@@ -309,6 +315,10 @@ body.mobile-menu-is-open {
   pointer-events: none;
 }
 
+.mat-mdc-form-field .mdc-text-field {
+  border-radius: var(--radius-sm);
+}
+
 .mat-mdc-form-field .mdc-notched-outline__leading,
 .mat-mdc-form-field .mdc-notched-outline__notch,
 .mat-mdc-form-field .mdc-notched-outline__trailing {
@@ -321,14 +331,8 @@ body.mobile-menu-is-open {
   inset: 0;
   pointer-events: none;
   content: '';
-  background-image:
-    repeating-linear-gradient(to right, var(--color-border) 0 3px, transparent 3px 5px),
-    repeating-linear-gradient(to bottom, var(--color-border) 0 3px, transparent 3px 5px),
-    repeating-linear-gradient(to left, var(--color-border) 0 3px, transparent 3px 5px),
-    repeating-linear-gradient(to top, var(--color-border) 0 3px, transparent 3px 5px);
-  background-position: top, right, bottom, left;
-  background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
-  background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: inherit;
 }
 
 .mat-mdc-form-field.mat-focused .mdc-text-field::after {
@@ -366,7 +370,7 @@ body.mobile-menu-is-open {
 .mat-mdc-select-panel.mat-mdc-select-panel {
   position: relative;
   padding: 2px !important;
-  border: 1px dashed var(--color-border) !important;
+  border: 1px solid var(--color-border) !important;
   background-color: #ffffff !important;
   background-image: none !important;
   box-shadow: none !important;
@@ -435,12 +439,13 @@ body.mobile-menu-is-open {
 
 .mat-mdc-tab-group .mdc-tab-indicator__content--underline {
   border-color: var(--color-primary) !important;
-  border-top-style: dashed !important;
+  border-top-style: solid !important;
   border-top-width: 1px !important;
 }
 
 .mat-mdc-tab-group {
   border: var(--line-card);
+  border-radius: var(--radius-md);
 }
 
 .mat-mdc-tab-header {
@@ -533,8 +538,6 @@ body:has(.cms-fullscreen-dialog) {
 
 .mat-mdc-unelevated-button:not(:disabled),
 .mat-mdc-flat-button:not(:disabled) {
-  --mdc-filled-button-container-color: var(--color-primary);
-  --mdc-filled-button-label-text-color: var(--color-on-primary);
   background-color: var(--color-primary) !important;
   color: var(--color-on-primary) !important;
 }
@@ -542,9 +545,6 @@ body:has(.cms-fullscreen-dialog) {
 .mat-mdc-outlined-button:not(:disabled),
 .mat-mdc-button:not(:disabled),
 .mat-mdc-icon-button:not(:disabled) {
-  --mdc-outlined-button-label-text-color: var(--color-primary);
-  --mdc-outlined-button-outline-color: var(--color-border);
-  --mdc-text-button-label-text-color: var(--color-primary);
   color: var(--color-primary) !important;
 }
 
@@ -562,6 +562,7 @@ body:has(.cms-fullscreen-dialog) {
 
 .mat-mdc-menu-panel {
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card) !important;
 }
 
@@ -571,6 +572,7 @@ body:has(.cms-fullscreen-dialog) {
   overflow: visible !important;
   margin-top: 0.75rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card) !important;
   box-shadow: none !important;
 }
@@ -870,6 +872,7 @@ label {
 .secondary-action,
 .settings-list button {
   border: var(--line-card);
+  border-radius: var(--radius-sm);
   background: var(--color-card);
   color: var(--color-text);
 }
@@ -888,6 +891,7 @@ label {
 
 .hero-callout {
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card);
   padding: 1.25rem;
   box-shadow: none;
@@ -985,6 +989,7 @@ label {
 
 .admin-status {
   border: var(--line-card);
+  border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
   padding: 0.75rem 1rem;
 }
@@ -1008,6 +1013,7 @@ label {
   gap: 0.75rem;
   align-items: center;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card);
   padding: 1rem;
 }
@@ -1030,6 +1036,7 @@ label {
   display: grid;
   align-content: start;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card);
 }
 
@@ -1059,6 +1066,7 @@ label {
   display: grid;
   gap: 1rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card);
   padding: 1rem;
   overflow: hidden;
@@ -1150,6 +1158,8 @@ label {
   display: grid;
   gap: 0.5rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   margin: 0;
   padding: 0.5rem;
 }
@@ -1235,6 +1245,8 @@ label {
   aspect-ratio: 4 / 3;
   place-items: center;
   border: var(--line-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   background: var(--color-surface-muted);
 }
 
@@ -1262,6 +1274,7 @@ label {
   gap: 0.85rem;
   align-content: start;
   border: var(--line-card);
+  border-radius: var(--radius-sm);
   background: var(--color-card);
   padding: 1rem;
 }
@@ -1306,6 +1319,7 @@ label {
   position: relative;
   min-width: 0;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-surface-muted);
 }
 
@@ -1321,6 +1335,7 @@ label {
   z-index: 2;
   max-width: calc(100% - 2rem);
   border: var(--line-card);
+  border-radius: var(--radius-sm);
   background: var(--color-card);
   color: var(--color-text);
   margin: 0;
@@ -1335,6 +1350,7 @@ label {
 
 .maplibregl-ctrl-group {
   border: var(--line-card);
+  border-radius: var(--radius-sm);
   background: var(--color-card);
   box-shadow: none;
 }
@@ -1459,6 +1475,7 @@ label {
   grid-template-columns: 4rem minmax(0, 1fr);
   gap: 1rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card);
   padding: 1rem;
 }
@@ -1478,6 +1495,7 @@ label {
   display: grid;
   gap: 1rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card);
   padding: 1rem;
 }
@@ -1490,6 +1508,7 @@ label {
 
 .article-page section {
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card);
   padding: 1rem;
 }
@@ -1756,13 +1775,8 @@ label {
 }
 
 .mat-mdc-dialog-container .mdc-dialog__surface {
-  --mdc-dialog-supporting-text-font: var(--font-ui);
-  --mdc-dialog-subhead-font: var(--font-ui);
-  --mdc-filled-button-container-color: var(--color-primary);
-  --mdc-filled-button-label-text-color: var(--color-on-primary);
-  --mdc-text-button-label-text-color: var(--color-primary);
   border: var(--line-card);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   background: var(--color-card);
   color: var(--color-text);
 }
@@ -1831,7 +1845,7 @@ label {
 .image-library-dialog-item {
   display: grid;
   border: var(--line-card);
-  border-radius: 0;
+  border-radius: var(--radius-md);
   background: var(--color-card);
   color: var(--color-text);
   text-align: left;
@@ -1965,7 +1979,7 @@ label {
 
 .app-notification-panel .mdc-snackbar__surface {
   border: 1px solid color-mix(in srgb, var(--notification-text) 35%, transparent);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--notification-color) !important;
   box-shadow: none;
 }
@@ -1984,7 +1998,7 @@ label {
 }
 
 .app-notification button {
-  --mdc-icon-button-icon-color: var(--notification-text);
+  --mat-icon-button-icon-color: var(--notification-text);
   --mat-icon-button-state-layer-color: var(--notification-text);
   color: var(--notification-text) !important;
 }
@@ -2139,6 +2153,7 @@ label {
   appearance: none;
   background: transparent;
   border: var(--line-card);
+  border-radius: var(--radius-pill);
   color: var(--color-primary);
   cursor: pointer;
   display: inline-flex;
@@ -2155,6 +2170,7 @@ label {
   appearance: none;
   background: #fff;
   border: var(--line-card);
+  border-radius: var(--radius-pill);
   color: var(--color-primary);
   cursor: pointer;
   display: inline-flex;
@@ -2479,7 +2495,7 @@ label {
 
 .maplibregl-popup-content {
   border: var(--line-card) !important;
-  border-radius: 0 !important;
+  border-radius: var(--radius-md) !important;
   box-shadow: none !important;
 }
 
@@ -2576,6 +2592,7 @@ label {
   gap: 1rem;
   align-items: end;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card);
   padding: 1rem;
 }
@@ -2679,6 +2696,8 @@ label {
 
 .adoption-map-canvas {
   border: var(--line-card) !important;
+  border-radius: var(--radius-md);
+  overflow: hidden;
   border-bottom: 0 !important;
 }
 
@@ -2698,7 +2717,7 @@ label {
   }
 }
 
-/* Final adoption map: single-shape pins and dashed popup tails */
+/* Final adoption map: single-shape pins and popup tails */
 .maplibregl-marker.adoption-map-marker {
   position: absolute !important;
   top: 0 !important;
@@ -2766,7 +2785,7 @@ label {
 .maplibregl-popup-content {
   position: relative !important;
   border: var(--line-card) !important;
-  border-radius: 0 !important;
+  border-radius: var(--radius-md) !important;
   background: var(--color-card) !important;
   box-shadow: none !important;
   overflow: visible !important;
@@ -2821,7 +2840,7 @@ label {
 
 .adoption-map-legend {
   justify-content: flex-start !important;
-  border-top: 1px dashed color-mix(in srgb, var(--color-text-muted) 36%, transparent) !important;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-muted) 36%, transparent) !important;
   padding-top: 0.85rem !important;
 }
 
@@ -2853,8 +2872,8 @@ label {
 .adoption-map-autocomplete,
 .mat-mdc-autocomplete-panel.adoption-map-autocomplete {
   padding: 0.45rem !important;
-  border: 1px dashed var(--color-border) !important;
-  border-radius: 0 !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
   background: #ffffff !important;
   background-image: none !important;
   box-shadow: none !important;

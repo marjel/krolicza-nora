@@ -30,6 +30,8 @@
   width: 100%;
   box-sizing: border-box;
   border: var(--line-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   color: inherit;
 }
 

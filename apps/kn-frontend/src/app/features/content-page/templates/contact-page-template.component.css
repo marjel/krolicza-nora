@@ -66,6 +66,7 @@
 .contact-form,
 .contact-address {
   border: var(--line-card);
+  border-radius: var(--radius-md);
   padding: clamp(1rem, 2vw, 1.5rem);
 }
 
@@ -92,6 +93,7 @@
   min-height: 3rem;
   padding: 0.65rem 1rem;
   border: var(--line-card) !important;
+  border-radius: var(--radius-sm);
   background: transparent !important;
   color: var(--color-primary) !important;
   font: inherit;
@@ -124,6 +126,7 @@
 .contact-status {
   margin: 0;
   border: var(--line-card);
+  border-radius: var(--radius-sm);
   padding: 0.85rem;
   color: var(--color-primary);
 }
