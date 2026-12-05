@@ -32,6 +32,14 @@ export interface CmsImage {
   size?: number | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  /** Crop point in percent from the left/top (rabbit photos); tiles crop around it. */
+  focusX?: number | null;
+  focusY?: number | null;
+}
+
+/** CSS object-position for a photo with an optional crop point (centre by default). */
+export function imageFocus(image: { focusX?: number | null; focusY?: number | null } | null | undefined): string {
+  return `${image?.focusX ?? 50}% ${image?.focusY ?? 50}%`;
 }
 
 

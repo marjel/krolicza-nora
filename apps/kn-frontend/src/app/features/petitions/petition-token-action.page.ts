@@ -22,7 +22,7 @@ type Mode = 'confirm' | 'withdraw';
   styleUrl: './petitions.css',
   template: `
     <section class="content-band page-heading" aria-labelledby="action-title">
-      <p class="eyebrow"><a [routerLink]="['/petycje', slug]">{{ t().backToPetition }}</a></p>
+      <a class="petition-back-link" [routerLink]="['/petycje', slug]"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToPetition }}</span></a>
       <h1 id="action-title">{{ heading() }}</h1>
       <div class="content-title-separator" aria-hidden="true"></div>
     </section>

@@ -662,7 +662,14 @@ export class CmsService {
           folderSlug: image.folderSlug ?? null,
         });
         await (this.prisma as any).adoptionRabbitMedia.create({
-          data: { rabbitId: savedRabbit.id, assetId: asset.id, alt: image.alt ?? asset.alt ?? name, position: imagePosition },
+          data: {
+            rabbitId: savedRabbit.id,
+            assetId: asset.id,
+            alt: image.alt ?? asset.alt ?? name,
+            position: imagePosition,
+            focusX: this.focusPercent(image.focusX),
+            focusY: this.focusPercent(image.focusY),
+          },
         });
       }
     }
@@ -1624,6 +1631,12 @@ export class CmsService {
     };
   }
 
+  /** Photo crop point: a whole percent 0–100, centre when missing or invalid. */
+  private focusPercent(value: unknown): number {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.min(100, Math.max(0, Math.round(number))) : 50;
+  }
+
   private dateInputValue(value: unknown): string {
     const date = value instanceof Date ? value : new Date(String(value ?? ''));
     return Number.isNaN(date.getTime())
@@ -1636,6 +1649,8 @@ export class CmsService {
       const images = (rabbit.media ?? []).map((entry: any) => ({
         src: this.publicAssetSrc(entry.asset.src),
         alt: entry.alt ?? entry.asset.alt ?? rabbit.name,
+        focusX: entry.focusX ?? 50,
+        focusY: entry.focusY ?? 50,
       }));
       const diseases = (rabbit.diseases ?? []).map((entry: any) => ({
         slug: entry.disease.slug,

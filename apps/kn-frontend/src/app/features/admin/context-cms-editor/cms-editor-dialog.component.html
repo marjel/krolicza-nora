@@ -346,12 +346,26 @@
               <app-rich-text-editor [value]="rabbit.description ?? ''" (valueChange)="rabbit.description = $event" />
               <div class="cms-section-heading">
                 <h4>Zdjęcia / slideshow</h4>
+                <p class="cms-hint">Kliknij na zdjęciu miejsce, które ma być widoczne na kafelkach (np. pyszczek). Podgląd obok pokazuje kadr.</p>
                 <button mat-stroked-button type="button" (click)="chooseRabbitImage(rabbit)">Dodaj z biblioteki</button>
               </div>
               <div class="cms-rabbit-images">
                 @for (image of rabbit.images; track $index; let imageIndex = $index) {
                   <figure>
-                    <img [src]="image.src" [alt]="image.alt" />
+                    <button
+                      type="button"
+                      class="cms-focus-picker"
+                      [attr.aria-label]="'Kadr zdjęcia ' + (imageIndex + 1) + ': kliknij miejsce, które ma być widoczne na kafelku, albo użyj strzałek'"
+                      (click)="setImageFocus(image, $event)"
+                      (keydown)="moveImageFocus(image, $event)"
+                    >
+                      <img [src]="image.src" [alt]="image.alt" />
+                      <span class="cms-focus-dot" aria-hidden="true" [style.left.%]="image.focusX ?? 50" [style.top.%]="image.focusY ?? 50"></span>
+                    </button>
+                    <div class="cms-focus-preview" aria-hidden="true">
+                      <img [src]="image.src" alt="" [style.object-position]="(image.focusX ?? 50) + '% ' + (image.focusY ?? 50) + '%'" />
+                      <small>Kafelek</small>
+                    </div>
                     <figcaption>{{ image.alt }}</figcaption>
                     <button mat-stroked-button type="button" (click)="removeRabbitImage(rabbit, imageIndex)">Usuń obraz</button>
                   </figure>

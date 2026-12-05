@@ -114,7 +114,7 @@
             <a class="rail-card" [routerLink]="'/adopcje/kroliczki/' + rabbit.slug">
               <span class="rail-photo">
                 @if (rabbit.image) {
-                  <img [src]="rabbit.image" [alt]="rabbit.name" loading="lazy" />
+                  <img [src]="rabbit.image" [alt]="rabbit.name" [style.object-position]="rabbit.imagePosition" loading="lazy" />
                 }
               </span>
               <span class="rail-copy">
