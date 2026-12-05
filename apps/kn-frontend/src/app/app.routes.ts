@@ -5,7 +5,7 @@ export const routes: Routes = [
   { path: '', title: 'Królicza Nora', loadComponent: () => import('./features/home/home/home.page').then((m) => m.HomePage) },
   { path: 'misja', title: 'Misja', data: { cmsSlug: 'misja' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'zwierzaki-na-tymczasie', title: 'Zwierzaki na tymczasie', data: { cmsSlug: 'zwierzaki-na-tymczasie' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
-  { path: 'media-spolecznosciowe', title: 'Media społecznościowe', data: { cmsSlug: 'media-spolecznosciowe' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
+  { path: 'media-spolecznosciowe', title: 'Media społecznościowe', data: { cmsSlug: 'media-spolecznosciowe', template: 'social' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'wideo', title: 'Wideo', data: { cmsSlug: 'wideo' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'blog', title: 'Blog', loadComponent: () => import('./features/blog/blog/blog.page').then((m) => m.BlogPage) },
   { path: 'blog/:slug', title: 'Artykuł', loadComponent: () => import('./features/blog/article/article.page').then((m) => m.ArticlePage) },

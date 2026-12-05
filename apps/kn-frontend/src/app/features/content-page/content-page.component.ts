@@ -13,6 +13,7 @@ import { ArticlePageTemplateComponent } from './templates/article-page-template.
 import { BlogPageTemplateComponent } from './templates/blog-page-template.component';
 import { ContactPageTemplateComponent } from './templates/contact-page-template.component';
 import { FundraisersPageTemplateComponent } from './templates/fundraisers-page-template.component';
+import { SocialPageTemplateComponent } from './templates/social-page-template.component';
 import { HomePageTemplateComponent } from './templates/home-page-template.component';
 import { VideoPageTemplateComponent } from './templates/video-page-template.component';
 
@@ -27,6 +28,7 @@ import { VideoPageTemplateComponent } from './templates/video-page-template.comp
     BlogPageTemplateComponent,
     ContactPageTemplateComponent,
     FundraisersPageTemplateComponent,
+    SocialPageTemplateComponent,
     HomePageTemplateComponent,
     VideoPageTemplateComponent,
   ],
@@ -48,7 +50,12 @@ export class ContentPageComponent {
       ),
       toObservable(this.cmsRefresh.revision),
     ]).pipe(
-      switchMap(([data, url]) => this.contentApi.getPage(this.resolveSlug(data['cmsSlug'], url))),
+      // A route can fix the template (e.g. the social media page), whatever the CMS page says.
+      switchMap(([data, url]) =>
+        this.contentApi
+          .getPage(this.resolveSlug(data['cmsSlug'], url))
+          .pipe(map((page) => (data['template'] ? { ...page, template: String(data['template']) } : page))),
+      ),
     ),
     { initialValue: { slug: '', template: 'site', eyebrow: '', title: '', body: '', sections: [] } },
   );
