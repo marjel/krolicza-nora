@@ -1,18 +1,19 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ContentTagsComponent } from '@krolicza-nora/ui';
 
 import { CmsPageContent } from '../../../core/cms-content';
-import { FOUNDATION_SOCIAL_PROFILES } from '../../../core/social-links';
+import { socialProfilesFrom } from '../../../core/social-profiles';
+import { SocialIconComponent } from '../../../shared/social-icon/social-icon.component';
 
-/** "Media społecznościowe": the CMS intro text followed by tiles for the foundation's profiles. */
+/** "Media społecznościowe": the CMS intro text followed by one tile per CMS section (a profile). */
 @Component({
   selector: 'app-social-page-template',
-  imports: [MatIconModule, ContentTagsComponent],
+  imports: [MatIconModule, ContentTagsComponent, SocialIconComponent],
   templateUrl: './social-page-template.component.html',
   styleUrl: './social-page-template.component.css',
 })
 export class SocialPageTemplateComponent {
   readonly content = input.required<CmsPageContent>();
-  protected readonly profiles = FOUNDATION_SOCIAL_PROFILES;
+  protected readonly profiles = computed(() => socialProfilesFrom(this.content().sections));
 }

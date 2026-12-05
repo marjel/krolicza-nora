@@ -48,6 +48,8 @@
   gap: 1rem;
   min-width: 0;
   border: var(--line-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   padding: clamp(0.75rem, 2vw, 1.25rem);
 }
 

@@ -49,6 +49,8 @@ main {
   max-height: calc(100dvh - clamp(2rem, 8vw, 6rem));
   padding: var(--preview-frame-padding);
   border: var(--line-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   background: var(--color-card);
   cursor: default;
 }

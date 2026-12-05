@@ -43,9 +43,9 @@ export class ContentApiService {
 
   getArticle(slug: string): Observable<BlogArticleContent> {
     return this.http.get<BlogArticleContent>(`${this.baseUrl}/blog/articles/${slug}`, {
+      headers: this.authHeaders(),
       params: {
         lang: this.language.activeLanguage(),
-        username: this.authIdentifier(),
         revision: String(Date.now()),
       },
     }).pipe(catchError(() => of({

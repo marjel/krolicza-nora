@@ -50,6 +50,7 @@ export interface AdminRabbitDisease {
 }
 
 export interface AdminAdoptionRabbit {
+  id?: number;
   name: string;
   birthDate?: string | null;
   sex: 'female' | 'male' | 'unknown';

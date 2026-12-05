@@ -8,7 +8,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
 
-import { SurfaceCardComponent } from '@krolicza-nora/ui';
 import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, CmsImage } from '../../../core/cms-content';
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { ContentApiService } from '../../../core/content-api.service';
@@ -22,7 +21,7 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 
 @Component({
   selector: 'app-adoption-list-page',
-  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatSelectModule, PreloaderComponent, RouterLink, SurfaceCardComponent],
+  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatSelectModule, PreloaderComponent, RouterLink],
   templateUrl: './adoption-list.page.html',
   styleUrl: './adoption-list.page.css',
 })
@@ -64,6 +63,19 @@ export class AdoptionListPage {
       .map(([slug, label]) => ({ slug, label } satisfies AdoptionRegion))
       .sort((a, b) => a.label.localeCompare(b.label));
   });
+  /** Regions that have at least one listing: shown as quick filter chips. */
+  protected readonly usedRegions = computed(() => {
+    const used = new Set(this.listings().map((listing) => listing.regionSlug || this.slugify(listing.location || '')));
+    return this.regionOptions().filter((region) => used.has(region.slug));
+  });
+  protected readonly moreFiltersOpen = signal(false);
+  protected readonly hasFilters = computed(() => (
+    this.sexFilter() !== 'all'
+    || this.ageFilter() !== 'all'
+    || this.healthFilter() !== 'all'
+    || this.homeFilter() !== 'all'
+    || this.regionFilter() !== 'all'
+  ));
   protected readonly filteredListings = computed(() => {
     const sex = this.sexFilter();
     const age = this.ageFilter();
@@ -121,6 +133,32 @@ export class AdoptionListPage {
   protected setRegionFilter(value: string): void {
     this.regionFilter.set(value);
     this.pageIndex.set(0);
+  }
+
+  protected clearFilters(): void {
+    this.sexFilter.set('all');
+    this.ageFilter.set('all');
+    this.healthFilter.set('all');
+    this.homeFilter.set('all');
+    this.regionFilter.set('all');
+    this.pageIndex.set(0);
+  }
+
+  /** Quick filter chips toggle one value of a filter on and off. */
+  protected toggleSex(value: SexFilter): void {
+    this.setSexFilter(this.sexFilter() === value ? 'all' : value);
+  }
+
+  protected toggleAge(value: AgeFilter): void {
+    this.setAgeFilter(this.ageFilter() === value ? 'all' : value);
+  }
+
+  protected toggleHome(value: HomeFilter): void {
+    this.setHomeFilter(this.homeFilter() === value ? 'all' : value);
+  }
+
+  protected toggleRegion(value: string): void {
+    this.setRegionFilter(this.regionFilter() === value ? 'all' : value);
   }
 
   protected setSortMode(value: SortMode): void {
@@ -190,6 +228,13 @@ export class AdoptionListPage {
 
   protected isFavorite(slug: string): boolean {
     return this.favorites.isFavorite(slug);
+  }
+
+  protected listingsLabel(count: number): string {
+    if (count === 1) return 'og\u0142oszenie';
+    const lastDigit = count % 10;
+    const lastTwo = count % 100;
+    return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'og\u0142oszenia' : 'og\u0142osze\u0144';
   }
 
   protected primaryRabbit(listing: AdoptionListing): AdoptionRabbit | null {

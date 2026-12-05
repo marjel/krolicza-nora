@@ -13,7 +13,7 @@
     </ol>
     @if (auth.isAdmin() && cmsEditor.canManage(currentPath())) {
       <div class="breadcrumb-admin-actions" aria-label="Akcje CMS">
-        <span class="breadcrumb-admin-separator" aria-hidden="true"></span>
+        <span class="breadcrumb-admin-label" aria-hidden="true">CMS</span>
         <button mat-icon-button type="button" title="Biblioteka obrazów" aria-label="Biblioteka obrazów" (click)="openImageLibrary()"><mat-icon>photo_library</mat-icon></button>
         <button mat-icon-button type="button" title="Edytuj" aria-label="Edytuj" (click)="cmsEditor.openEdit(currentPath())"><mat-icon>edit</mat-icon></button>
         <button mat-icon-button type="button" title="Dodaj" aria-label="Dodaj" (click)="cmsEditor.openAdd(currentPath())"><mat-icon>add</mat-icon></button>

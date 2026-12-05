@@ -93,18 +93,6 @@
   flex: 0 0 2.5rem;
 }
 
-:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > .tree-spacer {
-  display: none;
-}
-
-:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > a {
-  order: initial;
-}
-
-:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > button {
-  margin-left: 0;
-}
-
 .tree-children {
   margin-left: 1.25rem;
   padding-left: 0.85rem;
@@ -122,4 +110,122 @@
 
 .tree-invisible {
   display: none;
+}
+
+/* Desktop dropdown panel: pill rows, no tree lines. */
+
+:host(.desktop-submenu-tree) .tree-row {
+  min-height: var(--tap-target, 44px);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast, 0.2s);
+}
+
+:host(.desktop-submenu-tree) .tree-row:hover {
+  background: var(--color-surface-muted);
+}
+
+:host(.desktop-submenu-tree) .nav-tree > mat-nested-tree-node > .tree-row > .tree-spacer {
+  display: none;
+}
+
+:host(.desktop-submenu-tree) .tree-row a,
+:host(.desktop-submenu-tree) .tree-action-link {
+  align-self: stretch;
+  padding: 0 0.8rem;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+:host(.desktop-submenu-tree) .tree-row:hover a,
+:host(.desktop-submenu-tree) .tree-row a:focus-visible {
+  color: var(--color-text-strong);
+}
+
+:host(.desktop-submenu-tree) .tree-children {
+  margin-left: 0.8rem;
+  padding-left: 0.4rem;
+}
+
+:host(.desktop-submenu-tree) .tree-children > mat-nested-tree-node > .tree-row::before {
+  display: none;
+}
+
+/* Mobile menu sheet: large rounded groups on a dark background. */
+
+:host(.sheet-tree) .mat-mdc-icon-button:not(:disabled) {
+  /* Global button colour is !important; the sheet is dark, so icons go light. */
+  color: var(--color-on-hero) !important;
+}
+
+:host(.sheet-tree) .nav-tree {
+  display: grid;
+  gap: 0.6rem;
+  color: var(--color-on-hero);
+}
+
+:host(.sheet-tree) .nav-tree > mat-nested-tree-node {
+  display: block;
+  padding: 0 0.6rem 0 1.1rem;
+  border-radius: var(--radius-xl);
+  background: rgb(255 255 255 / 0.07);
+}
+
+:host(.sheet-tree) .nav-tree > mat-nested-tree-node > .tree-row {
+  min-height: 4rem;
+}
+
+:host(.sheet-tree) .nav-tree > mat-nested-tree-node > .tree-row > a,
+:host(.sheet-tree) .nav-tree > mat-nested-tree-node > .tree-row > .tree-action-link {
+  order: -1;
+  align-self: stretch;
+  color: var(--color-on-hero);
+  font: 700 1.6rem/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+:host(.sheet-tree) .tree-spacer {
+  display: none;
+}
+
+:host(.sheet-tree) .tree-row button,
+:host(.sheet-tree) .tree-admin-actions button,
+:host(.sheet-tree) .node-icon {
+  color: var(--color-on-hero);
+}
+
+:host(.sheet-tree) .adoption-node-icon {
+  color: var(--color-accent);
+}
+
+:host(.sheet-tree) .tree-children {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0 0 1rem;
+  border: 0;
+}
+
+:host(.sheet-tree) .tree-children.tree-invisible {
+  display: none;
+}
+
+:host(.sheet-tree) .tree-children > mat-nested-tree-node > .tree-row {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.12);
+}
+
+:host(.sheet-tree) .tree-children > mat-nested-tree-node > .tree-row::before {
+  display: none;
+}
+
+:host(.sheet-tree) .tree-children .tree-row a {
+  color: var(--color-on-hero);
+  font-weight: 700;
+}
+
+:host(.sheet-tree) .tree-children .tree-children {
+  flex-basis: 100%;
 }

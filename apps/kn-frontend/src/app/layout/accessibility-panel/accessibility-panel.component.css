@@ -25,11 +25,7 @@
   inset: -0.25rem;
   border-radius: 50% !important;
   content: '';
-  background: repeating-conic-gradient(
-    from 0deg,
-    color-mix(in srgb, var(--color-text-muted) 82%, transparent) 0 7.7deg,
-    transparent 7.7deg 12.8deg
-  );
+  background: var(--line-card-color);
   pointer-events: none;
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 1px));

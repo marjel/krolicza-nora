@@ -2,10 +2,14 @@ export type UserRole = 'admin' | 'user';
 export type UserScope =
   | 'content:read'
   | 'content:write'
+  | 'cms:admin'
   | 'blog:comment'
   | 'commerce:order'
   | 'commerce:manage'
-  | 'commerce:addresses';
+  | 'commerce:addresses'
+  | 'social:profile'
+  | 'social:rabbit'
+  | 'social:post';
 
 export interface SessionUser {
   id: string;
@@ -14,6 +18,7 @@ export interface SessionUser {
   token?: string;
   role: UserRole;
   scopes: UserScope[];
+  socialTermsAcceptedAt?: string | null;
   profile?: {
     firstName?: string | null;
     lastName?: string | null;

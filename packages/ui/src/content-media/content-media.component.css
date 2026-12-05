@@ -19,6 +19,8 @@
   border: var(--line-card);
   background: transparent;
   cursor: zoom-in;
+  border-radius: var(--radius-md);
+  overflow: hidden;
   max-width: 100%;
   text-align: inherit;
 }
@@ -66,6 +68,7 @@
   max-height: calc(100dvh - clamp(2rem, 8vw, 6rem));
   padding: var(--preview-frame-padding);
   border: var(--line-card);
+  border-radius: var(--radius-lg);
   background: var(--color-card);
   cursor: default;
 }

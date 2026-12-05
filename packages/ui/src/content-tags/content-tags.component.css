@@ -4,7 +4,9 @@
 
 .content-tags {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: var(--tags-wrap, wrap);
+  overflow-x: var(--tags-overflow, visible);
+  scrollbar-width: none;
   gap: 0.45rem;
   list-style: none;
   margin: 0;
@@ -12,14 +14,18 @@
   padding-bottom: 8px;
 }
 
+/* Apps can restyle tags through --tag-* variables; defaults keep the original look. */
 .content-tags li {
-  border: var(--line-card);
-  color: var(--color-text-muted);
+  border: var(--tag-border, var(--line-card));
+  border-radius: var(--radius-pill);
+  background: var(--tag-background, transparent);
+  color: var(--tag-color, var(--color-text-muted));
   font-family: var(--font-ui);
-  font-size: 0.56rem;
-  letter-spacing: 0.03em;
-  padding: 0.2rem 0.3rem;
-  text-transform: uppercase;
+  font-size: var(--tag-font-size, 0.56rem);
+  font-weight: var(--tag-font-weight, 400);
+  letter-spacing: var(--tag-letter-spacing, 0.03em);
+  padding: var(--tag-padding, 0.2rem 0.3rem);
+  text-transform: var(--tag-text-transform, uppercase);
 }
 
 .content-tags-selectable {
@@ -28,23 +34,29 @@
 
 .content-tag-select-all,
 .content-tag-checkbox {
-  min-height: 2rem;
-  border: var(--line-card);
-  background: var(--color-card);
-  color: var(--color-text-muted);
+  min-height: var(--tag-filter-height, 2rem);
+  border: var(--tag-filter-border, var(--line-card));
+  border-radius: var(--radius-pill);
+  background: var(--tag-filter-background, var(--color-card));
+  color: var(--tag-filter-color, var(--color-text-muted));
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: var(--tag-filter-font-size, 0.78rem);
+  font-weight: var(--tag-font-weight, 400);
   line-height: 1;
-  padding: 0.45rem 0.55rem;
-  text-transform: uppercase;
+  padding: var(--tag-filter-padding, 0.45rem 0.55rem);
+  text-transform: var(--tag-text-transform, uppercase);
 }
 
 .content-tag-select-all {
+  flex: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .content-tag-checkbox {
   display: inline-flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: 0.4rem;
   cursor: pointer;
@@ -58,5 +70,6 @@
 
 .content-tag-checkbox.is-active {
   border-color: var(--color-primary);
-  color: var(--color-primary);
+  background: var(--tag-filter-active-background, var(--color-card));
+  color: var(--tag-filter-active-color, var(--color-primary));
 }

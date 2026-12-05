@@ -40,6 +40,12 @@ export class AuthStore {
     return this.http.post<{ message: string }>('/api/auth/reset-password', { token, password });
   }
 
+  refreshProfile() {
+    return this.http.get<SessionUser>('/api/auth/me', {
+      headers: this.authHeaders(),
+    }).pipe(tap((user) => this.setSession({ ...user, token: user.token ?? this.session()?.token })));
+  }
+
   updateProfile(profile: {
     username?: string;
     firstName?: string;
@@ -48,7 +54,7 @@ export class AuthStore {
     city?: string;
   }) {
     return this.http.put<SessionUser>('/api/auth/me', profile, {
-      params: { username: this.session()?.username ?? '' },
+      headers: this.authHeaders(),
     }).pipe(tap((user) => this.setSession({ ...user, token: user.token ?? this.session()?.token })));
   }
 
@@ -58,13 +64,37 @@ export class AuthStore {
     void this.router.navigate(['/konto']);
   }
 
+  private authHeaders(): Record<string, string> {
+    const token = this.session()?.token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
   private readSession(): SessionUser | null {
     try {
       const rawSession = this.storage?.getItem(AUTH_STORAGE_KEY);
-      return rawSession ? (JSON.parse(rawSession) as SessionUser) : null;
+      if (!rawSession) return null;
+
+      const session = JSON.parse(rawSession) as SessionUser;
+      if (!this.hasValidToken(session.token)) {
+        this.storage?.removeItem(AUTH_STORAGE_KEY);
+        return null;
+      }
+      return session;
     } catch {
       this.storage?.removeItem(AUTH_STORAGE_KEY);
       return null;
+    }
+  }
+
+  private hasValidToken(token?: string): boolean {
+    if (!token) return false;
+    try {
+      const [payload] = token.split('.');
+      const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const claims = JSON.parse(atob(normalized)) as { exp?: number };
+      return typeof claims.exp === 'number' && claims.exp > Date.now();
+    } catch {
+      return false;
     }
   }
 

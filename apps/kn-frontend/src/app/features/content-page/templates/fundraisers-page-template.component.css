@@ -16,13 +16,12 @@
 .page-content {
   display: grid;
   gap: clamp(1.25rem, 2vw, 2rem);
-  width: 100%;
-  max-width: none;
   padding-top: 2rem;
 }
 
 .fundraisers-intro {
-  max-width: 60rem;
+  max-width: var(--measure, 68ch);
+  font-size: 1.0625rem;
 }
 
 .fundraisers-heading {
@@ -38,8 +37,11 @@
 .fundraiser-tile {
   display: grid;
   grid-template-rows: auto 1fr;
-  border: var(--line-card);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-xl);
   background: var(--color-card);
+  box-shadow: var(--shadow-md);
   min-width: 0;
 }
 
@@ -76,7 +78,7 @@
 .fundraiser-tile.is-featured {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   grid-template-rows: none;
-  border: 2px solid var(--color-accent);
+  box-shadow: inset 0 0 0 2px var(--color-accent), var(--shadow-md);
 }
 
 .fundraiser-tile.is-featured:not(:has(img)) {
@@ -99,7 +101,7 @@
   align-items: center;
   gap: 0.35rem;
   margin: 0;
-  color: var(--color-accent);
+  color: var(--color-eyebrow);
   font-family: var(--font-ui);
   font-weight: 700;
 }
