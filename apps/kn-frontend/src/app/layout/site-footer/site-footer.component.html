@@ -1,21 +1,23 @@
 <footer class="site-footer">
   <div class="footer-grid">
     <div class="footer-brand">
-      <a routerLink="/" aria-label="Królicza Nora">
-        <img src="assets/brand/kn.svg" alt="Królicza Nora" />
-      </a>
+      <div class="footer-brand-head">
+        <a routerLink="/" aria-label="Królicza Nora">
+          <img src="assets/brand/kn.svg" alt="Królicza Nora" />
+        </a>
+        @if (contacts.socialProfiles().length) {
+          <ul class="footer-social">
+            @for (profile of contacts.socialProfiles(); track profile.url) {
+              <li>
+                <a [href]="profile.url" target="_blank" rel="noopener" [attr.aria-label]="profile.name">
+                  <app-social-icon [network]="profile.network" />
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
       <p>{{ text().footerDescription }}</p>
-      @if (contacts.socialProfiles().length) {
-        <ul class="footer-social">
-          @for (profile of contacts.socialProfiles(); track profile.url) {
-            <li>
-              <a [href]="profile.url" target="_blank" rel="noopener" [attr.aria-label]="profile.name">
-                <app-social-icon [network]="profile.network" />
-              </a>
-            </li>
-          }
-        </ul>
-      }
       @if (auth.isAdmin()) {
         <button type="button" class="footer-edit" (click)="cmsEditor.openEdit(socialPagePath)">
           <mat-icon aria-hidden="true">edit</mat-icon> Profile społecznościowe
@@ -24,7 +26,9 @@
     </div>
 
     <section class="footer-urgent" [attr.aria-label]="text().urgentHelp">
-      <mat-icon aria-hidden="true">call</mat-icon>
+      <svg class="footer-urgent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+      </svg>
       <div>
         <p><strong>{{ text().urgentFooterTitle }}</strong> {{ text().urgentFooterBody }}</p>
         <p class="footer-urgent-contacts">
