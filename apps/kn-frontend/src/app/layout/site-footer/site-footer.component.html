@@ -13,21 +13,11 @@
     </p>
   </section>
   <span class="footer-description-separator" aria-hidden="true"></span>
+  <!-- Only the key links: the full menu is in the header. -->
   <nav [attr.aria-label]="text().footerLabel">
-    @for (link of mainNavLinks(); track link.path) {
-      <a [routerLink]="link.path">{{ link.label }}</a>
-    }
     <a routerLink="/kontakt">{{ text().contact }}</a>
-    @for (link of utilityLinks(); track link.path) {
-      <a [routerLink]="link.path">{{ link.label }}</a>
-    }
-    @if (accountLink(); as account) {
-      @if (auth.isLoggedIn()) {
-        <a [routerLink]="account.path">{{ account.label }}</a>
-      } @else {
-        <button type="button" (click)="openAccountDialog('login')">Zaloguj</button>
-      }
-    }
+    <a routerLink="/jak-pomoc">{{ text().howToHelp }}</a>
+    <a routerLink="/adopcje">{{ text().adoptions }}</a>
     <button type="button" (click)="openPrivacyPolicy()">{{ text().privacy }}</button>
     <button type="button" (click)="cookieConsent.openSettings()">{{ text().cookieSettings }}</button>
   </nav>

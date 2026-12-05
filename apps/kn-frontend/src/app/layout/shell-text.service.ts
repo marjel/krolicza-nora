@@ -43,7 +43,9 @@ export class ShellTextService {
       toggleMenu: english ? 'Toggle menu' : 'Prze\u0142\u0105cz menu',
       urgentHelp: english ? 'Urgent help' : 'Pilna pomoc',
       favorites: english ? 'Watched' : 'Obserwowane',
-      contact: english ? 'Contact' : 'Kontakt',
+      contact: english ? 'Details & contact' : 'Dane i kontakt',
+      howToHelp: english ? 'How to help' : 'Jak pom\u00f3c',
+      adoptions: english ? 'Adoptions' : 'Adopcje',
       myAccount: english ? 'My account' : 'Moje konto',
       urgentHelpHint: english
         ? 'A rabbit in need? Intervention and capture help in Wielkopolska'
