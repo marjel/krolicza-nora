@@ -1644,6 +1644,7 @@ export class CmsService {
       }));
 
       return {
+        id: rabbit.id,
         name: rabbit.name,
         birthDate: rabbit.birthDate,
         sex: String(rabbit.sex ?? 'UNKNOWN').toLowerCase(),
