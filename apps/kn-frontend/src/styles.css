@@ -3082,3 +3082,95 @@ label {
 .mat-mdc-form-field-icon-suffix button[mat-icon-button] {
   margin-right: 0.5rem;
 }
+
+/* Redesign: Material components follow the rounded shapes of prototype C
+   (pill buttons, soft fields, rounded dialogs). Set on body so they win over the theme on html. */
+body {
+  --mat-button-filled-container-shape: var(--radius-pill);
+  --mat-button-outlined-container-shape: var(--radius-pill);
+  --mat-button-protected-container-shape: var(--radius-pill);
+  --mat-button-text-container-shape: var(--radius-pill);
+  --mat-button-tonal-container-shape: var(--radius-pill);
+  --mat-form-field-outlined-container-shape: var(--radius-md);
+  --mat-dialog-container-shape: var(--radius-xl);
+  --mat-menu-container-shape: var(--radius-lg);
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  border: 0;
+  border-radius: var(--radius-xl);
+}
+
+/* Account, accessibility and password pages: contained cards instead of full-width boxes. */
+.account-page > *,
+.reset-page > * {
+  max-width: 44rem;
+}
+
+.account-page h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.02;
+}
+
+.account-panel,
+.reset-form,
+.reset-status {
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  box-shadow: var(--shadow-sm);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.account-panel > p,
+.reset-status {
+  margin: 0;
+}
+
+.account-panel > button {
+  justify-self: start;
+}
+
+.reset-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.reset-action {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target, 44px);
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: 700 1rem var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.reset-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.settings-list {
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.theme-switcher {
+  gap: 2px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 3px;
+}
+
+.theme-switcher button {
+  min-height: calc(var(--tap-target, 44px) - 6px);
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
