@@ -16,6 +16,77 @@
   padding-top: 0.5rem;
 }
 
+.adoption-heading {
+  margin-bottom: 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: end;
+  gap: 1rem 3rem;
+  padding-bottom: 0;
+}
+
+.adoption-heading .eyebrow {
+  margin: 0 0 0.5rem;
+}
+
+.adoption-heading h1 {
+  margin: 0;
+}
+
+.adoption-intro {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+/* Quick filters as chips (prototype C); the full form opens under "Więcej filtrów". */
+.adoption-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.adoption-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: var(--tap-target, 44px);
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1.5px var(--color-border);
+  color: var(--color-text-strong);
+  font: 700 0.95rem var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast, 0.2s), color var(--duration-fast, 0.2s);
+}
+
+.adoption-chips button:hover {
+  background: var(--color-surface-muted);
+}
+
+.adoption-chips button.is-active {
+  background: var(--color-forest);
+  box-shadow: none;
+  color: var(--color-on-hero);
+}
+
+.adoption-more-filters mat-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  font-size: 1.2rem;
+}
+
+.adoption-more-filters.is-open {
+  background: var(--color-surface-muted) !important;
+}
+
+.adoption-toolbar[hidden] {
+  display: none;
+}
+
 .adoption-toolbar {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
@@ -108,8 +179,8 @@
   left: 0.9rem;
   padding: 0.4rem 0.85rem;
   border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.92);
-  color: var(--color-forest);
+  background: var(--color-forest);
+  color: var(--color-on-hero);
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -246,6 +317,19 @@
   .adoption-toolbar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0.6rem;
+  }
+
+  .adoption-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One swipeable row of chips on phones. */
+  .adoption-chips {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--space-gutter, 1rem));
+    padding: 0.2rem var(--space-gutter, 1rem);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }
 

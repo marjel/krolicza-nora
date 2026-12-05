@@ -1,11 +1,40 @@
-﻿<section class="content-band page-intro" aria-labelledby="adoption-list-title">
-  <p class="eyebrow">{{ content().eyebrow }}</p>
-  <h1 id="adoption-list-title">{{ content().title }}</h1>
-  <p>{{ content().body }}</p>
+﻿<section class="content-band adoption-heading" aria-labelledby="adoption-list-title">
+  <div>
+    @if (content().eyebrow) {
+      <p class="eyebrow">{{ content().eyebrow }}</p>
+    }
+    <h1 id="adoption-list-title">{{ content().title }}</h1>
+  </div>
+  @if (content().body) {
+    <p class="adoption-intro">{{ content().body }}</p>
+  }
 </section>
 
 <section class="content-band adoption-browser">
-  <div class="adoption-toolbar" aria-label="Filtry i sortowanie ogłoszeń adopcyjnych">
+  <div class="adoption-chips" role="group" aria-label="Szybkie filtry">
+    <button type="button" [class.is-active]="!hasFilters()" [attr.aria-pressed]="!hasFilters()" (click)="clearFilters()">Wszystkie</button>
+    <button type="button" [class.is-active]="sexFilter() === 'female'" [attr.aria-pressed]="sexFilter() === 'female'" (click)="toggleSex('female')">Samiczki</button>
+    <button type="button" [class.is-active]="sexFilter() === 'male'" [attr.aria-pressed]="sexFilter() === 'male'" (click)="toggleSex('male')">Samce</button>
+    <button type="button" [class.is-active]="ageFilter() === 'young'" [attr.aria-pressed]="ageFilter() === 'young'" (click)="toggleAge('young')">Młode</button>
+    <button type="button" [class.is-active]="homeFilter() === 'permanent'" [attr.aria-pressed]="homeFilter() === 'permanent'" (click)="toggleHome('permanent')">Dom stały</button>
+    <button type="button" [class.is-active]="homeFilter() === 'temporary'" [attr.aria-pressed]="homeFilter() === 'temporary'" (click)="toggleHome('temporary')">Dom tymczasowy</button>
+    @for (region of usedRegions(); track region.slug) {
+      <button type="button" [class.is-active]="regionFilter() === region.slug" [attr.aria-pressed]="regionFilter() === region.slug" (click)="toggleRegion(region.slug)">{{ region.label }}</button>
+    }
+    <button
+      type="button"
+      class="adoption-more-filters"
+      [class.is-open]="moreFiltersOpen()"
+      [attr.aria-expanded]="moreFiltersOpen()"
+      aria-controls="adoption-toolbar"
+      (click)="moreFiltersOpen.set(!moreFiltersOpen())"
+    >
+      <mat-icon aria-hidden="true">tune</mat-icon>
+      <span>Więcej filtrów</span>
+    </button>
+  </div>
+
+  <div id="adoption-toolbar" class="adoption-toolbar" [hidden]="!moreFiltersOpen()" aria-label="Filtry i sortowanie ogłoszeń adopcyjnych">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Płeć</mat-label>
       <mat-select [ngModel]="sexFilter()" (ngModelChange)="setSexFilter($event)">
