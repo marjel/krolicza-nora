@@ -1,6 +1,6 @@
-﻿import { Component, computed, inject, signal } from '@angular/core';
+﻿import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
@@ -12,7 +12,7 @@ import { PreloaderComponent } from '../../../shared/preloader/preloader.componen
 
 @Component({
   selector: 'app-adoption-detail-page',
-  imports: [MatButtonModule, MatIconModule, PreloaderComponent, RouterLink],
+  imports: [MatIconModule, NgTemplateOutlet, PreloaderComponent, RouterLink],
   templateUrl: './adoption-detail.page.html',
   styleUrl: './adoption-detail.page.css',
 })
@@ -63,6 +63,7 @@ export class AdoptionDetailPage {
   );
   protected readonly currentListing = computed(() => this.listing() ?? this.emptyListing);
   protected readonly title = computed(() => this.currentListing().title || this.currentListing().names.join(', '));
+  protected readonly contactEmail = computed(() => this.currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl');
 
   protected activeImage(name: string): number {
     return this.activeImageIndexes()[name] ?? 0;
@@ -175,6 +176,14 @@ export class AdoptionDetailPage {
 
   protected sexLabel(sex: string): string {
     return sex === 'female' ? 'samiczka' : sex === 'male' ? 'samiec' : 'płeć do ustalenia';
+  }
+
+  protected sexSymbol(sex: string): string {
+    return sex === 'female' ? '\u2640' : sex === 'male' ? '\u2642' : '';
+  }
+
+  protected telHref(phone: string): string {
+    return 'tel:' + phone.replace(/[^\d+]/g, '');
   }
 
   protected sexIcon(sex: string): string {

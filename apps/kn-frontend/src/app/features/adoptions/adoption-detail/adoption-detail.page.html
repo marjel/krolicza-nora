@@ -1,48 +1,33 @@
-﻿<section class="content-band page-intro adoption-detail-heading" aria-labelledby="adoption-detail-title">
-  <a class="text-link" routerLink="/adopcje/kroliczki">Powrót do adopcji</a>
-  <p class="eyebrow">{{ currentListing().organization }}</p>
-  <h1 id="adoption-detail-title">{{ title() }}</h1>
-  <h3>{{ currentListing().location }}</h3>
-  <button type="button" class="favorite-action detail-favorite" [class.is-active]="isFavorite()" [attr.aria-label]="isFavorite() ? 'Usuń z obserwowanych' : 'Dodaj do obserwowanych'" (click)="toggleFavorite()">
-    <mat-icon aria-hidden="true">{{ isFavorite() ? 'favorite' : 'favorite_border' }}</mat-icon>
-  </button>
-  <section class="adoption-contact" aria-label="Kontakt w sprawie adopcji">
-    <h2>Kontakt</h2>
-    <ul>
-      <li><mat-icon aria-hidden="true">mail</mat-icon><a [href]="'mailto:' + (currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl')">{{ currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl' }}</a></li>
-      @if (currentListing().contactPhone) {
-        <li><mat-icon aria-hidden="true">phone</mat-icon><a [href]="'tel:' + currentListing().contactPhone">{{ currentListing().contactPhone }}</a></li>
+﻿<div class="adoption-detail-page">
+  <header class="adoption-detail-head" aria-labelledby="adoption-detail-title">
+    <a class="adoption-back-link" routerLink="/adopcje/kroliczki">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      <span>Wszystkie króliki</span>
+    </a>
+    @if (currentListing().organization) {
+      <p class="eyebrow">{{ currentListing().organization }}</p>
+    }
+    <h1 id="adoption-detail-title">{{ title() }}</h1>
+    <ul class="adoption-head-meta">
+      @if (currentListing().location) {
+        <li><mat-icon aria-hidden="true">place</mat-icon>{{ currentListing().location }}</li>
+      }
+      @if (currentListing().regionSlug) {
+        <li>{{ regionLabel() }}</li>
       }
     </ul>
-  </section>
-</section>
+    <div class="adoption-actions">
+      <ng-container [ngTemplateOutlet]="contactActions" />
+    </div>
+  </header>
 
-<section class="content-band adoption-detail">
-  @if (currentListing().rabbits.length) {
-    <div class="rabbit-profile-list">
-      @for (rabbit of currentListing().rabbits; track rabbit.name) {
-        <article class="rabbit-profile" [attr.aria-labelledby]="'rabbit-' + rabbit.name">
-          <div class="rabbit-profile-header">
-            <h2 id="rabbit-{{ rabbit.name }}" class="rabbit-profile-title">
-              {{ rabbit.name }}
-              <mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon>
-              @if (rabbit.hasDiseases) {
-                <mat-icon aria-label="Choroby lub specjalne potrzeby zdrowotne">medical_services</mat-icon>
-              }
-            </h2>
-            <div class="rabbit-profile-meta">
-              <span>{{ currentListing().organization }}</span>
-              <strong>{{ seekingHomeLabel(rabbit) }}</strong>
-            </div>
-          </div>
+  <div class="adoption-detail-main">
+    @for (rabbit of currentListing().rabbits; track rabbit.name; let rabbitIndex = $index) {
+      <article class="rabbit" [attr.aria-labelledby]="'rabbit-' + rabbitIndex">
+        <div class="rabbit-gallery-wrap">
           <div class="rabbit-gallery">
             @if (rabbit.images.length) {
               @let activeRabbitImage = rabbit.images[activeImage(rabbit.name) % rabbit.images.length];
-              @if (rabbit.images.length > 1) {
-                <button type="button" class="gallery-control previous" aria-label="Poprzednie zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, -1)">
-                  <mat-icon>chevron_left</mat-icon>
-                </button>
-              }
               @for (image of rabbit.images; track $index; let index = $index) {
                 <button
                   type="button"
@@ -62,58 +47,104 @@
                 <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + activeRabbitImage.alt" />
               }
               @if (rabbit.images.length > 1) {
-                <button type="button" class="gallery-control next" aria-label="Następne zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, 1)">
-                  <mat-icon>chevron_right</mat-icon>
+                <button type="button" class="gallery-control previous" aria-label="Poprzednie zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, -1)">
+                  <mat-icon aria-hidden="true">chevron_left</mat-icon>
                 </button>
-                <div class="rabbit-gallery-dots">
-                  @for (image of rabbit.images; track image.src; let index = $index) {
-                    <button type="button" [class.is-active]="index === activeImage(rabbit.name)" [attr.aria-label]="'Pokaż zdjęcie ' + (index + 1)" (click)="setActiveImage(rabbit.name, index)"></button>
-                  }
-                </div>
+                <button type="button" class="gallery-control next" aria-label="Następne zdjęcie" (click)="moveImage(rabbit.name, rabbit.images.length, 1)">
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </button>
+                <span class="gallery-count" aria-hidden="true">{{ activeImage(rabbit.name) + 1 }} / {{ rabbit.images.length }}</span>
               }
             } @else {
               <div class="rabbit-gallery-placeholder"><mat-icon aria-hidden="true">pets</mat-icon></div>
             }
           </div>
 
-          <div class="rabbit-copy">
-            <ul class="rabbit-facts" aria-label="Cechy królika">
-              <li aria-label="Płeć"><mat-icon aria-hidden="true" title="Płeć">{{ sexIcon(rabbit.sex) }}</mat-icon><strong>{{ sexLabel(rabbit.sex) }}</strong></li>
-              <li aria-label="Wiek"><mat-icon aria-hidden="true" title="Wiek">cake</mat-icon><strong>{{ ageLabel(rabbit) }}</strong></li>
-              <li aria-label="Szczepienie"><mat-icon aria-hidden="true" title="Szczepienie">vaccines</mat-icon><strong>{{ rabbit.isVaccinated ? 'tak' : 'do ustalenia' }}</strong></li>
-              <li aria-label="Kastracja"><mat-icon aria-hidden="true" title="Kastracja">health_and_safety</mat-icon><strong>Kastracja: {{ rabbit.isCastrated ? 'tak' : 'do ustalenia' }}</strong></li>
-              <li aria-label="Skąd"><mat-icon aria-hidden="true" title="Skąd">business</mat-icon><strong>{{ currentListing().organization }}</strong></li>
-              <li aria-label="Województwo"><mat-icon aria-hidden="true" title="Województwo">place</mat-icon><strong>{{ regionLabel() }}</strong></li>
-              <li aria-label="Choroby"><mat-icon aria-hidden="true" title="Choroby">medical_services</mat-icon><strong>{{ healthLabel(rabbit) }}</strong></li>
-              <li aria-label="Email"><mat-icon aria-hidden="true" title="Email">mail</mat-icon><strong><a [href]="'mailto:' + (currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl')">{{ currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl' }}</a></strong></li>
-              @if (currentListing().contactPhone) {
-                <li aria-label="Telefon"><mat-icon aria-hidden="true" title="Telefon">phone</mat-icon><strong><a [href]="'tel:' + currentListing().contactPhone">{{ currentListing().contactPhone }}</a></strong></li>
+          @if (rabbit.images.length > 1) {
+            <div class="rabbit-thumbs" aria-label="Wybór zdjęcia">
+              @for (image of rabbit.images; track image.src; let index = $index) {
+                <button
+                  type="button"
+                  [class.is-active]="index === activeImage(rabbit.name)"
+                  [attr.aria-label]="'Pokaż zdjęcie ' + (index + 1)"
+                  [attr.aria-current]="index === activeImage(rabbit.name) ? 'true' : null"
+                  (click)="setActiveImage(rabbit.name, index)"
+                >
+                  <img [src]="image.src" alt="" loading="lazy" />
+                </button>
               }
-            </ul>
+            </div>
+          }
+        </div>
 
-            @if (rabbit.diseases.length) {
-              <section class="rabbit-diseases" aria-label="Choroby i specjalne potrzeby">
-                <h3>Choroby i specjalne potrzeby</h3>
-                <ul>
-                  @for (disease of rabbit.diseases; track disease.slug) {
-                    <li><strong>{{ disease.label }}</strong> {{ disease.description }}</li>
-                  }
-                </ul>
-              </section>
-            }
+        <div class="rabbit-copy">
+          <div class="rabbit-title-row">
+            <h2 [id]="'rabbit-' + rabbitIndex">{{ rabbit.name }}</h2>
+            <span class="rabbit-sex" [attr.aria-label]="sexLabel(rabbit.sex)">{{ sexSymbol(rabbit.sex) }}</span>
+          </div>
+          <p class="rabbit-seeking">{{ seekingHomeLabel(rabbit) }}</p>
 
-            <section class="rabbit-description" aria-label="Opis królika">
-              <h3>Opis</h3>
+          <ul class="rabbit-facts" aria-label="Cechy królika">
+            <li><mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon><span><small>Płeć</small>{{ sexLabel(rabbit.sex) }}</span></li>
+            <li><mat-icon aria-hidden="true">cake</mat-icon><span><small>Wiek</small>{{ ageLabel(rabbit) }}</span></li>
+            <li [class.is-yes]="rabbit.isVaccinated"><mat-icon aria-hidden="true">vaccines</mat-icon><span><small>Szczepienie</small>{{ rabbit.isVaccinated ? 'tak' : 'do ustalenia' }}</span></li>
+            <li [class.is-yes]="rabbit.isCastrated"><mat-icon aria-hidden="true">health_and_safety</mat-icon><span><small>Kastracja</small>{{ rabbit.isCastrated ? 'tak' : 'do ustalenia' }}</span></li>
+            <li [class.is-warning]="rabbit.hasDiseases"><mat-icon aria-hidden="true">medical_services</mat-icon><span><small>Zdrowie</small>{{ healthLabel(rabbit) }}</span></li>
+          </ul>
+
+          @if (rabbit.diseases.length) {
+            <section class="rabbit-diseases" [attr.aria-labelledby]="'rabbit-diseases-' + rabbitIndex">
+              <h3 [id]="'rabbit-diseases-' + rabbitIndex">Choroby i specjalne potrzeby</h3>
+              <ul>
+                @for (disease of rabbit.diseases; track disease.slug) {
+                  <li><strong>{{ disease.label }}</strong> {{ disease.description }}</li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (rabbit.description) {
+            <section class="rabbit-description" [attr.aria-labelledby]="'rabbit-description-' + rabbitIndex">
+              <h3 [id]="'rabbit-description-' + rabbitIndex">O {{ currentListing().rabbits.length > 1 ? 'tym króliku' : 'mnie' }}</h3>
               <div class="rich-content" [innerHTML]="rabbit.description"></div>
             </section>
-          </div>
-        </article>
-      }
-    </div>
-  } @else {
-    <p>Nie znaleziono królików w tym ogłoszeniu.</p>
+          }
+        </div>
+      </article>
+    } @empty {
+      <p class="adoption-empty">Nie znaleziono królików w tym ogłoszeniu.</p>
+    }
+
+    <section class="adoption-contact" aria-labelledby="adoption-contact-title">
+      <div>
+        <h2 id="adoption-contact-title">Kontakt w sprawie adopcji</h2>
+        @if (currentListing().organization) {
+          <p class="adoption-contact-org"><mat-icon aria-hidden="true">home_work</mat-icon>{{ currentListing().organization }}</p>
+        }
+      </div>
+      <div class="adoption-actions">
+        <ng-container [ngTemplateOutlet]="contactActions" />
+      </div>
+    </section>
+  </div>
+</div>
+
+<ng-template #contactActions>
+  <a class="contact-pill is-primary" [href]="'mailto:' + contactEmail()">
+    <mat-icon aria-hidden="true">mail</mat-icon>
+    <span>{{ contactEmail() }}</span>
+  </a>
+  @if (currentListing().contactPhone; as phone) {
+    <a class="contact-pill" [href]="telHref(phone)">
+      <mat-icon aria-hidden="true">call</mat-icon>
+      <span>{{ phone }}</span>
+    </a>
   }
-</section>
+  <button type="button" class="contact-pill is-favorite" [class.is-active]="isFavorite()" [attr.aria-pressed]="isFavorite()" (click)="toggleFavorite()">
+    <mat-icon aria-hidden="true">{{ isFavorite() ? 'favorite' : 'favorite_border' }}</mat-icon>
+    <span>{{ isFavorite() ? 'Obserwujesz' : 'Obserwuj' }}</span>
+  </button>
+</ng-template>
 
 @if (previewImage(); as image) {
   <div class="image-preview-backdrop" role="dialog" aria-modal="true" aria-label="Podgląd zdjęcia" (click)="closeImagePreview()">
