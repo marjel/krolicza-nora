@@ -50,7 +50,13 @@ describe('App', () => {
     expect(compiled.querySelector('.accessibility-tab')).toBeTruthy();
     expect(compiled.querySelector('.site-nav a[href="/konto"]')).toBeFalsy();
     expect(compiled.querySelector('.site-nav a[href="/dostepnosc"]')).toBeFalsy();
-    expect(compiled.querySelector('.language-menu-button')?.textContent).toContain('PL');
+  });
+
+  it('should not offer the English version while language switching is off', async () => {
+    const fixture = await renderWithApiUnavailable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.language-menu-button')).toBeFalsy();
+    expect(document.documentElement.lang).toBe('pl');
   });
 
   it('should not link to the disabled adoption map', async () => {

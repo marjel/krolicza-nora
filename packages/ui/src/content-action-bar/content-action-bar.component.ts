@@ -15,4 +15,9 @@ export interface ContentActionModel {
 export class ContentActionBarComponent {
   readonly actions = input<ContentActionModel[]>([]);
   readonly align = input<'left' | 'right'>('left');
+
+  /** Links to other sites (Facebook, pomagam.pl) open in a new tab. */
+  protected isExternal(url: string): boolean {
+    return /^https?:\/\//i.test(url);
+  }
 }
