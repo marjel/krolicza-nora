@@ -1218,7 +1218,7 @@ export class CmsService {
   }
 
   async deletePage(slug: string) {
-    if (NON_EDITABLE_PAGE_SLUGS.has(slug) || ['home', 'shop', 'blog'].includes(slug)) {
+    if (NON_EDITABLE_PAGE_SLUGS.has(slug) || ['home', 'shop', 'blog', 'media-spolecznosciowe', 'pilna-pomoc'].includes(slug)) {
       throw new Error(`Page ${slug} cannot be deleted`);
     }
 

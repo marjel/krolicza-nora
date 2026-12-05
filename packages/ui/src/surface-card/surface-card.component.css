@@ -9,6 +9,7 @@
   height: 100%;
   overflow: hidden;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: var(--color-card);
   color: var(--color-text);
   padding: 1.25rem;

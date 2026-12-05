@@ -73,6 +73,7 @@
   display: grid;
   gap: 1rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   padding: clamp(1rem, 2vw, 1.5rem);
 }
 
@@ -106,6 +107,7 @@
   display: grid;
   gap: 1rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   padding: clamp(1rem, 2vw, 1.5rem);
 }
 
@@ -224,6 +226,7 @@
 
 .cms-adoption-rabbit {
   border: var(--line-card);
+  border-radius: var(--radius-md);
   padding: clamp(1rem, 2vw, 2rem);
   display: grid;
   gap: 1.25rem;
@@ -238,6 +241,8 @@
 .cms-rabbit-images figure {
   margin: 0;
   border: var(--line-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   padding: 0.75rem;
   display: grid;
   gap: 0.75rem;

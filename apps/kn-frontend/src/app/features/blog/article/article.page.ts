@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -42,7 +42,12 @@ export class ArticlePage {
   private readonly notifications = inject(NotificationService);
   private readonly cmsRefresh = inject(CmsRefreshService);
 
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly bodyRef = viewChild<ElementRef<HTMLElement>>('body');
+  private headingObserver?: IntersectionObserver;
+
   protected readonly commentBody = signal('');
+  protected readonly activeHeading = signal<string | null>(null);
   protected readonly replyBodies = signal<Record<number, string>>({});
   protected readonly user = this.auth.user;
   protected readonly isAdmin = this.auth.isAdmin;
@@ -75,6 +80,65 @@ export class ArticlePage {
       },
     },
   );
+
+  // The article detail has no teaser image; the blog list does, so it serves as the cover.
+  private readonly blog = toSignal(this.contentApi.getBlog(), { initialValue: null });
+  protected readonly coverImage = computed(
+    () => this.blog()?.articles.find((entry) => entry.slug === this.article().slug)?.image ?? null,
+  );
+  protected readonly bodyHtml = computed(() => this.article().main?.body || this.article().body || '');
+  protected readonly toc = computed(() =>
+    [...this.bodyHtml().matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)]
+      .map((match, index) => ({ id: 'sekcja-' + (index + 1), label: this.stripHtml(match[1]) }))
+      .filter((entry) => entry.label),
+  );
+  protected readonly readingMinutes = computed(() => {
+    const words = this.stripHtml(this.bodyHtml()).split(' ').filter(Boolean).length;
+    return words ? Math.max(1, Math.round(words / 200)) : 0;
+  });
+  protected readonly articleDate = computed(() => this.formatDate(this.article().updatedAt));
+  protected readonly authorInitial = computed(() => (this.article().author || 'Królicza Nora').trim().charAt(0).toUpperCase());
+
+  constructor() {
+    // Give the CMS headings stable ids so the table of contents can link and highlight them.
+    afterRenderEffect(() => {
+      const toc = this.toc();
+      const body = this.bodyRef()?.nativeElement;
+      if (!body) return;
+
+      const headings = [...body.querySelectorAll('h2')].filter((heading) => heading.textContent?.trim());
+      headings.forEach((heading, index) => (heading.id = toc[index]?.id ?? ''));
+      this.observeHeadings(headings);
+    });
+    this.destroyRef.onDestroy(() => this.headingObserver?.disconnect());
+  }
+
+  protected scrollToHeading(id: string, event: Event): void {
+    event.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', '#' + id);
+    this.activeHeading.set(id);
+  }
+
+  private observeHeadings(headings: HTMLElement[]): void {
+    this.headingObserver?.disconnect();
+    if (typeof IntersectionObserver === 'undefined' || !headings.length) return;
+
+    this.headingObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length) {
+          this.activeHeading.set((visible[0].target as HTMLElement).id);
+        }
+      },
+      { rootMargin: '-15% 0px -70% 0px' },
+    );
+    headings.forEach((heading) => this.headingObserver?.observe(heading));
+  }
+
+  private stripHtml(value: string): string {
+    return value.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  }
 
   protected submitComment(parentId: number | null = null): void {
     const body = parentId ? (this.replyBodies()[parentId] ?? '').trim() : this.commentBody().trim();
@@ -127,19 +191,11 @@ export class ArticlePage {
     });
   }
 
-  protected articleMeta(): string {
-    const parts = [
-      'Autor: ' + (this.article().author || 'Kr\u00f3licza Nora'),
-      this.article().updatedAt ? 'Aktualizacja: ' + this.formatDate(this.article().updatedAt) : '',
-    ].filter(Boolean);
-    return parts.join(' \u00b7 ');
-  }
-
   protected formatDate(value: string | null | undefined): string {
     if (!value) return '';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' }).format(date);
+    return new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long' }).format(date);
   }
 
   protected normalizedImageAlign(): string {

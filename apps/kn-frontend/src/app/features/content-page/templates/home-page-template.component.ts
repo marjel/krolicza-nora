@@ -1,9 +1,13 @@
-import { Component, ElementRef, computed, effect, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ContentAsideComponent, ContentTagsComponent } from '@krolicza-nora/ui';
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { CmsPageContent } from '../../../core/cms-content';
+import { AdoptionRabbit, CmsPageContent } from '../../../core/cms-content';
+import { ContentApiService } from '../../../core/content-api.service';
+import { ShellTextService } from '../../../layout/shell-text.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
 import { SitePageTemplateComponent } from './site-page-template.component';
 
@@ -11,12 +15,43 @@ gsap.registerPlugin(SplitText);
 
 @Component({
   selector: 'app-home-page-template',
-  imports: [MatIconModule, ContentAsideComponent, ContentTagsComponent, PreloaderComponent, SitePageTemplateComponent],
+  imports: [MatIconModule, RouterLink, ContentAsideComponent, ContentTagsComponent, PreloaderComponent, SitePageTemplateComponent],
   templateUrl: './home-page-template.component.html',
   styleUrl: './home-page-template.component.css',
 })
 export class HomePageTemplateComponent {
   readonly content = input.required<CmsPageContent>();
+  private readonly contentApi = inject(ContentApiService);
+  protected readonly text = inject(ShellTextService).text;
+  private readonly blog = toSignal(this.contentApi.getBlog(), { initialValue: null });
+  private readonly adoptions = toSignal(this.contentApi.getAdoptions(), { initialValue: null });
+
+  // Hero buttons come from the CMS (main buttons of the home page); defaults only when none are set.
+  protected readonly heroButtons = computed(() => {
+    const buttons = (this.content().main?.buttons ?? []).filter((button) => button.label && button.url);
+    return buttons.length
+      ? buttons.slice(0, 2)
+      : [
+          { label: 'Poznaj króliki', url: '/adopcje/kroliczki' },
+          { label: 'Czytaj bloga', url: '/blog' },
+        ];
+  });
+  private readonly articlesByDate = computed(() =>
+    [...(this.blog()?.articles ?? [])].sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')),
+  );
+  protected readonly latestArticle = computed(() => this.articlesByDate()[0] ?? null);
+  protected readonly moreArticles = computed(() => this.articlesByDate().slice(1, 5));
+  protected readonly rabbits = computed(() =>
+    (this.adoptions()?.listings ?? []).flatMap((listing) =>
+      listing.rabbits.slice(0, 1).map((rabbit) => ({
+        slug: listing.slug,
+        name: listing.rabbits.length > 1 ? listing.names.join(' i ') : rabbit.name,
+        sex: listing.rabbits.length > 1 ? '' : rabbit.sex === 'female' ? '♀' : rabbit.sex === 'male' ? '♂' : '',
+        image: rabbit.images[0]?.src ?? null,
+        details: [this.age(rabbit), listing.location].filter(Boolean).join(' · '),
+      })),
+    ),
+  );
   private readonly slideshowBackdrop = viewChild<ElementRef<HTMLElement>>('slideshowBackdrop');
   private readonly slideshowText = viewChild<ElementRef<HTMLElement>>('slideshowText');
   private readonly slideshowAction = viewChild<ElementRef<HTMLElement>>('slideshowAction');
@@ -147,5 +182,18 @@ export class HomePageTemplateComponent {
 
   protected isSlideImageLoaded(src: string): boolean {
     return this.loadedSlideImages().has(src);
+  }
+
+  protected plainText(value: string | null | undefined): string {
+    return (value ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  private age(rabbit: AdoptionRabbit): string {
+    if (!rabbit.birthDate) return '';
+    const months = Math.floor((Date.now() - new Date(rabbit.birthDate).getTime()) / (30.44 * 24 * 3600 * 1000));
+    if (Number.isNaN(months) || months < 0) return '';
+    if (months < 12) return months <= 1 ? 'ok. 1 miesiąca' : `ok. ${months} mies.`;
+    const years = Math.round(months / 12);
+    return years === 1 ? 'ok. 1 roku' : `ok. ${years} lat`;
   }
 }

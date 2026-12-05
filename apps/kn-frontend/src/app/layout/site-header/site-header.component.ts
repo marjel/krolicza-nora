@@ -1,13 +1,13 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { tap } from 'rxjs';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, tap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { AdoptionFavoritesStore } from '../../core/adoption-favorites.store';
 import { ContentApiService } from '../../core/content-api.service';
@@ -16,7 +16,6 @@ import { fallbackNavigation } from '../../core/cms-fallback.data';
 import { LanguageStore } from '../../core/language.store';
 import { NavigationTreeComponent } from '../navigation-tree/navigation-tree.component';
 import { ShellTextService } from '../shell-text.service';
-import { ContentTagsComponent } from '@krolicza-nora/ui';
 import { AdoptionFavoritesDialogComponent } from '../../features/adoptions/adoption-favorites/adoption-favorites-dialog.component';
 import { AccountDialogComponent, AccountDialogData } from '../../features/account/account/account-dialog.component';
 import { AuthStore } from '../../core/auth.store';
@@ -38,8 +37,6 @@ interface SearchResult {
     MatDialogModule,
     MatIconModule,
     MatMenuModule,
-    MatToolbarModule,
-    ContentTagsComponent,
     NavigationTreeComponent,
     RouterLink,
     RouterLinkActive,
@@ -63,10 +60,8 @@ export class SiteHeaderComponent {
   protected readonly mobileMenuOpen = signal(false);
   protected readonly desktopPanelMode = signal<'menu' | 'search' | null>(null);
   protected readonly activeDesktopMenuPath = signal<string | null>(null);
-  protected readonly desktopPanelCollapsed = signal(false);
   protected readonly searchQuery = signal('');
   protected readonly submittedSearchQuery = signal('');
-  protected readonly panelSelectedTags = signal<string[]>([]);
   private readonly adoptionsLoaded = signal(false);
   protected readonly navigation = toSignal(this.contentApi.getNavigation(), { initialValue: fallbackNavigation });
   protected readonly blogContent = toSignal(this.contentApi.getBlog(), { initialValue: { eyebrow: 'Blog', title: 'Blog', body: '', sections: [], articles: [] } });
@@ -75,49 +70,13 @@ export class SiteHeaderComponent {
     { initialValue: { eyebrow: 'Adopcje', title: 'Adopcje', body: '', regions: [], listings: [] } },
   );
   protected readonly contentNavLinks = computed(() => this.navigation().main);
-  protected readonly panelTags = computed(() => {
-    if (this.activeDesktopMenu()?.path !== '/blog') {
-      return [];
-    }
-
-    const tags = new Map<string, { slug: string; label: string; group?: string | null }>();
-    for (const tag of this.blogContent().tags ?? []) {
-      tags.set(tag.slug, tag);
-    }
-    for (const article of this.blogContent().articles) {
-      for (const tag of article.tags ?? []) {
-        tags.set(tag.slug, tag);
-      }
-    }
-
-    return [...tags.values()].sort((first, second) => first.label.localeCompare(second.label));
-  });
-  protected readonly mainNavLinks = computed(() => this.contentNavLinks());
-  protected readonly activeDesktopMenu = computed(() =>
-    this.contentNavLinks().find((link) => link.path === this.activeDesktopMenuPath()),
-  );
-  protected readonly panelBlogArticleLinks = computed(() => {
-    const selected = this.panelSelectedTags();
-    const allTagsSelected = selected.length === this.panelTags().length;
-    const articles = !selected.length || allTagsSelected
-      ? this.blogContent().articles
-      : this.blogContent().articles.filter((article) =>
-          article.tags?.some((tag) => selected.includes(tag.slug)),
-        );
-
-    return articles.map((article) => ({
-      label: article.title || article.slug,
-      path: '/blog/' + article.slug,
-      icon: 'article',
-    }));
-  });
-  protected readonly activeDesktopMenuChildren = computed(() =>
-    this.activeDesktopMenu()?.path === '/blog'
-      ? this.panelBlogArticleLinks()
-      : this.activeDesktopMenu()?.children ?? [],
-  );
-  protected readonly activeDesktopMenuChildrenKey = computed(() =>
-    this.activeDesktopMenuChildren().map((link) => link.path).join('|'),
+  // The Blog menu holds a single link to the article list; listing every article would make it too long.
+  protected readonly mainNavLinks = computed(() =>
+    this.contentNavLinks().map((link) =>
+      link.path === '/blog'
+        ? { ...link, children: [{ label: 'Wszystkie artyku\u0142y', path: '/blog', icon: 'article' }] }
+        : link,
+    ),
   );
   protected readonly accountLink = computed(() => this.navigation().utility.find((link) => link.path === '/konto'));
   protected readonly activeLanguage = computed(() =>
@@ -167,6 +126,9 @@ export class SiteHeaderComponent {
   });
 
   constructor() {
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.closeAll());
     effect(() => {
       this.document.body.classList.toggle('mobile-menu-is-open', this.mobileMenuOpen());
     });
@@ -199,49 +161,57 @@ export class SiteHeaderComponent {
   protected closeDesktopMenu(): void {
     this.activeDesktopMenuPath.set(null);
     this.desktopPanelMode.set(null);
-    this.desktopPanelCollapsed.set(false);
-  }
-
-  protected collapseDesktopPanel(): void {
-    if (this.desktopPanelMode()) {
-      this.desktopPanelCollapsed.set(true);
-    }
   }
 
   protected closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
   }
 
+  protected isDesktopMenuOpen(link: NavLink): boolean {
+    return this.desktopPanelMode() === 'menu' && this.activeDesktopMenuPath() === link.path;
+  }
+
+  protected isSearchOpen(): boolean {
+    return this.desktopPanelMode() === 'search';
+  }
+
   protected toggleDesktopMenu(path: string): void {
-    if (this.activeDesktopMenuPath() === path && this.desktopPanelMode() === 'menu' && !this.desktopPanelCollapsed()) {
-      this.desktopPanelCollapsed.set(true);
+    if (this.desktopPanelMode() === 'menu' && this.activeDesktopMenuPath() === path) {
+      this.closeDesktopMenu();
       return;
     }
 
     this.activeDesktopMenuPath.set(path);
     this.desktopPanelMode.set('menu');
-    this.desktopPanelCollapsed.set(false);
-  }
-
-  protected openDesktopMenuRoot(link: NavLink): void {
-    this.toggleDesktopMenu(link.path);
-    void this.router.navigate([this.routePath(link.path)], { fragment: this.routeFragment(link.path) ?? undefined });
-  }
-
-  protected toggleDesktopPanel(): void {
-    this.desktopPanelCollapsed.update((isCollapsed) => !isCollapsed);
   }
 
   protected toggleSearchPanel(): void {
-    const isOpenSearch = this.desktopPanelMode() === 'search' && !this.desktopPanelCollapsed();
+    const isOpen = this.isSearchOpen();
     this.mobileMenuOpen.set(false);
     this.activeDesktopMenuPath.set(null);
-    this.desktopPanelMode.set('search');
-    this.desktopPanelCollapsed.set(isOpenSearch);
+    this.desktopPanelMode.set(isOpen ? null : 'search');
+    if (!isOpen) {
+      setTimeout(() => this.document.getElementById('content-search-input')?.focus());
+    }
   }
 
   protected toggleMobileMenu(): void {
+    this.closeDesktopMenu();
     this.mobileMenuOpen.update((isOpen) => !isOpen);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected closeAll(): void {
+    this.closeDesktopMenu();
+    this.closeMobileMenu();
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected closeOnOutsideClick(event: MouseEvent): void {
+    const target = event.target as Element | null;
+    if (this.desktopPanelMode() && target && !target.closest('.nav-item, .search-panel, .tool-group, .sheet-tools')) {
+      this.closeDesktopMenu();
+    }
   }
 
   protected updateSearchQuery(event: Event): void {
@@ -262,14 +232,6 @@ export class SiteHeaderComponent {
   }
 
   protected isNavActive(link: NavLink): boolean {
-    if (this.desktopPanelMode() === 'search' && !this.desktopPanelCollapsed()) {
-      return link.path === '__search';
-    }
-
-    if (this.desktopPanelMode() === 'menu' && !this.desktopPanelCollapsed() && this.activeDesktopMenuPath()) {
-      return link.path === this.activeDesktopMenuPath();
-    }
-
     return this.isRouteActive(link.path) || Boolean(link.children?.some((child) => this.isNavRouteActive(child)));
   }
 
@@ -287,19 +249,6 @@ export class SiteHeaderComponent {
       },
       error: () => this.notifications.error('Nie uda\u0142o si\u0119 zaktualizowa\u0107 nazwy elementu menu.'),
     });
-  }
-
-  protected togglePanelTag(slug: string): void {
-    const selected = this.panelSelectedTags().includes(slug)
-      ? this.panelSelectedTags().filter((selectedSlug) => selectedSlug !== slug)
-      : [...this.panelSelectedTags(), slug];
-
-    this.panelSelectedTags.set(selected);
-  }
-
-  protected selectAllPanelTags(): void {
-    const selected = this.panelTags().map((tag) => tag.slug);
-    this.panelSelectedTags.set(selected);
   }
 
   protected searchResultTypeLabel(result: SearchResult): string {

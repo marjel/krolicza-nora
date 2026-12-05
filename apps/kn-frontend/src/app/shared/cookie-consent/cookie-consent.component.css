@@ -16,6 +16,7 @@
   margin-inline: auto;
   padding: 1rem 1.25rem;
   border: var(--line-card);
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-card) 96%, transparent);
   box-shadow: 0 0.75rem 2rem color-mix(in srgb, var(--color-text) 14%, transparent);
   backdrop-filter: blur(0.5rem);

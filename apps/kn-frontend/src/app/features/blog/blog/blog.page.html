@@ -1,21 +1,6 @@
-@if (availableTags().length) {
-  <section class="content-band blog-tags blog-tags-top" aria-label="Filtry tag&oacute;w">
-    <app-content-tags
-      [tags]="availableTags()"
-      [selectable]="true"
-      [selectedSlugs]="selectedTags()"
-      [showSelectAll]="true"
-      selectAllLabel="Wszystkie"
-      (tagToggle)="toggleTag($event)"
-      (selectAll)="selectAllTags()"
-    />
-  </section>
-}
-
 <section class="content-band page-heading" aria-labelledby="blog-title">
   <p class="eyebrow">{{ content().eyebrow }}</p>
   <h1 id="blog-title">{{ content().title }}</h1>
-  <div class="content-title-separator" aria-hidden="true"></div>
 </section>
 
 <section class="content-band page-content">
@@ -53,49 +38,72 @@
   </section>
 }
 
-<div class="blog-list-separator" aria-hidden="true"></div>
 <section class="content-band blog-browser" aria-label="Lista artyku&#322;&oacute;w">
-  <aside class="blog-controls" aria-label="Sortowanie i liczba artyku&#322;&oacute;w">
-    <section class="blog-sort-section" aria-label="Sortowanie">
-      <div class="blog-sort-control">
-        <h4>Sortowanie</h4>
-        <mat-form-field appearance="outline">
-          <mat-label>Sortowanie</mat-label>
-          <mat-select [ngModel]="sortMode()" (ngModelChange)="setSortMode($event)">
-            <mat-option value="newest">Najnowsze artyku&#322;y</mat-option>
-            <mat-option value="oldest">Najstarsze artyku&#322;y</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
-      <div class="blog-sort-control">
-        <h4>Liczba wszystkich artyku&#322;&oacute;w: {{ filteredArticles().length }}</h4>
-        <mat-form-field appearance="outline" class="blog-page-size-field">
-          <mat-label>Artyku&#322;&oacute;w na stronie</mat-label>
-          <mat-select aria-label="Liczba artyku&#322;&oacute;w na stronie" [disabled]="pageSizeDisabled()" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
-            @for (size of pageSizeOptions; track size) {
-              <mat-option [value]="size">{{ size }} na stronie</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </section>
-  </aside>
+  @if (availableTags().length) {
+    <div class="blog-tags" aria-label="Filtry tag&oacute;w">
+      <app-content-tags
+        [tags]="availableTags()"
+        [selectable]="true"
+        [selectedSlugs]="selectedTags()"
+        [showSelectAll]="true"
+        selectAllLabel="Wszystkie"
+        (tagToggle)="toggleTag($event)"
+        (selectAll)="selectAllTags()"
+      />
+    </div>
+  }
 
-  <div class="blog-results">
-    <section class="blog-list content-aside-grid" aria-label="Artyku&#322;y">
-      @for (article of pagedArticles(); track article.slug) {
-        <app-content-aside [content]="articleAside(article)" />
-      } @empty {
-        <p>Brak opublikowanych artyku&#322;&oacute;w.</p>
-      }
-    </section>
+  <div class="blog-toolbar" aria-label="Sortowanie i liczba artyku&#322;&oacute;w">
+    <p class="blog-count">{{ filteredArticles().length }} {{ articlesLabel(filteredArticles().length) }}</p>
+    <div class="blog-selects">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Sortowanie</mat-label>
+        <mat-select [ngModel]="sortMode()" (ngModelChange)="setSortMode($event)">
+          <mat-option value="newest">Najnowsze</mat-option>
+          <mat-option value="oldest">Najstarsze</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="blog-page-size-field">
+        <mat-label>Na stronie</mat-label>
+        <mat-select aria-label="Liczba artyku&#322;&oacute;w na stronie" [disabled]="pageSizeDisabled()" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
+          @for (size of pageSizeOptions; track size) {
+            <mat-option [value]="size">{{ size }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
 
-    <nav
-      class="blog-pagination"
-      [class.is-disabled]="!hasMultiplePages()"
-      [attr.aria-disabled]="!hasMultiplePages()"
-      aria-label="Stronicowanie artyku&#322;&oacute;w"
-    >
+  <div class="blog-cards" aria-label="Artyku&#322;y">
+    @for (article of pagedArticles(); track article.slug) {
+      <a class="blog-card" [routerLink]="'/blog/' + article.slug">
+        <span class="blog-card-photo">
+          @if (article.image; as image) {
+            <img [src]="image.src" [alt]="image.description || ''" loading="lazy" />
+          }
+        </span>
+        <span class="blog-card-copy">
+          @if (article.tags?.length) {
+            <span class="blog-card-tags">
+              @for (tag of (article.tags ?? []).slice(0, 2); track tag.slug) {
+                <span>{{ tag.label }}</span>
+              }
+            </span>
+          }
+          <strong class="blog-card-title">{{ article.title }}</strong>
+          @if (article.excerpt) {
+            <span class="blog-card-excerpt">{{ plainText(article.excerpt) }}</span>
+          }
+          <small class="blog-card-meta">{{ article.author || 'Królicza Nora' }} · {{ formatDate(article.updatedAt) }}</small>
+        </span>
+      </a>
+    } @empty {
+      <p class="blog-empty">Brak artyku&#322;&oacute;w dla wybranych tag&oacute;w.</p>
+    }
+  </div>
+
+  @if (hasMultiplePages()) {
+    <nav class="blog-pagination" aria-label="Stronicowanie artyku&#322;&oacute;w">
       <button type="button" class="secondary-action" [disabled]="pageIndex() === 0" (click)="previousPage()">
         <mat-icon aria-hidden="true">chevron_left</mat-icon>
         <span>Poprzednia</span>
@@ -106,5 +114,5 @@
         <mat-icon aria-hidden="true">chevron_right</mat-icon>
       </button>
     </nav>
-  </div>
+  }
 </section>
