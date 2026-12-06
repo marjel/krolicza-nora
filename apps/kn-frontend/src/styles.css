@@ -207,8 +207,11 @@
   box-sizing: border-box;
 }
 
+/* No global smooth scrolling: the router's jump to the top of a new page would be
+   animated and on phones a touch or late content stops it half-way down. In-page
+   jumps (article contents, petition form) ask for smooth scrolling themselves. */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
