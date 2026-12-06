@@ -1,0 +1,80 @@
+<section class="content-band page-heading">
+  <p class="eyebrow">{{ content().eyebrow }}</p>
+  <h1>{{ content().title }}</h1>
+  <div class="content-title-separator" aria-hidden="true"></div>
+  <app-content-tags [tags]="content().tags ?? []" />
+</section>
+
+@if (content().main?.body || content().body || content().main?.buttons?.length) {
+  <section class="content-band transfer-intro">
+    <div class="transfer-intro-copy">
+      <div class="rich-content" [innerHTML]="content().main?.body || content().body"></div>
+      <app-content-action-bar [actions]="content().main?.buttons ?? []" [align]="content().main?.buttonsAlign ?? 'left'" />
+    </div>
+  </section>
+}
+
+<section class="content-band transfer-layout" [class.has-tiles]="content().sections.length">
+  @if (card(); as card) {
+    <article class="transfer-card" [attr.aria-label]="realTitle(card) || null">
+      @if (realTitle(card); as cardTitle) {
+        <h2>{{ cardTitle }}</h2>
+      }
+
+      @for (block of rows(); track $index) {
+        @if (block.kind === 'row' && block.account; as digits) {
+          <div class="transfer-account">
+            <span class="transfer-account-label">{{ block.label }}</span>
+            <div class="transfer-account-number">
+              <span class="transfer-account-digits">{{ formatAccount(digits) }}</span>
+              <button type="button" class="transfer-copy" (click)="copy(digits)" [class.is-copied]="copied() === digits">
+                <mat-icon aria-hidden="true">{{ copied() === digits ? 'check' : 'content_copy' }}</mat-icon>
+                <span>{{ copied() === digits ? 'Skopiowano' : 'Kopiuj numer' }}</span>
+              </button>
+            </div>
+          </div>
+        } @else if (block.kind === 'row') {
+          <div class="transfer-row">
+            <span class="transfer-row-label">{{ block.label }}</span>
+            <span class="transfer-row-value" [innerHTML]="block.html"></span>
+          </div>
+        } @else {
+          <div class="transfer-note rich-content" [innerHTML]="block.html"></div>
+        }
+      }
+
+      <app-content-action-bar [actions]="card.buttons ?? []" [align]="card.buttonsAlign ?? 'left'" />
+      <p class="visually-hidden" aria-live="polite">{{ copied() ? 'Numer konta skopiowany do schowka.' : '' }}</p>
+    </article>
+  }
+
+  @if (content().sections.length) {
+    <div class="transfer-tiles">
+      @for (section of content().sections; track $index) {
+        <div class="transfer-tile">
+          <mat-icon aria-hidden="true">{{ section.icon || 'info' }}</mat-icon>
+          @if (realTitle(section); as tileTitle) {
+            <strong>{{ tileTitle }}</strong>
+          }
+          @if (section.body) {
+            <div class="rich-content" [innerHTML]="section.body"></div>
+          }
+          @if (tileUrl(section); as url) {
+            @if (url.startsWith('/')) {
+              <a class="transfer-tile-link" [routerLink]="url">
+                <span>{{ section.linkLabel || url }}</span>
+                <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+              </a>
+            } @else {
+              <a class="transfer-tile-link" [href]="url" target="_blank" rel="noopener">
+                <span>{{ section.linkLabel || url }}</span>
+                <mat-icon aria-hidden="true">open_in_new</mat-icon>
+              </a>
+            }
+          }
+          <app-content-action-bar [actions]="section.buttons ?? []" [align]="section.buttonsAlign ?? 'left'" />
+        </div>
+      }
+    </div>
+  }
+</section>

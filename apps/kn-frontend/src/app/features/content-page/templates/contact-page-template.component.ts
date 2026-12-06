@@ -9,6 +9,7 @@ import { ContentActionBarComponent, ContentMediaComponent, ContentTagsComponent 
 
 import { AuthStore } from '../../../core/auth.store';
 import { CmsAsideContent, CmsPageContent } from '../../../core/cms-content';
+import { splitParagraphLines } from '../../../core/cms-rows';
 
 @Component({
   selector: 'app-contact-page-template',
@@ -52,20 +53,9 @@ export class ContactPageTemplateComponent {
   }
 
   /** The API stores the section key as the title when none was given; never show it. */
-  /**
-   * Registry lines are often typed with Shift+Enter, so they arrive as one paragraph with
-   * <br> breaks. Each line becomes its own paragraph (one label / value row in the card),
-   * and empty spacer lines are dropped.
-   */
+  /** Registry lines typed with Shift+Enter become separate label / value rows. */
   protected registryHtml(body: string | null | undefined): string {
-    return (body ?? '')
-      .replace(/<p([^>]*)>([\s\S]*?)<\/p>/gi, (_match, attributes: string, inner: string) =>
-        inner
-          .split(/<br\s*\/?>/i)
-          .map((line) => `<p${attributes}>${line}</p>`)
-          .join(''),
-      )
-      .replace(/<p[^>]*>(?:\s|&nbsp;|&#160;|\u00a0)*<\/p>/gi, '');
+    return splitParagraphLines(body);
   }
 
   protected realTitle(block: CmsAsideContent): string {
