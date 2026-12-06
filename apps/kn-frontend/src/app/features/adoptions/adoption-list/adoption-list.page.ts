@@ -70,6 +70,8 @@ export class AdoptionListPage {
     return this.regionOptions().filter((region) => used.has(region.slug));
   });
   protected readonly moreFiltersOpen = signal(false);
+  /** Phones: quick filters show two rows until expanded. */
+  protected readonly chipsExpanded = signal(false);
   protected readonly hasFilters = computed(() => (
     this.sexFilter() !== 'all'
     || this.ageFilter() !== 'all'

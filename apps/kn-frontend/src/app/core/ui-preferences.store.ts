@@ -11,7 +11,7 @@ export interface ThemeOption {
 export class UiPreferencesStore {
   readonly themes: ThemeOption[] = [
     { name: 'forest', label: 'Las' },
-    { name: 'sunrise', label: 'Ognisty brzuch' },
+    { name: 'sunrise', label: 'Ciepły' },
     { name: 'high-contrast', label: 'Kontrast' },
   ];
 

@@ -171,6 +171,10 @@
     <mat-icon aria-hidden="true">favorite</mat-icon>
     <span>{{ text().favorites }}@if (favorites.count()) { ({{ favorites.count() }}) }</span>
   </button>
+  <a mat-menu-item routerLink="/dostepnosc" (click)="closeMobileMenu()">
+    <mat-icon aria-hidden="true">accessibility_new</mat-icon>
+    <span>{{ accessibilityLink()?.label || text().accessibility }}</span>
+  </a>
 </mat-menu>
 
 <mat-menu #languageMenu="matMenu" class="language-menu-panel" xPosition="before" yPosition="below" [overlapTrigger]="false">

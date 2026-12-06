@@ -3214,3 +3214,23 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Home slideshow text comes from the CMS as HTML (innerHTML), so the template's
+   encapsulated styles do not reach its headings and paragraphs: style them here.
+   Without this the heading took the article colour (dark text on the green box). */
+.home-slideshow-text.rich-content :is(h2, h3, h4) {
+  margin: 0 0 0.5rem;
+  color: inherit;
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
+  line-height: 1.15;
+}
+
+.home-slideshow-text.rich-content p {
+  margin: 0;
+  color: inherit;
+  line-height: 1.5;
+}
+
+.home-slideshow-text.rich-content p + p {
+  margin-top: 0.5rem;
+}

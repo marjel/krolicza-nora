@@ -159,6 +159,9 @@ export class BlogPage {
     this.pageIndex.set(0);
   }
 
+  /** Phones: the tag filter shows two rows until expanded. */
+  protected readonly tagsExpanded = signal(false);
+
   protected readonly allTagsSelected = computed(() => {
     const selected = this.selectedTags();
     const allSlugs = this.allTagSlugs();
