@@ -293,6 +293,8 @@ model CmsPage {
   author       String?
   /// Date shown on the article and used for ordering; can be set by hand for older posts.
   publishedAt  DateTime?
+  facebookPostId       String?  @unique @db.VarChar(191)
+  facebookPermalink    String?  @db.VarChar(512)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -781,4 +783,18 @@ enum PetitionDocumentKind {
   LEGISLATIVE_DRAFT
   JUSTIFICATION
   OTHER
+}
+
+model CmsAuditLog {
+  id          Int      @id @default(autoincrement())
+  actorUserId String?  @db.VarChar(64)
+  actorName   String   @db.VarChar(120)
+  action      String   @db.VarChar(80)
+  entityType  String   @db.VarChar(64)
+  entityId    String?  @db.VarChar(191)
+  summary     String   @db.VarChar(512)
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType])
 }

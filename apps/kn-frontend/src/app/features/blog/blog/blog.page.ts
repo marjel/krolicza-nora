@@ -4,12 +4,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs';
+import { combineLatest, switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
+import { AuthStore } from '../../../core/auth.store';
 import { BlogArticleSummary, imageFocus } from '../../../core/cms-content';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
+import { AdminApiService } from '../../admin/admin/admin-api.service';
 import {
   ContentActionBarComponent,
   ContentAsideComponent,
@@ -19,6 +21,7 @@ import {
 
 const BLOG_SELECTED_TAGS_STORAGE_KEY = 'krolicza-nora-blog-selected-tags-v3';
 type BlogSortMode = 'newest' | 'oldest';
+type BlogStatusFilter = 'all' | 'published' | 'drafts';
 
 interface StoredBlogTagSelection {
   selected: string[];
@@ -45,11 +48,23 @@ export class BlogPage {
   protected readonly imageFocus = imageFocus;
   private readonly contentApi = inject(ContentApiService);
   private readonly cmsRefresh = inject(CmsRefreshService);
+  private readonly auth = inject(AuthStore);
+  private readonly adminApi = inject(AdminApiService);
   private tagsInitialized = false;
 
-  protected readonly content = toSignal(toObservable(this.cmsRefresh.revision).pipe(
-    switchMap(() => this.contentApi.getBlog()),
-  ), {
+  protected readonly isAdmin = this.auth.canManageBlog;
+  protected readonly statusFilter = signal<BlogStatusFilter>('all');
+  protected readonly fbSyncing = signal(false);
+  protected readonly fbSyncMessage = signal<string | null>(null);
+  protected readonly fbSyncError = signal(false);
+
+  protected readonly content = toSignal(
+    combineLatest([
+      toObservable(this.cmsRefresh.revision),
+      toObservable(this.auth.canManageBlog),
+    ]).pipe(
+      switchMap(([, canManageBlog]) => this.contentApi.getBlog(canManageBlog)),
+    ), {
     initialValue: {
       eyebrow: 'Blog',
       title: 'Artykuły',
@@ -87,19 +102,27 @@ export class BlogPage {
     }
     return [...tags.values()].sort((first, second) => first.label.localeCompare(second.label));
   });
+  protected readonly draftCount = computed(() =>
+    this.content().articles.filter((article) => article.isPublished === false).length,
+  );
   protected readonly allTagSlugs = computed(() => this.availableTags().map((tag) => tag.slug));
   protected readonly filteredArticles = computed(() => {
     const selected = this.selectedTags();
     const allSlugs = this.allTagSlugs();
     const allTagsSelected = allSlugs.length > 0 && allSlugs.every((slug) => selected.includes(slug));
+    const status = this.isAdmin() ? this.statusFilter() : 'published';
 
-    if (!selected.length || allTagsSelected) {
-      return this.sortArticles(this.content().articles);
+    let articles = this.content().articles.filter((article) => {
+      if (status === 'drafts') return article.isPublished === false;
+      if (status === 'published') return article.isPublished !== false;
+      return true;
+    });
+
+    if (selected.length && !allTagsSelected && status !== 'drafts') {
+      articles = articles.filter((article) =>
+        selected.some((slug) => article.tags?.some((tag) => tag.slug === slug)),
+      );
     }
-
-    const articles = selected.length
-      ? this.content().articles.filter((article) => selected.some((slug) => article.tags?.some((tag) => tag.slug === slug)))
-      : [];
 
     return this.sortArticles(articles);
   });
@@ -151,6 +174,49 @@ export class BlogPage {
   protected setSortMode(value: BlogSortMode): void {
     this.sortMode.set(value);
     this.pageIndex.set(0);
+  }
+
+  protected setStatusFilter(value: BlogStatusFilter): void {
+    this.statusFilter.set(value);
+    this.pageIndex.set(0);
+  }
+
+  protected syncFromFacebook(): void {
+    if (this.fbSyncing()) return;
+    this.fbSyncing.set(true);
+    this.fbSyncMessage.set(null);
+    this.fbSyncError.set(false);
+
+    this.adminApi.syncFacebookPosts().subscribe({
+      next: (result) => {
+        this.fbSyncing.set(false);
+        if (result.error) {
+          this.fbSyncError.set(true);
+          this.fbSyncMessage.set(result.error);
+          return;
+        }
+        if (result.imported > 0) {
+          this.fbSyncMessage.set(`Zaimportowano ${result.imported} ${this.draftsLabel(result.imported)} z Facebooka.`);
+          this.statusFilter.set('drafts');
+          this.pageIndex.set(0);
+          this.cmsRefresh.notifyContentChanged();
+        } else {
+          this.fbSyncMessage.set('Brak nowych postów do zaimportowania z Facebooka.');
+        }
+      },
+      error: () => {
+        this.fbSyncing.set(false);
+        this.fbSyncError.set(true);
+        this.fbSyncMessage.set('Nie udało się połączyć z synchronizacją Facebooka.');
+      },
+    });
+  }
+
+  private draftsLabel(count: number): string {
+    if (count === 1) return 'nowy szkic';
+    const lastDigit = count % 10;
+    const lastTwo = count % 100;
+    return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'nowe szkice' : 'nowych szkiców';
   }
 
   protected setPageSize(size: number): void {

@@ -110,6 +110,7 @@ jobs:
           cp infra/.env.prod.example infra/.env.prod
           cp infra/.env.staging.example infra/.env.staging
           cp infra/.env.telegram.example infra/.env.telegram
+          cp infra/.env.facebook.example infra/.env.facebook
           docker compose -f infra/docker-compose.yml config --quiet
           docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod config --quiet
           docker compose -f infra/docker-compose.staging.yml --env-file infra/.env.staging config --quiet

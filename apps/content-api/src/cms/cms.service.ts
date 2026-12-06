@@ -33,6 +33,7 @@ interface SessionTokenPayload {
   username?: string;
   email?: string;
   role?: string;
+  scopes?: string[];
   exp?: number;
 }
 type CmsTagDto = {
@@ -182,12 +183,12 @@ export class CmsService {
     }));
   }
 
-  async getBlog(language: string) {
+  async getBlog(language: string, canSeeDrafts = false) {
     return this.withFallback(async () => {
       const [blog, articles] = await Promise.all([
         this.findPage('blog', language),
         this.prisma.cmsPage.findMany({
-          where: { template: 'article', isPublished: true },
+          where: { template: 'article', ...(canSeeDrafts ? {} : { isPublished: true }) },
           include: { translations: true, tags: { include: { tag: true } } },
           orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
         }),
@@ -219,6 +220,8 @@ export class CmsService {
             updatedAt: article.updatedAt,
             publishedAt: article.publishedAt ?? article.createdAt,
             author: article.author ?? null,
+            isPublished: article.isPublished,
+            facebookPermalink: article.facebookPermalink ?? null,
           };
         }),
       };
@@ -243,12 +246,12 @@ export class CmsService {
     }));
   }
 
-  async getArticle(slug: string, language: string, _username = '', authorization = '') {
+  async getArticle(slug: string, language: string, _username = '', authorization = '', canSeeDrafts = false) {
     return this.withFallback(async () => {
       const session = authorization ? this.verifySessionToken(authorization) : null;
       const viewerUserId = session?.sub?.trim() ?? '';
       const article = await this.prisma.cmsPage.findFirst({
-        where: { slug, template: 'article', isPublished: true },
+        where: { slug, template: 'article', ...(canSeeDrafts ? {} : { isPublished: true }) },
         include: {
           translations: true,
           sections: {
@@ -291,6 +294,8 @@ export class CmsService {
         eyebrow: translation?.eyebrow ?? '',
         title: translation?.title ?? article.slug,
         body: translation?.longBody ?? translation?.body ?? '',
+        isPublished: article.isPublished,
+        facebookPermalink: article.facebookPermalink ?? null,
         tags: this.mapCmsTags(article.tags),
         main: mainBlock,
         rightBlock: rightBlock ? this.localizeSection(rightBlock, language) : null,
@@ -314,6 +319,8 @@ export class CmsService {
       eyebrow: 'Blog',
       title: this.isEnglish(language) ? 'Article unavailable' : 'Artykuł niedostępny',
       body: '',
+      isPublished: false,
+      facebookPermalink: null,
       main: {
         body: '',
         buttons: [],
@@ -754,6 +761,62 @@ export class CmsService {
     await (this.prisma as any).animalOrganization.delete({ where: { slug } });
     return { ok: true, slug };
   }
+  async getSystemHealthSummary() {
+    let database: 'ok' | 'error' = 'ok';
+    let publishedArticles = 0;
+    let draftArticles = 0;
+    let adoptionListings = 0;
+    let pendingPetitionMails = 0;
+    let failedPetitionMails = 0;
+    let oldestPendingMailMinutes: number | null = null;
+
+    try {
+      await this.prisma.$queryRaw`SELECT 1`;
+      const [pubCount, draftCount, adoptionsCount, pendingCount, failedCount, oldestPending] = await Promise.all([
+        this.prisma.cmsPage.count({ where: { template: 'article', isPublished: true } }),
+        this.prisma.cmsPage.count({ where: { template: 'article', isPublished: false } }),
+        this.prisma.adoptionListing.count({ where: { isPublished: true } }),
+        this.prisma.petitionMailOutbox.count({ where: { status: 'PENDING' } }),
+        this.prisma.petitionMailOutbox.count({ where: { status: 'FAILED' } }),
+        this.prisma.petitionMailOutbox.findFirst({
+          where: { status: 'PENDING' },
+          orderBy: { createdAt: 'asc' },
+          select: { createdAt: true },
+        }),
+      ]);
+      publishedArticles = pubCount;
+      draftArticles = draftCount;
+      adoptionListings = adoptionsCount;
+      pendingPetitionMails = pendingCount;
+      failedPetitionMails = failedCount;
+      if (oldestPending?.createdAt) {
+        oldestPendingMailMinutes = Math.max(0, Math.round((Date.now() - oldestPending.createdAt.getTime()) / 60_000));
+      }
+    } catch {
+      database = 'error';
+    }
+
+    const mem = process.memoryUsage();
+    return {
+      service: 'content-api',
+      status: database === 'ok' ? 'ok' : 'degraded',
+      database,
+      uptimeSeconds: Math.floor(process.uptime()),
+      memoryRssMb: Math.round(mem.rss / (1024 * 1024)),
+      counts: {
+        publishedArticles,
+        draftArticles,
+        adoptionListings,
+      },
+      petitionMailOutbox: {
+        pending: pendingPetitionMails,
+        failed: failedPetitionMails,
+        oldestPendingMinutes: oldestPendingMailMinutes,
+      },
+      timestamp: new Date().toISOString(),
+    };
+  }
+
   async getAdminSnapshot() {
     return this.withFallback(async () => {
       const prisma = this.prisma as any;

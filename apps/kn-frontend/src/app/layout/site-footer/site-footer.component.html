@@ -1,4 +1,5 @@
 <footer class="site-footer">
+  @if (!isAdminRoute()) {
   <div class="footer-grid">
     <div class="footer-brand">
       <div class="footer-brand-head">
@@ -45,6 +46,7 @@
       }
     </section>
   </div>
+  }
 
   <!-- Only the key links: the full menu is in the header. -->
   <nav class="footer-links" [attr.aria-label]="text().footerLabel">

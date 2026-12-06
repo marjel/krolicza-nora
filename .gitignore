@@ -8,11 +8,13 @@ apps/*/.env.*
 !infra/.env.prod.example
 !infra/.env.staging.example
 !infra/.env.telegram.example
+!infra/.env.facebook.example
 
 # Production secrets
 infra/.env.prod
 infra/.env.staging
 infra/.env.telegram
+infra/.env.facebook
 .run-logs/
 
 # Build output

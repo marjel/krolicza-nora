@@ -5,13 +5,14 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { RouterLink } from '@angular/router';
 
 import { AuthStore } from '../../../core/auth.store';
 import { AccountDialogComponent } from './account-dialog.component';
 
 @Component({
   selector: 'app-account-page',
-  imports: [FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, RouterLink],
   templateUrl: './account.page.html',
 })
 export class AccountPage {

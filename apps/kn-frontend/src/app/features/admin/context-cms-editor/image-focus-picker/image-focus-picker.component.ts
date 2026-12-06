@@ -28,10 +28,16 @@ export interface ImageFocus {
         <span class="focus-picker-preview is-wide"><img [src]="src()" alt="" [style.object-position]="position()" /></span>
         <span class="focus-picker-preview is-tall"><img [src]="src()" alt="" [style.object-position]="position()" /></span>
       </div>
-      <p class="focus-picker-hint">Kliknij na zdjęciu miejsce, które ma być zawsze widoczne (np. pyszczek). Obok podgląd kadru.</p>
+      <p class="focus-picker-hint">Kliknij na zdjęciu miejsce, które ma być zawsze widoczne (np. pyszczek). Małe podglądy pokazują, jak zdjęcie zostanie przycięte.</p>
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+      min-width: 0;
+      container-type: inline-size;
+    }
+
     .focus-picker {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 6rem;
@@ -94,6 +100,23 @@ export interface ImageFocus {
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    /* Narrow card (e.g. rabbit photos): previews go under the photo, side by side. */
+    @container (max-width: 26rem) {
+      .focus-picker {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .focus-picker-photo {
+        justify-self: center;
+      }
+
+      .focus-picker-previews {
+        grid-template-columns: 16fr 7.2fr;
+        max-width: 16rem;
+        align-items: start;
+      }
     }
 
     .focus-picker-hint {
