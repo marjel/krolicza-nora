@@ -18,10 +18,10 @@
           </ul>
         }
       </div>
-      <p>{{ text().footerDescription }}</p>
+      <p>{{ contacts.footerDescription() || text().footerDescription }}</p>
       @if (auth.isAdmin()) {
         <button type="button" class="footer-edit" (click)="cmsEditor.openEdit(socialPagePath)">
-          <mat-icon aria-hidden="true">edit</mat-icon> Profile społecznościowe
+          <mat-icon aria-hidden="true">edit</mat-icon> Opis i profile społecznościowe
         </button>
       }
     </div>
@@ -31,7 +31,7 @@
         <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
       </svg>
       <div>
-        <p><strong>{{ text().urgentFooterTitle }}</strong> {{ text().urgentFooterBody }}</p>
+        <p><strong>{{ contacts.urgentTitle() || text().urgentFooterTitle }}</strong> {{ contacts.urgentLead() || text().urgentFooterBody }}</p>
         <p class="footer-urgent-contacts">
           @for (contact of contacts.urgentContacts(); track contact.url) {
             <a [href]="contact.url">{{ contact.label }}</a>

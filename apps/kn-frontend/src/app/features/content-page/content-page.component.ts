@@ -16,6 +16,7 @@ import { ArticlePageTemplateComponent } from './templates/article-page-template.
 import { BlogPageTemplateComponent } from './templates/blog-page-template.component';
 import { ContactPageTemplateComponent } from './templates/contact-page-template.component';
 import { FundraisersPageTemplateComponent } from './templates/fundraisers-page-template.component';
+import { TransferPageTemplateComponent } from './templates/transfer-page-template.component';
 import { SocialPageTemplateComponent } from './templates/social-page-template.component';
 import { HomePageTemplateComponent } from './templates/home-page-template.component';
 import { VideoPageTemplateComponent } from './templates/video-page-template.component';
@@ -32,6 +33,7 @@ import { VideoPageTemplateComponent } from './templates/video-page-template.comp
     ContactPageTemplateComponent,
     FundraisersPageTemplateComponent,
     SocialPageTemplateComponent,
+    TransferPageTemplateComponent,
     UnderConstructionComponent,
     HomePageTemplateComponent,
     VideoPageTemplateComponent,

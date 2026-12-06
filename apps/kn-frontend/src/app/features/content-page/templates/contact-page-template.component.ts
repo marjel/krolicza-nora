@@ -9,6 +9,7 @@ import { ContentActionBarComponent, ContentMediaComponent, ContentTagsComponent 
 
 import { AuthStore } from '../../../core/auth.store';
 import { CmsAsideContent, CmsPageContent } from '../../../core/cms-content';
+import { splitParagraphLines } from '../../../core/cms-rows';
 
 @Component({
   selector: 'app-contact-page-template',
@@ -52,6 +53,11 @@ export class ContactPageTemplateComponent {
   }
 
   /** The API stores the section key as the title when none was given; never show it. */
+  /** Registry lines typed with Shift+Enter become separate label / value rows. */
+  protected registryHtml(body: string | null | undefined): string {
+    return splitParagraphLines(body);
+  }
+
   protected realTitle(block: CmsAsideContent): string {
     return block.title && block.title !== block.key && !/^section-\d+$/.test(block.title) ? block.title : '';
   }

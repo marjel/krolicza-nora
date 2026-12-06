@@ -103,7 +103,7 @@
       @if (realTitle(registry); as registryTitle) {
         <h2>{{ registryTitle }}</h2>
       }
-      <div class="rich-content" [innerHTML]="registry.body"></div>
+      <div class="rich-content" [innerHTML]="registryHtml(registry.body)"></div>
       <app-content-action-bar [actions]="registry.buttons ?? []" />
     </aside>
   }
