@@ -177,7 +177,11 @@
   border-radius: 0;
 }
 
-.rabbit-gallery img {
+/* Absolute fill: a percentage height inside the centred grid button does not resolve,
+   so the photo kept its own height and object-position (the crop point) had no effect. */
+.rabbit-gallery-image img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
