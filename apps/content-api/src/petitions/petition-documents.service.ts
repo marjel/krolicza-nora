@@ -25,7 +25,7 @@ const PUBLIC_STATUSES = [
 
 /**
  * Document slugs become URL segments next to the petition's own pages
- * (/petycje/:slug/:document), so they must not shadow those routes.
+ * (/dzialania/petycje/:slug/:document), so they must not shadow those routes.
  */
 export const RESERVED_DOCUMENT_SLUGS = [
   'podpisz',

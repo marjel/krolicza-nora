@@ -148,7 +148,7 @@ describe('already confirmed notice', () => {
     );
     expect(subject).toContain('już policzony');
     expect(text).toContain('ponowna deklaracja nie została doliczona');
-    expect(text).toContain('/petycje/zakaz/wycofaj');
+    expect(text).toContain('/dzialania/petycje/zakaz/wycofaj');
     expect(text).not.toContain('token');
     expect(text).not.toContain('jan@example.com');
   });

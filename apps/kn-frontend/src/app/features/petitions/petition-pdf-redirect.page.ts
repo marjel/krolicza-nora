@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
-/** /petycje/:slug/pdf — hands the download over to the API endpoint. */
+/** /dzialania/petycje/:slug/pdf — hands the download over to the API endpoint. */
 @Component({
   selector: 'app-petition-pdf-redirect-page',
   template: '',

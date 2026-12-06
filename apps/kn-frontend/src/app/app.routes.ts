@@ -1,5 +1,17 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { RedirectFunction, Router, Routes } from '@angular/router';
 import { adminGuard, scopeGuard } from './core/admin.guard';
+
+/**
+ * Petitions moved under "Działania fundacji". Links already shared on social media and
+ * in e-mails still point to /petycje/..., so they keep working, including the
+ * #token=... fragment of confirm/withdraw links and any query string.
+ */
+const toActivitiesPetitions: RedirectFunction = ({ url, queryParams, fragment }) =>
+  inject(Router).createUrlTree(['/dzialania/petycje', ...url.map((segment) => segment.path)], {
+    queryParams,
+    fragment: fragment ?? undefined,
+  });
 
 export const routes: Routes = [
   { path: '', title: 'Królicza Nora', loadComponent: () => import('./features/home/home/home.page').then((m) => m.HomePage) },
@@ -39,13 +51,14 @@ export const routes: Routes = [
   { path: 'potwierdzenie-rejestracji', title: 'Potwierdzenie rejestracji', loadComponent: () => import('./features/registration-confirmation/registration-confirmation.page').then((m) => m.RegistrationConfirmationPage) },
   { path: 'reset-hasla', title: 'Ustaw nowe hasło', loadComponent: () => import('./features/password-reset/password-reset.page').then((m) => m.PasswordResetPage) },
   { path: 'dostepnosc', title: 'Dostępność', loadComponent: () => import('./features/accessibility/accessibility/accessibility.page').then((m) => m.AccessibilityPage) },
-  { path: 'petycje', title: 'Petycje', loadComponent: () => import('./features/petitions/petitions-list.page').then((m) => m.PetitionsListPage) },
-  { path: 'petycje/:slug', title: 'Petycja', loadComponent: () => import('./features/petitions/petition-detail.page').then((m) => m.PetitionDetailPage) },
-  { path: 'petycje/:slug/podpisz', title: 'Podpisz petycję', loadComponent: () => import('./features/petitions/petition-sign.page').then((m) => m.PetitionSignPage) },
-  { path: 'petycje/:slug/potwierdz', title: 'Potwierdź poparcie', data: { mode: 'confirm' }, loadComponent: () => import('./features/petitions/petition-token-action.page').then((m) => m.PetitionTokenActionPage) },
-  { path: 'petycje/:slug/wycofaj', title: 'Wycofaj poparcie', data: { mode: 'withdraw' }, loadComponent: () => import('./features/petitions/petition-token-action.page').then((m) => m.PetitionTokenActionPage) },
-  { path: 'petycje/:slug/pdf', title: 'Petycja (PDF)', loadComponent: () => import('./features/petitions/petition-pdf-redirect.page').then((m) => m.PetitionPdfRedirectPage) },
-  { path: 'petycje/:slug/:document', title: 'Petycja', loadComponent: () => import('./features/petitions/petition-detail.page').then((m) => m.PetitionDetailPage) },
+  { path: 'dzialania/petycje', title: 'Petycje', loadComponent: () => import('./features/petitions/petitions-list.page').then((m) => m.PetitionsListPage) },
+  { path: 'dzialania/petycje/:slug', title: 'Petycja', loadComponent: () => import('./features/petitions/petition-detail.page').then((m) => m.PetitionDetailPage) },
+  { path: 'dzialania/petycje/:slug/podpisz', title: 'Podpisz petycję', loadComponent: () => import('./features/petitions/petition-sign.page').then((m) => m.PetitionSignPage) },
+  { path: 'dzialania/petycje/:slug/potwierdz', title: 'Potwierdź poparcie', data: { mode: 'confirm' }, loadComponent: () => import('./features/petitions/petition-token-action.page').then((m) => m.PetitionTokenActionPage) },
+  { path: 'dzialania/petycje/:slug/wycofaj', title: 'Wycofaj poparcie', data: { mode: 'withdraw' }, loadComponent: () => import('./features/petitions/petition-token-action.page').then((m) => m.PetitionTokenActionPage) },
+  { path: 'dzialania/petycje/:slug/pdf', title: 'Petycja (PDF)', loadComponent: () => import('./features/petitions/petition-pdf-redirect.page').then((m) => m.PetitionPdfRedirectPage) },
+  { path: 'dzialania/petycje/:slug/:document', title: 'Petycja', loadComponent: () => import('./features/petitions/petition-detail.page').then((m) => m.PetitionDetailPage) },
+  { path: 'petycje', children: [{ path: '**', redirectTo: toActivitiesPetitions }] },
   { path: 'admin/petycje', title: 'Petycje — panel', canActivate: [adminGuard], loadComponent: () => import('./features/petitions/admin/admin-petitions.page').then((m) => m.AdminPetitionsPage) },
   { path: 'admin/petycje/:id', title: 'Petycja — panel', canActivate: [adminGuard], loadComponent: () => import('./features/petitions/admin/admin-petition-edit.page').then((m) => m.AdminPetitionEditPage) },
   { path: '**', title: 'Królicza Nora', loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },

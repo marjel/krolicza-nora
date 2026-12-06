@@ -106,7 +106,7 @@ describe('PetitionMailService', () => {
     process.env.APP_PUBLIC_URL = 'https://krolicza-nora.com.pl/';
     const message = service.render(PetitionMailTemplate.CONFIRM_SIGNATURE, payload);
     expect(message.subject).toBe('Potwierdź poparcie petycji — Królicza Nora');
-    expect(message.text).toContain('https://krolicza-nora.com.pl/petycje/zakaz/potwierdz#token=tok_123');
+    expect(message.text).toContain('https://krolicza-nora.com.pl/dzialania/petycje/zakaz/potwierdz#token=tok_123');
     expect(message.text).toContain('„Petycja”, wersja 2');
     expect(message.text).not.toContain('jan@example.com');
   });

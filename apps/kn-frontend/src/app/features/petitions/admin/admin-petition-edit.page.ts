@@ -35,7 +35,7 @@ import { adminPetitionError } from './admin-petition-errors';
       <section class="content-band page-content">
         <p class="petition-meta">
           <span class="petition-status" [class.is-active]="p.status === 'ACTIVE'">{{ statusLabel[p.status] }}</span>
-          <span>adres: <a [routerLink]="['/petycje', p.slug]">/petycje/{{ p.slug }}</a></span>
+          <span>adres: <a [routerLink]="['/dzialania/petycje', p.slug]">/dzialania/petycje/{{ p.slug }}</a></span>
           @if (p.publishedAt) { <span>opublikowano {{ p.publishedAt | date: 'medium' }}</span> }
           @if (p.closedAt) { <span>zamknięto {{ p.closedAt | date: 'medium' }}</span> }
         </p>

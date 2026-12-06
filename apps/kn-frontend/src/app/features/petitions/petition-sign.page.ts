@@ -20,9 +20,9 @@ const COUNTRIES = ['PL', 'DE', 'CZ', 'SK', 'LT', 'UA', 'GB', 'IE', 'NL', 'BE', '
   template: `
     <section class="content-band page-heading" aria-labelledby="sign-title">
       @if (petition(); as p) {
-        <a class="petition-back-link" [routerLink]="['/petycje', p.slug]"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToPetition }}</span></a>
+        <a class="petition-back-link" [routerLink]="['/dzialania/petycje', p.slug]"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToPetition }}</span></a>
       } @else {
-        <a class="petition-back-link" routerLink="/petycje"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToList }}</span></a>
+        <a class="petition-back-link" routerLink="/dzialania/petycje"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToList }}</span></a>
       }
       <h1 id="sign-title">{{ t().signTitle }}</h1>
       <div class="content-title-separator" aria-hidden="true"></div>
@@ -42,7 +42,7 @@ const COUNTRIES = ['PL', 'DE', 'CZ', 'SK', 'LT', 'UA', 'GB', 'IE', 'NL', 'BE', '
                   <span>{{ t().resend }}</span>
                   <mat-icon aria-hidden="true">refresh</mat-icon>
                 </button>
-                <a class="secondary-action" [routerLink]="['/petycje', p.slug]">
+                <a class="secondary-action" [routerLink]="['/dzialania/petycje', p.slug]">
                   <span>{{ t().backToPetition }}</span>
                   <mat-icon aria-hidden="true">chevron_right</mat-icon>
                 </a>
@@ -134,7 +134,7 @@ const COUNTRIES = ['PL', 'DE', 'CZ', 'SK', 'LT', 'UA', 'GB', 'IE', 'NL', 'BE', '
               <p class="petition-small">{{ t().draftNote }}</p>
             }
             <div class="petition-actions is-stacked">
-              <a class="secondary-action" [routerLink]="['/petycje', p.slug]">
+              <a class="secondary-action" [routerLink]="['/dzialania/petycje', p.slug]">
                 <span>{{ t().readPetition }}</span>
                 <mat-icon aria-hidden="true">chevron_right</mat-icon>
               </a>
