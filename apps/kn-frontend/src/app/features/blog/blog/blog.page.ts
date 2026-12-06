@@ -206,7 +206,7 @@ export class BlogPage {
   protected articleSummaryMeta(article: BlogArticleSummary): string {
     const meta = [
       'Autor: ' + (article.author || 'Kr\u00f3licza Nora'),
-      article.updatedAt ? 'Aktualizacja: ' + this.formatDate(article.updatedAt) : '',
+      this.articleDate(article) ? this.formatDate(this.articleDate(article)) : '',
     ].filter(Boolean).join(' \u00b7 ');
     return meta;
   }
@@ -270,9 +270,13 @@ export class BlogPage {
     return [...new Set([...selected, ...newSlugs])];
   }
 
+  protected articleDate(article: BlogArticleSummary): string {
+    return article.publishedAt ?? article.updatedAt;
+  }
+
   private sortArticles(articles: BlogArticleSummary[]): BlogArticleSummary[] {
     return [...articles].sort((first, second) => {
-      const newestFirst = this.dateValue(second.updatedAt) - this.dateValue(first.updatedAt);
+      const newestFirst = this.dateValue(this.articleDate(second)) - this.dateValue(this.articleDate(first));
       return this.sortMode() === 'oldest' ? -newestFirst : newestFirst;
     });
   }

@@ -178,7 +178,7 @@ export class CmsEditorDialogComponent {
   }
 
   protected chooseMainImage(page: AdminPage): void {
-    this.imageLibrary.open('Wybierz obraz głównej zawartości').subscribe((asset) => {
+    this.imageLibrary.open('Zdjęcie główne').subscribe((asset) => {
       if (!asset) return;
       page.mainImageSrc = asset.src;
       page.mainImageFocusX = 50;
@@ -201,7 +201,7 @@ export class CmsEditorDialogComponent {
   }
 
   protected chooseShortImage(page: AdminPage): void {
-    this.imageLibrary.open('Wybierz obraz wersji short').subscribe((asset) => {
+    this.imageLibrary.open('Zdjęcie na kafelku').subscribe((asset) => {
       if (!asset) return;
       page.shortImageSrc = asset.src;
       page.shortImageFocusX = 50;
@@ -435,6 +435,8 @@ export class CmsEditorDialogComponent {
     return {
       slug: '',
       template: template === 'page' ? 'site' : template,
+      publishedAt: new Date().toISOString().slice(0, 10),
+      author: '',
       isPublished: false, // new pages start as drafts until "Opublikuj"
       slideshowEnabled: false,
       slideshowIntervalSeconds: 10,

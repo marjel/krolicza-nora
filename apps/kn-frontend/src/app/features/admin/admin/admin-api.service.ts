@@ -139,6 +139,10 @@ export interface AdminPage {
   mainImageFocusX?: number;
   mainImageFocusY?: number;
   mainButtonsAlign?: 'LEFT' | 'RIGHT';
+  /** Article author shown on the site; empty = the foundation. */
+  author?: string | null;
+  /** `YYYY-MM-DD`; publication date shown and used for ordering. */
+  publishedAt?: string | null;
   tagSlugs?: string[];
   tags?: AdminTag[];
   translations: Record<string, AdminTranslation>;

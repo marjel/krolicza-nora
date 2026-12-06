@@ -71,7 +71,7 @@ import { adminPetitionError } from './admin-petition-errors';
 
         @if (draft(); as d) {
           <h2>Szkic wersji {{ d.version }}</h2>
-          <form class="petition-form" (ngSubmit)="save()">
+          <form class="petition-form petition-block" (ngSubmit)="save()">
             <div class="petition-field">
               <label for="title">Tytuł</label>
               <input id="title" name="title" [(ngModel)]="form.title" maxlength="300" />

@@ -97,7 +97,7 @@
           @if (article.excerpt) {
             <span class="blog-card-excerpt">{{ plainText(article.excerpt) }}</span>
           }
-          <small class="blog-card-meta">{{ article.author || 'Królicza Nora' }} · {{ formatDate(article.updatedAt) }}</small>
+          <small class="blog-card-meta">{{ article.author || 'Królicza Nora' }} · {{ formatDate(articleDate(article)) }}</small>
         </span>
       </a>
     } @empty {

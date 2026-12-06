@@ -191,7 +191,7 @@ export class CmsService {
         this.prisma.cmsPage.findMany({
           where: includeDrafts ? { template: 'article' } : { template: 'article', isPublished: true },
           include: { translations: true, tags: { include: { tag: true } } },
-          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+          orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
         }),
       ]);
       const rightBlock = blog.sections.find((section) => this.sectionArea(section.area) === 'RIGHT');
@@ -219,6 +219,8 @@ export class CmsService {
             imageMaxSize: article.shortImageMaxSize,
             tags: this.mapCmsTags(article.tags),
             updatedAt: article.updatedAt,
+            publishedAt: article.publishedAt ?? article.createdAt,
+            author: article.author ?? null,
             isDraft: !article.isPublished,
           };
         }),
@@ -299,6 +301,8 @@ export class CmsService {
         main: mainBlock,
         rightBlock: rightBlock ? this.localizeSection(rightBlock, language) : null,
         updatedAt: article.updatedAt,
+        publishedAt: (article.publishedAt ?? article.createdAt) as Date | null,
+        author: article.author ?? null,
         sections: article.sections
           .filter((section) => this.sectionArea(section.area) !== 'RIGHT')
           .map((section) => this.localizeSection(section, language)),
@@ -312,6 +316,8 @@ export class CmsService {
     }, () => ({
       slug,
       isDraft: false,
+      publishedAt: null,
+      author: null,
       eyebrow: 'Blog',
       title: this.isEnglish(language) ? 'Article unavailable' : 'Artykuł niedostępny',
       body: '',
@@ -845,6 +851,8 @@ export class CmsService {
           mainImageSizeMode: page.mainImageSizeMode,
           mainImageMaxSize: page.mainImageMaxSize,
           mainButtonsAlign: page.mainButtonsAlign,
+          author: page.author ?? '',
+          publishedAt: this.dateInputValue(page.publishedAt ?? page.createdAt),
           tagSlugs: this.mapCmsTags(page.tags).map((tag) => tag.slug),
           tags: this.mapCmsTags(page.tags),
           translations: this.translationMap(page.translations),
@@ -992,6 +1000,8 @@ export class CmsService {
         mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
         mainImageMaxSize: data.mainImageMaxSize ?? null,
         mainButtonsAlign: data.mainButtonsAlign ?? 'LEFT',
+        author: this.optionalText(data.author),
+        publishedAt: this.optionalDate(data.publishedAt),
       },
       create: {
         slug,
@@ -1018,6 +1028,8 @@ export class CmsService {
         mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
         mainImageMaxSize: data.mainImageMaxSize ?? null,
         mainButtonsAlign: data.mainButtonsAlign ?? 'LEFT',
+        author: this.optionalText(data.author),
+        publishedAt: this.optionalDate(data.publishedAt),
       },
     });
 
@@ -1656,6 +1668,17 @@ export class CmsService {
       isVisible: data.isVisible !== false,
       position: Number(data.position ?? 0),
     };
+  }
+
+  private optionalText(value: unknown): string | null {
+    const text = String(value ?? '').trim();
+    return text ? text.slice(0, 191) : null;
+  }
+
+  /** A `YYYY-MM-DD` (or ISO) date from the editor; empty or invalid = now. */
+  private optionalDate(value: unknown): Date {
+    const date = value ? new Date(String(value)) : new Date();
+    return Number.isNaN(date.getTime()) ? new Date() : date;
   }
 
   /** Photo crop point: a whole percent 0–100, centre when missing or invalid. */

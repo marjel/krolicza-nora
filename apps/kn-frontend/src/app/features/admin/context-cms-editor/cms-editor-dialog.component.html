@@ -186,6 +186,18 @@
                 <mat-label>Adres (slug)</mat-label>
                 <input matInput [(ngModel)]="$any(entity).slug" [disabled]="data.mode === 'edit'" />
               </mat-form-field>
+              @if ($any(entity).template === 'article') {
+                <mat-form-field>
+                  <mat-label>Autor</mat-label>
+                  <input matInput [(ngModel)]="$any(entity).author" placeholder="Królicza Nora" />
+                </mat-form-field>
+                <p class="cms-field-hint cms-field-hint-tight">Puste = Królicza Nora. Wpisz autora np. dla posta przeniesionego z Facebooka.</p>
+                <mat-form-field>
+                  <mat-label>Data publikacji</mat-label>
+                  <input matInput type="date" [(ngModel)]="$any(entity).publishedAt" />
+                </mat-form-field>
+                <p class="cms-field-hint cms-field-hint-tight">Data na stronie i kolejność w blogu. Dla starszych wpisów wpisz ich prawdziwą datę.</p>
+              }
               <mat-form-field>
                 <mat-label>Szablon</mat-label>
                 <mat-select [(ngModel)]="$any(entity).template">

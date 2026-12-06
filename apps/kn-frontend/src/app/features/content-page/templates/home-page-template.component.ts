@@ -38,7 +38,7 @@ export class HomePageTemplateComponent {
         ];
   });
   private readonly articlesByDate = computed(() =>
-    [...(this.blog()?.articles ?? [])].sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')),
+    [...(this.blog()?.articles ?? [])].sort((a, b) => (b.publishedAt ?? b.updatedAt ?? '').localeCompare(a.publishedAt ?? a.updatedAt ?? '')),
   );
   protected readonly latestArticle = computed(() => this.articlesByDate()[0] ?? null);
   protected readonly moreArticles = computed(() => this.articlesByDate().slice(1, 5));

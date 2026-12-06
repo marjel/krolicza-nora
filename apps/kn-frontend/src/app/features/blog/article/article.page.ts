@@ -97,7 +97,7 @@ export class ArticlePage {
     const words = this.stripHtml(this.bodyHtml()).split(' ').filter(Boolean).length;
     return words ? Math.max(1, Math.round(words / 200)) : 0;
   });
-  protected readonly articleDate = computed(() => this.formatDate(this.article().updatedAt));
+  protected readonly articleDate = computed(() => this.formatDate(this.article().publishedAt ?? this.article().updatedAt));
   protected readonly authorInitial = computed(() => (this.article().author || 'Królicza Nora').trim().charAt(0).toUpperCase());
 
   constructor() {

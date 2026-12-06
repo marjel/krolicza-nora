@@ -21,7 +21,7 @@ import { adminPetitionError } from './admin-petition-errors';
 
     <section class="content-band page-content">
       <h2>Nowa petycja</h2>
-      <form class="petition-form petition-narrow" (ngSubmit)="create()">
+      <form class="petition-form petition-narrow petition-block" (ngSubmit)="create()">
         <div class="petition-form-row">
           <div class="petition-field">
             <label for="new-title">Tytuł</label>

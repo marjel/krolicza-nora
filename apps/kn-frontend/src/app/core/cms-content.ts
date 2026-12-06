@@ -117,6 +117,8 @@ export interface BlogArticleSummary {
   imageMaxSize?: number | null;
   tags?: CmsContentTag[];
   updatedAt: string;
+  /** Date shown and used for ordering (set by hand for older posts). */
+  publishedAt?: string | null;
   author?: string | null;
 }
 
@@ -141,6 +143,7 @@ export interface BlogArticleContent {
   main?: CmsContentBlock;
   rightBlock?: CmsAsideContent | null;
   updatedAt: string | null;
+  publishedAt?: string | null;
   author?: string | null;
   sections: CmsAsideContent[];
   comments: BlogArticleComment[];
