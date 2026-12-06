@@ -92,9 +92,9 @@ export class CmsEditorDialogComponent {
     if (!draft || this.saving()) return;
     if (!this.prepareDraft(draft)) return;
 
-    const action = this.data.mode === 'add' ? 'dodać' : 'zaktualizować';
+    const action = this.data.mode === 'add' ? 'dodać' : 'zapisać';
     this.confirmation.confirm({
-      title: this.data.mode === 'add' ? 'Dodać zawartość?' : 'Zaktualizować zawartość?',
+      title: this.data.mode === 'add' ? 'Dodać zawartość?' : 'Zapisać zmiany?',
       message: `Czy chcesz ${action} „${this.label(draft)}”?`,
     }).subscribe((confirmed) => {
       if (!confirmed) return;
@@ -104,7 +104,7 @@ export class CmsEditorDialogComponent {
       request.pipe(finalize(() => this.saving.set(false))).subscribe({
         next: () => {
           this.refresh.notifyContentChanged();
-          this.notifications.success(this.data.mode === 'add' ? 'Dodano zawartość.' : 'Zaktualizowano zawartość.');
+          this.notifications.success(this.data.mode === 'add' ? 'Dodano zawartość.' : 'Zapisano zmiany.');
           this.dialogRef.close(true);
         },
         error: (error) => this.notifications.error(error?.error?.message || 'Nie udało się zapisać zawartości.'),
@@ -145,7 +145,7 @@ export class CmsEditorDialogComponent {
   }
 
   protected chooseMainImage(page: AdminPage): void {
-    this.imageLibrary.open('Wybierz obraz głównej zawartości').subscribe((asset) => {
+    this.imageLibrary.open('Zdjęcie główne').subscribe((asset) => {
       if (!asset) return;
       page.mainImageSrc = asset.src;
       page.mainImageFocusX = 50;
@@ -168,7 +168,7 @@ export class CmsEditorDialogComponent {
   }
 
   protected chooseShortImage(page: AdminPage): void {
-    this.imageLibrary.open('Wybierz obraz wersji short').subscribe((asset) => {
+    this.imageLibrary.open('Zdjęcie na kafelku').subscribe((asset) => {
       if (!asset) return;
       page.shortImageSrc = asset.src;
       page.shortImageFocusX = 50;
@@ -259,6 +259,7 @@ export class CmsEditorDialogComponent {
       }
       return;
     }
+
 
     const cleanPath = cleanCmsPath(this.data.path);
     if (this.kind() === 'adoption') {
@@ -399,6 +400,8 @@ export class CmsEditorDialogComponent {
     return {
       slug: '',
       template: template === 'page' ? 'site' : template,
+      publishedAt: new Date().toISOString().slice(0, 10),
+      author: '',
       isPublished: true,
       slideshowEnabled: false,
       slideshowIntervalSeconds: 10,

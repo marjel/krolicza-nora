@@ -289,6 +289,10 @@ model CmsPage {
       mainImageFocusX Int @default(50)
       mainImageFocusY Int @default(50)
       mainButtonsAlign String @default("LEFT")
+  /// Shown as the article author; empty = the foundation.
+  author       String?
+  /// Date shown on the article and used for ordering; can be set by hand for older posts.
+  publishedAt  DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

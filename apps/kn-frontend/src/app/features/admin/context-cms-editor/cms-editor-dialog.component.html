@@ -7,8 +7,8 @@
   @if (loading()) {
     <app-preloader mode="module" label="Ładowanie danych CMS..." />
   } @else if (draft(); as entity) {
-    <div class="cms-dialog-grid">
-      @if (data.mode === 'add') {
+    @if (data.mode === 'add') {
+      <div class="cms-kind-picker">
         <mat-form-field>
           <mat-label>Rodzaj zawartości</mat-label>
           <mat-select [ngModel]="kind()" (ngModelChange)="changeKind($event)">
@@ -16,211 +16,261 @@
             <mat-option value="adoption">Ogłoszenie adopcyjne</mat-option>
           </mat-select>
         </mat-form-field>
-      }
-
-      @if (kind() === 'page') {
-        <mat-form-field>
-          <mat-label>Kategoria nadrzędna</mat-label>
-          <mat-select [ngModel]="parentPath()" (ngModelChange)="parentPath.set($event)">
-            <mat-option value="root">root</mat-option>
-            @for (option of menuHierarchyOptions(); track option.item.id) {
-              <mat-option [value]="option.item.path">
-                <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">
-                  {{ menuLabel(option.item.path, option.item.translations['pl']?.label || option.item.label) }}
-                </span>
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      }
-    </div>
+      </div>
+    }
 
     @switch (kind()) {
       @case ('page') {
-        <section class="cms-dialog-form">
-          <div class="cms-dialog-grid">
-            <mat-form-field><mat-label>Slug</mat-label><input matInput [(ngModel)]="$any(entity).slug" [disabled]="data.mode === 'edit'" /></mat-form-field>
-            <div class="cms-template-controls">
-              <mat-form-field>
-                <mat-label>Template</mat-label>
-                <mat-select [(ngModel)]="$any(entity).template">
-                  <mat-option value="site">site</mat-option>
-                  <mat-option value="adoptions">adoptions</mat-option>
-                  <mat-option value="blog">blog</mat-option>
-                  <mat-option value="article">article</mat-option>
-                  <mat-option value="video">video</mat-option>
-                  <mat-option value="contact">contact</mat-option>
-                  <mat-option value="home">home</mat-option>
-                  <mat-option value="announcements">announcements</mat-option>
-                  <mat-option value="fundraisers">fundraisers</mat-option>
+        <div class="cms-editor-layout">
+          <div class="cms-editor-main">
+            <section class="cms-card" aria-labelledby="cms-content-title">
+              <h3 id="cms-content-title" class="cms-card-title">Treść</h3>
+              <mat-tab-group class="cms-language-tabs">
+                @for (language of languages; track language) {
+                  <mat-tab [label]="language === 'pl' ? 'Polski' : 'English'">
+                    <div class="cms-language-form">
+                      <mat-form-field class="cms-title-field"><mat-label>Tytuł</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].title" /></mat-form-field>
+                      <mat-form-field><mat-label>Nadtytuł (mały napis nad tytułem)</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].eyebrow" /></mat-form-field>
+                      @if ($any(entity).template === 'article') {
+                        <div class="cms-field-block">
+                          <h4>Zajawka</h4>
+                          <p class="cms-field-hint">Krótki tekst na kafelku w liście bloga i na stronie głównej.</p>
+                          <app-rich-text-editor variant="short" [value]="$any(entity).translations[language].shortBody ?? ''" (valueChange)="$any(entity).translations[language].shortBody = $event" />
+                        </div>
+                        <div class="cms-field-block">
+                          <h4>Pełna treść artykułu</h4>
+                          <app-rich-text-editor [value]="$any(entity).translations[language].longBody ?? ''" (valueChange)="$any(entity).translations[language].longBody = $event" />
+                        </div>
+                      } @else {
+                        <div class="cms-field-block">
+                          <h4>Treść strony</h4>
+                          <app-rich-text-editor [value]="$any(entity).translations[language].body ?? ''" (valueChange)="$any(entity).translations[language].body = $event" />
+                        </div>
+                      }
+                      <div class="cms-field-block">
+                        <div class="cms-section-heading">
+                          <h4>Przyciski pod treścią</h4>
+                          <button mat-stroked-button type="button" (click)="addMainButton($any(entity), language)"><mat-icon>add</mat-icon>Dodaj przycisk</button>
+                        </div>
+                        @for (button of $any(entity).translations[language].buttons ?? []; track $index; let buttonIndex = $index) {
+                          <div class="cms-button-row">
+                            <mat-form-field><mat-label>Napis na przycisku</mat-label><input matInput [(ngModel)]="button.label" /></mat-form-field>
+                            <mat-form-field>
+                              <mat-label>Strona docelowa</mat-label>
+                              <mat-select [(ngModel)]="button.url">
+                                <mat-option value="">Brak linku</mat-option>
+                                @for (option of linkHierarchyOptions(); track option.item.id) {
+                                  <mat-option [value]="option.item.path">
+                                    <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">
+                                      {{ menuLabel(option.item.path, option.item.translations['pl']?.label || option.item.label) }}
+                                    </span>
+                                  </mat-option>
+                                }
+                              </mat-select>
+                            </mat-form-field>
+                            <mat-form-field><mat-label>Lub własny link</mat-label><input matInput [(ngModel)]="button.url" /></mat-form-field>
+                            <button mat-icon-button type="button" aria-label="Usuń przycisk" title="Usuń przycisk" (click)="removeMainButton($any(entity), language, buttonIndex)"><mat-icon>delete</mat-icon></button>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </mat-tab>
+                }
+              </mat-tab-group>
+            </section>
+
+            <section class="cms-card" aria-labelledby="cms-main-image-title">
+              <div class="cms-section-heading">
+                <h3 id="cms-main-image-title" class="cms-card-title">Zdjęcie główne</h3>
+                <div class="cms-inline-actions">
+                  <button mat-stroked-button type="button" (click)="chooseMainImage($any(entity))"><mat-icon>photo_library</mat-icon>{{ $any(entity).mainImageSrc ? 'Zmień' : 'Wybierz z biblioteki' }}</button>
+                  @if ($any(entity).mainImageSrc) {
+                    <button mat-stroked-button type="button" (click)="removeMainImage($any(entity))">Usuń</button>
+                  }
+                </div>
+              </div>
+              @if ($any(entity).mainImageSrc) {
+                <app-image-focus-picker [src]="$any(entity).mainImageSrc" [alt]="$any(entity).mainImageAlt" [x]="$any(entity).mainImageFocusX" [y]="$any(entity).mainImageFocusY" (focusChange)="$any(entity).mainImageFocusX = $event.x; $any(entity).mainImageFocusY = $event.y" />
+                <div class="cms-dialog-grid">
+                  <mat-form-field><mat-label>Opis dla niewidomych (alt)</mat-label><input matInput [(ngModel)]="$any(entity).mainImageAlt" /></mat-form-field>
+                  <mat-form-field><mat-label>Podpis pod zdjęciem</mat-label><input matInput [(ngModel)]="$any(entity).mainImageDescription" /></mat-form-field>
+                </div>
+                <details class="cms-advanced">
+                  <summary>Położenie i rozmiar</summary>
+                  <div class="cms-dialog-grid">
+                    <mat-form-field>
+                      <mat-label>Położenie zdjęcia</mat-label>
+                      <mat-select [(ngModel)]="$any(entity).mainImageAlign">
+                        <mat-option value="TOP_LEFT">Góra, do lewej</mat-option>
+                        <mat-option value="TOP_RIGHT">Góra, do prawej</mat-option>
+                        <mat-option value="LEFT">Po lewej, od góry</mat-option>
+                        <mat-option value="RIGHT">Po prawej, od góry</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field>
+                      <mat-label>Ogranicz według</mat-label>
+                      <mat-select [(ngModel)]="$any(entity).mainImageSizeMode">
+                        <mat-option value="WIDTH">Szerokości</mat-option>
+                        <mat-option value="HEIGHT">Wysokości</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field><mat-label>Maksymalny rozmiar (px)</mat-label><input matInput type="number" [(ngModel)]="$any(entity).mainImageMaxSize" /></mat-form-field>
+                  </div>
+                </details>
+              } @else {
+                <p class="cms-field-hint">Brak zdjęcia głównego.</p>
+              }
+              <mat-form-field class="cms-narrow-field">
+                <mat-label>Wyrównanie przycisków</mat-label>
+                <mat-select [(ngModel)]="$any(entity).mainButtonsAlign">
+                  <mat-option value="LEFT">Do lewej</mat-option>
+                  <mat-option value="RIGHT">Do prawej</mat-option>
                 </mat-select>
               </mat-form-field>
-              @if ($any(entity).template === 'home') {
-                <button mat-stroked-button type="button" (click)="toggleSlideshowEditor()">Slideshow</button>
-                <mat-checkbox [(ngModel)]="$any(entity).slideshowEnabled" [disabled]="!hasSlideshow($any(entity))">Użyj</mat-checkbox>
-              }
-            </div>
-          </div>
-          @if ($any(entity).template === 'home' && slideshowEditorOpen()) {
-            <app-cms-slideshow-editor
-              class="cms-full-row"
-              [page]="$any(entity)"
-              [languages]="languages"
-              [linkOptions]="linkHierarchyOptions()"
-            />
-          }
-          <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowana</mat-checkbox>
-          <div class="cms-tag-editor cms-full-row">
-            <mat-form-field>
-              <mat-label>Tagi contentu</mat-label>
-              <mat-select multiple [(ngModel)]="$any(entity).tagSlugs">
-                @for (tag of snapshot()?.tags ?? []; track tag.slug) {
-                  <mat-option [value]="tag.slug">{{ tag.label }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field>
-              <mat-label>Nowy tag</mat-label>
-              <input matInput [ngModel]="newTagLabel()" (ngModelChange)="newTagLabel.set($event)" (keydown.enter)="$event.preventDefault(); addTag($any(entity))" />
-            </mat-form-field>
-            <button mat-stroked-button type="button" class="cms-add-tag-button" (click)="addTag($any(entity))">
-              <span>Dodaj</span>
-              <mat-icon aria-hidden="true">add</mat-icon>
-            </button>
-          </div>
-          @if ($any(entity).template === 'article') {
-            <section class="cms-short-image-settings">
-              <div class="cms-section-heading">
-                <h3>Obraz wersji short</h3>
-                <div class="cms-inline-actions">
-                  <button mat-stroked-button type="button" (click)="chooseShortImage($any(entity))">Wybierz z biblioteki</button>
-                  @if ($any(entity).shortImageSrc) {
-                    <button mat-stroked-button type="button" (click)="removeShortImage($any(entity))">Usuń obraz</button>
-                  }
+            </section>
+
+            @if ($any(entity).template === 'home') {
+              <section class="cms-card" aria-labelledby="cms-slideshow-title">
+                <div class="cms-section-heading">
+                  <h3 id="cms-slideshow-title" class="cms-card-title">Pokaz slajdów</h3>
+                  <div class="cms-inline-actions">
+                    <mat-checkbox [(ngModel)]="$any(entity).slideshowEnabled" [disabled]="!hasSlideshow($any(entity))">Pokazuj na stronie</mat-checkbox>
+                    <button mat-stroked-button type="button" (click)="toggleSlideshowEditor()">{{ slideshowEditorOpen() ? 'Zwiń' : 'Edytuj slajdy' }}</button>
+                  </div>
                 </div>
+                @if (slideshowEditorOpen()) {
+                  <app-cms-slideshow-editor [page]="$any(entity)" [languages]="languages" [linkOptions]="linkHierarchyOptions()" />
+                }
+              </section>
+            }
+
+            <section class="cms-card" aria-labelledby="cms-sections-title">
+              <div class="cms-section-heading">
+                <h3 id="cms-sections-title" class="cms-card-title">Sekcje i prawy panel</h3>
+                <button mat-stroked-button type="button" (click)="addSection($any(entity))"><mat-icon>add</mat-icon>Dodaj sekcję</button>
               </div>
-              @if ($any(entity).shortImageSrc) {
-                <app-image-focus-picker [src]="$any(entity).shortImageSrc" [alt]="$any(entity).shortImageAlt" [x]="$any(entity).shortImageFocusX" [y]="$any(entity).shortImageFocusY" (focusChange)="$any(entity).shortImageFocusX = $event.x; $any(entity).shortImageFocusY = $event.y" />
+              @for (section of $any(entity).sections; track $index; let sectionIndex = $index) {
+                <app-cms-aside-editor
+                  [section]="section"
+                  [languages]="languages"
+                  [linkOptions]="linkHierarchyOptions()"
+                  (remove)="removeSection($any(entity), sectionIndex)"
+                />
+              } @empty {
+                <p class="cms-field-hint">Brak sekcji.</p>
               }
-              <div class="cms-dialog-grid">
-                <mat-form-field><mat-label>Alt obrazu short</mat-label><input matInput [(ngModel)]="$any(entity).shortImageAlt" /></mat-form-field>
-                <mat-form-field><mat-label>Podpis obrazu short</mat-label><input matInput [(ngModel)]="$any(entity).shortImageDescription" /></mat-form-field>
+            </section>
+          </div>
+
+          <aside class="cms-editor-side">
+            <section class="cms-card" aria-labelledby="cms-publish-title">
+              <h3 id="cms-publish-title" class="cms-card-title">Publikacja</h3>
+              <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowana (widoczna na stronie)</mat-checkbox>
+              <mat-form-field>
+                <mat-label>Kategoria nadrzędna</mat-label>
+                <mat-select [ngModel]="parentPath()" (ngModelChange)="parentPath.set($event)">
+                  <mat-option value="root">Brak (najwyższy poziom)</mat-option>
+                  @for (option of menuHierarchyOptions(); track option.item.id) {
+                    <mat-option [value]="option.item.path">
+                      <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">
+                        {{ menuLabel(option.item.path, option.item.translations['pl']?.label || option.item.label) }}
+                      </span>
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>Adres (slug)</mat-label>
+                <input matInput [(ngModel)]="$any(entity).slug" [disabled]="data.mode === 'edit'" />
+              </mat-form-field>
+              @if ($any(entity).template === 'article') {
                 <mat-form-field>
-                  <mat-label>Położenie obrazu short</mat-label>
-                  <mat-select [(ngModel)]="$any(entity).shortImagePosition">
-                    <mat-option value="TOP">Góra</mat-option>
-                    <mat-option value="LEFT">Lewa strona</mat-option>
-                    <mat-option value="RIGHT">Prawa strona</mat-option>
-                    <mat-option value="BOTTOM">Dół</mat-option>
-                  </mat-select>
+                  <mat-label>Autor</mat-label>
+                  <input matInput [(ngModel)]="$any(entity).author" placeholder="Królicza Nora" />
                 </mat-form-field>
+                <p class="cms-field-hint cms-field-hint-tight">Puste = Królicza Nora. Wpisz autora np. dla posta przeniesionego z Facebooka.</p>
                 <mat-form-field>
-                  <mat-label>Ogranicz obraz short według</mat-label>
-                  <mat-select [(ngModel)]="$any(entity).shortImageSizeMode">
-                    <mat-option value="WIDTH">Szerokości</mat-option>
-                    <mat-option value="HEIGHT">Wysokości</mat-option>
-                  </mat-select>
+                  <mat-label>Data publikacji</mat-label>
+                  <input matInput type="date" [(ngModel)]="$any(entity).publishedAt" />
                 </mat-form-field>
-                <mat-form-field><mat-label>Maksymalny rozmiar short (px)</mat-label><input matInput type="number" [(ngModel)]="$any(entity).shortImageMaxSize" /></mat-form-field>
+                <p class="cms-field-hint cms-field-hint-tight">Data na stronie i kolejność w blogu. Dla starszych wpisów wpisz ich prawdziwą datę.</p>
+              }
+              <mat-form-field>
+                <mat-label>Szablon</mat-label>
+                <mat-select [(ngModel)]="$any(entity).template">
+                  <mat-option value="article">Artykuł</mat-option>
+                  <mat-option value="site">Strona</mat-option>
+                  <mat-option value="blog">Blog (lista artykułów)</mat-option>
+                  <mat-option value="adoptions">Adopcje</mat-option>
+                  <mat-option value="video">Wideo</mat-option>
+                  <mat-option value="contact">Kontakt</mat-option>
+                  <mat-option value="home">Strona główna</mat-option>
+                  <mat-option value="announcements">Ogłoszenia</mat-option>
+                  <mat-option value="fundraisers">Zbiórki</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </section>
+
+            <section class="cms-card" aria-labelledby="cms-tags-title">
+              <h3 id="cms-tags-title" class="cms-card-title">Tagi</h3>
+              <mat-form-field>
+                <mat-label>Tagi</mat-label>
+                <mat-select multiple [(ngModel)]="$any(entity).tagSlugs">
+                  @for (tag of snapshot()?.tags ?? []; track tag.slug) {
+                    <mat-option [value]="tag.slug">{{ tag.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <div class="cms-new-tag">
+                <mat-form-field>
+                  <mat-label>Nowy tag</mat-label>
+                  <input matInput [ngModel]="newTagLabel()" (ngModelChange)="newTagLabel.set($event)" (keydown.enter)="$event.preventDefault(); addTag($any(entity))" />
+                </mat-form-field>
+                <button mat-stroked-button type="button" (click)="addTag($any(entity))"><mat-icon>add</mat-icon>Dodaj</button>
               </div>
             </section>
-          }
-          <mat-tab-group>
-            @for (language of languages; track language) {
-              <mat-tab [label]="language.toUpperCase()">
-                <div class="cms-language-form">
-                  <mat-form-field><mat-label>Eyebrow</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].eyebrow" /></mat-form-field>
-                  <mat-form-field><mat-label>Tytuł</mat-label><input matInput [(ngModel)]="$any(entity).translations[language].title" /></mat-form-field>
-                  @if ($any(entity).template === 'article') {
-                    <h3>Short</h3>
-                    <app-rich-text-editor variant="short" [value]="$any(entity).translations[language].shortBody ?? ''" (valueChange)="$any(entity).translations[language].shortBody = $event" />
-                    <h3>Full / long</h3>
-                    <app-rich-text-editor [value]="$any(entity).translations[language].longBody ?? ''" (valueChange)="$any(entity).translations[language].longBody = $event" />
-                  } @else {
-                    <h3>Treść</h3>
-                    <app-rich-text-editor [value]="$any(entity).translations[language].body ?? ''" (valueChange)="$any(entity).translations[language].body = $event" />
-                  }
-                  <div class="cms-section-heading">
-                    <h3>Buttony głównej zawartości</h3>
-                    <button mat-stroked-button type="button" (click)="addMainButton($any(entity), language)">Dodaj button</button>
-                  </div>
-                  @for (button of $any(entity).translations[language].buttons ?? []; track $index; let buttonIndex = $index) {
-                    <div class="cms-dialog-grid">
-                      <mat-form-field><mat-label>Etykieta</mat-label><input matInput [(ngModel)]="button.label" /></mat-form-field>
-                      <mat-form-field>
-                        <mat-label>Strona docelowa</mat-label>
-                        <mat-select [(ngModel)]="button.url">
-                          <mat-option value="">Brak linku</mat-option>
-                          @for (option of linkHierarchyOptions(); track option.item.id) {
-                            <mat-option [value]="option.item.path">
-                              <span class="cms-hierarchy-option" [style.--cms-depth]="option.depth">
-                                {{ menuLabel(option.item.path, option.item.translations['pl']?.label || option.item.label) }}
-                              </span>
-                            </mat-option>
-                          }
-                        </mat-select>
-                      </mat-form-field>
-                      <mat-form-field><mat-label>Lub link ręczny</mat-label><input matInput [(ngModel)]="button.url" /></mat-form-field>
-                      <button mat-stroked-button type="button" (click)="removeMainButton($any(entity), language, buttonIndex)">Usuń button</button>
-                    </div>
+
+            @if ($any(entity).template === 'article') {
+              <section class="cms-card" aria-labelledby="cms-short-image-title">
+                <h3 id="cms-short-image-title" class="cms-card-title">Zdjęcie na kafelku</h3>
+                <p class="cms-field-hint">Pokazuje się w liście bloga i na stronie głównej.</p>
+                @if ($any(entity).shortImageSrc) {
+                  <app-image-focus-picker [src]="$any(entity).shortImageSrc" [alt]="$any(entity).shortImageAlt" [x]="$any(entity).shortImageFocusX" [y]="$any(entity).shortImageFocusY" (focusChange)="$any(entity).shortImageFocusX = $event.x; $any(entity).shortImageFocusY = $event.y" />
+                }
+                <div class="cms-inline-actions">
+                  <button mat-stroked-button type="button" (click)="chooseShortImage($any(entity))"><mat-icon>photo_library</mat-icon>{{ $any(entity).shortImageSrc ? 'Zmień' : 'Wybierz z biblioteki' }}</button>
+                  @if ($any(entity).shortImageSrc) {
+                    <button mat-stroked-button type="button" (click)="removeShortImage($any(entity))">Usuń</button>
                   }
                 </div>
-              </mat-tab>
+                @if ($any(entity).shortImageSrc) {
+                  <mat-form-field><mat-label>Opis dla niewidomych (alt)</mat-label><input matInput [(ngModel)]="$any(entity).shortImageAlt" /></mat-form-field>
+                  <mat-form-field><mat-label>Podpis</mat-label><input matInput [(ngModel)]="$any(entity).shortImageDescription" /></mat-form-field>
+                  <details class="cms-advanced">
+                    <summary>Położenie i rozmiar</summary>
+                    <mat-form-field>
+                      <mat-label>Położenie zdjęcia</mat-label>
+                      <mat-select [(ngModel)]="$any(entity).shortImagePosition">
+                        <mat-option value="TOP">Góra</mat-option>
+                        <mat-option value="LEFT">Lewa strona</mat-option>
+                        <mat-option value="RIGHT">Prawa strona</mat-option>
+                        <mat-option value="BOTTOM">Dół</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field>
+                      <mat-label>Ogranicz według</mat-label>
+                      <mat-select [(ngModel)]="$any(entity).shortImageSizeMode">
+                        <mat-option value="WIDTH">Szerokości</mat-option>
+                        <mat-option value="HEIGHT">Wysokości</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field><mat-label>Maksymalny rozmiar (px)</mat-label><input matInput type="number" [(ngModel)]="$any(entity).shortImageMaxSize" /></mat-form-field>
+                  </details>
+                }
+              </section>
             }
-          </mat-tab-group>
-          <div class="cms-section-heading">
-            <h3>Obraz głównej zawartości</h3>
-            <div class="cms-inline-actions">
-              <button mat-stroked-button type="button" (click)="chooseMainImage($any(entity))">Wybierz z biblioteki</button>
-              @if ($any(entity).mainImageSrc) {
-                <button mat-stroked-button type="button" (click)="removeMainImage($any(entity))">Usuń obraz</button>
-              }
-            </div>
-          </div>
-          @if ($any(entity).mainImageSrc) {
-            <app-image-focus-picker [src]="$any(entity).mainImageSrc" [alt]="$any(entity).mainImageAlt" [x]="$any(entity).mainImageFocusX" [y]="$any(entity).mainImageFocusY" (focusChange)="$any(entity).mainImageFocusX = $event.x; $any(entity).mainImageFocusY = $event.y" />
-          }
-          <div class="cms-dialog-grid">
-            <mat-form-field><mat-label>Alt obrazu</mat-label><input matInput [(ngModel)]="$any(entity).mainImageAlt" /></mat-form-field>
-            <mat-form-field><mat-label>Podpis obrazu</mat-label><input matInput [(ngModel)]="$any(entity).mainImageDescription" /></mat-form-field>
-            <mat-form-field>
-              <mat-label>Położenie obrazu</mat-label>
-              <mat-select [(ngModel)]="$any(entity).mainImageAlign">
-                <mat-option value="TOP_LEFT">Góra, do lewej</mat-option>
-                <mat-option value="TOP_RIGHT">Góra, do prawej</mat-option>
-                <mat-option value="LEFT">Po lewej, od góry</mat-option>
-                <mat-option value="RIGHT">Po prawej, od góry</mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field>
-              <mat-label>Wyrównanie buttonów</mat-label>
-              <mat-select [(ngModel)]="$any(entity).mainButtonsAlign">
-                <mat-option value="LEFT">Do lewej</mat-option>
-                <mat-option value="RIGHT">Do prawej</mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field>
-              <mat-label>Ogranicz według</mat-label>
-              <mat-select [(ngModel)]="$any(entity).mainImageSizeMode">
-                <mat-option value="WIDTH">Szerokości</mat-option>
-                <mat-option value="HEIGHT">Wysokości</mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field><mat-label>Maksymalny rozmiar (px)</mat-label><input matInput type="number" [(ngModel)]="$any(entity).mainImageMaxSize" /></mat-form-field>
-          </div>
-          <div class="cms-section-heading">
-            <h3>Sekcje i prawy panel</h3>
-            <button mat-stroked-button type="button" (click)="addSection($any(entity))">Dodaj sekcję</button>
-          </div>
-          @for (section of $any(entity).sections; track $index; let sectionIndex = $index) {
-            <app-cms-aside-editor
-              [section]="section"
-              [languages]="languages"
-              [linkOptions]="linkHierarchyOptions()"
-              (remove)="removeSection($any(entity), sectionIndex)"
-            />
-          }
-        </section>
+          </aside>
+        </div>
       }
 
       @case ('organization') {
@@ -367,7 +417,7 @@
   }
 </mat-dialog-content>
 
-<mat-dialog-actions align="end" class="cms-dialog-actions">
+<mat-dialog-actions class="cms-dialog-actions">
   <button mat-stroked-button type="button" (click)="close()">Anuluj</button>
-  <button mat-flat-button type="button" [disabled]="!draft() || saving()" (click)="save()">{{ saving() ? 'Zapisywanie...' : data.mode === 'add' ? 'Dodaj' : 'Aktualizuj' }}</button>
+  <button mat-flat-button type="button" [disabled]="!draft() || saving()" (click)="save()">{{ saving() ? 'Zapisywanie…' : data.mode === 'add' ? 'Dodaj' : 'Zapisz' }}</button>
 </mat-dialog-actions>

@@ -633,3 +633,8 @@ fieldset {
     grid-column: 2;
   }
 }
+
+/* Admin: space between a form card and the next heading. */
+.petition-block + h2 {
+  margin-top: 2.5rem;
+}

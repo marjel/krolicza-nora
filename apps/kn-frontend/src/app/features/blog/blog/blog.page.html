@@ -46,7 +46,7 @@
         [selectable]="true"
         [selectedSlugs]="selectedTags()"
         [showSelectAll]="true"
-        selectAllLabel="Wszystkie"
+        [selectAllLabel]="allTagsSelected() ? 'Odznacz wszystkie' : 'Zaznacz wszystkie'"
         (tagToggle)="toggleTag($event)"
         (selectAll)="selectAllTags()"
       />
@@ -94,7 +94,7 @@
           @if (article.excerpt) {
             <span class="blog-card-excerpt">{{ plainText(article.excerpt) }}</span>
           }
-          <small class="blog-card-meta">{{ article.author || 'Królicza Nora' }} · {{ formatDate(article.updatedAt) }}</small>
+          <small class="blog-card-meta">{{ article.author || 'Królicza Nora' }} · {{ formatDate(articleDate(article)) }}</small>
         </span>
       </a>
     } @empty {

@@ -6,8 +6,8 @@
 .cms-slideshow-editor {
   display: grid;
   gap: 1rem;
-  border: var(--line-dashed);
-  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 0;
+  padding: 0;
 }
 
 .cms-slideshow-editor-header,
@@ -47,8 +47,9 @@
   display: grid;
   gap: 1rem;
   min-width: 0;
-  border: var(--line-card);
-  border-radius: var(--radius-md);
+  border: 0;
+  border-radius: var(--radius-lg, 1rem);
+  background: var(--color-surface-muted);
   overflow: hidden;
   padding: clamp(0.75rem, 2vw, 1.25rem);
 }

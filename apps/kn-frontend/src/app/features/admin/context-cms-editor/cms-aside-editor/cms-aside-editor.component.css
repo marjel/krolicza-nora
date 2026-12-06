@@ -7,8 +7,9 @@
   display: grid;
   gap: 1rem;
   min-width: 0;
-  border: var(--line-card);
-  border-radius: var(--radius-md);
+  border: 0;
+  border-radius: var(--radius-lg, 1rem);
+  background: var(--color-surface-muted);
   padding: clamp(1rem, 2vw, 1.5rem);
 }
 

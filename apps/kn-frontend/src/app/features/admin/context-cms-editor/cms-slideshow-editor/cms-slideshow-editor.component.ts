@@ -52,7 +52,7 @@ export class CmsSlideshowEditorComponent {
   }
 
   protected replaceImage(slide: AdminSlideshowSlide): void {
-    this.imageLibrary.open('Zmień zdjęcie slideshow').subscribe((asset) => {
+    this.imageLibrary.open('Zdjęcie slajdu').subscribe((asset) => {
       if (!asset) return;
       slide.assetId = asset.id;
       slide.name = asset.name;

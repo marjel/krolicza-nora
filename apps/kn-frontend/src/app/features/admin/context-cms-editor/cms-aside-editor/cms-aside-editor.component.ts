@@ -27,7 +27,7 @@ export class CmsAsideEditorComponent {
   readonly remove = output<void>();
 
   protected chooseImage(): void {
-    this.imageLibrary.open('Wybierz obraz sekcji').subscribe((asset) => {
+    this.imageLibrary.open('Zdjęcie sekcji').subscribe((asset) => {
       if (!asset) return;
       this.section().media = [{
         assetId: asset.id,
