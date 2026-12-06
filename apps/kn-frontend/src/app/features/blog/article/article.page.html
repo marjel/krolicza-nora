@@ -20,12 +20,6 @@
 
   <div class="article-column">
     <header class="article-header">
-      @if (article().isDraft) {
-        <p class="article-draft-note" role="status">
-          <mat-icon aria-hidden="true">edit_note</mat-icon>
-          <span><strong>Szkic.</strong> Ten artykuł nie jest opublikowany: widzisz go tylko jako administrator.</span>
-        </p>
-      }
       @if (article().tags?.length) {
         <app-content-tags [tags]="article().tags ?? []" />
       } @else if (article().eyebrow) {

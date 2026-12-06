@@ -416,27 +416,14 @@
   margin: 0.5rem 0 0;
 }
 
-.cms-status {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin: 0;
-  padding: 0.7rem 0.9rem;
-  border-radius: var(--radius-lg, 1rem);
-  background: var(--color-primary-soft, #e4efe6);
-  color: var(--color-forest, #12402c);
-  font-weight: 700;
-}
 
-.cms-status.is-draft {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
+
+
 
 /* Sticky action bar */
 .cms-dialog-actions {
   gap: 0.6rem;
-  justify-content: flex-end;
+  justify-content: flex-end !important;
   border-top: 0;
   background: var(--color-card, #fff);
   box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
@@ -449,15 +436,9 @@
   padding-inline: 1.25rem;
 }
 
-.cms-actions-spacer {
-  flex: 1;
-}
 
-.cms-actions-status {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
+
+
 
 @media (max-width: 1023px) {
   .cms-editor-layout {
@@ -475,10 +456,6 @@
     grid-column: 1 / -1;
   }
 
-  .cms-actions-status,
-  .cms-actions-spacer {
-    display: none;
-  }
 
   .cms-dialog-actions {
     flex-wrap: wrap;

@@ -37,12 +37,8 @@ export class CmsController {
   }
 
   @Get('blog')
-  getBlog(
-    @Query('lang') language = 'pl',
-    @Query('drafts') drafts = '',
-    @Headers('authorization') authorization = '',
-  ) {
-    return this.cmsService.getBlog(language, drafts === '1' ? authorization : '');
+  getBlog(@Query('lang') language = 'pl') {
+    return this.cmsService.getBlog(language);
   }
 
   @Get('blog/articles/:slug')

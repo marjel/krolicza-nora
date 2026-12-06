@@ -182,14 +182,12 @@ export class CmsService {
     }));
   }
 
-  /** Drafts (unpublished articles) are listed only for an admin who asks for them. */
-  async getBlog(language: string, draftsAuthorization = '') {
-    const includeDrafts = this.isAdminToken(draftsAuthorization);
+  async getBlog(language: string) {
     return this.withFallback(async () => {
       const [blog, articles] = await Promise.all([
         this.findPage('blog', language),
         this.prisma.cmsPage.findMany({
-          where: includeDrafts ? { template: 'article' } : { template: 'article', isPublished: true },
+          where: { template: 'article', isPublished: true },
           include: { translations: true, tags: { include: { tag: true } } },
           orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
         }),
@@ -221,7 +219,6 @@ export class CmsService {
             updatedAt: article.updatedAt,
             publishedAt: article.publishedAt ?? article.createdAt,
             author: article.author ?? null,
-            isDraft: !article.isPublished,
           };
         }),
       };
@@ -250,10 +247,8 @@ export class CmsService {
     return this.withFallback(async () => {
       const session = authorization ? this.verifySessionToken(authorization) : null;
       const viewerUserId = session?.sub?.trim() ?? '';
-      const viewerIsAdmin = session?.role === 'ADMIN';
       const article = await this.prisma.cmsPage.findFirst({
-        // An admin can open a draft to read and edit it; readers only see published articles.
-        where: viewerIsAdmin ? { slug, template: 'article' } : { slug, template: 'article', isPublished: true },
+        where: { slug, template: 'article', isPublished: true },
         include: {
           translations: true,
           sections: {
@@ -293,7 +288,6 @@ export class CmsService {
 
       return {
         slug: article.slug,
-        isDraft: !article.isPublished,
         eyebrow: translation?.eyebrow ?? '',
         title: translation?.title ?? article.slug,
         body: translation?.longBody ?? translation?.body ?? '',
@@ -315,7 +309,6 @@ export class CmsService {
       };
     }, () => ({
       slug,
-      isDraft: false,
       publishedAt: null,
       author: null,
       eyebrow: 'Blog',
@@ -1572,10 +1565,6 @@ export class CmsService {
       username: displayName || id,
       role: session.role === 'ADMIN' ? 'ADMIN' : 'USER',
     };
-  }
-
-  private isAdminToken(authorization: string): boolean {
-    return Boolean(authorization) && this.verifySessionToken(authorization)?.role === 'ADMIN';
   }
 
   private verifySessionToken(authorization: string): SessionTokenPayload | null {

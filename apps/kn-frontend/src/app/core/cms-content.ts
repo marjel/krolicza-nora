@@ -106,8 +106,6 @@ export interface CmsContentTag {
 
 export interface BlogArticleSummary {
   slug: string;
-  /** Unpublished; only an admin gets drafts from the API. */
-  isDraft?: boolean;
   eyebrow: string;
   title: string;
   excerpt: string;
@@ -135,7 +133,6 @@ export interface BlogContent {
 
 export interface BlogArticleContent {
   slug: string;
-  isDraft?: boolean;
   eyebrow: string;
   title: string;
   body: string;

@@ -165,10 +165,7 @@
           <aside class="cms-editor-side">
             <section class="cms-card" aria-labelledby="cms-publish-title">
               <h3 id="cms-publish-title" class="cms-card-title">Publikacja</h3>
-              <p class="cms-status" [class.is-draft]="!$any(entity).isPublished">
-                <mat-icon aria-hidden="true">{{ $any(entity).isPublished ? 'public' : 'edit_note' }}</mat-icon>
-                {{ $any(entity).isPublished ? 'Opublikowana: widoczna dla wszystkich' : 'Szkic: widoczny tylko dla administratorów' }}
-              </p>
+              <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowana (widoczna na stronie)</mat-checkbox>
               <mat-form-field>
                 <mat-label>Kategoria nadrzędna</mat-label>
                 <mat-select [ngModel]="parentPath()" (ngModelChange)="parentPath.set($event)">
@@ -421,22 +418,6 @@
 </mat-dialog-content>
 
 <mat-dialog-actions class="cms-dialog-actions">
-  @if (isPageDraft()) {
-    <p class="cms-actions-status" [class.is-draft]="!wasPublished()">
-      {{ wasPublished() ? 'Zmiany w opublikowanej stronie są widoczne od razu po zapisaniu.' : 'Szkic widzą tylko administratorzy.' }}
-    </p>
-  }
-  <span class="cms-actions-spacer"></span>
   <button mat-stroked-button type="button" (click)="close()">Anuluj</button>
-  @if (isPageDraft()) {
-    @if (wasPublished()) {
-      <button mat-stroked-button type="button" [disabled]="saving()" (click)="save('draft')">Cofnij do szkicu</button>
-      <button mat-flat-button type="button" [disabled]="saving()" (click)="save('publish')">{{ saving() ? 'Zapisywanie…' : 'Zapisz zmiany' }}</button>
-    } @else {
-      <button mat-stroked-button type="button" [disabled]="saving()" (click)="save('draft')">{{ saving() ? 'Zapisywanie…' : 'Zapisz szkic' }}</button>
-      <button mat-flat-button type="button" [disabled]="saving()" (click)="save('publish')">Opublikuj</button>
-    }
-  } @else {
-    <button mat-flat-button type="button" [disabled]="!draft() || saving()" (click)="save()">{{ saving() ? 'Zapisywanie…' : data.mode === 'add' ? 'Dodaj' : 'Zapisz' }}</button>
-  }
+  <button mat-flat-button type="button" [disabled]="!draft() || saving()" (click)="save()">{{ saving() ? 'Zapisywanie…' : data.mode === 'add' ? 'Dodaj' : 'Zapisz' }}</button>
 </mat-dialog-actions>

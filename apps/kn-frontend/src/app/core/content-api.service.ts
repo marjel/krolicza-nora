@@ -37,16 +37,8 @@ export class ContentApiService {
     return this.getWithFallback<CmsPageContent>(`pages/${slug}`, { slug, template: 'site', eyebrow: '', title: slug, body: '', sections: [] });
   }
 
-  /** `includeDrafts` lists unpublished articles too; the API honours it only for an admin token. */
-  getBlog(includeDrafts = false): Observable<BlogContent> {
-    const fallback: BlogContent = { eyebrow: 'Blog', title: 'Artykuły', body: '', sections: [], articles: [] };
-    if (!includeDrafts) return this.getWithFallback<BlogContent>('blog', fallback);
-    return this.http
-      .get<BlogContent>(`${this.baseUrl}/blog`, {
-        headers: this.authHeaders(),
-        params: { lang: this.language.activeLanguage(), drafts: '1', revision: String(Date.now()) },
-      })
-      .pipe(catchError(() => of(fallback)));
+  getBlog(): Observable<BlogContent> {
+    return this.getWithFallback<BlogContent>('blog', { eyebrow: 'Blog', title: 'Artykuły', body: '', sections: [], articles: [] });
   }
 
   getArticle(slug: string): Observable<BlogArticleContent> {
