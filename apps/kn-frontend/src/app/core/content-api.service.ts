@@ -37,8 +37,18 @@ export class ContentApiService {
     return this.getWithFallback<CmsPageContent>(`pages/${slug}`, { slug, template: 'site', eyebrow: '', title: slug, body: '', sections: [] });
   }
 
-  getBlog(): Observable<BlogContent> {
-    return this.getWithFallback<BlogContent>('blog', { eyebrow: 'Blog', title: 'Artykuły', body: '', sections: [], articles: [] });
+  getBlog(includeDrafts = false): Observable<BlogContent> {
+    if (!includeDrafts) {
+      return this.getWithFallback<BlogContent>('blog', { eyebrow: 'Blog', title: 'Artykuły', body: '', sections: [], articles: [] });
+    }
+    return this.http.get<BlogContent>(`${this.baseUrl}/blog`, {
+      headers: this.authHeaders(),
+      params: {
+        lang: this.language.activeLanguage(),
+        includeDrafts: 'true',
+        revision: String(Date.now()),
+      },
+    }).pipe(catchError(() => of({ eyebrow: 'Blog', title: 'Artykuły', body: '', sections: [], articles: [] })));
   }
 
   getArticle(slug: string): Observable<BlogArticleContent> {

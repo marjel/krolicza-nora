@@ -16,6 +16,17 @@ export class AuthStore {
   readonly isLoggedIn = computed(() => Boolean(this.session()));
   readonly isAdmin = computed(() => this.session()?.role === 'admin');
   readonly hasScope = (scope: UserScope) => computed(() => this.session()?.scopes?.includes(scope) ?? false);
+  readonly hasAnyScope = (scopes: UserScope[]) =>
+    computed(() => this.isAdmin() || scopes.some((scope) => this.session()?.scopes?.includes(scope) ?? false));
+  readonly canManageBlog = computed(
+    () => this.isAdmin() || (this.session()?.scopes?.includes('blog:manage') ?? false) || (this.session()?.scopes?.includes('cms:admin') ?? false),
+  );
+  readonly canManageAdoptions = computed(
+    () => this.isAdmin() || (this.session()?.scopes?.includes('adoptions:manage') ?? false) || (this.session()?.scopes?.includes('cms:admin') ?? false),
+  );
+  readonly canManageCms = computed(
+    () => this.isAdmin() || (this.session()?.scopes?.includes('cms:admin') ?? false),
+  );
 
   login(username: string, password: string) {
     return this.http.post<SessionUser>('/api/auth/login', { username, password }).pipe(

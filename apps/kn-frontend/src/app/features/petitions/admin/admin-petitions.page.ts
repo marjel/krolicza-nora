@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 
+import { ConfirmationService } from '../../../core/confirmation.service';
 import { NotificationService } from '../../../core/notification.service';
 import { AdminPetitionSummary, PetitionsApiService, petitionErrorCode } from '../petitions-api.service';
 import { adminPetitionError } from './admin-petition-errors';
@@ -52,6 +53,19 @@ import { adminPetitionError } from './admin-petition-errors';
               <span>potwierdzone: {{ petition.confirmedCount | number }}</span>
               @if (petition.publishedAt) { <span>opublikowano {{ petition.publishedAt | date: 'mediumDate' }}</span> }
             </p>
+            <div class="petition-actions" style="margin-top: 0.75rem;">
+              <a mat-stroked-button [routerLink]="['/admin/petycje', petition.id]">Edytuj</a>
+              @if (petition.status === 'ACTIVE') {
+                <button mat-stroked-button type="button" [disabled]="busy()" (click)="closePetition(petition)">
+                  Zatrzymaj podpisy
+                </button>
+              }
+              @if (petition.status !== 'ARCHIVED') {
+                <button mat-stroked-button type="button" [disabled]="busy()" (click)="archivePetition(petition)">
+                  Ukryj (archiwizuj)
+                </button>
+              }
+            </div>
           </li>
         } @empty {
           <li>Brak petycji.</li>
@@ -64,6 +78,7 @@ export class AdminPetitionsPage {
   private readonly api = inject(PetitionsApiService);
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificationService);
+  private readonly confirm = inject(ConfirmationService);
 
   protected readonly statusLabel: Record<string, string> = { DRAFT: 'Szkic', ACTIVE: 'Aktywna', CLOSED: 'Zamknięta', ARCHIVED: 'Archiwum' };
   protected readonly petitions = signal<AdminPetitionSummary[]>([]);
@@ -105,6 +120,48 @@ export class AdminPetitionsPage {
         this.busy.set(false);
         this.notifications.error(adminPetitionError(petitionErrorCode(error)));
       },
+    });
+  }
+
+  protected closePetition(petition: AdminPetitionSummary): void {
+    this.confirm.confirm({
+      title: 'Zatrzymać zbieranie podpisów?',
+      message: `Petycja „${petition.title}” zostanie zamknięta — nie będzie można składać nowych podpisów, ale pozostanie widoczna z końcowym licznikiem.`,
+    }).subscribe((ok) => {
+      if (!ok) return;
+      this.busy.set(true);
+      this.api.adminClose(petition.id).subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.petitions.update((list) => list.map((p) => (p.id === petition.id ? { ...p, status: 'CLOSED' } : p)));
+          this.notifications.success('Zamknięto zbieranie nowych podpisów.');
+        },
+        error: (error) => {
+          this.busy.set(false);
+          this.notifications.error(adminPetitionError(petitionErrorCode(error)));
+        },
+      });
+    });
+  }
+
+  protected archivePetition(petition: AdminPetitionSummary): void {
+    this.confirm.confirm({
+      title: 'Ukryć petycję w archiwum?',
+      message: `Petycja „${petition.title}” zostanie ukryta i zarchiwizowana (nie będzie można jej podpisywać).`,
+    }).subscribe((ok) => {
+      if (!ok) return;
+      this.busy.set(true);
+      this.api.adminArchive(petition.id).subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.petitions.update((list) => list.map((p) => (p.id === petition.id ? { ...p, status: 'ARCHIVED' } : p)));
+          this.notifications.success('Petycja została ukryta (zarchiwizowana).');
+        },
+        error: (error) => {
+          this.busy.set(false);
+          this.notifications.error(adminPetitionError(petitionErrorCode(error)));
+        },
+      });
     });
   }
 }

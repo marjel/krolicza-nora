@@ -19,6 +19,14 @@
   </aside>
 
   <div class="article-column">
+    @if (article().isPublished === false) {
+      <div class="article-draft-banner" role="status">
+        <mat-icon aria-hidden="true">edit_note</mat-icon>
+        <span>
+          <strong>Szkic</strong> — ten artykuł jest widoczny tylko dla administratorów. Użyj edytora CMS i zaznacz „Opublikowana”, aby go opublikować.
+        </span>
+      </div>
+    }
     <header class="article-header">
       @if (article().tags?.length) {
         <app-content-tags [tags]="article().tags ?? []" />

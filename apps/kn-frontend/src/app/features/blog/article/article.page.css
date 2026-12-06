@@ -3,6 +3,25 @@
   min-width: 0;
 }
 
+.article-draft-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1.1rem;
+  border: 2px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  color: var(--color-text-strong);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.article-draft-banner mat-icon {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
 /* Reading layout: table of contents on the left, one narrow column for the text. */
 .article-page {
   display: grid;

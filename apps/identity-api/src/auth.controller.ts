@@ -6,7 +6,9 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Get('health')
-  health() { return { service: 'identity-api', status: 'ok' }; }
+  health() {
+    return this.auth.health();
+  }
 
   @Get('session')
   session(@Headers('authorization') authorization = '') {
@@ -80,5 +82,35 @@ export class AuthController {
     @Body() body: { username?: string; firstName?: string; lastName?: string; phone?: string; city?: string; deliveryAddresses?: unknown[] },
   ) {
     return this.auth.updateProfile(authorization, body);
+  }
+
+  @Get('admin/users')
+  listAdminUsers(@Headers('authorization') authorization = '') {
+    return this.auth.listAdminUsers(authorization);
+  }
+
+  @Put('admin/users/:id/access')
+  updateAdminUserAccess(
+    @Headers('authorization') authorization = '',
+    @Param('id') id: string,
+    @Body() body: { role?: 'admin' | 'user' | 'ADMIN' | 'USER'; scopes?: string[]; isActive?: boolean },
+  ) {
+    return this.auth.updateAdminUserAccess(authorization, id, body);
+  }
+
+  @Post('admin/users/:id/confirm-email')
+  confirmAdminUserEmail(
+    @Headers('authorization') authorization = '',
+    @Param('id') id: string,
+  ) {
+    return this.auth.confirmAdminUserEmail(authorization, id);
+  }
+
+  @Post('admin/users/:id/resend-confirmation')
+  resendAdminUserConfirmation(
+    @Headers('authorization') authorization = '',
+    @Param('id') id: string,
+  ) {
+    return this.auth.resendAdminUserConfirmation(authorization, id);
   }
 }

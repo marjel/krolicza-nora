@@ -11,6 +11,11 @@ const TIMEZONE = process.env.ALERT_TIMEZONE || 'Europe/Warsaw';
 
 const DOCKER_SOCKET = process.env.DOCKER_SOCKET || '/var/run/docker.sock';
 const CONTAINER_PREFIX = process.env.WATCH_CONTAINER_PREFIX || 'krolicza_nora_';
+const CONTAINER_SUFFIX = process.env.WATCH_CONTAINER_SUFFIX || '';
+const CONTAINER_EXCLUDE = (process.env.WATCH_CONTAINER_EXCLUDE || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 const SELF_NAME = process.env.SELF_CONTAINER_NAME || 'krolicza_nora_telegram_monitor_prod';
 
 const SITE_CHECK_INTERVAL_MS = Number(process.env.SITE_CHECK_INTERVAL_SECONDS || 30) * 1000;
@@ -128,8 +133,10 @@ function cleanContainerName(name) {
 function shouldWatch(name) {
   const clean = cleanContainerName(name);
   if (!clean || clean === SELF_NAME) return false;
-  if (!CONTAINER_PREFIX) return true;
-  return clean.startsWith(CONTAINER_PREFIX);
+  if (CONTAINER_PREFIX && !clean.startsWith(CONTAINER_PREFIX)) return false;
+  if (CONTAINER_SUFFIX && !clean.endsWith(CONTAINER_SUFFIX)) return false;
+  if (CONTAINER_EXCLUDE.some((pattern) => clean.includes(pattern))) return false;
+  return true;
 }
 
 function sleep(ms) {

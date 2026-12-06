@@ -118,6 +118,8 @@ export interface BlogArticleSummary {
   /** Date shown and used for ordering (set by hand for older posts). */
   publishedAt?: string | null;
   author?: string | null;
+  isPublished?: boolean;
+  facebookPermalink?: string | null;
 }
 
 export interface BlogContent {
@@ -142,6 +144,8 @@ export interface BlogArticleContent {
   updatedAt: string | null;
   publishedAt?: string | null;
   author?: string | null;
+  isPublished?: boolean;
+  facebookPermalink?: string | null;
   sections: CmsAsideContent[];
   comments: BlogArticleComment[];
   rating: { average: number; count: number; userValue: number | null };
