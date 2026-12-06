@@ -19,7 +19,8 @@ export const routes: Routes = [
   { path: 'fundacja/cel', title: 'Cel fundacji', data: { cmsSlug: 'cel' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'fundacja/o-fundacji', title: 'Fundacja Króliczej Nory', data: { cmsSlug: 'o-fundacji' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'fundacja/statut', title: 'Statut', data: { cmsSlug: 'statut' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
-  { path: 'fundacja/dane', title: 'Dane fundacji', data: { cmsSlug: 'dane' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
+  // Registry data and contact are one page ("Dane i kontakt" in the menu); old links still work.
+  { path: 'fundacja/dane', pathMatch: 'full', redirectTo: 'kontakt' },
   { path: 'fundacja/historia', title: 'Historia Króliczej Nory', data: { cmsSlug: 'historia' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'dzialania', title: 'Działania fundacji', data: { cmsSlug: 'dzialania' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'dzialania/interwencje', title: 'Interwencje', data: { cmsSlug: 'interwencje' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
@@ -31,7 +32,7 @@ export const routes: Routes = [
   { path: 'jak-pomoc/konto', title: 'Konto fundacji', data: { cmsSlug: 'konto-fundacji' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'pilna-pomoc', title: 'Pilna pomoc', data: { cmsSlug: 'pilna-pomoc' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'fundacja/adopcje', title: 'Króliczki do adopcji', data: { cmsSlug: 'adopcje' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
-  { path: 'kontakt', title: 'Kontakt', data: { cmsSlug: 'kontakt' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
+  { path: 'kontakt', title: 'Dane i kontakt', data: { cmsSlug: 'kontakt' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'konto', title: 'Konto', loadComponent: () => import('./features/account/account/account.page').then((m) => m.AccountPage) },
   { path: 'admin', title: 'Panel administratora', canActivate: [adminGuard], loadComponent: () => import('./features/admin/panel/admin-panel.page').then((m) => m.AdminPanelPage) },
   { path: 'admin/search-console', title: 'Google Search Console', canActivate: [scopeGuard(['analytics:read', 'cms:admin'])], loadComponent: () => import('./features/admin/search-console/search-console.page').then((m) => m.SearchConsolePage) },
