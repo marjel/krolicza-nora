@@ -42,6 +42,9 @@
   display: block;
   height: 2.25rem;
   width: auto;
+  /* The bunny ears add height at the top, so the lettering sat below the bar's centre;
+     lift the logo by a tenth of its height to centre the text visually. */
+  transform: translateY(-10%);
 }
 
 /* Desktop navigation */
