@@ -46,6 +46,11 @@ export class StrictBody {
     }
   }
 
+  /** The untouched value, for nested input validated elsewhere. */
+  raw(key: string): unknown {
+    return this.body[key];
+  }
+
   has(key: string): boolean {
     return this.body[key] !== undefined;
   }

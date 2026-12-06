@@ -79,6 +79,7 @@ export class PetitionDocumentsService {
         slug: document.slug,
         kind: document.kind,
         title: version.title,
+        tabLabel: document.label ?? version.title,
         statusLabel: version.statusLabel,
         version: version.version,
         publishedAt: version.publishedAt!.toISOString(),
@@ -101,6 +102,7 @@ export class PetitionDocumentsService {
       kind: document.kind,
       version: current.version,
       title: current.title,
+      tabLabel: document.label ?? current.title,
       statusLabel: current.statusLabel,
       content: current.content,
       contentHash: current.contentHash,
@@ -238,7 +240,10 @@ export class PetitionDocumentsService {
     session: PetitionAdminSession,
   ) {
     const document = await this.requireDocument(petitionId, documentId);
-    const body = new StrictBody(raw, ['slug', 'kind', 'position']);
+    const body = new StrictBody(raw, ['slug', 'kind', 'position', 'label']);
+    const label = body.has('label')
+      ? (body.string('label', { max: 80, optional: true }) ?? null)
+      : undefined;
     const slug = body.has('slug') ? this.readSlug(body) : undefined;
     const kind = this.readKind(body);
     const position = body.has('position') ? this.readPosition(body) : undefined;
@@ -266,6 +271,7 @@ export class PetitionDocumentsService {
         ...(slug ? { slug } : {}),
         ...(kind ? { kind } : {}),
         ...(position !== undefined ? { position } : {}),
+        ...(label !== undefined ? { label } : {}),
       },
     });
     await this.audit(

@@ -17,7 +17,15 @@ export class ContextCmsEditorService {
 
   canManage(path: string): boolean {
     const cleanPath = cleanCmsPath(path);
-    return !['/konto', '/dostepnosc', '/admin'].includes(cleanPath) && !cleanPath.startsWith('__');
+    // Admin screens and individual petitions are edited in their own panels;
+    // the list page /petycje itself stays a CMS page.
+    return (
+      !['/konto', '/dostepnosc'].includes(cleanPath) &&
+      cleanPath !== '/admin' &&
+      !cleanPath.startsWith('/admin/') &&
+      !cleanPath.startsWith('/petycje/') &&
+      !cleanPath.startsWith('__')
+    );
   }
 
   canDelete(path: string): boolean {

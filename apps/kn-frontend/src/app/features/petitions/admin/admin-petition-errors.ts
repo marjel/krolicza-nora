@@ -18,6 +18,8 @@ const FIELDS: Record<string, string> = {
   pdf: 'plik PDF',
   slug: 'adres (dozwolone małe litery, cyfry i myślniki; nazwy podpisz, potwierdz, wycofaj, pdf są zarezerwowane)',
   kind: 'rodzaj dokumentu',
+  buttons: 'przyciski (napis do 60 znaków, adres zaczynający się od / albo https://, najwyżej 5 dodatkowych)',
+  label: 'nazwa zakładki (do 80 znaków)',
 };
 
 export function adminPetitionError(code: string | null, fields: string[] = []): string {

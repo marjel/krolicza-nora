@@ -162,3 +162,48 @@ describe('parseSignatureIds', () => {
     expect(() => parseSignatureIds('12 OR 1=1')).toThrow();
   });
 });
+
+describe('petition buttons', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { readButtons, storedButtons } =
+    require('./petition-buttons') as typeof import('./petition-buttons');
+
+  it('accepts labels and site or https links', () => {
+    expect(
+      readButtons({
+        sign: ' Poprzyj petycję ',
+        download: '',
+        links: [
+          { label: 'Fundacja', url: '/fundacja' },
+          { label: 'Zbiórka', url: 'https://example.org/zbiorka' },
+        ],
+      }),
+    ).toEqual({
+      sign: 'Poprzyj petycję',
+      download: null,
+      withdraw: null,
+      links: [
+        { label: 'Fundacja', url: '/fundacja' },
+        { label: 'Zbiórka', url: 'https://example.org/zbiorka' },
+      ],
+    });
+  });
+
+  it('refuses unsafe links, unknown fields and too many links', () => {
+    const link = (url: string) => readButtons({ links: [{ label: 'x', url }] });
+    expect(link('javascript:alert(1)')).toBeNull();
+    expect(link('//evil.example')).toBeNull();
+    expect(link('http://example.org')).toBeNull();
+    expect(readButtons({ sign: 'a'.repeat(61) })).toBeNull();
+    expect(readButtons({ color: 'red' })).toBeNull();
+    expect(
+      readButtons({ links: Array(6).fill({ label: 'x', url: '/a' }) }),
+    ).toBeNull();
+    expect(storedButtons(null)).toEqual({
+      sign: null,
+      download: null,
+      withdraw: null,
+      links: [],
+    });
+  });
+});

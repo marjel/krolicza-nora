@@ -140,7 +140,7 @@ const COUNTRIES = ['PL', 'DE', 'CZ', 'SK', 'LT', 'UA', 'GB', 'IE', 'NL', 'BE', '
               </a>
               @if (p.pdfUrl) {
                 <a class="secondary-action" [href]="p.pdfUrl" download>
-                  <span>{{ t().downloadPdf }}</span>
+                  <span>{{ p.buttons.download || t().downloadPdf }}</span>
                   <mat-icon aria-hidden="true">download</mat-icon>
                 </a>
               }

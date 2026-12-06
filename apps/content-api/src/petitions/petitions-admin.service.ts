@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { PetitionAdminSession } from './petition-admin-access.service';
 import { decrypt, sha256Hex } from './petition-crypto';
 import { storePdf } from './petition-files';
+import { readButtons, storedButtons } from './petition-buttons';
 import { sanitizePetitionHtml } from './petition-html';
 import {
   SLUG_PATTERN,
@@ -118,6 +119,7 @@ export class PetitionsAdminService {
 
     return {
       ...petition,
+      buttons: storedButtons(petition.buttons),
       versions: petition.versions.map(({ pdfPath, ...version }) => ({
         ...version,
         hasPdf: Boolean(pdfPath),
@@ -163,7 +165,12 @@ export class PetitionsAdminService {
       'slug',
       'coverImageUrl',
       'proceedingsEndedAt',
+      'buttons',
     ]);
+    const buttons = body.has('buttons')
+      ? readButtons(body.raw('buttons'))
+      : undefined;
+    if (buttons === null) body.fail('buttons');
     const slug = body.string('slug', {
       max: 160,
       optional: true,
@@ -190,11 +197,14 @@ export class PetitionsAdminService {
           ? { coverImageUrl: coverImageUrl ?? null }
           : {}),
         ...(proceedingsEndedAt !== undefined ? { proceedingsEndedAt } : {}),
+        ...(buttons
+          ? { buttons: buttons as unknown as Prisma.InputJsonValue }
+          : {}),
       },
     });
     await this.audit(session, 'petition.update', 'Petition', id, {
-      fields: ['slug', 'coverImageUrl', 'proceedingsEndedAt'].filter((f) =>
-        body.has(f),
+      fields: ['slug', 'coverImageUrl', 'proceedingsEndedAt', 'buttons'].filter(
+        (f) => body.has(f),
       ),
     });
     return this.get(id);

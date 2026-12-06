@@ -51,7 +51,7 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
                 [attr.aria-current]="documentSlug() === document.slug ? 'page' : null"
               >
                 <mat-icon aria-hidden="true">{{ icon(document.kind) }}</mat-icon>
-                <span>{{ document.title }}</span>
+                <span>{{ document.tabLabel }}</span>
                 @if (document.statusLabel) {
                   <small>· {{ document.statusLabel }}</small>
                 }
@@ -82,13 +82,13 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
                 <div class="petition-actions">
                   @if (d.pdfUrl) {
                     <a class="secondary-action" [href]="d.pdfUrl" download>
-                      <span>{{ t().downloadPdf }}</span>
+                      <span>{{ downloadLabel() }}</span>
                       <mat-icon aria-hidden="true">download</mat-icon>
                     </a>
                   }
                   @if (p.status === 'ACTIVE') {
                     <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
-                      <span>{{ t().signButton }}</span>
+                      <span>{{ signLabel() }}</span>
                       <mat-icon aria-hidden="true">chevron_right</mat-icon>
                     </a>
                   }
@@ -144,15 +144,28 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
               <div class="petition-actions">
                 @if (p.status === 'ACTIVE') {
                   <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
-                    <span>{{ t().signButton }}</span>
+                    <span>{{ signLabel() }}</span>
                     <mat-icon aria-hidden="true">chevron_right</mat-icon>
                   </a>
                 }
                 @if (p.pdfUrl) {
                   <a class="secondary-action" [href]="p.pdfUrl" download>
-                    <span>{{ t().downloadPdf }}</span>
+                    <span>{{ downloadLabel() }}</span>
                     <mat-icon aria-hidden="true">download</mat-icon>
                   </a>
+                }
+                @for (link of p.buttons.links; track $index) {
+                  @if (link.url.startsWith('/')) {
+                    <a class="secondary-action" [routerLink]="link.url">
+                      <span>{{ link.label }}</span>
+                      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                    </a>
+                  } @else {
+                    <a class="secondary-action" [href]="link.url" target="_blank" rel="noopener noreferrer">
+                      <span>{{ link.label }}</span>
+                      <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                    </a>
+                  }
                 }
               </div>
 
@@ -184,7 +197,7 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
             @if (p.status === 'ACTIVE') {
               <div class="petition-actions is-stacked">
                 <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
-                  <span>{{ t().signButton }}</span>
+                  <span>{{ signLabel() }}</span>
                   <mat-icon aria-hidden="true">chevron_right</mat-icon>
                 </a>
               </div>
@@ -209,7 +222,7 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
                       <li>
                         <a [href]="document.pdfUrl" download>
                           <mat-icon aria-hidden="true">download</mat-icon>
-                          <span>{{ document.title }} · {{ document.publishedAt | date: 'shortDate' }}</span>
+                          <span>{{ document.tabLabel }} · {{ document.publishedAt | date: 'shortDate' }}</span>
                         </a>
                       </li>
                     }
@@ -223,7 +236,7 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
               <span>{{ t().version }} {{ p.version }}</span>
             </p>
             <p class="petition-small">
-              <a [routerLink]="['/petycje', p.slug, 'wycofaj']">{{ t().withdrawLink }}</a>
+              <a [routerLink]="['/petycje', p.slug, 'wycofaj']">{{ withdrawLabel() }}</a>
             </p>
           </aside>
         </div>
@@ -255,6 +268,10 @@ export class PetitionDetailPage {
   protected readonly documentError = signal('');
   protected readonly error = signal(false);
   protected readonly errorText = signal('');
+  // Labels edited in the panel, with the standard texts as fallback.
+  protected readonly signLabel = computed(() => this.petition()?.buttons?.sign || this.t().signButton);
+  protected readonly downloadLabel = computed(() => this.petition()?.buttons?.download || this.t().downloadPdf);
+  protected readonly withdrawLabel = computed(() => this.petition()?.buttons?.withdraw || this.t().withdrawLink);
   protected readonly hasDraft = computed(() => this.petition()?.documents.some((d) => d.kind === 'LEGISLATIVE_DRAFT') ?? false);
 
   constructor() {
