@@ -48,7 +48,7 @@ import { adminPetitionError } from './admin-petition-errors';
             <h3><a [routerLink]="['/admin/petycje', petition.id]">{{ petition.title }}</a></h3>
             <p class="petition-meta">
               <span class="petition-status" [class.is-active]="petition.status === 'ACTIVE'">{{ statusLabel[petition.status] }}</span>
-              <span>/petycje/{{ petition.slug }}</span>
+              <span>/dzialania/petycje/{{ petition.slug }}</span>
               @if (petition.currentVersion) { <span>wersja {{ petition.currentVersion }}</span> }
               <span>potwierdzone: {{ petition.confirmedCount | number }}</span>
               @if (petition.publishedAt) { <span>opublikowano {{ petition.publishedAt | date: 'mediumDate' }}</span> }

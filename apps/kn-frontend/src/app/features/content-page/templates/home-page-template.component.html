@@ -71,11 +71,13 @@
           <button type="button" class="home-slideshow-control next" aria-label="Następny slajd" (click)="move(1)">
             <mat-icon aria-hidden="true">chevron_right</mat-icon>
           </button>
-          <div class="home-slideshow-dots" aria-label="Wybór slajdu">
+          <div class="home-slideshow-dots" [class.is-many]="slides().length > 8" aria-label="Wybór slajdu">
             @for (item of slides(); track $index; let index = $index) {
               <button type="button" [class.is-active]="index === currentIndex()" [attr.aria-label]="'Pokaż slajd ' + (index + 1)" (click)="select(index)"></button>
             }
           </div>
+          <!-- Phones: with many slides the dots do not fit, a counter replaces them. -->
+          <span class="home-slideshow-counter" [class.is-many]="slides().length > 8" aria-hidden="true">{{ currentIndex() + 1 }} / {{ slides().length }}</span>
         }
       </div>
     </section>

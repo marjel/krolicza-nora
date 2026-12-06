@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -47,6 +47,19 @@ export class BreadcrumbsComponent {
     { initialValue: [] as BreadcrumbItem[] },
   );
 
+  /**
+   * Subpages (e.g. Interwencje, Petycje) get a "back to the section" link at the top left.
+   * Its label is the parent's menu label, so it follows the CMS menu. Pages that have their
+   * own back link (blog articles, rabbit listings) set `ownBackLink` in their route data.
+   */
+  protected readonly parentLink = computed(() => {
+    this.currentPath();
+    const trail = this.breadcrumbs();
+    if (trail.length < 3 || this.leafRouteData()['ownBackLink']) return null;
+    const parent = trail[trail.length - 2];
+    return parent.path && parent.path !== '/' ? parent : null;
+  });
+
   protected openImageLibrary(): void {
     this.imageLibrary.open().subscribe();
   }
@@ -73,6 +86,12 @@ export class BreadcrumbsComponent {
     const manualTrail = this.manualTrail(path);
 
     return of(this.finalizeTrail(this.ensureHome(manualTrail, homeLabel)));
+  }
+
+  private leafRouteData(): Record<string, unknown> {
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+    return route.data;
   }
 
   private cleanPath(url: string): string {

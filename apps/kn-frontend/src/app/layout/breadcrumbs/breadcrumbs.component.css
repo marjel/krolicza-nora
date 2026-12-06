@@ -80,3 +80,34 @@
     margin-top: 1rem;
   }
 }
+
+/* "Back to the section" link on subpages, styled like the back links on articles and petitions. */
+.parent-link-row {
+  width: min(100% - 2 * var(--space-gutter, 1rem), 84rem);
+  margin: 0.75rem auto 0;
+}
+
+.parent-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: var(--tap-target, 44px);
+  padding: 0 1rem 0 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text-strong);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.parent-link:hover,
+.parent-link:focus-visible {
+  background: var(--color-border);
+}
+
+.parent-link mat-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 1.1rem;
+}

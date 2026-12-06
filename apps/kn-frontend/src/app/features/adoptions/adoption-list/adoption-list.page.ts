@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
 
 import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, CmsImage, imageFocus } from '../../../core/cms-content';
+import { RowsOverflowDirective } from '../../../shared/rows-overflow/rows-overflow.directive';
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
@@ -21,7 +22,7 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 
 @Component({
   selector: 'app-adoption-list-page',
-  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatSelectModule, PreloaderComponent, RouterLink],
+  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatSelectModule, PreloaderComponent, RouterLink, RowsOverflowDirective],
   templateUrl: './adoption-list.page.html',
   styleUrl: './adoption-list.page.css',
 })
@@ -70,6 +71,8 @@ export class AdoptionListPage {
     return this.regionOptions().filter((region) => used.has(region.slug));
   });
   protected readonly moreFiltersOpen = signal(false);
+  /** Phones: quick filters show two rows until expanded. */
+  protected readonly chipsExpanded = signal(false);
   protected readonly hasFilters = computed(() => (
     this.sexFilter() !== 'all'
     || this.ageFilter() !== 'all'

@@ -28,16 +28,33 @@
 
 .blog-tags {
   --tags-wrap: wrap;
+  /* One row of tags (two on phones) with a "show all" button when more exist. */
+  max-height: calc(var(--tag-filter-height, 2.5rem) + 2px);
+  overflow: hidden;
+}
+
+.blog-tags.is-expanded {
+  max-height: none;
+}
+
+.blog-tags-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  justify-self: start;
+  min-height: var(--tap-target, 44px);
+  margin-top: -0.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: 700 0.95rem var(--font-ui);
+  cursor: pointer;
 }
 
 @media (max-width: 720px) {
-  /* One swipeable row instead of a wall of tags. */
-  .blog-tags {
-    --tags-wrap: nowrap;
-    --tags-overflow: auto;
-    margin-inline: calc(-1 * var(--space-gutter, 1rem));
-    padding-inline: var(--space-gutter, 1rem);
-    overflow: hidden;
+  .blog-tags:not(.is-expanded) {
+    max-height: calc(2 * var(--tag-filter-height, 2.5rem) + 0.45rem + 2px);
   }
 
   .blog-selects mat-form-field {

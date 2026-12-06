@@ -749,3 +749,75 @@ a:hover .tile-link mat-icon,
     transform: none;
   }
 }
+
+.home-slideshow-counter {
+  display: none;
+}
+
+/* Phones: roomier text box, arrows and dots/counter in one row at the bottom
+   so they neither cover the text nor run past the rounded corners. */
+@media (max-width: 720px) {
+  .home-slideshow-overlay {
+    padding: 1.25rem 1.25rem 4.25rem;
+  }
+
+  .home-slideshow-content,
+  .home-slideshow-content.button-left,
+  .home-slideshow-content.button-right {
+    gap: 0.85rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+  }
+
+  .home-slideshow-text {
+    line-height: 1.5;
+  }
+
+  .home-slideshow-control {
+    top: auto;
+    bottom: 0.75rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    transform: none;
+  }
+
+  .home-slideshow-control.previous {
+    left: 0.75rem;
+  }
+
+  .home-slideshow-control.next {
+    right: 0.75rem;
+  }
+
+  .home-slideshow-control.previous mat-icon,
+  .home-slideshow-control.next mat-icon {
+    transform: none;
+  }
+
+  .home-slideshow-dots {
+    bottom: 1.75rem;
+    max-width: calc(100% - 8rem);
+    flex-wrap: wrap;
+    justify-content: center;
+    transform: translate(-50%, 50%);
+  }
+
+  .home-slideshow-dots.is-many {
+    display: none;
+  }
+
+  .home-slideshow-counter.is-many {
+    position: absolute;
+    left: 50%;
+    bottom: 1.75rem;
+    z-index: 2;
+    display: block;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: rgb(0 0 0 / 0.45);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transform: translate(-50%, 50%);
+  }
+}

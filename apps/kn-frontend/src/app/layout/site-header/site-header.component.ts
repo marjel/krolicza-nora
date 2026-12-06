@@ -79,6 +79,8 @@ export class SiteHeaderComponent {
     ),
   );
   protected readonly accountLink = computed(() => this.navigation().utility.find((link) => link.path === '/konto'));
+  /** Accessibility settings live in the account menu (label from the CMS utility menu). */
+  protected readonly accessibilityLink = computed(() => this.navigation().utility.find((link) => link.path === '/dostepnosc'));
   protected readonly activeLanguage = computed(() =>
     this.language.languages.find((entry) => entry.code === this.language.activeLanguage()) ?? this.language.languages[0],
   );

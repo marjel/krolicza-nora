@@ -13,6 +13,7 @@
 
 	# Petition pages carry tokens in the URL fragment; never leak the address.
 	header /petycje/* Referrer-Policy no-referrer
+	header /dzialania/petycje/* Referrer-Policy no-referrer
 
 	handle /api/auth/* {
 		reverse_proxy identity-api:3002

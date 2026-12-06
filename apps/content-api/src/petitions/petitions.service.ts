@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
 import { PetitionStatus, SignatureStatus } from '../generated/prisma';
 import { PrismaService } from '../prisma/prisma.service';
+import { storedButtons } from './petition-buttons';
 import { PetitionDocumentsService } from './petition-documents.service';
 import { readPdf } from './petition-files';
 import { notFound } from './petition-input';
@@ -136,6 +137,7 @@ export class PetitionsService implements OnModuleInit {
       content: version.content,
       contentHash: version.contentHash,
       coverImageUrl: petition.coverImageUrl,
+      buttons: storedButtons(petition.buttons),
       recipients: recipients.map(
         ({ name, description, address, websiteUrl }) => ({
           name,

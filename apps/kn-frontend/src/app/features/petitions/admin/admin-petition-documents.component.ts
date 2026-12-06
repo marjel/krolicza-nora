@@ -93,6 +93,22 @@ interface DraftForm {
             }
           </p>
 
+          <div class="petition-form-row">
+            <div class="petition-field">
+              <label [for]="'d-label-' + document.id">Nazwa zakładki na stronie (bez nowej wersji)</label>
+              <input
+                [id]="'d-label-' + document.id"
+                [name]="'d-label-' + document.id"
+                [(ngModel)]="labels[document.id]"
+                maxlength="80"
+                [placeholder]="published(document)?.title || document.versions[0]?.title || ''"
+              />
+            </div>
+            <div class="petition-actions is-plain">
+              <button mat-stroked-button type="button" (click)="saveLabel(document)" [disabled]="busy()">Zapisz nazwę</button>
+            </div>
+          </div>
+
           @if (draft(document); as d) {
             <div class="petition-form">
               <p class="petition-legend">Szkic wersji {{ d.version }}</p>
@@ -167,9 +183,22 @@ export class AdminPetitionDocumentsComponent implements OnInit {
 
   ngOnInit(): void {
     this.api.adminDocuments(this.petitionId()).subscribe({
-      next: (documents) => this.documents.set(documents),
+      next: (documents) => this.setDocuments(documents),
       error: (error) => this.fail(error),
     });
+  }
+
+  /** Tab names being edited, by document id; empty means "use the title". */
+  protected labels: Record<number, string> = {};
+
+  private setDocuments(documents: AdminPetitionDocument[]): void {
+    this.documents.set(documents);
+    this.labels = Object.fromEntries(documents.map((d) => [d.id, d.label ?? '']));
+  }
+
+  protected saveLabel(document: AdminPetitionDocument): void {
+    const label = (this.labels[document.id] ?? '').trim() || null;
+    this.run(this.api.adminUpdateDocument(this.petitionId(), document.id, { label }), 'Zapisano nazwę zakładki.');
   }
 
   protected kindLabel(kind: PetitionDocumentKind): string {
@@ -295,7 +324,7 @@ export class AdminPetitionDocumentsComponent implements OnInit {
       next: (documents) => {
         this.busy.set(false);
         this.forms.clear();
-        this.documents.set(documents);
+        this.setDocuments(documents);
         this.notifications.success(success);
         after?.();
       },

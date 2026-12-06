@@ -202,7 +202,7 @@ export class ContentApiService {
     ]);
     // What the foundation does.
     const activities = section('/dzialania', 'Działania fundacji', 'Our work', 'campaign', [
-      { ...item('/petycje', 'Petycje', 'Petitions', 'campaign'), label: english ? 'Petitions' : 'Petycje' },
+      { ...item('/dzialania/petycje', 'Petycje', 'Petitions', 'campaign'), label: english ? 'Petitions' : 'Petycje' },
       item('/dzialania/interwencje', 'Interwencje', 'Interventions', 'health_and_safety'),
     ]);
     const adoptions = section('/adopcje', 'Adopcje', 'Adoptions', 'favorite', [

@@ -6,7 +6,7 @@
 </section>
 
 <section class="content-band page-content">
-  <div class="page-main-layout" [class.has-right-block]="content().rightBlock">
+  <div class="page-main-layout">
     <div class="page-main-block" [class]="'image-' + normalizedImageAlign()">
       @if (content().main?.image; as image) {
         <app-content-media
@@ -25,13 +25,31 @@
         />
       </div>
     </div>
-    @if (content().rightBlock; as rightBlock) {
-      <app-content-aside class="page-right-block" [content]="rightBlock" />
-    }
   </div>
 </section>
 
-<section class="content-band contact-grid" aria-label="Kontakt">
+<!-- Contact tiles: the page's CMS sections (title, icon, mailto:/tel: link). -->
+@if (content().sections.length) {
+  <section class="content-band contact-tiles" aria-label="Szybki kontakt">
+    @for (section of content().sections; track section.key) {
+      @if (tileUrl(section); as url) {
+        <a class="contact-tile" [href]="url">
+          <mat-icon aria-hidden="true">{{ section.icon || 'mail' }}</mat-icon>
+          <strong>{{ realTitle(section) }}</strong>
+          <span>{{ tileLabel(section) }}</span>
+        </a>
+      } @else {
+        <div class="contact-tile">
+          <mat-icon aria-hidden="true">{{ section.icon || 'info' }}</mat-icon>
+          <strong>{{ realTitle(section) }}</strong>
+          <div class="rich-content" [innerHTML]="section.body"></div>
+        </div>
+      }
+    }
+  </section>
+}
+
+<section class="content-band contact-grid" [class.has-registry]="content().rightBlock" aria-label="Kontakt">
   <form class="contact-form" #contactForm="ngForm" (ngSubmit)="submitContact()">
     <h2>Napisz do nas</h2>
     <p class="contact-caption">
@@ -79,22 +97,14 @@
     }
   </form>
 
-  <aside class="contact-address" aria-label="Dane teleadresowe">
-    <h2>Fundacja Królicza Nora</h2>
-    <p>ul. Strzelecka 29A lok. 39</p>
-    <p>61-846 Poznań</p><br>
-    <p>KRS 0001279381</p>
-    <p>NIP 7831967760</p>
-    <p>REGON 546191804</p><br>
-    <p><a href="mailto:fundacja@krolicza-nora.com.pl">fundacja@krolicza-nora.com.pl</a></p>
-  </aside>
+  <!-- Registry data: the page's CMS right panel, shown as label / value rows. -->
+  @if (content().rightBlock; as registry) {
+    <aside class="contact-registry" [attr.aria-label]="realTitle(registry) || 'Dane fundacji'">
+      @if (realTitle(registry); as registryTitle) {
+        <h2>{{ registryTitle }}</h2>
+      }
+      <div class="rich-content" [innerHTML]="registry.body"></div>
+      <app-content-action-bar [actions]="registry.buttons ?? []" />
+    </aside>
+  }
 </section>
-
-@if (content().sections.length) {
-  <div class="content-band sections-separator" aria-hidden="true"></div>
-  <section class="content-band content-aside-grid">
-    @for (section of content().sections; track section.key) {
-      <app-content-aside [content]="section" />
-    }
-  </section>
-}

@@ -1,20 +1,24 @@
 <aside class="content-aside" [class]="'image-' + normalizedImageAlign()">
-  <header class="content-aside-heading">
-    @if (content().icon) {
-      <mat-icon aria-hidden="true">{{ content().icon }}</mat-icon>
-    }
-    <h2>
-      @if (content().titleUrl) {
-        <a [href]="content().titleUrl">{{ content().title }}</a>
-      } @else {
-        {{ content().title }}
+  @if (title() || content().meta) {
+    <header class="content-aside-heading">
+      @if (content().icon) {
+        <mat-icon aria-hidden="true">{{ content().icon }}</mat-icon>
       }
-    </h2>
-    @if (content().meta) {
-      <p class="content-aside-meta">{{ content().meta }}</p>
-    }
-  </header>
-  <div class="content-title-separator" aria-hidden="true"></div>
+      @if (title()) {
+        <h2>
+          @if (content().titleUrl) {
+            <a [href]="content().titleUrl">{{ title() }}</a>
+          } @else {
+            {{ title() }}
+          }
+        </h2>
+      }
+      @if (content().meta) {
+        <p class="content-aside-meta">{{ content().meta }}</p>
+      }
+    </header>
+    <div class="content-title-separator" aria-hidden="true"></div>
+  }
   <app-content-tags [tags]="content().tags ?? []" />
 
   <div class="content-aside-body">

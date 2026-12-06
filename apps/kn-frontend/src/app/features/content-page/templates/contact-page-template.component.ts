@@ -5,10 +5,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { ContentActionBarComponent, ContentAsideComponent, ContentMediaComponent, ContentTagsComponent } from '@krolicza-nora/ui';
+import { ContentActionBarComponent, ContentMediaComponent, ContentTagsComponent } from '@krolicza-nora/ui';
 
 import { AuthStore } from '../../../core/auth.store';
-import { CmsPageContent } from '../../../core/cms-content';
+import { CmsAsideContent, CmsPageContent } from '../../../core/cms-content';
 
 @Component({
   selector: 'app-contact-page-template',
@@ -19,7 +19,6 @@ import { CmsPageContent } from '../../../core/cms-content';
     MatInputModule,
     MatSelectModule,
     ContentActionBarComponent,
-    ContentAsideComponent,
     ContentMediaComponent,
     ContentTagsComponent,
   ],
@@ -39,6 +38,23 @@ export class ContactPageTemplateComponent {
   protected readonly isSending = signal(false);
   protected readonly isLoggedIn = this.auth.isLoggedIn;
   protected readonly currentEmail = computed(() => this.auth.user()?.email ?? '');
+
+  /** Contact tiles: the link of a CMS section (mailto:, tel: or a page). */
+  protected tileUrl(section: CmsAsideContent): string {
+    return section.linkUrl || section.buttons?.[0]?.url || '';
+  }
+
+  /** What the tile shows under its title: the link label, else the address without "mailto:". */
+  protected tileLabel(section: CmsAsideContent): string {
+    const label = section.linkLabel || section.buttons?.[0]?.label;
+    if (label) return label;
+    return this.tileUrl(section).replace(/^(mailto|tel):/, '');
+  }
+
+  /** The API stores the section key as the title when none was given; never show it. */
+  protected realTitle(block: CmsAsideContent): string {
+    return block.title && block.title !== block.key && !/^section-\d+$/.test(block.title) ? block.title : '';
+  }
 
   protected normalizedImageAlign(): string {
     const alignment = this.content().main?.imageAlign;
