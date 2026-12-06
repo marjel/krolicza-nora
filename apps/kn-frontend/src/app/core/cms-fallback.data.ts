@@ -19,7 +19,7 @@ export const fallbackNavigation: NavigationContent = {
       path: '/dzialania',
       icon: 'campaign',
       children: [
-        { label: 'Petycje', path: '/petycje', icon: 'campaign' },
+        { label: 'Petycje', path: '/dzialania/petycje', icon: 'campaign' },
         { label: 'Interwencje', path: '/dzialania/interwencje', icon: 'health_and_safety' },
       ],
     },

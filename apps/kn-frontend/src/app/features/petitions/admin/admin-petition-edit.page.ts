@@ -27,7 +27,7 @@ import { adminPetitionError } from './admin-petition-errors';
   template: `
     <section class="content-band page-heading">
       <p class="eyebrow"><a routerLink="/admin/petycje">Wszystkie petycje</a></p>
-      <h1>{{ draft()?.title || petition()?.slug || 'Petycja' }}</h1>
+      <h1>{{ draft()?.title || currentTitle() || petition()?.slug || 'Petycja' }}</h1>
       <div class="content-title-separator" aria-hidden="true"></div>
     </section>
 
@@ -35,7 +35,7 @@ import { adminPetitionError } from './admin-petition-errors';
       <section class="content-band page-content">
         <p class="petition-meta">
           <span class="petition-status" [class.is-active]="p.status === 'ACTIVE'">{{ statusLabel[p.status] }}</span>
-          <span>adres: <a [routerLink]="['/petycje', p.slug]">/petycje/{{ p.slug }}</a></span>
+          <span>adres: <a [routerLink]="['/dzialania/petycje', p.slug]">/dzialania/petycje/{{ p.slug }}</a></span>
           @if (p.publishedAt) { <span>opublikowano {{ p.publishedAt | date: 'medium' }}</span> }
           @if (p.closedAt) { <span>zamknięto {{ p.closedAt | date: 'medium' }}</span> }
         </p>
@@ -142,6 +142,48 @@ import { adminPetitionError } from './admin-petition-errors';
           </div>
         }
 
+        <div class="petition-card petition-narrow">
+          <h2>Przyciski na stronie petycji</h2>
+          <p class="petition-small">
+            Zmiana działa od razu i nie tworzy nowej wersji petycji. Puste pole oznacza standardowy napis.
+          </p>
+          <div class="petition-form-row">
+            <div class="petition-field">
+              <label for="btn-sign">Przycisk podpisu</label>
+              <input id="btn-sign" [(ngModel)]="buttons.sign" maxlength="60" placeholder="Podpisz petycję" />
+            </div>
+            <div class="petition-field">
+              <label for="btn-download">Przycisk pobierania PDF</label>
+              <input id="btn-download" [(ngModel)]="buttons.download" maxlength="60" placeholder="Pobierz PDF" />
+            </div>
+          </div>
+          <div class="petition-field">
+            <label for="btn-withdraw">Link wycofania poparcia</label>
+            <input id="btn-withdraw" [(ngModel)]="buttons.withdraw" maxlength="60" placeholder="Wycofaj poparcie" />
+          </div>
+
+          <p class="petition-legend">Dodatkowe przyciski pod treścią (najwyżej 5)</p>
+          @for (link of buttons.links; track $index; let i = $index) {
+            <div class="petition-form-row">
+              <div class="petition-field">
+                <label [for]="'link-label-' + i">Napis</label>
+                <input [id]="'link-label-' + i" [(ngModel)]="link.label" maxlength="60" />
+              </div>
+              <div class="petition-field">
+                <label [for]="'link-url-' + i">Adres (np. /fundacja albo https://…)</label>
+                <input [id]="'link-url-' + i" [(ngModel)]="link.url" maxlength="300" />
+              </div>
+            </div>
+            <div><button mat-button type="button" (click)="removeLink(i)">Usuń przycisk</button></div>
+          }
+          <div class="petition-actions is-plain">
+            @if (buttons.links.length < 5) {
+              <button mat-stroked-button type="button" (click)="addLink()">Dodaj przycisk</button>
+            }
+            <button mat-flat-button type="button" (click)="saveButtons()" [disabled]="busy()">Zapisz przyciski</button>
+          </div>
+        </div>
+
         <div class="petition-separator" aria-hidden="true"></div>
         <app-admin-petition-documents [petitionId]="p.id" />
         <div class="petition-separator" aria-hidden="true"></div>
@@ -195,6 +237,41 @@ export class AdminPetitionEditPage {
   protected form: { title: string; summary: string; content: string; recipients: AdminRecipient[] } = { title: '', summary: '', content: '', recipients: [] };
   protected pdfConfirmed = false;
   protected proceedingsEndedAt = '';
+  protected buttons: { sign: string; download: string; withdraw: string; links: { label: string; url: string }[] } = {
+    sign: '',
+    download: '',
+    withdraw: '',
+    links: [],
+  };
+  protected readonly currentTitle = computed(() => {
+    const petition = this.petition();
+    return petition?.versions.find((v) => v.id === petition.currentVersionId)?.title ?? '';
+  });
+
+  protected addLink(): void {
+    this.buttons.links = [...this.buttons.links, { label: '', url: '' }];
+  }
+
+  protected removeLink(index: number): void {
+    this.buttons.links = this.buttons.links.filter((_, i) => i !== index);
+  }
+
+  protected saveButtons(): void {
+    const text = (value: string) => value.trim() || null;
+    this.run(
+      this.api.adminUpdate(this.id, {
+        buttons: {
+          sign: text(this.buttons.sign),
+          download: text(this.buttons.download),
+          withdraw: text(this.buttons.withdraw),
+          links: this.buttons.links
+            .map((link) => ({ label: link.label.trim(), url: link.url.trim() }))
+            .filter((link) => link.label || link.url),
+        },
+      }),
+      'Zapisano przyciski.',
+    );
+  }
 
   constructor() {
     this.api.adminGet(this.id).subscribe({
@@ -331,6 +408,12 @@ export class AdminPetitionEditPage {
     }
     this.pdfConfirmed = false;
     this.proceedingsEndedAt = petition.proceedingsEndedAt?.slice(0, 10) ?? '';
+    this.buttons = {
+      sign: petition.buttons?.sign ?? '',
+      download: petition.buttons?.download ?? '',
+      withdraw: petition.buttons?.withdraw ?? '',
+      links: (petition.buttons?.links ?? []).map((link) => ({ ...link })),
+    };
     if (petition.status !== 'DRAFT') {
       this.api.adminStats(this.id).subscribe({ next: (stats) => this.stats.set(stats), error: () => undefined });
     }

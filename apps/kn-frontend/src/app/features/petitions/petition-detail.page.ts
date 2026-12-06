@@ -21,7 +21,7 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
 };
 
 /**
- * /petycje/:slug and /petycje/:slug/:document — the petition and its documents
+ * /dzialania/petycje/:slug and /petycje/:slug/:document — the petition and its documents
  * (legislative draft, justification, ...) as tabs with their own URLs. The
  * right block (counter, sign button, all PDFs) stays the same on every tab.
  */
@@ -32,7 +32,7 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
   template: `
     @if (petition(); as p) {
       <section class="content-band page-heading" aria-labelledby="petition-title">
-        <a class="petition-back-link" routerLink="/petycje"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToList }}</span></a>
+        <a class="petition-back-link" routerLink="/dzialania/petycje"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToList }}</span></a>
         <h1 id="petition-title">{{ p.title }}</h1>
         <div class="content-title-separator" aria-hidden="true"></div>
       </section>
@@ -40,18 +40,18 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
       <section class="content-band page-content">
         @if (p.documents.length) {
           <nav class="petition-tabs" [attr.aria-label]="t().documentsTitle">
-            <a [routerLink]="['/petycje', p.slug]" [class.is-active]="!documentSlug()" [attr.aria-current]="!documentSlug() ? 'page' : null">
+            <a [routerLink]="['/dzialania/petycje', p.slug]" [class.is-active]="!documentSlug()" [attr.aria-current]="!documentSlug() ? 'page' : null">
               <mat-icon aria-hidden="true">article</mat-icon>
               <span>{{ t().petitionTab }}</span>
             </a>
             @for (document of p.documents; track document.slug) {
               <a
-                [routerLink]="['/petycje', p.slug, document.slug]"
+                [routerLink]="['/dzialania/petycje', p.slug, document.slug]"
                 [class.is-active]="documentSlug() === document.slug"
                 [attr.aria-current]="documentSlug() === document.slug ? 'page' : null"
               >
                 <mat-icon aria-hidden="true">{{ icon(document.kind) }}</mat-icon>
-                <span>{{ document.title }}</span>
+                <span>{{ document.tabLabel }}</span>
                 @if (document.statusLabel) {
                   <small>· {{ document.statusLabel }}</small>
                 }
@@ -82,13 +82,13 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
                 <div class="petition-actions">
                   @if (d.pdfUrl) {
                     <a class="secondary-action" [href]="d.pdfUrl" download>
-                      <span>{{ t().downloadPdf }}</span>
+                      <span>{{ downloadLabel() }}</span>
                       <mat-icon aria-hidden="true">download</mat-icon>
                     </a>
                   }
                   @if (p.status === 'ACTIVE') {
-                    <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
-                      <span>{{ t().signButton }}</span>
+                    <a class="primary-action" [routerLink]="['/dzialania/petycje', p.slug, 'podpisz']">
+                      <span>{{ signLabel() }}</span>
                       <mat-icon aria-hidden="true">chevron_right</mat-icon>
                     </a>
                   }
@@ -143,21 +143,30 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
 
               <div class="petition-actions">
                 @if (p.status === 'ACTIVE') {
-                  <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
-                    <span>{{ t().signButton }}</span>
+                  <a class="primary-action" [routerLink]="['/dzialania/petycje', p.slug, 'podpisz']">
+                    <span>{{ signLabel() }}</span>
                     <mat-icon aria-hidden="true">chevron_right</mat-icon>
                   </a>
                 }
                 @if (p.pdfUrl) {
                   <a class="secondary-action" [href]="p.pdfUrl" download>
-                    <span>{{ t().downloadPdf }}</span>
+                    <span>{{ downloadLabel() }}</span>
                     <mat-icon aria-hidden="true">download</mat-icon>
                   </a>
                 }
-                <a class="secondary-action" routerLink="/petycje">
-                  <span>{{ t().backToList }}</span>
-                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
-                </a>
+                @for (link of p.buttons.links; track $index) {
+                  @if (link.url.startsWith('/')) {
+                    <a class="secondary-action" [routerLink]="link.url">
+                      <span>{{ link.label }}</span>
+                      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                    </a>
+                  } @else {
+                    <a class="secondary-action" [href]="link.url" target="_blank" rel="noopener noreferrer">
+                      <span>{{ link.label }}</span>
+                      <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                    </a>
+                  }
+                }
               </div>
 
               @if (p.previousVersions.length) {
@@ -187,8 +196,8 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
             </p>
             @if (p.status === 'ACTIVE') {
               <div class="petition-actions is-stacked">
-                <a class="primary-action" [routerLink]="['/petycje', p.slug, 'podpisz']">
-                  <span>{{ t().signButton }}</span>
+                <a class="primary-action" [routerLink]="['/dzialania/petycje', p.slug, 'podpisz']">
+                  <span>{{ signLabel() }}</span>
                   <mat-icon aria-hidden="true">chevron_right</mat-icon>
                 </a>
               </div>
@@ -213,7 +222,7 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
                       <li>
                         <a [href]="document.pdfUrl" download>
                           <mat-icon aria-hidden="true">download</mat-icon>
-                          <span>{{ document.title }} · {{ document.publishedAt | date: 'shortDate' }}</span>
+                          <span>{{ document.tabLabel }} · {{ document.publishedAt | date: 'shortDate' }}</span>
                         </a>
                       </li>
                     }
@@ -227,14 +236,14 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
               <span>{{ t().version }} {{ p.version }}</span>
             </p>
             <p class="petition-small">
-              <a [routerLink]="['/petycje', p.slug, 'wycofaj']">{{ t().withdrawLink }}</a>
+              <a [routerLink]="['/dzialania/petycje', p.slug, 'wycofaj']">{{ withdrawLabel() }}</a>
             </p>
           </aside>
         </div>
       </section>
     } @else {
       <section class="content-band page-heading">
-        <a class="petition-back-link" routerLink="/petycje"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToList }}</span></a>
+        <a class="petition-back-link" routerLink="/dzialania/petycje"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToList }}</span></a>
         <h1>{{ error() ? t().notFound : '…' }}</h1>
         <div class="content-title-separator" aria-hidden="true"></div>
       </section>
@@ -259,6 +268,10 @@ export class PetitionDetailPage {
   protected readonly documentError = signal('');
   protected readonly error = signal(false);
   protected readonly errorText = signal('');
+  // Labels edited in the panel, with the standard texts as fallback.
+  protected readonly signLabel = computed(() => this.petition()?.buttons?.sign || this.t().signButton);
+  protected readonly downloadLabel = computed(() => this.petition()?.buttons?.download || this.t().downloadPdf);
+  protected readonly withdrawLabel = computed(() => this.petition()?.buttons?.withdraw || this.t().withdrawLink);
   protected readonly hasDraft = computed(() => this.petition()?.documents.some((d) => d.kind === 'LEGISLATIVE_DRAFT') ?? false);
 
   constructor() {

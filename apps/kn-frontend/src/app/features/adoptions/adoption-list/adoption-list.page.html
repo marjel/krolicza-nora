@@ -11,7 +11,7 @@
 </section>
 
 <section class="content-band adoption-browser">
-  <div id="adoption-chips" class="adoption-chips" [class.is-expanded]="chipsExpanded()" role="group" aria-label="Szybkie filtry">
+  <div id="adoption-chips" class="adoption-chips" appRowsOverflow #chipRows="rowsOverflow" [class.is-expanded]="chipsExpanded()" role="group" aria-label="Szybkie filtry">
     <button type="button" [class.is-active]="!hasFilters()" [attr.aria-pressed]="!hasFilters()" (click)="clearFilters()">Wszystkie</button>
     <button type="button" [class.is-active]="sexFilter() === 'female'" [attr.aria-pressed]="sexFilter() === 'female'" (click)="toggleSex('female')">Samiczki</button>
     <button type="button" [class.is-active]="sexFilter() === 'male'" [attr.aria-pressed]="sexFilter() === 'male'" (click)="toggleSex('male')">Samce</button>
@@ -33,16 +33,18 @@
       <span>Więcej filtrów</span>
     </button>
   </div>
-  <button
-    type="button"
-    class="adoption-chips-toggle"
-    aria-controls="adoption-chips"
-    [attr.aria-expanded]="chipsExpanded()"
-    (click)="chipsExpanded.set(!chipsExpanded())"
-  >
-    {{ chipsExpanded() ? 'Zwiń filtry' : 'Pokaż wszystkie filtry' }}
-    <mat-icon aria-hidden="true">{{ chipsExpanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
-  </button>
+  @if (chipRows.overflowing() || chipsExpanded()) {
+    <button
+      type="button"
+      class="adoption-chips-toggle"
+      aria-controls="adoption-chips"
+      [attr.aria-expanded]="chipsExpanded()"
+      (click)="chipsExpanded.set(!chipsExpanded())"
+    >
+      {{ chipsExpanded() ? 'Zwiń filtry' : 'Pokaż wszystkie filtry' }}
+      <mat-icon aria-hidden="true">{{ chipsExpanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
+  }
 
   <div id="adoption-toolbar" class="adoption-toolbar" [hidden]="!moreFiltersOpen()" aria-label="Filtry i sortowanie ogłoszeń adopcyjnych">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">

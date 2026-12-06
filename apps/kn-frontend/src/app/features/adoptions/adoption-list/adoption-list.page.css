@@ -44,10 +44,33 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  /* One row of filters (two on phones) with a "show all" button when more exist. */
+  max-height: calc(var(--tap-target, 44px) + 2px);
+  overflow: hidden;
+}
+
+.adoption-chips.is-expanded {
+  max-height: none;
+}
+
+/* "Więcej filtrów" first, so it stays visible when the row is collapsed. */
+.adoption-more-filters {
+  order: -1;
 }
 
 .adoption-chips-toggle {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  justify-self: start;
+  min-height: var(--tap-target, 44px);
+  margin-top: -0.5rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: 700 0.95rem var(--font-ui);
+  cursor: pointer;
 }
 
 .adoption-chips button {
@@ -334,31 +357,10 @@
      hid most of them). "Więcej filtrów" goes first so it is always visible. */
   .adoption-chips {
     gap: 0.4rem;
+  }
+
+  .adoption-chips:not(.is-expanded) {
     max-height: calc(2 * 2.5rem + 0.4rem);
-    overflow: hidden;
-  }
-
-  .adoption-chips.is-expanded {
-    max-height: none;
-  }
-
-  .adoption-more-filters {
-    order: -1;
-  }
-
-  .adoption-chips-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    justify-self: start;
-    min-height: var(--tap-target, 44px);
-    margin-top: -0.5rem;
-    padding: 0 0.25rem;
-    border: 0;
-    background: none;
-    color: var(--color-primary);
-    font: 700 0.95rem var(--font-ui);
-    cursor: pointer;
   }
 
   .adoption-chips button {

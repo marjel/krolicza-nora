@@ -22,6 +22,7 @@ export interface PetitionDetailView {
   content: string;
   contentHash: string;
   coverImageUrl: string | null;
+  buttons: PetitionButtons;
   recipients: { name: string; description: string | null; address: string | null; websiteUrl: string | null }[];
   pdfUrl: string | null;
   previousVersions: { version: number; title: string; publishedAt: string; pdfUrl: string | null }[];
@@ -45,10 +46,20 @@ export interface PetitionDocumentSummary {
   slug: string;
   kind: PetitionDocumentKind;
   title: string;
+  /** Name on the tab; editable in the panel without a new version. */
+  tabLabel: string;
   statusLabel: string | null;
   version: number;
   publishedAt: string;
   pdfUrl: string | null;
+}
+
+/** Button labels and extra links of the petition page; null = default text. */
+export interface PetitionButtons {
+  sign: string | null;
+  download: string | null;
+  withdraw: string | null;
+  links: { label: string; url: string }[];
 }
 
 export interface PetitionDocumentView extends PetitionDocumentSummary {
@@ -73,6 +84,7 @@ export interface AdminPetitionDocument {
   id: number;
   slug: string;
   kind: PetitionDocumentKind;
+  label: string | null;
   position: number;
   versions: AdminPetitionDocumentVersion[];
 }
@@ -117,6 +129,7 @@ export interface AdminPetition {
   status: PetitionStatusValue;
   currentVersionId: number | null;
   coverImageUrl: string | null;
+  buttons: PetitionButtons;
   publishedAt: string | null;
   closedAt: string | null;
   proceedingsEndedAt: string | null;
@@ -205,7 +218,7 @@ export class PetitionsApiService {
     return this.http.post<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents`, body, { headers: this.authHeaders() });
   }
 
-  adminUpdateDocument(id: number, documentId: number, body: { slug?: string; kind?: PetitionDocumentKind; position?: number }): Observable<AdminPetitionDocument[]> {
+  adminUpdateDocument(id: number, documentId: number, body: { slug?: string; kind?: PetitionDocumentKind; position?: number; label?: string | null }): Observable<AdminPetitionDocument[]> {
     return this.http.patch<AdminPetitionDocument[]>(`${this.adminUrl(id)}/documents/${documentId}`, body, { headers: this.authHeaders() });
   }
 
@@ -243,7 +256,7 @@ export class PetitionsApiService {
     return this.http.post<AdminPetition>(this.adminUrl(), { slug, ...version }, { headers: this.authHeaders() });
   }
 
-  adminUpdate(id: number, body: { slug?: string; proceedingsEndedAt?: string | null }): Observable<AdminPetition> {
+  adminUpdate(id: number, body: { slug?: string; proceedingsEndedAt?: string | null; buttons?: PetitionButtons }): Observable<AdminPetition> {
     return this.http.patch<AdminPetition>(this.adminUrl(id), body, { headers: this.authHeaders() });
   }
 

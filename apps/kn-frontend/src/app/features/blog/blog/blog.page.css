@@ -28,51 +28,33 @@
 
 .blog-tags {
   --tags-wrap: wrap;
+  /* One row of tags (two on phones) with a "show all" button when more exist. */
+  max-height: calc(var(--tag-filter-height, 2.5rem) + 2px);
+  overflow: hidden;
+}
+
+.blog-tags.is-expanded {
+  max-height: none;
 }
 
 .blog-tags-toggle {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  justify-self: start;
+  min-height: var(--tap-target, 44px);
+  margin-top: -0.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: 700 0.95rem var(--font-ui);
+  cursor: pointer;
 }
 
 @media (max-width: 720px) {
-  /* Two rows of tags with a "show all" button instead of a wall of tags
-     (a sideways-scrolling row was not discoverable). */
-  .blog-tags {
-    position: relative;
+  .blog-tags:not(.is-expanded) {
     max-height: calc(2 * var(--tag-filter-height, 2.5rem) + 0.45rem + 2px);
-    overflow: hidden;
-  }
-
-  .blog-tags::after {
-    position: absolute;
-    inset: auto 0 0;
-    height: 1.5rem;
-    background: linear-gradient(transparent, var(--color-surface));
-    content: '';
-    pointer-events: none;
-  }
-
-  .blog-tags.is-expanded {
-    max-height: none;
-  }
-
-  .blog-tags.is-expanded::after {
-    display: none;
-  }
-
-  .blog-tags-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    justify-self: start;
-    min-height: var(--tap-target, 44px);
-    margin-top: -0.5rem;
-    padding: 0 0.25rem;
-    border: 0;
-    background: none;
-    color: var(--color-primary);
-    font: 700 0.95rem var(--font-ui);
-    cursor: pointer;
   }
 
   .blog-selects mat-form-field {

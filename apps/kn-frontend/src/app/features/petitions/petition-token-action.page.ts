@@ -11,7 +11,7 @@ import { PetitionTextsService, takeFragmentToken } from './petitions.texts';
 type Mode = 'confirm' | 'withdraw';
 
 /**
- * Landing pages for links from e-mails: /petycje/:slug/potwierdz and /petycje/:slug/wycofaj.
+ * Landing pages for links from e-mails: /dzialania/petycje/:slug/potwierdz and .../wycofaj (old /petycje/... links redirect here).
  * Opening the link never changes anything (mail scanners prefetch links);
  * the person has to press the button, which sends the token in a POST.
  * Without a token, /wycofaj shows the form that requests a withdrawal link.
@@ -22,7 +22,7 @@ type Mode = 'confirm' | 'withdraw';
   styleUrl: './petitions.css',
   template: `
     <section class="content-band page-heading" aria-labelledby="action-title">
-      <a class="petition-back-link" [routerLink]="['/petycje', slug]"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToPetition }}</span></a>
+      <a class="petition-back-link" [routerLink]="['/dzialania/petycje', slug]"><mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t().backToPetition }}</span></a>
       <h1 id="action-title">{{ heading() }}</h1>
       <div class="content-title-separator" aria-hidden="true"></div>
     </section>
@@ -31,7 +31,7 @@ type Mode = 'confirm' | 'withdraw';
       @if (done()) {
         <p class="petition-alert is-success" role="status">{{ done() }}</p>
         <div class="petition-actions">
-          <a class="secondary-action" [routerLink]="['/petycje', slug]">
+          <a class="secondary-action" [routerLink]="['/dzialania/petycje', slug]">
             <span>{{ t().backToPetition }}</span>
             <mat-icon aria-hidden="true">chevron_right</mat-icon>
           </a>

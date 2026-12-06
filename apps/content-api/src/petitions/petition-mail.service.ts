@@ -243,7 +243,7 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
           'Jeśli ponowna deklaracja nie pochodzi od Ciebie, zignoruj tę wiadomość.',
           '',
           'Poparcie możesz wycofać w każdej chwili:',
-          `${base}/petycje/${payload.slug}/wycofaj`,
+          `${base}/dzialania/petycje/${payload.slug}/wycofaj`,
           '',
           'Fundacja Królicza Nora',
         ].join('\n'),
@@ -255,7 +255,7 @@ export class PetitionMailService implements OnModuleInit, OnModuleDestroy {
       template === PetitionMailTemplate.CONFIRM_SIGNATURE
         ? 'potwierdz'
         : 'wycofaj';
-    const link = `${base}/petycje/${payload.slug}/${path}#token=${payload.token}`;
+    const link = `${base}/dzialania/petycje/${payload.slug}/${path}#token=${payload.token}`;
 
     if (template === PetitionMailTemplate.CONFIRM_SIGNATURE) {
       return {

@@ -24,3 +24,12 @@
     }
   </nav>
 }
+
+@if (parentLink(); as parent) {
+  <div class="parent-link-row">
+    <a class="parent-link" [routerLink]="parent.path">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      <span>{{ parent.label }}</span>
+    </a>
+  </div>
+}

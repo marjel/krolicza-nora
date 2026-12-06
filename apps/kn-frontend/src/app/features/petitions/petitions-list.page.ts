@@ -49,7 +49,7 @@ import { PetitionTextsService } from './petitions.texts';
               <article class="petition-block">
                 <p class="petition-status" [class.is-active]="petition.status === 'ACTIVE'">{{ t().status[petition.status] }}</p>
                 <h3>
-                  <a [routerLink]="['/petycje', petition.slug]">{{ petition.title }}</a>
+                  <a [routerLink]="['/dzialania/petycje', petition.slug]">{{ petition.title }}</a>
                 </h3>
                 <p>{{ petition.summary }}</p>
                 <p class="petition-meta">
@@ -57,12 +57,12 @@ import { PetitionTextsService } from './petitions.texts';
                   <span>{{ t().confirmedCount }}: <strong>{{ petition.confirmedCount | number }}</strong></span>
                 </p>
                 <div class="petition-actions">
-                  <a class="secondary-action" [routerLink]="['/petycje', petition.slug]">
+                  <a class="secondary-action" [routerLink]="['/dzialania/petycje', petition.slug]">
                     <span>{{ t().readPetition }}</span>
                     <mat-icon aria-hidden="true">chevron_right</mat-icon>
                   </a>
                   @if (petition.status === 'ACTIVE') {
-                    <a class="primary-action" [routerLink]="['/petycje', petition.slug, 'podpisz']">
+                    <a class="primary-action" [routerLink]="['/dzialania/petycje', petition.slug, 'podpisz']">
                       <span>{{ t().signButton }}</span>
                       <mat-icon aria-hidden="true">chevron_right</mat-icon>
                     </a>

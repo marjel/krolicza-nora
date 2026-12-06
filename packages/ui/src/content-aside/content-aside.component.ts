@@ -33,6 +33,12 @@ export interface ContentAsideModel {
 export class ContentAsideComponent {
   readonly content = input.required<ContentAsideModel>();
 
+  /** The API stores the section key as the title when none was given; never show it. */
+  protected title(): string {
+    const { title, key } = this.content();
+    return title && title !== key && !/^section-\d+$/.test(title) ? title : '';
+  }
+
   protected normalizedImageAlign(): string {
     const alignment = this.content().imageAlign;
     return alignment === 'top_right' ? 'top-right' : alignment === 'left' || alignment === 'right' ? alignment : 'top-left';

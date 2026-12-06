@@ -533,6 +533,9 @@ model Petition {
   // petition; retention of confirmed signatures counts from the later of
   // closedAt and this date.
   proceedingsEndedAt DateTime?
+  // Labels of the page buttons and extra links (petition-buttons.ts); editable
+  // at any time, not part of the frozen version.
+  buttons            Json?
 
   currentVersion PetitionVersion?  @relation("PetitionCurrentVersion", fields: [currentVersionId], references: [id])
   versions       PetitionVersion[] @relation("PetitionVersions")
@@ -748,6 +751,8 @@ model PetitionDocument {
   petitionId Int
   slug       String               @db.VarChar(80)
   kind       PetitionDocumentKind @default(OTHER)
+  // Tab name; editable at any time. Without it the tab shows the version title.
+  label      String?              @db.VarChar(80)
   position   Int                  @default(0)
   createdAt  DateTime             @default(now())
   updatedAt  DateTime             @updatedAt

@@ -36,7 +36,7 @@ describe('ContentApiService navigation', () => {
     expect(foundation.children?.map((link) => link.label)).toEqual([
       'Historia Króliczej Nory', 'Cel', 'Statut', 'Dane i kontakt', 'Media społecznościowe',
     ]);
-    expect(activities.children?.map((link) => link.path)).toEqual(['/petycje', '/dzialania/interwencje']);
+    expect(activities.children?.map((link) => link.path)).toEqual(['/dzialania/petycje', '/dzialania/interwencje']);
     expect(volunteering.children?.map((link) => link.label)).toEqual(['Jak zostać wolontariuszem']);
   });
 
