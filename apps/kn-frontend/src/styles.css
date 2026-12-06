@@ -3234,3 +3234,50 @@ body {
 .home-slideshow-text.rich-content p + p {
   margin-top: 0.5rem;
 }
+
+/* Contact page registry card: CMS text with "<strong>Label:</strong> value" lines
+   shown as label / value rows. Lives here because the text comes in as innerHTML. */
+.contact-registry .rich-content {
+  font-size: 0.95rem;
+}
+
+.contact-registry .rich-content p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+  margin: 0;
+  padding: 0.55rem 0;
+  border-bottom: var(--line-card);
+  line-height: 1.45;
+}
+
+.contact-registry .rich-content p:last-child {
+  border-bottom: 0;
+}
+
+.contact-registry .rich-content p:empty,
+.contact-registry .rich-content p:has(> br:only-child) {
+  display: none;
+}
+
+.contact-registry .rich-content p > strong:first-child {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.contact-registry .rich-content p > strong:first-child + * ,
+.contact-registry .rich-content p {
+  text-align: right;
+}
+
+.contact-registry .rich-content p:not(:has(> strong:first-child)) {
+  display: block;
+  text-align: left;
+  color: var(--color-text-muted);
+}
+
+.contact-registry .rich-content :is(h2, h3, h4) {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
