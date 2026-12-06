@@ -2,7 +2,7 @@ import { Component, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, Router, RouterOutlet } from '@angular/router';
 
-import { AccessibilityPanelComponent } from './layout/accessibility-panel/accessibility-panel.component';
+import { BackToTopComponent } from './layout/back-to-top/back-to-top.component';
 import { BreadcrumbsComponent } from './layout/breadcrumbs/breadcrumbs.component';
 import { ShellTextService } from './layout/shell-text.service';
 import { SiteFooterComponent } from './layout/site-footer/site-footer.component';
@@ -12,7 +12,7 @@ import { CookieConsentComponent } from './shared/cookie-consent/cookie-consent.c
 
 @Component({
   selector: 'app-root',
-  imports: [AccessibilityPanelComponent, BreadcrumbsComponent, CookieConsentComponent, PreloaderComponent, RouterOutlet, SiteFooterComponent, SiteHeaderComponent],
+  imports: [BackToTopComponent, BreadcrumbsComponent, CookieConsentComponent, PreloaderComponent, RouterOutlet, SiteFooterComponent, SiteHeaderComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
