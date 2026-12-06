@@ -325,7 +325,7 @@ export class AdminApiService {
   private readonly baseUrl = inject(CMS_API_BASE_URL);
 
   getSnapshot() {
-    return this.http.get<AdminSnapshot>(`${this.baseUrl}/admin/snapshot`);
+    return this.http.get<AdminSnapshot>(`${this.baseUrl}/admin/snapshot`, { headers: this.authHeaders() });
   }
 
   getSearchConsoleStats(params: {
@@ -346,11 +346,11 @@ export class AdminApiService {
   }
 
   updateMenuItemLabel(path: string, label: string, language = 'pl') {
-    return this.http.put(`${this.baseUrl}/admin/menu-items/label`, { path, label, language });
+    return this.http.put(`${this.baseUrl}/admin/menu-items/label`, { path, label, language }, { headers: this.authHeaders() });
   }
 
   deleteMenuItem(path: string) {
-    return this.http.request('delete', `${this.baseUrl}/admin/menu-items`, { body: { path } });
+    return this.http.request('delete', `${this.baseUrl}/admin/menu-items`, { body: { path }, headers: this.authHeaders() });
   }
 
   savePage(page: AdminPage & { parentPath?: string }) {
@@ -405,7 +405,7 @@ export class AdminApiService {
   }
 
   createAsset(asset: { name: string; src: string; alt?: string | null; kind?: string; folderId?: number | null; folderSlug?: string | null }) {
-    return this.http.post(`${this.baseUrl}/admin/assets`, asset);
+    return this.http.post(`${this.baseUrl}/admin/assets`, asset, { headers: this.authHeaders() });
   }
 
   uploadAsset(file: File, asset: { name?: string; alt?: string; folderSlug?: string | null }) {
@@ -415,19 +415,19 @@ export class AdminApiService {
     body.append('alt', asset.alt || asset.name || file.name);
     if (asset.folderSlug) body.append('folderSlug', asset.folderSlug);
 
-    return this.http.post(`${this.baseUrl}/admin/assets/upload`, body);
+    return this.http.post(`${this.baseUrl}/admin/assets/upload`, body, { headers: this.authHeaders() });
   }
 
   saveAsset(asset: AdminAsset) {
-    return this.http.put(`${this.baseUrl}/admin/assets/${asset.id}`, asset);
+    return this.http.put(`${this.baseUrl}/admin/assets/${asset.id}`, asset, { headers: this.authHeaders() });
   }
 
   deleteAsset(id: number) {
-    return this.http.delete(`${this.baseUrl}/admin/assets/${id}`);
+    return this.http.delete(`${this.baseUrl}/admin/assets/${id}`, { headers: this.authHeaders() });
   }
 
   createAssetFolder(folder: { slug: string; name: string; parentSlug?: string | null; position?: number }) {
-    return this.http.post(`${this.baseUrl}/admin/asset-folders`, folder);
+    return this.http.post(`${this.baseUrl}/admin/asset-folders`, folder, { headers: this.authHeaders() });
   }
 
   syncFacebookPosts() {

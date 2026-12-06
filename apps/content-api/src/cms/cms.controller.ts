@@ -1,7 +1,8 @@
 import { BadRequestException, Body, Controller, Delete, Get, Headers, Param, Post, Put, Query, UnauthorizedException, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
-import { extname } from 'node:path';
+import { unlink } from 'node:fs/promises';
+import { extname, join } from 'node:path';
 
 import { uploadsPath } from '../uploads-path';
 import { AdminAuthService } from './admin-auth.service';
@@ -116,7 +117,8 @@ export class CmsController {
   }
 
   @Get('admin/snapshot')
-  getAdminSnapshot() {
+  async getAdminSnapshot(@Headers('authorization') authorization = '') {
+    await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'adoptions:manage', 'cms:admin']);
     return this.cmsService.getAdminSnapshot();
   }
 
@@ -158,14 +160,15 @@ export class CmsController {
     return this.audit.list(Number(limit), entityType);
   }
 
-  /** Server-to-server only (HMAC-signed with shared IDENTITY_SESSION_SECRET). */
+  /** Server-to-server only (HMAC-signed with domain prefix + timestamp, blocked at Caddy). */
   @Post('internal/audit-logs')
   async createInternalAuditLog(
     @Headers('x-internal-audit-signature') signature = '',
+    @Headers('x-internal-audit-timestamp') timestamp = '',
     @Body() body: { actorUserId?: string | null; actorName?: string; action?: string; entityType?: string; entityId?: string | null; summary?: string },
   ) {
     const payloadJson = JSON.stringify(body ?? {});
-    if (!this.adminAuth.verifyInternalAuditSignature(signature, payloadJson)) {
+    if (!this.adminAuth.verifyInternalAuditSignature(signature, timestamp, payloadJson)) {
       throw new UnauthorizedException('Nieprawidłowy podpis wewnętrznego zdarzenia audytu.');
     }
     await this.audit.record({
@@ -204,11 +207,11 @@ export class CmsController {
 
   @Post('admin/adoptions')
   async createAdoptionListing(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    const actor = await this.adminAuth.requireLiveAnyScope(authorization, ['adoptions:manage', 'cms:admin']);
     const result = await this.cmsService.createAdoptionListing(body);
-    const actor = this.adminAuth.tryGetSession(authorization);
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: 'CREATE',
       entityType: 'adoption',
       entityId: (result as { slug?: string })?.slug ?? null,
@@ -219,11 +222,11 @@ export class CmsController {
 
   @Put('admin/adoptions/:slug')
   async updateAdoptionListing(@Param('slug') slug: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    const actor = await this.adminAuth.requireLiveAnyScope(authorization, ['adoptions:manage', 'cms:admin']);
     const result = await this.cmsService.updateAdoptionListing(slug, body);
-    const actor = this.adminAuth.tryGetSession(authorization);
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: 'UPDATE',
       entityType: 'adoption',
       entityId: slug,
@@ -234,11 +237,11 @@ export class CmsController {
 
   @Delete('admin/adoptions/:slug')
   async deleteAdoptionListing(@Param('slug') slug: string, @Headers('authorization') authorization = '') {
+    const actor = await this.adminAuth.requireLiveAnyScope(authorization, ['adoptions:manage', 'cms:admin']);
     const result = await this.cmsService.deleteAdoptionListing(slug);
-    const actor = this.adminAuth.tryGetSession(authorization);
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: 'DELETE',
       entityType: 'adoption',
       entityId: slug,
@@ -266,25 +269,31 @@ export class CmsController {
   }
 
   @Put('admin/menu-items/label')
-  updateMenuItemLabel(@Body() body: unknown) {
+  async updateMenuItemLabel(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    await this.adminAuth.requireLiveAnyScope(authorization, ['cms:admin']);
     return this.cmsService.updateMenuItemLabel(body);
   }
 
   @Delete('admin/menu-items')
-  deleteMenuItem(@Body() body: unknown) {
+  async deleteMenuItem(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    await this.adminAuth.requireLiveAnyScope(authorization, ['cms:admin']);
     return this.cmsService.deleteMenuItem(body);
   }
 
   @Put('admin/pages/:slug')
   async updatePage(@Param('slug') slug: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    const isArticle = (body as { template?: string })?.template === 'article';
+    const actor = await this.adminAuth.requireLiveAnyScope(
+      authorization,
+      isArticle ? ['blog:manage', 'cms:admin'] : ['cms:admin'],
+    );
     const result = await this.cmsService.updatePage(slug, body);
-    const actor = this.adminAuth.tryGetSession(authorization);
     const isPublished = (body as { isPublished?: boolean })?.isPublished;
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: 'UPDATE',
-      entityType: (body as { template?: string })?.template === 'article' ? 'blog' : 'page',
+      entityType: isArticle ? 'blog' : 'page',
       entityId: slug,
       summary: `Zaktualizowano wpis/stronę „${slug}”${isPublished === false ? ' (szkic)' : isPublished === true ? ' (opublikowano)' : ''}`,
     });
@@ -293,14 +302,18 @@ export class CmsController {
 
   @Post('admin/pages')
   async createPage(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    const isArticle = (body as { template?: string })?.template === 'article';
+    const actor = await this.adminAuth.requireLiveAnyScope(
+      authorization,
+      isArticle ? ['blog:manage', 'cms:admin'] : ['cms:admin'],
+    );
     const result = await this.cmsService.createPage(body);
-    const actor = this.adminAuth.tryGetSession(authorization);
     const slug = (result as { slug?: string })?.slug ?? (body as { slug?: string })?.slug ?? '';
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: 'CREATE',
-      entityType: (body as { template?: string })?.template === 'article' ? 'blog' : 'page',
+      entityType: isArticle ? 'blog' : 'page',
       entityId: slug,
       summary: `Utworzono wpis/stronę „${slug}”`,
     });
@@ -309,11 +322,11 @@ export class CmsController {
 
   @Delete('admin/pages/:slug')
   async deletePage(@Param('slug') slug: string, @Headers('authorization') authorization = '') {
+    const actor = await this.adminAuth.requireLiveAnyScope(authorization, ['cms:admin']);
     const result = await this.cmsService.deletePage(slug);
-    const actor = this.adminAuth.tryGetSession(authorization);
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: 'DELETE',
       entityType: 'page',
       entityId: slug,
@@ -324,12 +337,12 @@ export class CmsController {
 
   @Post('admin/articles')
   async createArticle(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    const actor = await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'cms:admin']);
     const result = await this.cmsService.createPage({ ...(body as object), template: 'article' });
-    const actor = this.adminAuth.tryGetSession(authorization);
     const slug = (result as { slug?: string })?.slug ?? (body as { slug?: string })?.slug ?? '';
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: 'CREATE',
       entityType: 'blog',
       entityId: slug,
@@ -344,12 +357,12 @@ export class CmsController {
     @Body() body: unknown,
     @Headers('authorization') authorization = '',
   ) {
-    const actor = this.adminAuth.tryGetSession(authorization);
+    const actor = await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'cms:admin']);
     const result = await this.cmsService.moderateArticleComment(Number(id), body);
     const status = (body as { status?: string })?.status ?? '';
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: 'MODERATE',
       entityType: 'comment',
       entityId: id,
@@ -364,12 +377,12 @@ export class CmsController {
     @Body() body: unknown,
     @Headers('authorization') authorization = '',
   ) {
-    const actor = this.adminAuth.tryGetSession(authorization);
+    const actor = await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'cms:admin']);
     const result = await this.cmsService.setArticleCommentVisibility(Number(id), body);
     const isHidden = Boolean((body as { isHidden?: boolean })?.isHidden);
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: isHidden ? 'HIDE' : 'SHOW',
       entityType: 'comment',
       entityId: id,
@@ -383,11 +396,11 @@ export class CmsController {
     @Param('id') id: string,
     @Headers('authorization') authorization = '',
   ) {
-    const actor = this.adminAuth.tryGetSession(authorization);
+    const actor = await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'cms:admin']);
     const result = await this.cmsService.deleteArticleComment(Number(id));
     await this.audit.record({
-      actorUserId: actor?.sub ?? null,
-      actorName: actor?.username || 'anonymous',
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
       action: 'DELETE',
       entityType: 'comment',
       entityId: id,
@@ -397,7 +410,8 @@ export class CmsController {
   }
 
   @Post('admin/assets')
-  createAsset(@Body() body: unknown) {
+  async createAsset(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'adoptions:manage', 'cms:admin']);
     return this.cmsService.createAsset(body);
   }
 
@@ -421,7 +435,20 @@ export class CmsController {
       callback(file.mimetype.startsWith('image/') ? null : new BadRequestException('Dozwolone są wyłącznie pliki graficzne.'), file.mimetype.startsWith('image/'));
     },
   }))
-  uploadAsset(@UploadedFile() file: UploadedImageFile | undefined, @Body() body: Record<string, string>) {
+  async uploadAsset(
+    @UploadedFile() file: UploadedImageFile | undefined,
+    @Body() body: Record<string, string>,
+    @Headers('authorization') authorization = '',
+  ) {
+    try {
+      await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'adoptions:manage', 'cms:admin']);
+    } catch (err) {
+      if (file?.filename) {
+        await unlink(join(uploadsPath, file.filename)).catch(() => undefined);
+      }
+      throw err;
+    }
+
     if (!file) {
       throw new BadRequestException('Nie wybrano pliku graficznego.');
     }
@@ -436,17 +463,20 @@ export class CmsController {
   }
 
   @Put('admin/assets/:id')
-  updateAsset(@Param('id') id: string, @Body() body: unknown) {
+  async updateAsset(@Param('id') id: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'adoptions:manage', 'cms:admin']);
     return this.cmsService.updateAsset(Number(id), body);
   }
 
   @Delete('admin/assets/:id')
-  deleteAsset(@Param('id') id: string) {
+  async deleteAsset(@Param('id') id: string, @Headers('authorization') authorization = '') {
+    await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'adoptions:manage', 'cms:admin']);
     return this.cmsService.deleteAsset(Number(id));
   }
 
   @Post('admin/asset-folders')
-  createAssetFolder(@Body() body: unknown) {
+  async createAssetFolder(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'adoptions:manage', 'cms:admin']);
     return this.cmsService.createAssetFolder(body);
   }
 }

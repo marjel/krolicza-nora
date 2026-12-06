@@ -8,6 +8,10 @@ krolicza-nora.com.pl, www.krolicza-nora.com.pl {
         reverse_proxy identity-api:3002
     }
 
+    handle /api/cms/internal/* {
+        respond 404
+    }
+
     handle /api/cms/* {
         reverse_proxy content-api:3000
     }
@@ -39,6 +43,10 @@ wkroliczejnorze.pl, www.wkroliczejnorze.pl {
 
     handle /api/commerce/* {
         reverse_proxy commerce-api:3001
+    }
+
+    handle /api/cms/internal/* {
+        respond 404
     }
 
     handle /api/cms/* {

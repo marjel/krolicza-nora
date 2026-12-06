@@ -507,7 +507,10 @@ export class AuthService {
       entityId,
       summary,
     });
-    const signature = createHmac('sha256', this.sessionSecret()).update(payload).digest('base64url');
+    const timestamp = String(Date.now());
+    const signature = createHmac('sha256', this.sessionSecret())
+      .update(`audit:${timestamp}:${payload}`)
+      .digest('base64url');
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 3000);
@@ -516,6 +519,7 @@ export class AuthService {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
+          'x-internal-audit-timestamp': timestamp,
           'x-internal-audit-signature': signature,
         },
         body: payload,

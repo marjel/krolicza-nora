@@ -70,10 +70,16 @@ export class AdminAuthService {
     return this.verifySessionToken(authorization);
   }
 
-  verifyInternalAuditSignature(signature: string, payloadJson: string): boolean {
-    if (!signature) return false;
+  verifyInternalAuditSignature(signature: string, timestamp: string, payloadJson: string): boolean {
+    if (!signature || !timestamp) return false;
+    const ts = Number(timestamp);
+    if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > 60_000) {
+      return false;
+    }
     try {
-      const expected = createHmac('sha256', this.sessionSecret()).update(payloadJson).digest('base64url');
+      const expected = createHmac('sha256', this.sessionSecret())
+        .update(`audit:${timestamp}:${payloadJson}`)
+        .digest('base64url');
       const expectedBuf = Buffer.from(expected);
       const sigBuf = Buffer.from(signature);
       return expectedBuf.length === sigBuf.length && timingSafeEqual(expectedBuf, sigBuf);
