@@ -52,6 +52,22 @@ export class ContactPageTemplateComponent {
   }
 
   /** The API stores the section key as the title when none was given; never show it. */
+  /**
+   * Registry lines are often typed with Shift+Enter, so they arrive as one paragraph with
+   * <br> breaks. Each line becomes its own paragraph (one label / value row in the card),
+   * and empty spacer lines are dropped.
+   */
+  protected registryHtml(body: string | null | undefined): string {
+    return (body ?? '')
+      .replace(/<p([^>]*)>([\s\S]*?)<\/p>/gi, (_match, attributes: string, inner: string) =>
+        inner
+          .split(/<br\s*\/?>/i)
+          .map((line) => `<p${attributes}>${line}</p>`)
+          .join(''),
+      )
+      .replace(/<p[^>]*>(?:\s|&nbsp;|&#160;|\u00a0)*<\/p>/gi, '');
+  }
+
   protected realTitle(block: CmsAsideContent): string {
     return block.title && block.title !== block.key && !/^section-\d+$/.test(block.title) ? block.title : '';
   }
