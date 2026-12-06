@@ -41,10 +41,19 @@ export interface FacebookSyncStatus {
   running: boolean;
   intervalMinutes: number;
   hashtagFilter: string | null;
+  autoPublish: boolean;
+  syncSince: string | null;
+  effectiveSince: string;
   lastSyncAt: string | null;
   lastImportedCount: number;
   lastSkippedCount: number;
   lastError: string | null;
+}
+
+export interface FacebookSyncSettings {
+  autoPublish: boolean;
+  syncSince: string | null;
+  effectiveSince: Date;
 }
 
 const POLISH_CHAR_MAP: Record<string, string> = {
@@ -80,6 +89,57 @@ export function slugifyPolish(input: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 72);
+}
+
+export type FacebookPostKind = 'blog' | 'news';
+
+export interface ParsedFacebookMeta {
+  kind: FacebookPostKind | null;
+  explicitTitle: string | null;
+  cleanedMessage: string;
+}
+
+export function parseFacebookPostMeta(message: string): ParsedFacebookMeta {
+  const hashtagRegex = /#([\p{L}\p{N}_-]+)/gu;
+  let kind: FacebookPostKind | null = null;
+  let explicitTitle: string | null = null;
+  const tagsToStrip: string[] = [];
+
+  for (const match of message.matchAll(hashtagRegex)) {
+    const fullTag = match[0];
+    const body = match[1];
+    const lower = body.toLowerCase();
+
+    if (lower === 'blog' || lower === 'news') {
+      if (kind === null) {
+        kind = lower;
+      }
+      tagsToStrip.push(fullTag);
+      continue;
+    }
+
+    if (explicitTitle === null && body.includes('_')) {
+      const normalized = body.replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (normalized) {
+        explicitTitle = normalized;
+        tagsToStrip.push(fullTag);
+      }
+    }
+  }
+
+  let cleaned = message;
+  for (const tag of tagsToStrip) {
+    const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    cleaned = cleaned.replace(new RegExp(`(^|\\s)${escaped}(?=\\s|$|[.,!?;:])`, 'gu'), '$1');
+  }
+  cleaned = cleaned
+    .split(/\r?\n/)
+    .map((line) => line.replace(/[ \t]{2,}/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return { kind, explicitTitle, cleanedMessage: cleaned };
 }
 
 export function deriveTitleFromMessage(message: string, createdTime?: string): string {
@@ -218,17 +278,78 @@ export class FacebookSyncService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  getStatus(): FacebookSyncStatus {
+  async getStatus(): Promise<FacebookSyncStatus> {
+    const settings = await this.getSettings();
     return {
       configured: this.isConfigured(),
       running: this.running,
       intervalMinutes: this.intervalMinutes(),
       hashtagFilter: this.hashtagFilter() || null,
+      autoPublish: settings.autoPublish,
+      syncSince: settings.syncSince,
+      effectiveSince: settings.effectiveSince.toISOString(),
       lastSyncAt: this.lastSyncAt,
       lastImportedCount: this.lastImportedCount,
       lastSkippedCount: this.lastSkippedCount,
       lastError: this.lastError,
     };
+  }
+
+  async getSettings(): Promise<FacebookSyncSettings> {
+    let dbAutoPublish: string | null = null;
+    let dbSyncSince: string | null = null;
+
+    if (this.prisma?.cmsSetting?.findMany) {
+      try {
+        const rows = await this.prisma.cmsSetting.findMany({
+          where: { key: { in: ['fb_sync_auto_publish', 'fb_sync_since'] } },
+        });
+        for (const row of rows) {
+          if (row.key === 'fb_sync_auto_publish') dbAutoPublish = row.value;
+          if (row.key === 'fb_sync_since') dbSyncSince = row.value;
+        }
+      } catch {
+        // Fallback to env defaults if DB unavailable
+      }
+    }
+
+    const envAutoPublish = (process.env.FB_SYNC_AUTO_PUBLISH || '').trim().toLowerCase() === 'true';
+    const autoPublish = dbAutoPublish !== null ? dbAutoPublish === 'true' : envAutoPublish;
+
+    const rawSince = (dbSyncSince !== null ? dbSyncSince : process.env.FB_SYNC_SINCE || '').trim();
+    const parsedSince = rawSince && !Number.isNaN(Date.parse(rawSince)) ? new Date(rawSince) : null;
+    const lookbackDays = Math.max(1, Number(process.env.FB_SYNC_LOOKBACK_DAYS ?? 7) || 7);
+    const effectiveSince = parsedSince ?? new Date(Date.now() - lookbackDays * 24 * 60 * 60 * 1000);
+
+    return {
+      autoPublish,
+      syncSince: parsedSince ? rawSince.slice(0, 10) : null,
+      effectiveSince,
+    };
+  }
+
+  async updateSettings(input: { autoPublish?: boolean; syncSince?: string | null }): Promise<FacebookSyncStatus> {
+    if (input.autoPublish !== undefined) {
+      await this.prisma.cmsSetting.upsert({
+        where: { key: 'fb_sync_auto_publish' },
+        update: { value: input.autoPublish ? 'true' : 'false' },
+        create: { key: 'fb_sync_auto_publish', value: input.autoPublish ? 'true' : 'false' },
+      });
+    }
+
+    if (input.syncSince !== undefined) {
+      const cleaned = (input.syncSince ?? '').trim();
+      if (cleaned && Number.isNaN(Date.parse(cleaned))) {
+        throw new Error('Nieprawidłowy format daty granicznej (oczekiwano RRRR-MM-DD).');
+      }
+      await this.prisma.cmsSetting.upsert({
+        where: { key: 'fb_sync_since' },
+        update: { value: cleaned },
+        create: { key: 'fb_sync_since', value: cleaned },
+      });
+    }
+
+    return this.getStatus();
   }
 
   async syncNow(): Promise<FacebookSyncResult> {
@@ -258,7 +379,8 @@ export class FacebookSyncService implements OnModuleInit, OnModuleDestroy {
     this.lastError = null;
 
     try {
-      const posts = await this.fetchPagePosts();
+      const settings = await this.getSettings();
+      const posts = await this.fetchPagePosts(settings.effectiveSince);
       const hashtag = this.hashtagFilter().toLowerCase();
       let imported = 0;
       let skipped = 0;
@@ -266,15 +388,30 @@ export class FacebookSyncService implements OnModuleInit, OnModuleDestroy {
 
       // Process oldest first so newer posts get newer timestamps/IDs
       for (const post of [...posts].reverse()) {
-        const message = (post.message ?? '').trim();
-        const imageUrls = extractFacebookImageUrls(post);
+        if (post.created_time) {
+          const postTime = Date.parse(post.created_time);
+          if (!Number.isNaN(postTime) && postTime < settings.effectiveSince.getTime()) {
+            skipped += 1;
+            continue;
+          }
+        }
 
-        if (!message && imageUrls.length === 0) {
+        const rawMessage = (post.message ?? '').trim();
+        const imageUrls = extractFacebookImageUrls(post);
+        const parsed = parseFacebookPostMeta(rawMessage);
+
+        // Only import posts tagged with #blog or #news
+        if (!parsed.kind) {
           skipped += 1;
           continue;
         }
 
-        if (hashtag && !message.toLowerCase().includes(hashtag)) {
+        if (!parsed.cleanedMessage && imageUrls.length === 0) {
+          skipped += 1;
+          continue;
+        }
+
+        if (hashtag && !rawMessage.toLowerCase().includes(hashtag)) {
           skipped += 1;
           continue;
         }
@@ -288,7 +425,7 @@ export class FacebookSyncService implements OnModuleInit, OnModuleDestroy {
           continue;
         }
 
-        const slug = await this.importPostAsDraft(post, message, imageUrls);
+        const slug = await this.importPostAsDraft(post, parsed, imageUrls, settings.autoPublish);
         imported += 1;
         importedSlugs.push(slug);
       }
@@ -325,13 +462,14 @@ export class FacebookSyncService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private async fetchPagePosts(): Promise<FacebookPost[]> {
+  private async fetchPagePosts(since: Date): Promise<FacebookPost[]> {
     const version = (process.env.FB_GRAPH_API_VERSION || 'v21.0').trim();
     const limit = Math.min(50, Math.max(1, Number(process.env.FB_SYNC_LIMIT || 15)));
+    const sinceUnix = Math.floor(since.getTime() / 1000);
     const fields = 'id,message,created_time,permalink_url,attachments{media,subattachments,type}';
     const url =
       `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(this.pageId())}/posts` +
-      `?fields=${encodeURIComponent(fields)}&limit=${limit}&access_token=${encodeURIComponent(this.accessToken())}`;
+      `?fields=${encodeURIComponent(fields)}&limit=${limit}&since=${sinceUnix}&access_token=${encodeURIComponent(this.accessToken())}`;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15_000);
@@ -355,36 +493,51 @@ export class FacebookSyncService implements OnModuleInit, OnModuleDestroy {
 
   private async importPostAsDraft(
     post: FacebookPost,
-    message: string,
+    parsed: ParsedFacebookMeta,
     imageUrls: string[],
+    autoPublish = false,
   ): Promise<string> {
-    const title = deriveTitleFromMessage(message, post.created_time);
+    const title = parsed.explicitTitle || deriveTitleFromMessage(parsed.cleanedMessage, post.created_time);
     const slug = await this.allocateUniqueSlug(title, post.id);
     const downloadedImages = await this.downloadImages(post.id, title, imageUrls);
     const [leadImage, ...extraImages] = downloadedImages;
 
-    const excerpt = buildExcerptFromMessage(message);
-    const htmlBody = formatFacebookBodyHtml(message, extraImages, post.permalink_url);
+    const excerpt = buildExcerptFromMessage(parsed.cleanedMessage);
+    const htmlBody = formatFacebookBodyHtml(parsed.cleanedMessage, extraImages, post.permalink_url);
     const createdAt = post.created_time && !Number.isNaN(Date.parse(post.created_time))
       ? new Date(post.created_time)
       : new Date();
+
+    const isNews = parsed.kind === 'news';
+    let newsTagId: number | null = null;
+    if (isNews && this.prisma.cmsTag?.upsert) {
+      const tag = await this.prisma.cmsTag.upsert({
+        where: { slug: 'news' },
+        update: {},
+        create: { slug: 'news', label: 'Aktualności', group: 'kategoria', position: 0 },
+        select: { id: true },
+      });
+      newsTagId = tag.id;
+    }
 
     await this.prisma.cmsPage.create({
       data: {
         slug,
         template: 'article',
-        isPublished: false,
+        isPublished: autoPublish,
         facebookPostId: post.id,
         facebookPermalink: post.permalink_url ?? null,
         shortImageSrc: leadImage ?? null,
         shortImageAlt: leadImage ? title : null,
         mainImageSrc: leadImage ?? null,
         mainImageAlt: leadImage ? title : null,
+        publishedAt: createdAt,
         createdAt,
+        ...(newsTagId ? { tags: { create: { tagId: newsTagId } } } : {}),
         translations: {
           create: {
             language: 'pl',
-            eyebrow: 'Facebook',
+            eyebrow: isNews ? 'Aktualności' : 'Blog',
             title,
             body: excerpt,
             shortBody: excerpt,

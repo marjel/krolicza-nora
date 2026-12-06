@@ -90,20 +90,35 @@
       <span class="tile-arrow" aria-hidden="true"><mat-icon>arrow_forward</mat-icon></span>
     </a>
 
-    @if (latestArticle(); as article) {
-      <a class="tile tile-article" [routerLink]="'/blog/' + article.slug">
+    @if (activeNewsSlide(); as article) {
+      <section class="tile tile-article" [attr.aria-label]="hasNewsSlides() ? 'Aktualności' : 'Najnowszy tekst'">
         @if (article.image; as image) {
-          <span class="tile-article-photo"><img [src]="image.src" [alt]="image.description || ''" [style.object-position]="imageFocus(image)" loading="lazy" /></span>
+          <a class="tile-article-photo" [routerLink]="'/blog/' + article.slug" tabindex="-1" aria-hidden="true">
+            <img [src]="image.src" [alt]="image.description || ''" [style.object-position]="imageFocus(image)" loading="lazy" />
+          </a>
         }
-        <span class="tile-article-copy">
-          <span>
-            <small class="tile-kicker">Najnowszy tekst</small>
+        <div class="tile-article-copy">
+          <a class="tile-article-body" [routerLink]="'/blog/' + article.slug">
+            <small class="tile-kicker">{{ hasNewsSlides() ? 'Aktualności' : 'Najnowszy tekst' }}</small>
             <strong class="tile-article-title">{{ article.title }}</strong>
             <span class="tile-article-excerpt">{{ plainText(article.excerpt) }}</span>
-          </span>
-          <span class="tile-link">Czytaj <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
-        </span>
-      </a>
+          </a>
+          <div class="tile-article-footer">
+            <a class="tile-link" [routerLink]="'/blog/' + article.slug">Czytaj <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+            @if (newsSlides().length > 1) {
+              <div class="tile-news-controls" aria-label="Nawigacja aktualności">
+                <button type="button" class="tile-news-nav" aria-label="Poprzednia aktualność" (click)="moveNews(-1)">
+                  <mat-icon aria-hidden="true">chevron_left</mat-icon>
+                </button>
+                <span class="tile-news-counter">{{ currentNewsIndex() + 1 }} / {{ newsSlides().length }}</span>
+                <button type="button" class="tile-news-nav" aria-label="Następna aktualność" (click)="moveNews(1)">
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
     }
 
     @if (rabbits().length) {

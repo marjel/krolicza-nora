@@ -798,3 +798,9 @@ model CmsAuditLog {
   @@index([createdAt])
   @@index([entityType])
 }
+
+model CmsSetting {
+  key       String   @id @db.VarChar(120)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}

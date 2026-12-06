@@ -143,10 +143,13 @@ export class CmsController {
   @Get('admin/system-health')
   async getSystemHealth(@Headers('authorization') authorization = '') {
     await this.adminAuth.requireLiveAdmin(authorization);
-    const contentHealth = await this.cmsService.getSystemHealthSummary();
+    const [contentHealth, facebookSync] = await Promise.all([
+      this.cmsService.getSystemHealthSummary(),
+      this.facebookSync.getStatus(),
+    ]);
     return {
       ...contentHealth,
-      facebookSync: this.facebookSync.getStatus(),
+      facebookSync,
     };
   }
 
@@ -186,6 +189,24 @@ export class CmsController {
   async getFacebookSyncStatus(@Headers('authorization') authorization = '') {
     await this.adminAuth.requireLiveAnyScope(authorization, ['blog:manage', 'cms:admin']);
     return this.facebookSync.getStatus();
+  }
+
+  @Put('admin/facebook/settings')
+  async updateFacebookSyncSettings(
+    @Headers('authorization') authorization = '',
+    @Body() body: { autoPublish?: boolean; syncSince?: string | null },
+  ) {
+    const actor = await this.adminAuth.requireLiveAdmin(authorization);
+    const status = await this.facebookSync.updateSettings(body ?? {});
+    await this.audit.record({
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'anonymous',
+      action: 'UPDATE_SETTINGS',
+      entityType: 'blog',
+      entityId: 'facebook-sync',
+      summary: `Zmieniono ustawienia synchronizacji FB (auto-publikacja: ${status.autoPublish ? 'TAK' : 'NIE'}, od daty: ${status.syncSince || 'domyślne 7 dni'})`,
+    });
+    return status;
   }
 
   @Post('admin/facebook/sync')

@@ -441,7 +441,33 @@
 
 .admin-health-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.admin-fb-settings {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-lg, 14px);
+  background: var(--color-surface-muted);
+}
+
+.admin-date-field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.admin-date-field input[type='date'] {
+  max-width: 12rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.16));
+  border-radius: 10px;
+  background: var(--color-card);
+  color: var(--color-text-strong);
+  font: inherit;
 }
 
 .admin-audit-row {

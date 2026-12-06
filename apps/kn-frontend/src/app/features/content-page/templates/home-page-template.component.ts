@@ -40,8 +40,40 @@ export class HomePageTemplateComponent {
   private readonly articlesByDate = computed(() =>
     [...(this.blog()?.articles ?? [])].sort((a, b) => (b.publishedAt ?? b.updatedAt ?? '').localeCompare(a.publishedAt ?? a.updatedAt ?? '')),
   );
-  protected readonly latestArticle = computed(() => this.articlesByDate()[0] ?? null);
-  protected readonly moreArticles = computed(() => this.articlesByDate().slice(1, 5));
+  private readonly newsArticles = computed(() => {
+    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    return this.articlesByDate().filter((article) => {
+      if (!this.isNewsArticle(article)) return false;
+      const dateStr = article.publishedAt ?? article.updatedAt;
+      if (!dateStr) return false;
+      const ts = Date.parse(dateStr);
+      return !Number.isNaN(ts) && ts >= cutoff;
+    });
+  });
+  private readonly regularBlogArticles = computed(() =>
+    this.articlesByDate().filter((article) => !this.isNewsArticle(article)),
+  );
+  protected readonly hasNewsSlides = computed(() => this.newsArticles().length > 0);
+  protected readonly newsSlides = computed(() => {
+    const news = this.newsArticles().slice(0, 6);
+    if (news.length) return news;
+    const latest = this.regularBlogArticles()[0];
+    return latest ? [latest] : [];
+  });
+  protected readonly newsSlideIndex = signal(0);
+  protected readonly currentNewsIndex = computed(() => {
+    const len = this.newsSlides().length;
+    return len ? ((this.newsSlideIndex() % len) + len) % len : 0;
+  });
+  protected readonly activeNewsSlide = computed(() => {
+    const slides = this.newsSlides();
+    return slides.length ? slides[this.currentNewsIndex()] : null;
+  });
+  protected readonly moreArticles = computed(() =>
+    this.hasNewsSlides()
+      ? this.regularBlogArticles().slice(0, 4)
+      : this.regularBlogArticles().slice(1, 5),
+  );
   protected readonly rabbits = computed(() =>
     (this.adoptions()?.listings ?? []).flatMap((listing) =>
       listing.rabbits.slice(0, 1).map((rabbit) => ({
@@ -82,6 +114,18 @@ export class HomePageTemplateComponent {
     ) return;
 
     const timer = window.setTimeout(() => this.move(1), seconds * 1000);
+    onCleanup(() => window.clearTimeout(timer));
+  });
+  private readonly autoAdvanceNews = effect((onCleanup) => {
+    const count = this.newsSlides().length;
+    this.currentNewsIndex();
+    if (
+      typeof window === 'undefined'
+      || count < 2
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return;
+
+    const timer = window.setTimeout(() => this.moveNews(1), 8000);
     onCleanup(() => window.clearTimeout(timer));
   });
   private readonly clearPreviousSlide = effect((onCleanup) => {
@@ -184,6 +228,23 @@ export class HomePageTemplateComponent {
 
   protected isSlideImageLoaded(src: string): boolean {
     return this.loadedSlideImages().has(src);
+  }
+
+  protected moveNews(delta: number): void {
+    const len = this.newsSlides().length;
+    if (len < 2) return;
+    this.newsSlideIndex.update((index) => (index + delta + len) % len);
+  }
+
+  protected selectNews(index: number): void {
+    this.newsSlideIndex.set(index);
+  }
+
+  private isNewsArticle(article: { eyebrow?: string; tags?: Array<{ slug: string }> }): boolean {
+    return Boolean(
+      article.tags?.some((tag) => tag.slug === 'news')
+      || article.eyebrow?.trim().toLowerCase() === 'aktualności',
+    );
   }
 
   protected plainText(value: string | null | undefined): string {

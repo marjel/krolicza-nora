@@ -377,13 +377,28 @@
         @if (contentHealth()?.facebookSync; as fb) {
           <dl class="admin-dl">
             <div><dt>Interwał</dt><dd>co {{ fb.intervalMinutes }} min</dd></div>
+            <div><dt>Pobieraj posty od</dt><dd>{{ formatDateTime(fb.effectiveSince) }}</dd></div>
+            <div><dt>Tryb importu</dt><dd>{{ fb.autoPublish ? 'Auto-publikacja' : 'Szkice (do akceptacji)' }}</dd></div>
             <div><dt>Ostatnia synchronizacja</dt><dd>{{ formatDateTime(fb.lastSyncAt) }}</dd></div>
             <div><dt>Ostatni wynik</dt><dd>zaimportowano: {{ fb.lastImportedCount }}, pominięto: {{ fb.lastSkippedCount }}</dd></div>
             @if (fb.lastError) {
               <div><dt>Ostatni błąd</dt><dd class="admin-text-error">{{ fb.lastError }}</dd></div>
             }
           </dl>
+          <div class="admin-fb-settings">
+            <mat-checkbox [ngModel]="fbAutoPublish()" (ngModelChange)="fbAutoPublish.set($event)">
+              Publikuj automatycznie (zamiast zapisywać jako szkic)
+            </mat-checkbox>
+            <label class="admin-date-field">
+              <span>Data graniczna (puste = ostatnie 7 dni)</span>
+              <input type="date" [ngModel]="fbSyncSince()" (ngModelChange)="fbSyncSince.set($event)" />
+            </label>
+          </div>
           <div class="admin-health-actions">
+            <button type="button" class="secondary-action" [disabled]="fbSavingSettings()" (click)="saveFacebookSettings()">
+              <mat-icon aria-hidden="true">save</mat-icon>
+              <span>{{ fbSavingSettings() ? 'Zapisywanie…' : 'Zapisz ustawienia' }}</span>
+            </button>
             <button type="button" class="secondary-action" [disabled]="fbSyncing()" (click)="triggerFacebookSync()">
               <mat-icon aria-hidden="true">sync</mat-icon>
               <span>{{ fbSyncing() ? 'Synchronizacja…' : 'Synchronizuj teraz' }}</span>

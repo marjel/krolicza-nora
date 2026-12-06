@@ -479,6 +479,61 @@ a:hover .tile-link mat-icon,
   justify-content: space-between;
   gap: 1rem;
   padding: clamp(1.25rem, 3vw, 2.25rem);
+  min-width: 0;
+}
+
+.tile-article-body {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tile-article-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tile-news-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tile-news-nav {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: var(--line-card);
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tile-news-nav:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.tile-news-nav mat-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.tile-news-counter {
+  min-width: 2.5rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .tile-article-title {

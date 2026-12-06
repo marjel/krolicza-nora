@@ -67,6 +67,9 @@ export interface ContentSystemHealthSummary {
     running: boolean;
     intervalMinutes: number;
     hashtagFilter: string | null;
+    autoPublish: boolean;
+    syncSince: string | null;
+    effectiveSince: string;
     lastSyncAt: string | null;
     lastImportedCount: number;
     lastSkippedCount: number;
@@ -439,6 +442,14 @@ export class AdminApiService {
       importedSlugs: string[];
       error?: string;
     }>(`${this.baseUrl}/admin/facebook/sync`, {}, { headers: this.authHeaders() });
+  }
+
+  updateFacebookSyncSettings(body: { autoPublish?: boolean; syncSince?: string | null }) {
+    return this.http.put<ContentSystemHealthSummary['facebookSync']>(
+      `${this.baseUrl}/admin/facebook/settings`,
+      body,
+      { headers: this.authHeaders() },
+    );
   }
 
   listUsers() {

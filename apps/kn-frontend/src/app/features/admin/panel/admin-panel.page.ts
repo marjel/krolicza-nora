@@ -85,7 +85,10 @@ export class AdminPanelPage implements OnInit {
   protected readonly identityHealth = signal<IdentityHealthSummary | null>(null);
   protected readonly healthError = signal<string | null>(null);
   protected readonly fbSyncing = signal(false);
+  protected readonly fbSavingSettings = signal(false);
   protected readonly fbSyncNote = signal<string | null>(null);
+  protected readonly fbAutoPublish = signal(false);
+  protected readonly fbSyncSince = signal('');
 
   // Audit logs state
   protected readonly auditLogs = signal<CmsAuditLogEntry[]>([]);
@@ -341,6 +344,8 @@ export class AdminPanelPage implements OnInit {
     this.adminApi.getContentSystemHealth().subscribe({
       next: (data) => {
         this.contentHealth.set(data);
+        this.fbAutoPublish.set(Boolean(data.facebookSync?.autoPublish));
+        this.fbSyncSince.set(data.facebookSync?.syncSince ?? '');
         this.healthLoading.set(false);
       },
       error: () => {
@@ -353,6 +358,32 @@ export class AdminPanelPage implements OnInit {
       next: (data) => this.identityHealth.set(data),
       error: () => this.identityHealth.set({ service: 'identity-api', status: 'error', database: 'error' }),
     });
+  }
+
+  protected saveFacebookSettings(): void {
+    if (this.fbSavingSettings()) return;
+    this.fbSavingSettings.set(true);
+    this.fbSyncNote.set(null);
+
+    this.adminApi
+      .updateFacebookSyncSettings({
+        autoPublish: this.fbAutoPublish(),
+        syncSince: this.fbSyncSince().trim() || null,
+      })
+      .subscribe({
+        next: (updated) => {
+          this.fbSavingSettings.set(false);
+          this.contentHealth.update((h) => (h ? { ...h, facebookSync: updated } : h));
+          this.fbAutoPublish.set(updated.autoPublish);
+          this.fbSyncSince.set(updated.syncSince ?? '');
+          this.fbSyncNote.set('Zapisano ustawienia synchronizacji Facebooka.');
+          this.loadAuditLogs();
+        },
+        error: () => {
+          this.fbSavingSettings.set(false);
+          this.fbSyncNote.set('Nie udało się zapisać ustawień synchronizacji.');
+        },
+      });
   }
 
   protected triggerFacebookSync(): void {
