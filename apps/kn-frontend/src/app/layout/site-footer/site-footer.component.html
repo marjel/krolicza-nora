@@ -18,10 +18,10 @@
           </ul>
         }
       </div>
-      <p>{{ text().footerDescription }}</p>
+      <p>{{ contacts.footerDescription() || text().footerDescription }}</p>
       @if (auth.isAdmin()) {
         <button type="button" class="footer-edit" (click)="cmsEditor.openEdit(socialPagePath)">
-          <mat-icon aria-hidden="true">edit</mat-icon> Profile społecznościowe
+          <mat-icon aria-hidden="true">edit</mat-icon> Opis i profile społecznościowe
         </button>
       }
     </div>

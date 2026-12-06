@@ -7,8 +7,12 @@ describe('firstParagraphText', () => {
     ).toBe('Przyjedziemy i odłowimy królika & pomożemy.');
   });
 
-  it('returns an empty string without paragraphs', () => {
-    expect(firstParagraphText('<h3>Nagłówek</h3>')).toBe('');
+  it('uses text saved without paragraphs as a whole', () => {
+    expect(firstParagraphText('Adopcje, blog i aktualności.')).toBe('Adopcje, blog i aktualności.');
+  });
+
+  it('returns an empty string for empty content', () => {
+    expect(firstParagraphText('<p>&nbsp;</p>')).toBe('');
     expect(firstParagraphText(null)).toBe('');
   });
 });
