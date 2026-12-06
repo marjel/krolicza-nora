@@ -8,6 +8,7 @@ import { combineLatest, switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
 import { AuthStore } from '../../../core/auth.store';
+import { RowsOverflowDirective } from '../../../shared/rows-overflow/rows-overflow.directive';
 import { BlogArticleSummary, imageFocus } from '../../../core/cms-content';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
@@ -34,6 +35,7 @@ interface StoredBlogTagSelection {
     FormsModule,
     MatFormFieldModule,
     MatIconModule,
+    RowsOverflowDirective,
     MatSelectModule,
     RouterLink,
     ContentActionBarComponent,

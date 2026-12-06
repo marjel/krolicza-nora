@@ -79,7 +79,7 @@
   }
 
   @if (availableTags().length) {
-    <div id="blog-tags" class="blog-tags" [class.is-expanded]="tagsExpanded()" aria-label="Filtry tag&oacute;w">
+    <div id="blog-tags" class="blog-tags" appRowsOverflow #tagRows="rowsOverflow" [class.is-expanded]="tagsExpanded()" aria-label="Filtry tag&oacute;w">
       <app-content-tags
         [tags]="availableTags()"
         [selectable]="true"
@@ -90,16 +90,18 @@
         (selectAll)="selectAllTags()"
       />
     </div>
-    <button
-      type="button"
-      class="blog-tags-toggle"
-      aria-controls="blog-tags"
-      [attr.aria-expanded]="tagsExpanded()"
-      (click)="tagsExpanded.set(!tagsExpanded())"
-    >
-      {{ tagsExpanded() ? 'Zwiń tagi' : 'Pokaż wszystkie tagi (' + availableTags().length + ')' }}
-      <mat-icon aria-hidden="true">{{ tagsExpanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
-    </button>
+    @if (tagRows.overflowing() || tagsExpanded()) {
+      <button
+        type="button"
+        class="blog-tags-toggle"
+        aria-controls="blog-tags"
+        [attr.aria-expanded]="tagsExpanded()"
+        (click)="tagsExpanded.set(!tagsExpanded())"
+      >
+        {{ tagsExpanded() ? 'Zwiń tagi' : 'Pokaż wszystkie tagi (' + availableTags().length + ')' }}
+        <mat-icon aria-hidden="true">{{ tagsExpanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+    }
   }
 
   <div class="blog-toolbar" aria-label="Sortowanie i liczba artyku&#322;&oacute;w">
