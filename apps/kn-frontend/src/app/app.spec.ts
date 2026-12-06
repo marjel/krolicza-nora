@@ -47,7 +47,8 @@ describe('App', () => {
     const fixture = await renderWithApiUnavailable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.site-actions [aria-label="Konto"]')).toBeTruthy();
-    expect(compiled.querySelector('.accessibility-tab')).toBeTruthy();
+    expect(compiled.querySelector('.back-to-top')).toBeTruthy();
+    expect(compiled.querySelector('.accessibility-tab')).toBeFalsy();
     expect(compiled.querySelector('.site-nav a[href="/konto"]')).toBeFalsy();
     expect(compiled.querySelector('.site-nav a[href="/dostepnosc"]')).toBeFalsy();
   });
