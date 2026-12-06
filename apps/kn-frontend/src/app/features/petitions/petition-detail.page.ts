@@ -154,10 +154,6 @@ const KIND_ICONS: Record<PetitionDocumentKind, string> = {
                     <mat-icon aria-hidden="true">download</mat-icon>
                   </a>
                 }
-                <a class="secondary-action" routerLink="/petycje">
-                  <span>{{ t().backToList }}</span>
-                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
-                </a>
               </div>
 
               @if (p.previousVersions.length) {
