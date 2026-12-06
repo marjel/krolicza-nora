@@ -326,12 +326,15 @@
   }
 
   /* One swipeable row of chips on phones. */
+  /* All quick filters visible in a few rows (a sideways-scrolling row hid most of them). */
   .adoption-chips {
-    flex-wrap: nowrap;
-    margin-inline: calc(-1 * var(--space-gutter, 1rem));
-    padding: 0.2rem var(--space-gutter, 1rem);
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: 0.4rem;
+  }
+
+  .adoption-chips button {
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    font-size: 0.88rem;
   }
 }
 
