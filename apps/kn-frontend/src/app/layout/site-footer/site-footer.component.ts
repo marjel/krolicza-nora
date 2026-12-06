@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
 import { PrivacyDialogComponent, PrivacyDialogData } from '../../shared/privacy-dialog/privacy-dialog.component';
@@ -21,6 +22,7 @@ import { SocialIconComponent } from '../../shared/social-icon/social-icon.compon
 export class SiteFooterComponent {
   private readonly dialog = inject(MatDialog);
   private readonly language = inject(LanguageStore);
+  private readonly router = inject(Router);
   protected readonly cookieConsent = inject(CookieConsentService);
   protected readonly text = inject(ShellTextService).text;
   protected readonly auth = inject(AuthStore);
@@ -29,6 +31,15 @@ export class SiteFooterComponent {
   protected readonly contacts = inject(SiteContactsStore);
   protected readonly socialPagePath = SOCIAL_PAGE_PATH;
   protected readonly urgentPagePath = URGENT_PAGE_PATH;
+  protected readonly isAdminRoute = signal(this.router.url.startsWith('/admin'));
+
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.isAdminRoute.set(event.urlAfterRedirects.startsWith('/admin'));
+      }
+    });
+  }
 
   protected openPrivacyPolicy(): void {
     const text = this.text();

@@ -5,7 +5,9 @@ import { extname } from 'node:path';
 
 import { uploadsPath } from '../uploads-path';
 import { AdminAuthService } from './admin-auth.service';
+import { CmsAuditService } from './cms-audit.service';
 import { CmsService } from './cms.service';
+import { FacebookSyncService } from './facebook-sync.service';
 import { SearchConsoleService } from './search-console.service';
 
 interface UploadedImageFile {
@@ -18,7 +20,9 @@ export class CmsController {
   constructor(
     private readonly cmsService: CmsService,
     private readonly adminAuth: AdminAuthService,
+    private readonly audit: CmsAuditService,
     private readonly searchConsole: SearchConsoleService,
+    private readonly facebookSync: FacebookSyncService,
   ) {}
 
   @Get('navigation')
@@ -37,8 +41,12 @@ export class CmsController {
   }
 
   @Get('blog')
-  getBlog(@Query('lang') language = 'pl') {
-    return this.cmsService.getBlog(language);
+  getBlog(
+    @Query('lang') language = 'pl',
+    @Query('includeDrafts') includeDrafts = '',
+    @Headers('authorization') authorization = '',
+  ) {
+    return this.cmsService.getBlog(language, includeDrafts === 'true' || includeDrafts === '1', authorization);
   }
 
   @Get('blog/articles/:slug')
@@ -104,7 +112,7 @@ export class CmsController {
     @Query('dimensions') dimensions = 'query',
     @Query('rowLimit') rowLimit = '25',
   ) {
-    this.adminAuth.requireAdmin(authorization);
+    this.adminAuth.requireAnyScope(authorization, ['analytics:read', 'cms:admin']);
 
     return this.searchConsole.getStats({
       startDate,
@@ -114,36 +122,126 @@ export class CmsController {
     });
   }
 
+  @Get('admin/system-health')
+  async getSystemHealth(@Headers('authorization') authorization = '') {
+    this.adminAuth.requireAdmin(authorization);
+    const contentHealth = await this.cmsService.getSystemHealthSummary();
+    return {
+      ...contentHealth,
+      facebookSync: this.facebookSync.getStatus(),
+    };
+  }
+
+  @Get('admin/audit-logs')
+  getAuditLogs(
+    @Headers('authorization') authorization = '',
+    @Query('limit') limit = '50',
+    @Query('entityType') entityType?: string,
+  ) {
+    this.adminAuth.requireAdmin(authorization);
+    return this.audit.list(Number(limit), entityType);
+  }
+
+  @Post('admin/audit-logs')
+  async createAuditLog(
+    @Headers('authorization') authorization = '',
+    @Body() body: { action?: string; entityType?: string; entityId?: string; summary?: string },
+  ) {
+    const actor = this.adminAuth.requireAdmin(authorization);
+    await this.audit.record({
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'admin',
+      action: body.action || 'UPDATE',
+      entityType: body.entityType || 'user',
+      entityId: body.entityId ?? null,
+      summary: body.summary || 'Zmiana w panelu administratora',
+    });
+    return { ok: true };
+  }
+
+  @Get('admin/facebook/status')
+  getFacebookSyncStatus(@Headers('authorization') authorization = '') {
+    this.adminAuth.requireAnyScope(authorization, ['blog:manage', 'cms:admin']);
+    return this.facebookSync.getStatus();
+  }
+
+  @Post('admin/facebook/sync')
+  async syncFacebookPosts(@Headers('authorization') authorization = '') {
+    const actor = this.adminAuth.requireAnyScope(authorization, ['blog:manage', 'cms:admin']);
+    const result = await this.facebookSync.syncNow();
+    await this.audit.record({
+      actorUserId: actor.sub ?? null,
+      actorName: actor.username || actor.email || 'admin',
+      action: 'FACEBOOK_SYNC',
+      entityType: 'blog',
+      entityId: null,
+      summary: result.error
+        ? `Synchronizacja Facebooka zakończona błędem: ${result.error}`
+        : `Synchronizacja Facebooka: zaimportowano ${result.imported}, pominięto ${result.skipped}`,
+    });
+    return result;
+  }
+
   @Post('admin/adoptions')
-  createAdoptionListing(@Body() body: unknown) {
-    return this.cmsService.createAdoptionListing(body);
+  async createAdoptionListing(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    const result = await this.cmsService.createAdoptionListing(body);
+    const actor = this.adminAuth.tryGetSession(authorization);
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: 'CREATE',
+      entityType: 'adoption',
+      entityId: (result as { slug?: string })?.slug ?? null,
+      summary: `Dodano ogłoszenie adopcyjne: ${(result as { title?: string; slug?: string })?.title || (result as { slug?: string })?.slug || ''}`,
+    });
+    return result;
   }
 
   @Put('admin/adoptions/:slug')
-  updateAdoptionListing(@Param('slug') slug: string, @Body() body: unknown) {
-    return this.cmsService.updateAdoptionListing(slug, body);
+  async updateAdoptionListing(@Param('slug') slug: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    const result = await this.cmsService.updateAdoptionListing(slug, body);
+    const actor = this.adminAuth.tryGetSession(authorization);
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: 'UPDATE',
+      entityType: 'adoption',
+      entityId: slug,
+      summary: `Zaktualizowano ogłoszenie adopcyjne: ${slug}`,
+    });
+    return result;
   }
 
   @Delete('admin/adoptions/:slug')
-  deleteAdoptionListing(@Param('slug') slug: string) {
-    return this.cmsService.deleteAdoptionListing(slug);
+  async deleteAdoptionListing(@Param('slug') slug: string, @Headers('authorization') authorization = '') {
+    const result = await this.cmsService.deleteAdoptionListing(slug);
+    const actor = this.adminAuth.tryGetSession(authorization);
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: 'DELETE',
+      entityType: 'adoption',
+      entityId: slug,
+      summary: `Usunięto ogłoszenie adopcyjne: ${slug}`,
+    });
+    return result;
   }
 
   @Post('admin/organizations')
   createOrganization(@Body() body: unknown, @Headers('authorization') authorization = '') {
-    this.adminAuth.requireAdmin(authorization);
+    this.adminAuth.requireAnyScope(authorization, ['adoptions:manage', 'cms:admin']);
     return this.cmsService.createOrganization(body);
   }
 
   @Put('admin/organizations/:slug')
   updateOrganization(@Param('slug') slug: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
-    this.adminAuth.requireAdmin(authorization);
+    this.adminAuth.requireAnyScope(authorization, ['adoptions:manage', 'cms:admin']);
     return this.cmsService.updateOrganization(slug, body);
   }
 
   @Delete('admin/organizations/:slug')
   deleteOrganization(@Param('slug') slug: string, @Headers('authorization') authorization = '') {
-    this.adminAuth.requireAdmin(authorization);
+    this.adminAuth.requireAnyScope(authorization, ['adoptions:manage', 'cms:admin']);
     return this.cmsService.deleteOrganization(slug);
   }
 
@@ -158,38 +256,124 @@ export class CmsController {
   }
 
   @Put('admin/pages/:slug')
-  updatePage(@Param('slug') slug: string, @Body() body: unknown) {
-    return this.cmsService.updatePage(slug, body);
+  async updatePage(@Param('slug') slug: string, @Body() body: unknown, @Headers('authorization') authorization = '') {
+    const result = await this.cmsService.updatePage(slug, body);
+    const actor = this.adminAuth.tryGetSession(authorization);
+    const isPublished = (body as { isPublished?: boolean })?.isPublished;
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: 'UPDATE',
+      entityType: (body as { template?: string })?.template === 'article' ? 'blog' : 'page',
+      entityId: slug,
+      summary: `Zaktualizowano wpis/stronę „${slug}”${isPublished === false ? ' (szkic)' : isPublished === true ? ' (opublikowano)' : ''}`,
+    });
+    return result;
   }
 
   @Post('admin/pages')
-  createPage(@Body() body: unknown) {
-    return this.cmsService.createPage(body);
+  async createPage(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    const result = await this.cmsService.createPage(body);
+    const actor = this.adminAuth.tryGetSession(authorization);
+    const slug = (result as { slug?: string })?.slug ?? (body as { slug?: string })?.slug ?? '';
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: 'CREATE',
+      entityType: (body as { template?: string })?.template === 'article' ? 'blog' : 'page',
+      entityId: slug,
+      summary: `Utworzono wpis/stronę „${slug}”`,
+    });
+    return result;
   }
 
   @Delete('admin/pages/:slug')
-  deletePage(@Param('slug') slug: string) {
-    return this.cmsService.deletePage(slug);
+  async deletePage(@Param('slug') slug: string, @Headers('authorization') authorization = '') {
+    const result = await this.cmsService.deletePage(slug);
+    const actor = this.adminAuth.tryGetSession(authorization);
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: 'DELETE',
+      entityType: 'page',
+      entityId: slug,
+      summary: `Usunięto wpis/stronę „${slug}”`,
+    });
+    return result;
   }
 
   @Post('admin/articles')
-  createArticle(@Body() body: unknown) {
-    return this.cmsService.createPage({ ...(body as object), template: 'article' });
+  async createArticle(@Body() body: unknown, @Headers('authorization') authorization = '') {
+    const result = await this.cmsService.createPage({ ...(body as object), template: 'article' });
+    const actor = this.adminAuth.tryGetSession(authorization);
+    const slug = (result as { slug?: string })?.slug ?? (body as { slug?: string })?.slug ?? '';
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: 'CREATE',
+      entityType: 'blog',
+      entityId: slug,
+      summary: `Dodano artykuł na blogu „${slug}”`,
+    });
+    return result;
   }
 
   @Put('admin/article-comments/:id/status')
-  moderateArticleComment(@Param('id') id: string, @Body() body: unknown) {
-    return this.cmsService.moderateArticleComment(Number(id), body);
+  async moderateArticleComment(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Headers('authorization') authorization = '',
+  ) {
+    const actor = this.adminAuth.tryGetSession(authorization);
+    const result = await this.cmsService.moderateArticleComment(Number(id), body);
+    const status = (body as { status?: string })?.status ?? '';
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: 'MODERATE',
+      entityType: 'comment',
+      entityId: id,
+      summary: `Zmieniono status komentarza #${id} na ${status}`,
+    });
+    return result;
   }
 
   @Put('admin/article-comments/:id/visibility')
-  setArticleCommentVisibility(@Param('id') id: string, @Body() body: unknown) {
-    return this.cmsService.setArticleCommentVisibility(Number(id), body);
+  async setArticleCommentVisibility(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Headers('authorization') authorization = '',
+  ) {
+    const actor = this.adminAuth.tryGetSession(authorization);
+    const result = await this.cmsService.setArticleCommentVisibility(Number(id), body);
+    const isHidden = Boolean((body as { isHidden?: boolean })?.isHidden);
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: isHidden ? 'HIDE' : 'SHOW',
+      entityType: 'comment',
+      entityId: id,
+      summary: isHidden ? `Ukryto komentarz #${id}` : `Przywrócono widoczność komentarza #${id}`,
+    });
+    return result;
   }
 
   @Delete('admin/article-comments/:id')
-  deleteArticleComment(@Param('id') id: string) {
-    return this.cmsService.deleteArticleComment(Number(id));
+  async deleteArticleComment(
+    @Param('id') id: string,
+    @Headers('authorization') authorization = '',
+  ) {
+    const actor = this.adminAuth.tryGetSession(authorization);
+    const result = await this.cmsService.deleteArticleComment(Number(id));
+    await this.audit.record({
+      actorUserId: actor?.sub ?? null,
+      actorName: actor?.username || 'admin',
+      action: 'DELETE',
+      entityType: 'comment',
+      entityId: id,
+      summary: `Usunięto komentarz #${id}`,
+    });
+    return result;
   }
 
   @Post('admin/assets')

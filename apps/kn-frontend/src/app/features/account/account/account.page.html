@@ -37,6 +37,12 @@
           <mat-icon aria-hidden="true">save</mat-icon>
           <span>Zapisz dane</span>
         </button>
+        @if (auth.isAdmin()) {
+          <a mat-stroked-button routerLink="/admin">
+            <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+            <span>Panel administratora</span>
+          </a>
+        }
         <button mat-stroked-button type="button" (click)="logout()">
           <mat-icon aria-hidden="true">logout</mat-icon>
           <span>Wyloguj</span>

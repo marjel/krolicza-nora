@@ -1,11 +1,12 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-type SessionTokenPayload = {
+export type SessionTokenPayload = {
   sub?: string;
   username?: string;
   email?: string;
   role?: string;
+  scopes?: string[];
   exp?: number;
 };
 
@@ -19,6 +20,29 @@ export class AdminAuthService {
     }
 
     return session;
+  }
+
+  requireAnyScope(authorization: string, allowedScopes: string[]): SessionTokenPayload {
+    const session = this.verifySessionToken(authorization);
+
+    if (!session) {
+      throw new UnauthorizedException('Wymagane jest zalogowanie.');
+    }
+
+    if (session.role === 'ADMIN') {
+      return session;
+    }
+
+    const userScopes = new Set(Array.isArray(session.scopes) ? session.scopes : []);
+    if (!allowedScopes.some((scope) => userScopes.has(scope))) {
+      throw new ForbiddenException('Brak wymaganych uprawnień do tej operacji.');
+    }
+
+    return session;
+  }
+
+  tryGetSession(authorization: string): SessionTokenPayload | null {
+    return this.verifySessionToken(authorization);
   }
 
   private verifySessionToken(authorization: string): SessionTokenPayload | null {

@@ -1,0 +1,435 @@
+<section class="content-band page-heading admin-panel-heading" aria-labelledby="admin-panel-title">
+  <p class="eyebrow">Administracja</p>
+  <h1 id="admin-panel-title">Panel administratora</h1>
+  <p class="admin-panel-lead">Zarządzanie dostępem użytkowników, podgląd zdrowia usług oraz dziennik zmian CMS.</p>
+
+  <nav class="admin-tabs" aria-label="Sekcje panelu administratora">
+    <button type="button" class="admin-tab" [class.is-active]="activeTab() === 'users'" (click)="setTab('users')">
+      <mat-icon aria-hidden="true">manage_accounts</mat-icon>
+      <span>Użytkownicy i uprawnienia</span>
+    </button>
+    <button type="button" class="admin-tab" [class.is-active]="activeTab() === 'comments'" (click)="setTab('comments')">
+      <mat-icon aria-hidden="true">forum</mat-icon>
+      <span>Komentarze ({{ comments().length }})</span>
+    </button>
+    <button type="button" class="admin-tab" [class.is-active]="activeTab() === 'health'" (click)="setTab('health')">
+      <mat-icon aria-hidden="true">monitor_heart</mat-icon>
+      <span>Zdrowie systemu</span>
+    </button>
+    <button type="button" class="admin-tab" [class.is-active]="activeTab() === 'audit'" (click)="setTab('audit')">
+      <mat-icon aria-hidden="true">history</mat-icon>
+      <span>Dziennik zdarzeń</span>
+    </button>
+    <a class="admin-tab admin-tab-link" routerLink="/admin/petycje">
+      <mat-icon aria-hidden="true">description</mat-icon>
+      <span>Petycje</span>
+    </a>
+    <a class="admin-tab admin-tab-link" routerLink="/admin/search-console">
+      <mat-icon aria-hidden="true">query_stats</mat-icon>
+      <span>Search Console</span>
+    </a>
+  </nav>
+</section>
+
+<section class="content-band admin-panel-body">
+  @if (activeTab() === 'users') {
+    <div class="admin-kpi-grid">
+      <div class="admin-kpi-card">
+        <span class="admin-kpi-label">Wszyscy użytkownicy</span>
+        <strong class="admin-kpi-value">{{ userCounts().total }}</strong>
+      </div>
+      <div class="admin-kpi-card">
+        <span class="admin-kpi-label">Administratorzy</span>
+        <strong class="admin-kpi-value">{{ userCounts().admins }}</strong>
+      </div>
+      <div class="admin-kpi-card">
+        <span class="admin-kpi-label">Zespół (redaktorzy / publikujący)</span>
+        <strong class="admin-kpi-value">{{ userCounts().staff }}</strong>
+      </div>
+      <div class="admin-kpi-card">
+        <span class="admin-kpi-label">Zablokowane konta</span>
+        <strong class="admin-kpi-value">{{ userCounts().inactive }}</strong>
+      </div>
+    </div>
+
+    <div class="admin-toolbar">
+      <div class="admin-pills" role="group" aria-label="Filtruj użytkowników">
+        <button type="button" class="admin-pill" [class.is-active]="userFilter() === 'all'" (click)="userFilter.set('all')">Wszyscy</button>
+        <button type="button" class="admin-pill" [class.is-active]="userFilter() === 'admins'" (click)="userFilter.set('admins')">Administratorzy</button>
+        <button type="button" class="admin-pill" [class.is-active]="userFilter() === 'staff'" (click)="userFilter.set('staff')">Zespół</button>
+        <button type="button" class="admin-pill" [class.is-active]="userFilter() === 'users'" (click)="userFilter.set('users')">Użytkownicy</button>
+        <button type="button" class="admin-pill" [class.is-active]="userFilter() === 'inactive'" (click)="userFilter.set('inactive')">Zablokowani</button>
+      </div>
+
+      <div class="admin-toolbar-right">
+        <label class="admin-search-box">
+          <svg class="admin-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Szukaj po nazwie lub e-mailu"
+            aria-label="Szukaj po nazwie lub e-mailu"
+            [ngModel]="userSearch()"
+            (ngModelChange)="userSearch.set($event)"
+          />
+          @if (userSearch()) {
+            <button type="button" class="admin-search-clear" aria-label="Wyczyść wyszukiwanie" (click)="userSearch.set('')">×</button>
+          }
+        </label>
+        <button type="button" class="secondary-action" [disabled]="usersLoading()" (click)="loadUsers()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          <span>Odśwież</span>
+        </button>
+      </div>
+    </div>
+
+    @if (usersError(); as err) {
+      <p class="admin-alert is-error">{{ err }}</p>
+    }
+    @if (userActionNotice(); as msg) {
+      <p class="admin-alert is-success">{{ msg }}</p>
+    }
+    @if (userActionError(); as err) {
+      <p class="admin-alert is-error">{{ err }}</p>
+    }
+
+    @if (editingUser(); as target) {
+      <div class="admin-editor-card" aria-label="Edycja uprawnień użytkownika">
+        <div class="admin-editor-header">
+          <div>
+            <h2>Uprawnienia: {{ target.username }}</h2>
+            <p class="admin-muted">{{ target.email }}</p>
+          </div>
+          <button type="button" class="secondary-action" (click)="closeEditUser()">
+            <mat-icon aria-hidden="true">close</mat-icon>
+            <span>Zamknij</span>
+          </button>
+        </div>
+
+        @if (isEditingSelf()) {
+          <p class="admin-alert">
+            Edytujesz własne konto — ze względów bezpieczeństwa nie możesz odebrać sobie roli administratora ani zablokować własnego konta.
+          </p>
+        }
+
+        <div class="admin-editor-section">
+          <h3>Poziom dostępu (preset)</h3>
+          <div class="admin-preset-grid">
+            @for (preset of presets; track preset.id) {
+              <button
+                type="button"
+                class="admin-preset-card"
+                [class.is-active]="isPresetActive(preset)"
+                [disabled]="isEditingSelf() && preset.role !== 'admin'"
+                (click)="applyPreset(preset)"
+              >
+                <strong>{{ preset.label }}</strong>
+                <span>{{ preset.description }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="admin-editor-section">
+          <h3>Szczegółowe uprawnienia</h3>
+          @if (editRole() === 'admin') {
+            <p class="admin-muted">Rola Administrator posiada pełny dostęp do wszystkich modułów.</p>
+          } @else {
+            <div class="admin-scopes-grid">
+              @for (item of elevatedScopes; track item.scope) {
+                <label class="admin-scope-option">
+                  <mat-checkbox
+                    [checked]="hasEditScope(item.scope)"
+                    (change)="toggleEditScope(item.scope, $event.checked)"
+                  >
+                    <strong>{{ item.label }}</strong>
+                  </mat-checkbox>
+                  <small>{{ item.description }}</small>
+                </label>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="admin-editor-section">
+          <mat-checkbox
+            [disabled]="isEditingSelf()"
+            [ngModel]="editIsActive()"
+            (ngModelChange)="editIsActive.set($event)"
+          >
+            Konto aktywne (odznaczenie blokuje logowanie bez usuwania danych)
+          </mat-checkbox>
+        </div>
+
+        @if (saveMessage(); as msg) {
+          <p class="admin-alert is-success">{{ msg }}</p>
+        }
+        @if (saveError(); as err) {
+          <p class="admin-alert is-error">{{ err }}</p>
+        }
+
+        <div class="admin-editor-actions">
+          <button mat-flat-button type="button" [disabled]="savingUser()" (click)="saveUserAccess()">
+            <mat-icon aria-hidden="true">save</mat-icon>
+            <span>{{ savingUser() ? 'Zapisywanie…' : 'Zapisz uprawnienia' }}</span>
+          </button>
+          <button mat-stroked-button type="button" (click)="closeEditUser()">Anuluj</button>
+        </div>
+      </div>
+    }
+
+    <div class="admin-user-list">
+      @for (user of filteredUsers(); track user.id) {
+        <div class="admin-user-row" [class.is-inactive]="!user.isActive">
+          <div class="admin-user-identity">
+            <div class="admin-user-name-line">
+              <strong>{{ user.username }}</strong>
+              @if (user.id === currentUserId()) {
+                <span class="admin-badge is-self">To Ty</span>
+              }
+              <span class="admin-badge" [class.is-admin]="user.role === 'admin'" [class.is-staff]="user.role !== 'admin' && hasElevatedScope(user)">
+                {{ detectPresetLabel(user) }}
+              </span>
+              @if (!user.isActive) {
+                <span class="admin-badge is-danger">Zablokowane</span>
+              }
+              @if (!user.emailConfirmedAt && user.role !== 'admin') {
+                <span class="admin-badge is-warn">Niepotwierdzony e-mail</span>
+              }
+            </div>
+            <p class="admin-muted">{{ user.email }} · Dołączył(a): {{ formatDateTime(user.createdAt) }}</p>
+            @if (user.role !== 'admin' && elevatedScopesFor(user).length) {
+              <div class="admin-scope-chips">
+                @for (scope of elevatedScopesFor(user); track scope) {
+                  <span class="admin-scope-chip">{{ scopeLabel(scope) }}</span>
+                }
+              </div>
+            }
+          </div>
+          <div class="admin-user-actions">
+            @if (!user.emailConfirmedAt && user.role !== 'admin') {
+              <button
+                type="button"
+                class="secondary-action"
+                [disabled]="busyUserId() === user.id"
+                (click)="confirmUserEmail(user)"
+              >
+                <mat-icon aria-hidden="true">mark_email_read</mat-icon>
+                <span>Potwierdź e-mail</span>
+              </button>
+              <button
+                type="button"
+                class="secondary-action"
+                [disabled]="busyUserId() === user.id"
+                (click)="resendUserConfirmation(user)"
+              >
+                <mat-icon aria-hidden="true">forward_to_inbox</mat-icon>
+                <span>Wyślij ponownie</span>
+              </button>
+            }
+            <button type="button" class="secondary-action" (click)="openEditUser(user)">
+              <mat-icon aria-hidden="true">tune</mat-icon>
+              <span>Edytuj dostęp</span>
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="admin-muted">{{ usersLoading() ? 'Ładowanie użytkowników…' : 'Brak użytkowników spełniających kryteria.' }}</p>
+      }
+    </div>
+  }
+
+  @if (activeTab() === 'comments') {
+    <div class="admin-toolbar">
+      <div class="admin-pills" role="group" aria-label="Filtruj komentarze">
+        <button type="button" class="admin-pill" [class.is-active]="commentFilter() === 'all'" (click)="commentFilter.set('all')">Wszystkie</button>
+        <button type="button" class="admin-pill" [class.is-active]="commentFilter() === 'visible'" (click)="commentFilter.set('visible')">Widoczne</button>
+        <button type="button" class="admin-pill" [class.is-active]="commentFilter() === 'hidden'" (click)="commentFilter.set('hidden')">Ukryte</button>
+      </div>
+      <button type="button" class="secondary-action" [disabled]="commentsLoading()" (click)="loadComments()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        <span>Odśwież</span>
+      </button>
+    </div>
+
+    @if (commentsError(); as err) {
+      <p class="admin-alert is-error">{{ err }}</p>
+    }
+
+    <div class="admin-audit-list">
+      @for (comment of filteredComments(); track comment.id) {
+        <div class="admin-comment-row" [class.is-hidden]="comment.isHidden">
+          <div class="admin-comment-content">
+            <div class="admin-audit-meta">
+              <strong>{{ comment.author }}</strong>
+              <a class="admin-badge admin-comment-link" [routerLink]="'/blog/' + comment.articleSlug">/blog/{{ comment.articleSlug }}</a>
+              @if (comment.isHidden) {
+                <span class="admin-badge is-warn">Ukryty</span>
+              }
+              <span class="admin-muted">{{ formatDateTime(comment.createdAt) }}</span>
+            </div>
+            <p class="admin-audit-summary">{{ comment.body }}</p>
+          </div>
+          <div class="admin-user-actions">
+            <button
+              type="button"
+              class="secondary-action"
+              [disabled]="busyCommentId() === comment.id"
+              (click)="toggleCommentVisibility(comment)"
+            >
+              <mat-icon aria-hidden="true">{{ comment.isHidden ? 'visibility' : 'visibility_off' }}</mat-icon>
+              <span>{{ comment.isHidden ? 'Pokaż' : 'Ukryj' }}</span>
+            </button>
+            <button
+              type="button"
+              class="secondary-action is-danger-action"
+              [disabled]="busyCommentId() === comment.id"
+              (click)="deleteComment(comment)"
+            >
+              <mat-icon aria-hidden="true">delete</mat-icon>
+              <span>Usuń</span>
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="admin-muted">{{ commentsLoading() ? 'Ładowanie komentarzy…' : 'Brak komentarzy do wyświetlenia.' }}</p>
+      }
+    </div>
+  }
+
+  @if (activeTab() === 'health') {
+    <div class="admin-toolbar">
+      <p class="admin-muted">Podgląd stanu usług backendowych, bazy danych, kolejki maili oraz synchronizacji Facebooka.</p>
+      <button type="button" class="secondary-action" [disabled]="healthLoading()" (click)="loadHealth()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        <span>Odśwież status</span>
+      </button>
+    </div>
+
+    @if (healthError(); as err) {
+      <p class="admin-alert is-error">{{ err }}</p>
+    }
+
+    <div class="admin-health-grid">
+      <div class="admin-health-card">
+        <div class="admin-health-head">
+          <h2>content-api</h2>
+          <span class="admin-badge" [class.is-ok]="contentHealth()?.status === 'ok'" [class.is-danger]="contentHealth()?.status !== 'ok'">
+            {{ contentHealth()?.status === 'ok' ? 'Działa' : 'Problem' }}
+          </span>
+        </div>
+        @if (contentHealth(); as h) {
+          <dl class="admin-dl">
+            <div><dt>Baza danych</dt><dd>{{ h.database === 'ok' ? 'Połączona' : 'Błąd' }}</dd></div>
+            <div><dt>Czas pracy (uptime)</dt><dd>{{ formatUptime(h.uptimeSeconds) }}</dd></div>
+            <div><dt>Pamięć RSS</dt><dd>{{ h.memoryRssMb }} MB</dd></div>
+            <div><dt>Artykuły na blogu</dt><dd>{{ h.counts.publishedArticles }} opublikowanych · {{ h.counts.draftArticles }} szkiców</dd></div>
+            <div><dt>Aktywne ogłoszenia adopcyjne</dt><dd>{{ h.counts.adoptionListings }}</dd></div>
+          </dl>
+        }
+      </div>
+
+      <div class="admin-health-card">
+        <div class="admin-health-head">
+          <h2>identity-api</h2>
+          <span class="admin-badge" [class.is-ok]="identityHealth()?.status === 'ok'" [class.is-danger]="identityHealth()?.status !== 'ok'">
+            {{ identityHealth()?.status === 'ok' ? 'Działa' : 'Problem' }}
+          </span>
+        </div>
+        @if (identityHealth(); as ih) {
+          <dl class="admin-dl">
+            <div><dt>Baza danych</dt><dd>{{ ih.database === 'ok' ? 'Połączona' : 'Błąd' }}</dd></div>
+            <div><dt>Czas pracy (uptime)</dt><dd>{{ formatUptime(ih.uptimeSeconds) }}</dd></div>
+            <div><dt>Sprawdzono</dt><dd>{{ formatDateTime(ih.timestamp) }}</dd></div>
+          </dl>
+        }
+      </div>
+
+      <div class="admin-health-card">
+        <div class="admin-health-head">
+          <h2>Kolejka maili petycji</h2>
+          @if (contentHealth()?.petitionMailOutbox; as outbox) {
+            <span class="admin-badge" [class.is-ok]="outbox.pending === 0 && outbox.failed === 0" [class.is-warn]="outbox.pending > 0" [class.is-danger]="outbox.failed > 0">
+              {{ outbox.failed > 0 ? 'Nieudane' : outbox.pending > 0 ? 'W kolejce' : 'Pusta' }}
+            </span>
+          }
+        </div>
+        @if (contentHealth()?.petitionMailOutbox; as outbox) {
+          <dl class="admin-dl">
+            <div><dt>Oczekujące na wysyłkę</dt><dd>{{ outbox.pending }}</dd></div>
+            <div><dt>Nieudane</dt><dd>{{ outbox.failed }}</dd></div>
+            <div><dt>Najstarszy oczekujący</dt><dd>{{ outbox.oldestPendingMinutes !== null ? outbox.oldestPendingMinutes + ' min' : '—' }}</dd></div>
+          </dl>
+        }
+      </div>
+
+      <div class="admin-health-card">
+        <div class="admin-health-head">
+          <h2>Facebook → Blog</h2>
+          @if (contentHealth()?.facebookSync; as fb) {
+            <span class="admin-badge" [class.is-ok]="fb.configured && !fb.lastError" [class.is-warn]="!fb.configured" [class.is-danger]="!!fb.lastError">
+              {{ !fb.configured ? 'Nieskonfigurowana' : fb.lastError ? 'Błąd' : 'Aktywna' }}
+            </span>
+          }
+        </div>
+        @if (contentHealth()?.facebookSync; as fb) {
+          <dl class="admin-dl">
+            <div><dt>Interwał</dt><dd>co {{ fb.intervalMinutes }} min</dd></div>
+            <div><dt>Ostatnia synchronizacja</dt><dd>{{ formatDateTime(fb.lastSyncAt) }}</dd></div>
+            <div><dt>Ostatni wynik</dt><dd>zaimportowano: {{ fb.lastImportedCount }}, pominięto: {{ fb.lastSkippedCount }}</dd></div>
+            @if (fb.lastError) {
+              <div><dt>Ostatni błąd</dt><dd class="admin-text-error">{{ fb.lastError }}</dd></div>
+            }
+          </dl>
+          <div class="admin-health-actions">
+            <button type="button" class="secondary-action" [disabled]="fbSyncing()" (click)="triggerFacebookSync()">
+              <mat-icon aria-hidden="true">sync</mat-icon>
+              <span>{{ fbSyncing() ? 'Synchronizacja…' : 'Synchronizuj teraz' }}</span>
+            </button>
+          </div>
+          @if (fbSyncNote(); as note) {
+            <p class="admin-muted">{{ note }}</p>
+          }
+        }
+      </div>
+    </div>
+  }
+
+  @if (activeTab() === 'audit') {
+    <div class="admin-toolbar">
+      <div class="admin-pills" role="group" aria-label="Filtruj dziennik zdarzeń">
+        <button type="button" class="admin-pill" [class.is-active]="auditFilter() === 'all'" (click)="setAuditFilter('all')">Wszystkie</button>
+        <button type="button" class="admin-pill" [class.is-active]="auditFilter() === 'blog'" (click)="setAuditFilter('blog')">Blog</button>
+        <button type="button" class="admin-pill" [class.is-active]="auditFilter() === 'page'" (click)="setAuditFilter('page')">Strony</button>
+        <button type="button" class="admin-pill" [class.is-active]="auditFilter() === 'adoption'" (click)="setAuditFilter('adoption')">Adopcje</button>
+        <button type="button" class="admin-pill" [class.is-active]="auditFilter() === 'comment'" (click)="setAuditFilter('comment')">Komentarze</button>
+        <button type="button" class="admin-pill" [class.is-active]="auditFilter() === 'user'" (click)="setAuditFilter('user')">Użytkownicy</button>
+      </div>
+      <button type="button" class="secondary-action" [disabled]="auditLoading()" (click)="loadAuditLogs()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        <span>Odśwież</span>
+      </button>
+    </div>
+
+    @if (auditError(); as err) {
+      <p class="admin-alert is-error">{{ err }}</p>
+    }
+
+    <div class="admin-audit-list">
+      @for (entry of auditLogs(); track entry.id) {
+        <div class="admin-audit-row">
+          <div class="admin-audit-meta">
+            <span class="admin-badge">{{ entry.entityType }}</span>
+            <strong>{{ entry.actorName }}</strong>
+            <span class="admin-muted">{{ formatDateTime(entry.createdAt) }}</span>
+          </div>
+          <p class="admin-audit-summary">{{ entry.summary }}</p>
+        </div>
+      } @empty {
+        <p class="admin-muted">{{ auditLoading() ? 'Ładowanie dziennika…' : 'Brak zapisanych zdarzeń dla tego filtra.' }}</p>
+      }
+    </div>
+  }
+</section>

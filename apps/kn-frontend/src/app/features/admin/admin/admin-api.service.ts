@@ -26,6 +26,66 @@ export interface AdminContentButton {
   url: string;
 }
 
+export interface AdminUserRecord {
+  id: string;
+  username: string;
+  email: string;
+  role: 'admin' | 'user';
+  isActive: boolean;
+  emailConfirmedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  scopes: string[];
+}
+
+export interface IdentityHealthSummary {
+  service: string;
+  status: string;
+  database?: 'ok' | 'error';
+  uptimeSeconds?: number;
+  timestamp?: string;
+}
+
+export interface ContentSystemHealthSummary {
+  service: string;
+  status: string;
+  database: 'ok' | 'error';
+  uptimeSeconds: number;
+  memoryRssMb: number;
+  counts: {
+    publishedArticles: number;
+    draftArticles: number;
+    adoptionListings: number;
+  };
+  petitionMailOutbox: {
+    pending: number;
+    failed: number;
+    oldestPendingMinutes: number | null;
+  };
+  facebookSync: {
+    configured: boolean;
+    running: boolean;
+    intervalMinutes: number;
+    hashtagFilter: string | null;
+    lastSyncAt: string | null;
+    lastImportedCount: number;
+    lastSkippedCount: number;
+    lastError: string | null;
+  };
+  timestamp: string;
+}
+
+export interface CmsAuditLogEntry {
+  id: number;
+  actorUserId: string | null;
+  actorName: string;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  summary: string;
+  createdAt: string;
+}
+
 export interface AdminTag {
   id: number;
   slug: string;
@@ -294,27 +354,27 @@ export class AdminApiService {
   }
 
   savePage(page: AdminPage & { parentPath?: string }) {
-    return this.http.put(`${this.baseUrl}/admin/pages/${page.slug}`, page);
+    return this.http.put(`${this.baseUrl}/admin/pages/${page.slug}`, page, { headers: this.authHeaders() });
   }
 
   createPage(page: Partial<AdminPage> & { slug: string; template: string }) {
-    return this.http.post(`${this.baseUrl}/admin/pages`, page);
+    return this.http.post(`${this.baseUrl}/admin/pages`, page, { headers: this.authHeaders() });
   }
 
   deletePage(slug: string) {
-    return this.http.delete(`${this.baseUrl}/admin/pages/${slug}`);
+    return this.http.delete(`${this.baseUrl}/admin/pages/${slug}`, { headers: this.authHeaders() });
   }
 
   saveAdoptionListing(listing: AdminAdoptionListing) {
-    return this.http.put(`${this.baseUrl}/admin/adoptions/${listing.slug}`, listing);
+    return this.http.put(`${this.baseUrl}/admin/adoptions/${listing.slug}`, listing, { headers: this.authHeaders() });
   }
 
   createAdoptionListing(listing: Partial<AdminAdoptionListing> & { slug: string; title: string }) {
-    return this.http.post(`${this.baseUrl}/admin/adoptions`, listing);
+    return this.http.post(`${this.baseUrl}/admin/adoptions`, listing, { headers: this.authHeaders() });
   }
 
   deleteAdoptionListing(slug: string) {
-    return this.http.delete(`${this.baseUrl}/admin/adoptions/${slug}`);
+    return this.http.delete(`${this.baseUrl}/admin/adoptions/${slug}`, { headers: this.authHeaders() });
   }
 
   saveOrganization(organization: AdminOrganization) {
@@ -329,19 +389,19 @@ export class AdminApiService {
     return this.http.delete(`${this.baseUrl}/admin/organizations/${slug}`, { headers: this.authHeaders() });
   }
   createArticle(article: Partial<AdminPage> & { slug: string }) {
-    return this.http.post(`${this.baseUrl}/admin/articles`, article);
+    return this.http.post(`${this.baseUrl}/admin/articles`, article, { headers: this.authHeaders() });
   }
 
   moderateArticleComment(id: number, status: AdminArticleComment['status']) {
-    return this.http.put(`${this.baseUrl}/admin/article-comments/${id}/status`, { status });
+    return this.http.put(`${this.baseUrl}/admin/article-comments/${id}/status`, { status }, { headers: this.authHeaders() });
   }
 
   setArticleCommentVisibility(id: number, isHidden: boolean) {
-    return this.http.put(`${this.baseUrl}/admin/article-comments/${id}/visibility`, { isHidden });
+    return this.http.put(`${this.baseUrl}/admin/article-comments/${id}/visibility`, { isHidden }, { headers: this.authHeaders() });
   }
 
   deleteArticleComment(id: number) {
-    return this.http.delete(`${this.baseUrl}/admin/article-comments/${id}`);
+    return this.http.delete(`${this.baseUrl}/admin/article-comments/${id}`, { headers: this.authHeaders() });
   }
 
   createAsset(asset: { name: string; src: string; alt?: string | null; kind?: string; folderId?: number | null; folderSlug?: string | null }) {
@@ -368,6 +428,58 @@ export class AdminApiService {
 
   createAssetFolder(folder: { slug: string; name: string; parentSlug?: string | null; position?: number }) {
     return this.http.post(`${this.baseUrl}/admin/asset-folders`, folder);
+  }
+
+  syncFacebookPosts() {
+    return this.http.post<{
+      configured: boolean;
+      imported: number;
+      skipped: number;
+      totalFetched: number;
+      importedSlugs: string[];
+      error?: string;
+    }>(`${this.baseUrl}/admin/facebook/sync`, {}, { headers: this.authHeaders() });
+  }
+
+  listUsers() {
+    return this.http.get<AdminUserRecord[]>('/api/auth/admin/users', { headers: this.authHeaders() });
+  }
+
+  updateUserAccess(id: string, body: { role?: 'admin' | 'user'; scopes?: string[]; isActive?: boolean }) {
+    return this.http.put<AdminUserRecord>(`/api/auth/admin/users/${id}/access`, body, { headers: this.authHeaders() });
+  }
+
+  confirmUserEmail(id: string) {
+    return this.http.post<AdminUserRecord>(`/api/auth/admin/users/${id}/confirm-email`, {}, { headers: this.authHeaders() });
+  }
+
+  resendUserConfirmation(id: string) {
+    return this.http.post<{ ok: boolean; message: string }>(
+      `/api/auth/admin/users/${id}/resend-confirmation`,
+      {},
+      { headers: this.authHeaders() },
+    );
+  }
+
+  getIdentityHealth() {
+    return this.http.get<IdentityHealthSummary>('/api/auth/health');
+  }
+
+  getContentSystemHealth() {
+    return this.http.get<ContentSystemHealthSummary>(`${this.baseUrl}/admin/system-health`, {
+      headers: this.authHeaders(),
+    });
+  }
+
+  listAuditLogs(entityType = 'all', limit = 60) {
+    return this.http.get<CmsAuditLogEntry[]>(`${this.baseUrl}/admin/audit-logs`, {
+      headers: this.authHeaders(),
+      params: { entityType, limit: String(limit) },
+    });
+  }
+
+  recordAuditLog(entry: { action: string; entityType: string; entityId?: string | null; summary: string }) {
+    return this.http.post(`${this.baseUrl}/admin/audit-logs`, entry, { headers: this.authHeaders() });
   }
 
   private authHeaders(): HttpHeaders {

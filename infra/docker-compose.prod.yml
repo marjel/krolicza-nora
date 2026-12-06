@@ -70,6 +70,8 @@ services:
     restart: unless-stopped
     env_file:
       - .env.prod
+      - path: .env.facebook
+        required: false
     depends_on:
       content-db:
         condition: service_healthy
@@ -170,6 +172,8 @@ services:
     environment:
       ALERT_ENVIRONMENT: prod
       WATCH_CONTAINER_PREFIX: krolicza_nora_
+      WATCH_CONTAINER_SUFFIX: _prod
+      WATCH_CONTAINER_EXCLUDE: commerce
       SELF_CONTAINER_NAME: krolicza_nora_telegram_monitor_prod
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

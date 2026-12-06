@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { MailService } from './mail.service';
 import { PrismaService } from './prisma.service';
@@ -276,9 +276,199 @@ export class AuthService {
     return result;
   }
 
+  async health() {
+    let database: 'ok' | 'error' = 'ok';
+    try {
+      await this.prisma.$queryRaw`SELECT 1`;
+    } catch {
+      database = 'error';
+    }
+    return {
+      service: 'identity-api',
+      status: database === 'ok' ? 'ok' : 'degraded',
+      database,
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    };
+  }
+
   async profile(authorization: string) {
     const user = await this.requireAuthenticatedUser(authorization);
-    return this.profileResponse(user);
+    const scopes = user.scopes.map(({ scope }) => scope);
+    return {
+      ...this.profileResponse(user),
+      token: this.createSessionToken({
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        scopes,
+      }),
+    };
+  }
+
+  async listAdminUsers(authorization: string) {
+    await this.requireAdminUser(authorization);
+    const users = await this.prisma.user.findMany({
+      include: { scopes: true },
+      orderBy: [{ role: 'asc' }, { createdAt: 'desc' }],
+    });
+
+    return users.map((user) => ({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role === 'ADMIN' ? 'admin' : 'user',
+      isActive: user.isActive,
+      emailConfirmedAt: user.emailConfirmedAt,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+      scopes: user.scopes.map(({ scope }) => scope),
+    }));
+  }
+
+  async updateAdminUserAccess(
+    authorization: string,
+    targetUserId: string,
+    body: { role?: 'admin' | 'user' | 'ADMIN' | 'USER'; scopes?: string[]; isActive?: boolean },
+  ) {
+    const admin = await this.requireAdminUser(authorization);
+    const target = await this.prisma.user.findUnique({
+      where: { id: targetUserId },
+      include: { scopes: true },
+    });
+    if (!target) {
+      throw new NotFoundException('Nie znaleziono użytkownika.');
+    }
+
+    const nextRole: 'ADMIN' | 'USER' =
+      body.role !== undefined
+        ? (String(body.role).toUpperCase() === 'ADMIN' ? 'ADMIN' : 'USER')
+        : target.role;
+    const nextIsActive = body.isActive !== undefined ? Boolean(body.isActive) : target.isActive;
+
+    // Guardrail 1: admin cannot demote or deactivate themselves
+    if (target.id === admin.id && (nextRole !== 'ADMIN' || !nextIsActive)) {
+      throw new BadRequestException(
+        'Nie możesz odebrać sobie uprawnień administratora ani zablokować własnego konta.',
+      );
+    }
+
+    // Guardrail 2: at least one active ADMIN must remain in the system
+    const losingActiveAdmin = target.role === 'ADMIN' && target.isActive && (nextRole !== 'ADMIN' || !nextIsActive);
+    if (losingActiveAdmin) {
+      const activeAdmins = await this.prisma.user.count({
+        where: { role: 'ADMIN', isActive: true },
+      });
+      if (activeAdmins <= 1) {
+        throw new BadRequestException('W systemie musi pozostać co najmniej jeden aktywny administrator.');
+      }
+    }
+
+    const allowedScopes = new Set([
+      'content:read',
+      'content:write',
+      'cms:admin',
+      'blog:comment',
+      'blog:manage',
+      'adoptions:manage',
+      'analytics:read',
+      'commerce:order',
+      'commerce:manage',
+      'commerce:addresses',
+      'social:profile',
+      'social:rabbit',
+      'social:post',
+    ]);
+
+    const nextScopes = Array.isArray(body.scopes)
+      ? [...new Set(body.scopes.map((s) => String(s).trim()).filter((s) => allowedScopes.has(s)))]
+      : null;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (nextScopes !== null) {
+        await tx.userScope.deleteMany({ where: { userId: target.id } });
+        if (nextScopes.length > 0) {
+          await tx.userScope.createMany({
+            data: nextScopes.map((scope) => ({ userId: target.id, scope })),
+            skipDuplicates: true,
+          });
+        }
+      }
+
+      return tx.user.update({
+        where: { id: target.id },
+        data: {
+          role: nextRole,
+          isActive: nextIsActive,
+        },
+        include: { scopes: true },
+      });
+    });
+
+    return {
+      id: updated.id,
+      username: updated.username,
+      email: updated.email,
+      role: updated.role === 'ADMIN' ? 'admin' : 'user',
+      isActive: updated.isActive,
+      emailConfirmedAt: updated.emailConfirmedAt,
+      createdAt: updated.createdAt,
+      updatedAt: updated.updatedAt,
+      scopes: updated.scopes.map(({ scope }) => scope),
+    };
+  }
+
+  async confirmAdminUserEmail(authorization: string, targetUserId: string) {
+    await this.requireAdminUser(authorization);
+    const target = await this.prisma.user.findUnique({
+      where: { id: targetUserId },
+      include: { scopes: true },
+    });
+    if (!target) {
+      throw new NotFoundException('Nie znaleziono użytkownika.');
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: target.id },
+      data: {
+        emailConfirmedAt: target.emailConfirmedAt ?? new Date(),
+        emailConfirmationToken: null,
+      },
+      include: { scopes: true },
+    });
+
+    return {
+      id: updated.id,
+      username: updated.username,
+      email: updated.email,
+      role: updated.role === 'ADMIN' ? 'admin' : 'user',
+      isActive: updated.isActive,
+      emailConfirmedAt: updated.emailConfirmedAt,
+      createdAt: updated.createdAt,
+      updatedAt: updated.updatedAt,
+      scopes: updated.scopes.map(({ scope }) => scope),
+    };
+  }
+
+  async resendAdminUserConfirmation(authorization: string, targetUserId: string) {
+    await this.requireAdminUser(authorization);
+    const target = await this.prisma.user.findUnique({ where: { id: targetUserId } });
+    if (!target) {
+      throw new NotFoundException('Nie znaleziono użytkownika.');
+    }
+    if (target.emailConfirmedAt) {
+      throw new BadRequestException('Adres e-mail tego użytkownika jest już potwierdzony.');
+    }
+
+    const confirmationToken = randomBytes(24).toString('hex');
+    await this.prisma.user.update({
+      where: { id: target.id },
+      data: { emailConfirmationToken: confirmationToken },
+    });
+
+    await this.deliverConfirmationEmail(target.email, target.username, confirmationToken);
+    return { ok: true, message: `Wysłano ponownie link potwierdzający na ${target.email}.` };
   }
 
   async shopProfile(authorization: string) {
@@ -404,6 +594,14 @@ export class AuthService {
       throw new UnauthorizedException('Użytkownik nie jest aktywny.');
     }
 
+    return user;
+  }
+
+  private async requireAdminUser(authorization: string) {
+    const user = await this.requireAuthenticatedUser(authorization);
+    if (user.role !== 'ADMIN') {
+      throw new ForbiddenException('Wymagane są uprawnienia administratora.');
+    }
     return user;
   }
 

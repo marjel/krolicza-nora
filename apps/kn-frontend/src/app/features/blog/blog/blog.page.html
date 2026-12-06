@@ -39,6 +39,45 @@
 }
 
 <section class="content-band blog-browser" aria-label="Lista artyku&#322;&oacute;w">
+  @if (isAdmin()) {
+    <div class="blog-admin-bar" aria-label="Narzędzia administratora bloga">
+      <div class="blog-status-pills" role="group" aria-label="Filtr statusu artykułów">
+        <button
+          type="button"
+          class="blog-status-pill"
+          [class.is-active]="statusFilter() === 'all'"
+          (click)="setStatusFilter('all')"
+        >Wszystkie</button>
+        <button
+          type="button"
+          class="blog-status-pill"
+          [class.is-active]="statusFilter() === 'published'"
+          (click)="setStatusFilter('published')"
+        >Opublikowane</button>
+        <button
+          type="button"
+          class="blog-status-pill"
+          [class.is-active]="statusFilter() === 'drafts'"
+          (click)="setStatusFilter('drafts')"
+        >Szkice ({{ draftCount() }})</button>
+      </div>
+      <div class="blog-admin-actions">
+        <button
+          type="button"
+          class="secondary-action"
+          [disabled]="fbSyncing()"
+          (click)="syncFromFacebook()"
+        >
+          <mat-icon aria-hidden="true">sync</mat-icon>
+          <span>{{ fbSyncing() ? 'Synchronizacja…' : 'Synchronizuj z Facebookiem' }}</span>
+        </button>
+      </div>
+      @if (fbSyncMessage(); as msg) {
+        <p class="blog-sync-feedback" [class.is-error]="fbSyncError()">{{ msg }}</p>
+      }
+    </div>
+  }
+
   @if (availableTags().length) {
     <div class="blog-tags" aria-label="Filtry tag&oacute;w">
       <app-content-tags
@@ -76,10 +115,18 @@
 
   <div class="blog-cards" aria-label="Artyku&#322;y">
     @for (article of pagedArticles(); track article.slug) {
-      <a class="blog-card" [routerLink]="'/blog/' + article.slug">
+      <a class="blog-card" [class.is-draft]="article.isPublished === false" [routerLink]="'/blog/' + article.slug">
         <span class="blog-card-photo">
           @if (article.image; as image) {
             <img [src]="image.src" [alt]="image.description || ''" [style.object-position]="imageFocus(image)" loading="lazy" />
+          }
+          @if (article.isPublished === false) {
+            <span class="blog-card-badges">
+              <span class="blog-badge-draft">Szkic</span>
+              @if (article.facebookPermalink) {
+                <span class="blog-badge-fb">Facebook</span>
+              }
+            </span>
           }
         </span>
         <span class="blog-card-copy">

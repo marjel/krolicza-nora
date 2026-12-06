@@ -95,6 +95,10 @@ services:
       dockerfile: Dockerfile
     image: krolicza-nora-staging/content-api
     container_name: krolicza_nora_content_api_staging
+    env_file:
+      - .env.staging
+      - path: .env.facebook
+        required: false
     environment:
       DATABASE_URL: mysql://appuser:${CONTENT_MYSQL_PASSWORD}@content-db:3306/krolicza_nora
       PORT: 3000
