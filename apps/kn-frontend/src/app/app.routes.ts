@@ -20,10 +20,10 @@ export const routes: Routes = [
   { path: 'media-spolecznosciowe', title: 'Media społecznościowe', data: { cmsSlug: 'media-spolecznosciowe', template: 'social' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'wideo', title: 'Wideo', data: { cmsSlug: 'wideo' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'blog', title: 'Blog', loadComponent: () => import('./features/blog/blog/blog.page').then((m) => m.BlogPage) },
-  { path: 'blog/:slug', title: 'Artykuł', loadComponent: () => import('./features/blog/article/article.page').then((m) => m.ArticlePage) },
+  { path: 'blog/:slug', title: 'Artykuł', data: { ownBackLink: true }, loadComponent: () => import('./features/blog/article/article.page').then((m) => m.ArticlePage) },
   { path: 'adopcje', title: 'Adopcje', loadComponent: () => import('./features/adoptions/adoptions-home/adoptions-home.page').then((m) => m.AdoptionsHomePage) },
   { path: 'adopcje/kroliczki', title: 'Króliczki do adopcji', loadComponent: () => import('./features/adoptions/adoption-list/adoption-list.page').then((m) => m.AdoptionListPage) },
-  { path: 'adopcje/kroliczki/:slug', title: 'Ogłoszenie adopcyjne', loadComponent: () => import('./features/adoptions/adoption-detail/adoption-detail.page').then((m) => m.AdoptionDetailPage) },
+  { path: 'adopcje/kroliczki/:slug', title: 'Ogłoszenie adopcyjne', data: { ownBackLink: true }, loadComponent: () => import('./features/adoptions/adoption-detail/adoption-detail.page').then((m) => m.AdoptionDetailPage) },
   // Mapa adopcji tymczasowo wyłączona (prośba organizacji o usunięcie z mapy). Stare linki przekierowują do listy ogłoszeń.
   { path: 'adopcje/mapa', pathMatch: 'full', redirectTo: 'adopcje/kroliczki' },
   { path: 'adopcje/kreator-opiekuna', title: 'Kreator opiekuna', loadComponent: () => import('./features/adoptions/guardian-creator/guardian-creator.page').then((m) => m.GuardianCreatorPage) },
