@@ -251,7 +251,7 @@ export class RichTextEditorComponent {
     },
     mediaLibrary: {
       open: (editor: ClassicEditor) => {
-        this.imageLibrary.open('Wybierz obraz do treści').subscribe((asset) => {
+        this.imageLibrary.open('Zdjęcie w treści').subscribe((asset) => {
           if (!asset) return;
           editor.execute('insertImage', {
             source: [{

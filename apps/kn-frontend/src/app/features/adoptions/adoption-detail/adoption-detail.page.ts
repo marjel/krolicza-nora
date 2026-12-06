@@ -6,7 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
-import { AdoptionListing, AdoptionRabbit, CmsImage } from '../../../core/cms-content';
+import { AdoptionListing, AdoptionRabbit, CmsImage, imageFocus } from '../../../core/cms-content';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
 
@@ -17,6 +17,7 @@ import { PreloaderComponent } from '../../../shared/preloader/preloader.componen
   styleUrl: './adoption-detail.page.css',
 })
 export class AdoptionDetailPage {
+  protected readonly imageFocus = imageFocus;
   private readonly route = inject(ActivatedRoute);
   private readonly contentApi = inject(ContentApiService);
   private readonly slideTransitionTimers = new Map<string, number>();

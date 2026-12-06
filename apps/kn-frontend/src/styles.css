@@ -3174,3 +3174,40 @@ body {
   border-radius: var(--radius-pill);
   font-weight: 700;
 }
+
+
+/* ---------------------------------------------------------------------------
+ * CMS redesign: image library, petitions admin forms (same look as the site).
+ * ------------------------------------------------------------------------- */
+.image-library-dialog-title h2 {
+  font: 750 1.5rem / 1.15 var(--font-display) !important;
+  letter-spacing: -0.015em;
+}
+
+.image-library-dialog-item {
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: var(--radius-lg, 1rem) !important;
+  background: var(--color-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.image-library-dialog-item.is-selected {
+  box-shadow: 0 0 0 3px var(--color-primary), var(--shadow-sm);
+}
+
+.image-library-dialog-select img {
+  border-radius: 0;
+}
+
+.image-library-dialog-item-details {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.image-library-dialog-item-details strong {
+  overflow: hidden;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

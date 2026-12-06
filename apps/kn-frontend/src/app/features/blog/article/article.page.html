@@ -53,7 +53,7 @@
       />
     } @else if (coverImage(); as cover) {
       <figure class="article-cover article-cover-teaser">
-        <img [src]="cover.src" [alt]="cover.description || ''" />
+        <img [src]="cover.src" [alt]="cover.description || ''" [style.object-position]="imageFocus(cover)" />
         @if (cover.description) {
           <figcaption>{{ cover.description }}</figcaption>
         }

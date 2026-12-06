@@ -7,7 +7,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
-import { BlogArticleSummary } from '../../../core/cms-content';
+import { BlogArticleSummary, imageFocus } from '../../../core/cms-content';
 import { CmsRefreshService } from '../../../core/cms-refresh.service';
 import { ContentApiService } from '../../../core/content-api.service';
 import {
@@ -42,6 +42,7 @@ interface StoredBlogTagSelection {
   styleUrl: './blog.page.css',
 })
 export class BlogPage {
+  protected readonly imageFocus = imageFocus;
   private readonly contentApi = inject(ContentApiService);
   private readonly cmsRefresh = inject(CmsRefreshService);
   private tagsInitialized = false;
@@ -135,8 +136,15 @@ export class BlogPage {
     this.pageIndex.set(0);
   }
 
+  protected readonly allTagsSelected = computed(() => {
+    const selected = this.selectedTags();
+    const allSlugs = this.allTagSlugs();
+    return allSlugs.length > 0 && allSlugs.every((slug) => selected.includes(slug));
+  });
+
+  /** Toggles all tags: with everything selected it clears the selection, so one tag can be picked. */
   protected selectAllTags(): void {
-    this.setSelectedTags(this.allTagSlugs());
+    this.setSelectedTags(this.allTagsSelected() ? [] : this.allTagSlugs());
     this.pageIndex.set(0);
   }
 
@@ -200,7 +208,7 @@ export class BlogPage {
   protected articleSummaryMeta(article: BlogArticleSummary): string {
     const meta = [
       'Autor: ' + (article.author || 'Kr\u00f3licza Nora'),
-      article.updatedAt ? 'Aktualizacja: ' + this.formatDate(article.updatedAt) : '',
+      this.articleDate(article) ? this.formatDate(this.articleDate(article)) : '',
     ].filter(Boolean).join(' \u00b7 ');
     return meta;
   }
@@ -264,9 +272,13 @@ export class BlogPage {
     return [...new Set([...selected, ...newSlugs])];
   }
 
+  protected articleDate(article: BlogArticleSummary): string {
+    return article.publishedAt ?? article.updatedAt;
+  }
+
   private sortArticles(articles: BlogArticleSummary[]): BlogArticleSummary[] {
     return [...articles].sort((first, second) => {
-      const newestFirst = this.dateValue(second.updatedAt) - this.dateValue(first.updatedAt);
+      const newestFirst = this.dateValue(this.articleDate(second)) - this.dateValue(this.articleDate(first));
       return this.sortMode() === 'oldest' ? -newestFirst : newestFirst;
     });
   }

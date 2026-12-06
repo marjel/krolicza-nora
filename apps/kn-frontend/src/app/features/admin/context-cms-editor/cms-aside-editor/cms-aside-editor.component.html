@@ -120,7 +120,7 @@
 
   <div class="cms-aside-media">
     @if (section().media[0]; as image) {
-      <img [src]="image.src" [alt]="image.alt" />
+      <app-image-focus-picker [src]="image.src" [alt]="image.alt" [x]="image.focusX" [y]="image.focusY" (focusChange)="image.focusX = $event.x; image.focusY = $event.y" />
       <button mat-stroked-button type="button" (click)="removeImage()">Usuń obraz</button>
     }
     <button mat-stroked-button type="button" (click)="chooseImage()">Wybierz obraz z biblioteki</button>

@@ -27,7 +27,7 @@
 <ng-template #fundraiserTile let-tile let-featured="featured">
   <article class="fundraiser-tile" [class.is-featured]="featured">
     @if (tile.image; as image) {
-      <img [src]="image.src" [alt]="image.alt" />
+      <img [src]="image.src" [alt]="image.alt" [style.object-position]="imageFocus(image)" />
     }
     <div class="fundraiser-copy">
       @if (featured) {

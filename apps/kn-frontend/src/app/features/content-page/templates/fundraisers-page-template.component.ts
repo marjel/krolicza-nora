@@ -3,7 +3,7 @@ import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ContentTagsComponent } from '@krolicza-nora/ui';
 
-import { CmsAsideContent, CmsPageContent } from '../../../core/cms-content';
+import { CmsAsideContent, CmsPageContent, imageFocus } from '../../../core/cms-content';
 
 /**
  * Fundraisers page: the first section is the foundation's general fundraiser and is shown
@@ -17,6 +17,7 @@ import { CmsAsideContent, CmsPageContent } from '../../../core/cms-content';
   styleUrl: './fundraisers-page-template.component.css',
 })
 export class FundraisersPageTemplateComponent {
+  protected readonly imageFocus = imageFocus;
   readonly content = input.required<CmsPageContent>();
 
   protected readonly featured = computed<CmsAsideContent | undefined>(() => this.content().sections[0]);

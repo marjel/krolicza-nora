@@ -32,6 +32,7 @@
             [class.is-leaving]="index === previousIndex()"
             [class.is-reverse]="slideDirection() < 0 && (index === currentIndex() || index === previousIndex())"
             [src]="image.src"
+            [style.object-position]="imageFocus(image)"
             [alt]="index === currentIndex() ? image.alt : ''"
             [attr.aria-hidden]="index === currentIndex() ? null : true"
             (load)="markSlideImageLoaded(image.src)"
@@ -90,7 +91,7 @@
     @if (latestArticle(); as article) {
       <a class="tile tile-article" [routerLink]="'/blog/' + article.slug">
         @if (article.image; as image) {
-          <span class="tile-article-photo"><img [src]="image.src" [alt]="image.description || ''" loading="lazy" /></span>
+          <span class="tile-article-photo"><img [src]="image.src" [alt]="image.description || ''" [style.object-position]="imageFocus(image)" loading="lazy" /></span>
         }
         <span class="tile-article-copy">
           <span>
@@ -114,7 +115,7 @@
             <a class="rail-card" [routerLink]="'/adopcje/kroliczki/' + rabbit.slug">
               <span class="rail-photo">
                 @if (rabbit.image) {
-                  <img [src]="rabbit.image" [alt]="rabbit.name" loading="lazy" />
+                  <img [src]="rabbit.image" [alt]="rabbit.name" [style.object-position]="rabbit.imagePosition" loading="lazy" />
                 }
               </span>
               <span class="rail-copy">
@@ -137,7 +138,7 @@
           <a class="post-card" [routerLink]="'/blog/' + article.slug">
             <span class="post-photo">
               @if (article.image; as image) {
-                <img [src]="image.src" alt="" loading="lazy" />
+                <img [src]="image.src" alt="" [style.object-position]="imageFocus(image)" loading="lazy" />
               }
             </span>
             <span class="post-copy">

@@ -189,7 +189,7 @@ export class CmsService {
         this.prisma.cmsPage.findMany({
           where: { template: 'article', isPublished: true },
           include: { translations: true, tags: { include: { tag: true } } },
-          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+          orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
         }),
       ]);
       const rightBlock = blog.sections.find((section) => this.sectionArea(section.area) === 'RIGHT');
@@ -211,12 +211,14 @@ export class CmsService {
             eyebrow: translation?.eyebrow ?? '',
             title: translation?.title ?? article.slug,
             excerpt: translation?.shortBody ?? translation?.body ?? '',
-            image: article.shortImageSrc ? { src: this.publicAssetSrc(article.shortImageSrc), alt: article.shortImageAlt ?? translation?.title ?? article.slug, description: article.shortImageDescription ?? null } : null,
+            image: article.shortImageSrc ? { src: this.publicAssetSrc(article.shortImageSrc), alt: article.shortImageAlt ?? translation?.title ?? article.slug, description: article.shortImageDescription ?? null, focusX: article.shortImageFocusX ?? 50, focusY: article.shortImageFocusY ?? 50 } : null,
             imagePosition: article.shortImagePosition.toLowerCase(),
             imageSizeMode: article.shortImageSizeMode.toLowerCase(),
             imageMaxSize: article.shortImageMaxSize,
             tags: this.mapCmsTags(article.tags),
             updatedAt: article.updatedAt,
+            publishedAt: article.publishedAt ?? article.createdAt,
+            author: article.author ?? null,
           };
         }),
       };
@@ -293,6 +295,8 @@ export class CmsService {
         main: mainBlock,
         rightBlock: rightBlock ? this.localizeSection(rightBlock, language) : null,
         updatedAt: article.updatedAt,
+        publishedAt: (article.publishedAt ?? article.createdAt) as Date | null,
+        author: article.author ?? null,
         sections: article.sections
           .filter((section) => this.sectionArea(section.area) !== 'RIGHT')
           .map((section) => this.localizeSection(section, language)),
@@ -305,6 +309,8 @@ export class CmsService {
       };
     }, () => ({
       slug,
+      publishedAt: null,
+      author: null,
       eyebrow: 'Blog',
       title: this.isEnglish(language) ? 'Article unavailable' : 'Artykuł niedostępny',
       body: '',
@@ -662,7 +668,14 @@ export class CmsService {
           folderSlug: image.folderSlug ?? null,
         });
         await (this.prisma as any).adoptionRabbitMedia.create({
-          data: { rabbitId: savedRabbit.id, assetId: asset.id, alt: image.alt ?? asset.alt ?? name, position: imagePosition },
+          data: {
+            rabbitId: savedRabbit.id,
+            assetId: asset.id,
+            alt: image.alt ?? asset.alt ?? name,
+            position: imagePosition,
+            focusX: this.focusPercent(image.focusX),
+            focusY: this.focusPercent(image.focusY),
+          },
         });
       }
     }
@@ -820,6 +833,10 @@ export class CmsService {
           shortImagePosition: page.shortImagePosition,
           shortImageSizeMode: page.shortImageSizeMode,
           shortImageMaxSize: page.shortImageMaxSize,
+          shortImageFocusX: page.shortImageFocusX ?? 50,
+          shortImageFocusY: page.shortImageFocusY ?? 50,
+          mainImageFocusX: page.mainImageFocusX ?? 50,
+          mainImageFocusY: page.mainImageFocusY ?? 50,
           mainImageSrc: page.mainImageSrc ? this.publicAssetSrc(page.mainImageSrc) : null,
           mainImageAlt: page.mainImageAlt,
           mainImageDescription: page.mainImageDescription,
@@ -827,6 +844,8 @@ export class CmsService {
           mainImageSizeMode: page.mainImageSizeMode,
           mainImageMaxSize: page.mainImageMaxSize,
           mainButtonsAlign: page.mainButtonsAlign,
+          author: page.author ?? '',
+          publishedAt: this.dateInputValue(page.publishedAt ?? page.createdAt),
           tagSlugs: this.mapCmsTags(page.tags).map((tag) => tag.slug),
           tags: this.mapCmsTags(page.tags),
           translations: this.translationMap(page.translations),
@@ -849,6 +868,8 @@ export class CmsService {
               usage: entry.usage,
               description: entry.description,
               position: entry.position,
+              focusX: entry.focusX ?? 50,
+              focusY: entry.focusY ?? 50,
             })),
           })),
         })),
@@ -961,6 +982,10 @@ export class CmsService {
         shortImagePosition: data.shortImagePosition ?? 'TOP',
         shortImageSizeMode: data.shortImageSizeMode ?? 'WIDTH',
         shortImageMaxSize: data.shortImageMaxSize ?? null,
+        shortImageFocusX: this.focusPercent(data.shortImageFocusX),
+        shortImageFocusY: this.focusPercent(data.shortImageFocusY),
+        mainImageFocusX: this.focusPercent(data.mainImageFocusX),
+        mainImageFocusY: this.focusPercent(data.mainImageFocusY),
         mainImageSrc: data.mainImageSrc ?? null,
         mainImageAlt: data.mainImageAlt ?? null,
         mainImageDescription: data.mainImageDescription ?? null,
@@ -968,6 +993,8 @@ export class CmsService {
         mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
         mainImageMaxSize: data.mainImageMaxSize ?? null,
         mainButtonsAlign: data.mainButtonsAlign ?? 'LEFT',
+        author: this.optionalText(data.author),
+        publishedAt: this.optionalDate(data.publishedAt),
       },
       create: {
         slug,
@@ -983,6 +1010,10 @@ export class CmsService {
         shortImagePosition: data.shortImagePosition ?? 'TOP',
         shortImageSizeMode: data.shortImageSizeMode ?? 'WIDTH',
         shortImageMaxSize: data.shortImageMaxSize ?? null,
+        shortImageFocusX: this.focusPercent(data.shortImageFocusX),
+        shortImageFocusY: this.focusPercent(data.shortImageFocusY),
+        mainImageFocusX: this.focusPercent(data.mainImageFocusX),
+        mainImageFocusY: this.focusPercent(data.mainImageFocusY),
         mainImageSrc: data.mainImageSrc ?? null,
         mainImageAlt: data.mainImageAlt ?? null,
         mainImageDescription: data.mainImageDescription ?? null,
@@ -990,6 +1021,8 @@ export class CmsService {
         mainImageSizeMode: data.mainImageSizeMode ?? 'WIDTH',
         mainImageMaxSize: data.mainImageMaxSize ?? null,
         mainButtonsAlign: data.mainButtonsAlign ?? 'LEFT',
+        author: this.optionalText(data.author),
+        publishedAt: this.optionalDate(data.publishedAt),
       },
     });
 
@@ -1082,6 +1115,8 @@ export class CmsService {
               usage: media.usage ?? 'BOTH',
               description: media.description ?? null,
               position,
+              focusX: this.focusPercent(media.focusX),
+              focusY: this.focusPercent(media.focusY),
             },
           });
         }
@@ -1624,6 +1659,23 @@ export class CmsService {
     };
   }
 
+  private optionalText(value: unknown): string | null {
+    const text = String(value ?? '').trim();
+    return text ? text.slice(0, 191) : null;
+  }
+
+  /** A `YYYY-MM-DD` (or ISO) date from the editor; empty or invalid = now. */
+  private optionalDate(value: unknown): Date {
+    const date = value ? new Date(String(value)) : new Date();
+    return Number.isNaN(date.getTime()) ? new Date() : date;
+  }
+
+  /** Photo crop point: a whole percent 0–100, centre when missing or invalid. */
+  private focusPercent(value: unknown): number {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.min(100, Math.max(0, Math.round(number))) : 50;
+  }
+
   private dateInputValue(value: unknown): string {
     const date = value instanceof Date ? value : new Date(String(value ?? ''));
     return Number.isNaN(date.getTime())
@@ -1636,6 +1688,8 @@ export class CmsService {
       const images = (rabbit.media ?? []).map((entry: any) => ({
         src: this.publicAssetSrc(entry.asset.src),
         alt: entry.alt ?? entry.asset.alt ?? rabbit.name,
+        focusX: entry.focusX ?? 50,
+        focusY: entry.focusY ?? 50,
       }));
       const diseases = (rabbit.diseases ?? []).map((entry: any) => ({
         slug: entry.disease.slug,
@@ -1730,7 +1784,7 @@ export class CmsService {
       imageMaxSize: section.imageMaxSize ?? null,
       buttonsAlign: String(section.buttonsAlign ?? 'LEFT').toLowerCase(),
       image: section.media?.[0]?.asset
-        ? { src: this.publicAssetSrc(section.media[0].asset.src), alt: section.media[0].asset.alt ?? translation?.title ?? '', description: section.media[0].description ?? null }
+        ? { src: this.publicAssetSrc(section.media[0].asset.src), alt: section.media[0].asset.alt ?? translation?.title ?? '', description: section.media[0].description ?? null, focusX: section.media[0].focusX ?? 50, focusY: section.media[0].focusY ?? 50 }
         : null,
       imageDescription: section.media?.[0]?.description ?? null,
     };
@@ -1746,6 +1800,8 @@ export class CmsService {
         name: slide.name ?? null,
         src: this.publicAssetSrc(String(slide.src)),
         alt: String(slide.alt ?? ''),
+        focusX: this.focusPercent(slide.focusX),
+        focusY: this.focusPercent(slide.focusY),
         textPosition: this.slideshowTextPosition(slide.textPosition),
         buttonPosition: this.slideshowButtonPosition(slide.buttonPosition),
         position,
@@ -1766,6 +1822,8 @@ export class CmsService {
       return {
         src: slide.src,
         alt: slide.alt,
+        focusX: slide.focusX,
+        focusY: slide.focusY,
         textPosition: String(slide.textPosition).toLowerCase().replace(/_/g, '-'),
         buttonPosition: String(slide.buttonPosition).toLowerCase(),
         body: translation.body,
@@ -1801,7 +1859,7 @@ export class CmsService {
       body: page.translation.body ?? '',
       buttons: this.localizedButtons(page.translation.buttons),
       image: page.mainImageSrc
-        ? { src: this.publicAssetSrc(page.mainImageSrc), alt: page.mainImageAlt ?? page.translation.title, description: page.mainImageDescription ?? null }
+        ? { src: this.publicAssetSrc(page.mainImageSrc), alt: page.mainImageAlt ?? page.translation.title, description: page.mainImageDescription ?? null, focusX: page.mainImageFocusX ?? 50, focusY: page.mainImageFocusY ?? 50 }
         : null,
       imageDescription: page.mainImageDescription ?? null,
       imageAlign: String(page.mainImageAlign ?? 'TOP').toLowerCase(),

@@ -44,23 +44,41 @@
   border-width: 3px !important;
 }
 
+/* Text in the editor looks like on the site: same font, size and line length. */
 .ck-content {
   color: var(--color-text);
   font-family: var(--font-ui);
+  font-size: 1.0625rem;
   line-height: 1.7;
+}
+
+.ck.ck-editor__editable_inline {
+  padding-inline: clamp(1rem, 3vw, 2rem) !important;
+  border-radius: 0 0 var(--radius-md, 12px) var(--radius-md, 12px) !important;
+}
+
+.ck.ck-editor__editable_inline > * {
+  max-width: var(--measure, 68ch);
+}
+
+.ck.ck-editor__top .ck-toolbar {
+  border-radius: var(--radius-md, 12px) var(--radius-md, 12px) 0 0 !important;
+  background: var(--color-surface-muted) !important;
 }
 
 .ck-content h2,
 .ck-content h3,
 .ck-content h4 {
   color: var(--color-text);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 750;
+  letter-spacing: -0.015em;
   line-height: 1.15;
 }
 
 .ck-content h2 {
   margin: 1.5rem 0 0.75rem;
-  font-size: 2.25rem;
+  font-size: 1.9rem;
 }
 
 .ck-content h3 {
