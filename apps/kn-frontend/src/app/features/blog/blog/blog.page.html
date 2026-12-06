@@ -46,7 +46,7 @@
         [selectable]="true"
         [selectedSlugs]="selectedTags()"
         [showSelectAll]="true"
-        selectAllLabel="Wszystkie"
+        [selectAllLabel]="allTagsSelected() ? 'Odznacz wszystkie' : 'Zaznacz wszystkie'"
         (tagToggle)="toggleTag($event)"
         (selectAll)="selectAllTags()"
       />

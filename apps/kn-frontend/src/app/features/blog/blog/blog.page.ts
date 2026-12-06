@@ -141,8 +141,15 @@ export class BlogPage {
     this.pageIndex.set(0);
   }
 
+  protected readonly allTagsSelected = computed(() => {
+    const selected = this.selectedTags();
+    const allSlugs = this.allTagSlugs();
+    return allSlugs.length > 0 && allSlugs.every((slug) => selected.includes(slug));
+  });
+
+  /** Toggles all tags: with everything selected it clears the selection, so one tag can be picked. */
   protected selectAllTags(): void {
-    this.setSelectedTags(this.allTagSlugs());
+    this.setSelectedTags(this.allTagsSelected() ? [] : this.allTagSlugs());
     this.pageIndex.set(0);
   }
 
