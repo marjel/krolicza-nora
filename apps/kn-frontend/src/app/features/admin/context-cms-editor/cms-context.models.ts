@@ -31,6 +31,12 @@ const PAGE_SLUG_BY_PATH: Record<string, string> = {
   '/adopcje/kreator-opiekuna': 'kreator-opiekuna',
 };
 
+/** The CMS page slug the editor opens for a site address. */
+export function cmsPageSlugForPath(path: string): string | undefined {
+  const cleanPath = cleanCmsPath(path);
+  return PAGE_SLUG_BY_PATH[cleanPath] ?? cleanPath.split('/').filter(Boolean).at(-1);
+}
+
 export function cleanCmsPath(path: string): string {
   return path.split('?')[0].split('#')[0] || '/';
 }
@@ -58,7 +64,7 @@ export function resolveCmsEntity(snapshot: AdminSnapshot, path: string): Resolve
     return { kind: 'adoption', value: snapshot.adoptionListings.find((listing) => listing.slug === slug) ?? null };
   }
 
-  const slug = PAGE_SLUG_BY_PATH[cleanPath] ?? cleanPath.split('/').filter(Boolean).at(-1);
+  const slug = cmsPageSlugForPath(cleanPath);
   const fullSlug = cleanPath === '/' ? 'home' : cleanPath.split('/').filter(Boolean).join('-');
   const menuItem = snapshot.menuItems.find((item) => cleanCmsPath(item.path) === cleanPath);
   const menuSlug = menuItem?.path.split('/').filter(Boolean).at(-1);
