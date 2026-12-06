@@ -72,6 +72,8 @@ services:
       - .env.prod
       - path: .env.facebook
         required: false
+    environment:
+      IDENTITY_API_URL: http://identity-api:3002
     depends_on:
       content-db:
         condition: service_healthy
@@ -110,6 +112,7 @@ services:
       - .env.prod
     environment:
       IDENTITY_DATABASE_URL: mysql://identity:${IDENTITY_MYSQL_PASSWORD}@identity-db:3306/krolicza_nora_identity
+      CONTENT_API_URL: http://content-api:3000
       PORT: 3002
     depends_on:
       identity-db:

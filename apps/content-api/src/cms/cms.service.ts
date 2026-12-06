@@ -183,14 +183,8 @@ export class CmsService {
     }));
   }
 
-  async getBlog(language: string, includeDrafts = false, authorization = '') {
+  async getBlog(language: string, canSeeDrafts = false) {
     return this.withFallback(async () => {
-      const session = includeDrafts && authorization ? this.verifySessionToken(authorization) : null;
-      const scopes = Array.isArray(session?.scopes) ? session.scopes : [];
-      const canSeeDrafts = Boolean(
-        includeDrafts &&
-          (session?.role === 'ADMIN' || scopes.includes('blog:manage') || scopes.includes('cms:admin')),
-      );
       const [blog, articles] = await Promise.all([
         this.findPage('blog', language),
         this.prisma.cmsPage.findMany({
@@ -252,14 +246,10 @@ export class CmsService {
     }));
   }
 
-  async getArticle(slug: string, language: string, _username = '', authorization = '') {
+  async getArticle(slug: string, language: string, _username = '', authorization = '', canSeeDrafts = false) {
     return this.withFallback(async () => {
       const session = authorization ? this.verifySessionToken(authorization) : null;
       const viewerUserId = session?.sub?.trim() ?? '';
-      const scopes = Array.isArray(session?.scopes) ? session.scopes : [];
-      const canSeeDrafts = Boolean(
-        session?.role === 'ADMIN' || scopes.includes('blog:manage') || scopes.includes('cms:admin'),
-      );
       const article = await this.prisma.cmsPage.findFirst({
         where: { slug, template: 'article', ...(canSeeDrafts ? {} : { isPublished: true }) },
         include: {

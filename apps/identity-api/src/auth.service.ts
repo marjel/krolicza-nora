@@ -294,17 +294,7 @@ export class AuthService {
 
   async profile(authorization: string) {
     const user = await this.requireAuthenticatedUser(authorization);
-    const scopes = user.scopes.map(({ scope }) => scope);
-    return {
-      ...this.profileResponse(user),
-      token: this.createSessionToken({
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        scopes,
-      }),
-    };
+    return this.profileResponse(user);
   }
 
   async listAdminUsers(authorization: string) {
@@ -406,7 +396,7 @@ export class AuthService {
       });
     });
 
-    return {
+    const response = {
       id: updated.id,
       username: updated.username,
       email: updated.email,
@@ -417,10 +407,23 @@ export class AuthService {
       updatedAt: updated.updatedAt,
       scopes: updated.scopes.map(({ scope }) => scope),
     };
+
+    const roleSummary = response.role === 'admin'
+      ? 'Administrator'
+      : response.scopes.filter((s) => ['blog:manage', 'adoptions:manage', 'cms:admin', 'analytics:read', 'commerce:manage'].includes(s)).join(', ') || 'Użytkownik';
+    void this.recordInternalAudit(
+      admin,
+      'UPDATE_ACCESS',
+      'user',
+      updated.id,
+      `Zmieniono dostęp dla ${updated.username} (${roleSummary}, konto ${updated.isActive ? 'aktywne' : 'zablokowane'})`,
+    );
+
+    return response;
   }
 
   async confirmAdminUserEmail(authorization: string, targetUserId: string) {
-    await this.requireAdminUser(authorization);
+    const admin = await this.requireAdminUser(authorization);
     const target = await this.prisma.user.findUnique({
       where: { id: targetUserId },
       include: { scopes: true },
@@ -438,6 +441,14 @@ export class AuthService {
       include: { scopes: true },
     });
 
+    void this.recordInternalAudit(
+      admin,
+      'CONFIRM_EMAIL',
+      'user',
+      updated.id,
+      `Ręcznie potwierdzono adres e-mail dla ${updated.username}`,
+    );
+
     return {
       id: updated.id,
       username: updated.username,
@@ -452,7 +463,7 @@ export class AuthService {
   }
 
   async resendAdminUserConfirmation(authorization: string, targetUserId: string) {
-    await this.requireAdminUser(authorization);
+    const admin = await this.requireAdminUser(authorization);
     const target = await this.prisma.user.findUnique({ where: { id: targetUserId } });
     if (!target) {
       throw new NotFoundException('Nie znaleziono użytkownika.');
@@ -468,7 +479,53 @@ export class AuthService {
     });
 
     await this.deliverConfirmationEmail(target.email, target.username, confirmationToken);
+
+    void this.recordInternalAudit(
+      admin,
+      'RESEND_CONFIRMATION',
+      'user',
+      target.id,
+      `Ponownie wysłano link potwierdzający do ${target.username}`,
+    );
+
     return { ok: true, message: `Wysłano ponownie link potwierdzający na ${target.email}.` };
+  }
+
+  private async recordInternalAudit(
+    actor: { id: string; username: string; email: string },
+    action: string,
+    entityType: string,
+    entityId: string | null,
+    summary: string,
+  ): Promise<void> {
+    const baseUrl = (process.env.CONTENT_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+    const payload = JSON.stringify({
+      actorUserId: actor.id,
+      actorName: actor.username || actor.email || 'admin',
+      action,
+      entityType,
+      entityId,
+      summary,
+    });
+    const signature = createHmac('sha256', this.sessionSecret()).update(payload).digest('base64url');
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      await globalThis.fetch(`${baseUrl}/api/cms/internal/audit-logs`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-internal-audit-signature': signature,
+        },
+        body: payload,
+        signal: controller.signal,
+      });
+    } catch {
+      // Never block user management if audit forwarding times out
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async shopProfile(authorization: string) {

@@ -184,14 +184,7 @@ export class AdminPanelPage implements OnInit {
         this.busyUserId.set(null);
         this.users.update((list) => list.map((u) => (u.id === updated.id ? updated : u)));
         this.userActionNotice.set(`Ręcznie potwierdzono adres e-mail użytkownika ${updated.username}.`);
-        this.adminApi
-          .recordAuditLog({
-            action: 'CONFIRM_EMAIL',
-            entityType: 'user',
-            entityId: updated.id,
-            summary: `Ręcznie potwierdzono adres e-mail dla ${updated.username}`,
-          })
-          .subscribe({ next: () => this.loadAuditLogs(), error: () => undefined });
+        setTimeout(() => this.loadAuditLogs(), 400);
       },
       error: (err) => {
         this.busyUserId.set(null);
@@ -210,14 +203,7 @@ export class AdminPanelPage implements OnInit {
       next: (res) => {
         this.busyUserId.set(null);
         this.userActionNotice.set(res.message || `Wysłano ponownie link potwierdzający na ${user.email}.`);
-        this.adminApi
-          .recordAuditLog({
-            action: 'RESEND_CONFIRMATION',
-            entityType: 'user',
-            entityId: user.id,
-            summary: `Ponownie wysłano link potwierdzający do ${user.username}`,
-          })
-          .subscribe({ next: () => this.loadAuditLogs(), error: () => undefined });
+        setTimeout(() => this.loadAuditLogs(), 400);
       },
       error: (err) => {
         this.busyUserId.set(null);
@@ -339,16 +325,7 @@ export class AdminPanelPage implements OnInit {
         this.users.update((list) => list.map((u) => (u.id === updated.id ? updated : u)));
         this.editingUser.set(updated);
         this.saveMessage.set(`Zapisano uprawnienia użytkownika ${updated.username}.`);
-
-        const presetLabel = this.detectPresetLabel(updated);
-        this.adminApi
-          .recordAuditLog({
-            action: 'UPDATE_ACCESS',
-            entityType: 'user',
-            entityId: updated.id,
-            summary: `Zmieniono dostęp dla ${updated.username} (${presetLabel}, konto ${updated.isActive ? 'aktywne' : 'zablokowane'})`,
-          })
-          .subscribe({ next: () => this.loadAuditLogs(), error: () => undefined });
+        setTimeout(() => this.loadAuditLogs(), 400);
       },
       error: (err) => {
         this.savingUser.set(false);

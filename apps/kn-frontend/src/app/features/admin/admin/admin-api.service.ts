@@ -478,10 +478,6 @@ export class AdminApiService {
     });
   }
 
-  recordAuditLog(entry: { action: string; entityType: string; entityId?: string | null; summary: string }) {
-    return this.http.post(`${this.baseUrl}/admin/audit-logs`, entry, { headers: this.authHeaders() });
-  }
-
   private authHeaders(): HttpHeaders {
     const token = this.auth.user()?.token;
     return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();

@@ -101,6 +101,7 @@ services:
         required: false
     environment:
       DATABASE_URL: mysql://appuser:${CONTENT_MYSQL_PASSWORD}@content-db:3306/krolicza_nora
+      IDENTITY_API_URL: http://identity-api:3002
       PORT: 3000
     depends_on:
       content-db:
@@ -133,6 +134,7 @@ services:
     container_name: krolicza_nora_identity_api_staging
     environment:
       IDENTITY_DATABASE_URL: mysql://identity:${IDENTITY_MYSQL_PASSWORD}@identity-db:3306/krolicza_nora_identity
+      CONTENT_API_URL: http://content-api:3000
       PORT: 3002
     depends_on:
       identity-db:
