@@ -250,7 +250,21 @@
 
 /* Each rabbit photo with its crop picker. */
 .cms-rabbit-images {
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+.cms-rabbit-images figure {
+  min-width: 0;
+  align-content: start;
+  background: var(--color-card, #fff);
+}
+
+.cms-rabbit-images figcaption {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------------
