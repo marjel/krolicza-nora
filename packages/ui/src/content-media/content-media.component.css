@@ -18,7 +18,7 @@
   padding: 0;
   border: var(--line-card);
   background: transparent;
-  cursor: zoom-in;
+  cursor: default;
   border-radius: var(--radius-md);
   overflow: hidden;
   max-width: 100%;

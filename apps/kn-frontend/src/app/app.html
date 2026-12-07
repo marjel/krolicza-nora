@@ -15,14 +15,3 @@
 <app-site-footer />
 <app-cookie-consent />
 
-@if (previewImage(); as image) {
-  <div class="app-image-preview-backdrop" role="dialog" aria-modal="true" aria-label="Podgląd zdjęcia" (click)="closeImagePreview()">
-    <figure class="app-image-preview" (click)="$event.stopPropagation()">
-      <button type="button" class="app-image-preview-close" aria-label="Zamknij podgląd zdjęcia" (click)="closeImagePreview()">×</button>
-      <img [src]="image.src" [alt]="image.alt" />
-      @if (image.alt) {
-        <figcaption>{{ image.alt }}</figcaption>
-      }
-    </figure>
-  </div>
-}

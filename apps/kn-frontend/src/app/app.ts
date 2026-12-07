@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, Router, RouterOutlet } from '@angular/router';
 
@@ -19,7 +19,6 @@ import { CookieConsentComponent } from './shared/cookie-consent/cookie-consent.c
 export class App {
   private readonly router = inject(Router);
   protected readonly text = inject(ShellTextService).text;
-  protected readonly previewImage = signal<{ src: string; alt: string } | null>(null);
   protected readonly routeLoading = signal(false);
 
   constructor() {
@@ -30,19 +29,5 @@ export class App {
         this.routeLoading.set(false);
       }
     });
-  }
-
-  @HostListener('document:click', ['$event'])
-  protected openImagePreviewFromContent(event: MouseEvent): void {
-    const target = event.target;
-    if (!(target instanceof HTMLImageElement)) return;
-    if (!target.closest('main')) return;
-    if (target.closest('button, a, .image-preview-backdrop, .content-media-preview-backdrop')) return;
-    this.previewImage.set({ src: target.currentSrc || target.src, alt: target.alt || 'Zdjęcie' });
-  }
-
-  @HostListener('document:keydown.escape')
-  protected closeImagePreview(): void {
-    this.previewImage.set(null);
   }
 }
