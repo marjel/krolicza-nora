@@ -78,7 +78,14 @@ export class SiteHeaderComponent {
         : link,
     ),
   );
-  protected readonly accountLink = computed(() => this.navigation().utility.find((link) => link.path === '/konto'));
+  /**
+   * The account item keeps its own name: in the CMS it shares the "konto" slug with other pages,
+   * and saving one of them once renamed it (to "Wpłata na konto fundacji").
+   */
+  protected readonly accountLink = computed(() => {
+    const link = this.navigation().utility.find((item) => item.path === '/konto');
+    return link ? { ...link, label: this.text().account } : undefined;
+  });
   /** Accessibility settings live in the account menu (label from the CMS utility menu). */
   protected readonly accessibilityLink = computed(() => this.navigation().utility.find((link) => link.path === '/dostepnosc'));
   protected readonly activeLanguage = computed(() =>
