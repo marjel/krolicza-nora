@@ -24,6 +24,8 @@ const PAGE_SLUG_BY_PATH: Record<string, string> = {
   '/media-spolecznosciowe': 'media-spolecznosciowe',
   '/pilna-pomoc': 'pilna-pomoc',
   '/kontakt': 'kontakt',
+  // Not "konto": saving that page renames the account item of the menu (/konto).
+  '/jak-pomoc/konto': 'konto-fundacji',
   '/blog': 'blog',
   '/adopcje': 'adopcje',
   '/adopcje/kroliczki': 'kroliczki-do-adopcji',
@@ -68,10 +70,9 @@ export function resolveCmsEntity(snapshot: AdminSnapshot, path: string): Resolve
   const fullSlug = cleanPath === '/' ? 'home' : cleanPath.split('/').filter(Boolean).join('-');
   const menuItem = snapshot.menuItems.find((item) => cleanCmsPath(item.path) === cleanPath);
   const menuSlug = menuItem?.path.split('/').filter(Boolean).at(-1);
-  const page = snapshot.pages.find((candidate) => (
-    candidate.slug === slug
-    || candidate.slug === fullSlug
-    || candidate.slug === menuSlug
-  ));
+  // Exact slug first, so a page with a similar address (e.g. "konto") is never picked instead.
+  const page = [slug, fullSlug, menuSlug]
+    .map((candidateSlug) => snapshot.pages.find((candidate) => candidate.slug === candidateSlug))
+    .find(Boolean);
   return { kind: 'page', value: page ?? null };
 }

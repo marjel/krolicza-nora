@@ -54,7 +54,6 @@ export class AdoptionDetailPage {
   protected readonly previousImageIndexes = signal<Record<string, number>>({});
   protected readonly imageDirections = signal<Record<string, 1 | -1>>({});
   protected readonly loadedImages = signal<ReadonlySet<string>>(new Set());
-  protected readonly previewImage = signal<CmsImage | null>(null);
   protected readonly listing = toSignal(
     this.route.paramMap.pipe(
       map((params) => params.get('slug') ?? ''),
@@ -92,14 +91,6 @@ export class AdoptionDetailPage {
 
   ngOnDestroy(): void {
     for (const timer of this.slideTransitionTimers.values()) window.clearTimeout(timer);
-  }
-
-  protected openImagePreview(image: CmsImage): void {
-    this.previewImage.set(image);
-  }
-
-  protected closeImagePreview(): void {
-    this.previewImage.set(null);
   }
 
   protected markImageLoaded(src: string): void {

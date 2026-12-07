@@ -29,19 +29,15 @@
             @if (rabbit.images.length) {
               @let activeRabbitImage = rabbit.images[activeImage(rabbit.name) % rabbit.images.length];
               @for (image of rabbit.images; track $index; let index = $index) {
-                <button
-                  type="button"
+                <div
                   class="rabbit-gallery-image"
                   [class.is-active]="index === activeImage(rabbit.name)"
                   [class.is-leaving]="index === previousImage(rabbit.name)"
                   [class.is-reverse]="imageDirection(rabbit.name) < 0 && (index === activeImage(rabbit.name) || index === previousImage(rabbit.name))"
-                  [attr.aria-label]="'Powiększ zdjęcie: ' + image.alt"
                   [attr.aria-hidden]="index === activeImage(rabbit.name) ? null : true"
-                  [attr.tabindex]="index === activeImage(rabbit.name) ? 0 : -1"
-                  (click)="openImagePreview(image)"
                 >
                   <img [src]="image.src" [alt]="image.alt" [style.object-position]="imageFocus(image)" (load)="markImageLoaded(image.src)" (error)="markImageLoaded(image.src)" />
-                </button>
+                </div>
               }
               @if (!isImageLoaded(activeRabbitImage.src)) {
                 <app-preloader mode="image" [label]="'Ładowanie zdjęcia: ' + activeRabbitImage.alt" />
@@ -146,16 +142,3 @@
   </button>
 </ng-template>
 
-@if (previewImage(); as image) {
-  <div class="image-preview-backdrop" role="dialog" aria-modal="true" aria-label="Podgląd zdjęcia" (click)="closeImagePreview()">
-    <figure class="image-preview" (click)="$event.stopPropagation()">
-      <button type="button" class="image-preview-close" aria-label="Zamknij podgląd zdjęcia" (click)="closeImagePreview()">
-        <mat-icon aria-hidden="true">close</mat-icon>
-      </button>
-      <img [src]="image.src" [alt]="image.alt" />
-      @if (image.alt) {
-        <figcaption>{{ image.alt }}</figcaption>
-      }
-    </figure>
-  </div>
-}
