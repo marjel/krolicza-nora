@@ -1,5 +1,5 @@
 <figure class="content-media">
-  <button type="button" class="content-media-trigger" [attr.aria-label]="'Powiększ zdjęcie: ' + image().alt" (click)="openPreview()">
+  <div class="content-media-trigger">
     <img
       [src]="image().src"
       [alt]="image().alt"
@@ -7,20 +7,9 @@
       [style.max-width.px]="imageSizeMode() === 'width' ? imageMaxSize() : null"
       [style.max-height.px]="imageSizeMode() === 'height' ? imageMaxSize() : null"
     />
-  </button>
+  </div>
   @if (description()) {
     <figcaption>{{ description() }}</figcaption>
   }
 </figure>
 
-@if (isPreviewOpen()) {
-  <div class="content-media-preview-backdrop" role="dialog" aria-modal="true" aria-label="Podgląd zdjęcia" (click)="closePreview()">
-    <figure class="content-media-preview" (click)="$event.stopPropagation()">
-      <button type="button" class="content-media-preview-close" aria-label="Zamknij podgląd zdjęcia" (click)="closePreview()">×</button>
-      <img [src]="image().src" [alt]="image().alt" />
-      @if (description()) {
-        <figcaption>{{ description() }}</figcaption>
-      }
-    </figure>
-  </div>
-}

@@ -41,8 +41,8 @@ export const routes: Routes = [
   { path: 'jak-pomoc', title: 'Jak pomóc', data: { cmsSlug: 'jak-pomoc' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'jak-pomoc/bazarek', title: 'Bazarek na Facebooku', data: { cmsSlug: 'bazarek' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'jak-pomoc/zbiorki', title: 'Zbiórki', data: { cmsSlug: 'zbiorki' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
-  // The CMS editor finds a page by the last segment of its address, so the slug is "konto".
-  { path: 'jak-pomoc/konto', title: 'Konto fundacji', data: { cmsSlug: 'konto', template: 'transfer' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
+  // Its own CMS page: "konto" belongs to the account item of the menu (/konto).
+  { path: 'jak-pomoc/konto', title: 'Konto fundacji', data: { cmsSlug: 'konto-fundacji', template: 'transfer' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'pilna-pomoc', title: 'Pilna pomoc', data: { cmsSlug: 'pilna-pomoc' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'fundacja/adopcje', title: 'Króliczki do adopcji', data: { cmsSlug: 'adopcje' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
   { path: 'kontakt', title: 'Dane i kontakt', data: { cmsSlug: 'kontakt' }, loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent) },
