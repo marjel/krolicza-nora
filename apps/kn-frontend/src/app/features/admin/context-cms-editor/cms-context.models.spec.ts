@@ -31,3 +31,17 @@ describe('cmsPageSlugForPath', () => {
     expect(mismatches).toEqual([]);
   });
 });
+
+describe('resolveCmsEntity for mapped addresses', () => {
+  it('never opens a look-alike page for "Konto fundacji"', () => {
+    const snapshot = {
+      organizations: [],
+      adoptionListings: [],
+      pages: [{ slug: 'konto' }],
+      menuItems: [{ path: '/jak-pomoc/konto', label: 'Konto' }],
+    } as unknown as AdminSnapshot;
+
+    expect(resolveCmsEntity(snapshot, '/jak-pomoc/konto')).toEqual({ kind: 'page', value: null });
+    expect(cmsPageSlugForPath('/jak-pomoc/konto')).toBe('konto-fundacji');
+  });
+});

@@ -19,7 +19,7 @@ import { PreloaderComponent } from '../../../shared/preloader/preloader.componen
 import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminMenuItem, AdminOrganization, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
 import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.component';
 import { CmsSlideshowEditorComponent } from './cms-slideshow-editor/cms-slideshow-editor.component';
-import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
+import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, cmsPageSlugForPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
 import { buildCmsHierarchy } from './cms-hierarchy';
 import { ImageFocusPickerComponent } from './image-focus-picker/image-focus-picker.component';
 
@@ -426,7 +426,8 @@ export class CmsEditorDialogComponent {
     const cleanPath = cleanCmsPath(item?.path ?? path);
     const labels = this.fallbackPageLabels(cleanPath);
     const fallbackTitle = item?.translations['pl']?.label || item?.label || labels.title;
-    page.slug = cleanPath === '/' ? 'home' : cleanPath.split('/').filter(Boolean).at(-1) ?? '';
+    // The page the site shows for this address, e.g. "konto-fundacji" for /jak-pomoc/konto.
+    page.slug = cmsPageSlugForPath(path) ?? '';
     page.translations = {
       pl: { ...this.emptyTranslation(), eyebrow: labels.eyebrow, title: fallbackTitle, body: '' },
       en: { ...this.emptyTranslation(), eyebrow: labels.enEyebrow, title: item?.translations['en']?.label || labels.enTitle || fallbackTitle, body: '' },

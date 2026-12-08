@@ -67,6 +67,10 @@ export function resolveCmsEntity(snapshot: AdminSnapshot, path: string): Resolve
   }
 
   const slug = cmsPageSlugForPath(cleanPath);
+  // A mapped address has exactly one page; never fall back to a look-alike such as "konto".
+  if (PAGE_SLUG_BY_PATH[cleanPath]) {
+    return { kind: 'page', value: snapshot.pages.find((candidate) => candidate.slug === slug) ?? null };
+  }
   const fullSlug = cleanPath === '/' ? 'home' : cleanPath.split('/').filter(Boolean).join('-');
   const menuItem = snapshot.menuItems.find((item) => cleanCmsPath(item.path) === cleanPath);
   const menuSlug = menuItem?.path.split('/').filter(Boolean).at(-1);
