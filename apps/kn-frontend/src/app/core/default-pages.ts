@@ -3,8 +3,8 @@ import { CmsPageContent } from './cms-content';
 /** The foundation's charity bazaar group on Facebook. */
 export const BAZAAR_GROUP_URL = 'https://www.facebook.com/groups/697053439989560/';
 
-/** The foundation's general fundraiser on pomagam.pl. */
-export const GENERAL_FUNDRAISER_URL = 'https://pomagam.pl/fundacja-krolicza-nora';
+/** All of the foundation's fundraisers on pomagam.pl. */
+export const GENERAL_FUNDRAISER_URL = 'https://pomagam.pl/org/fundacjakroliczanora';
 
 const page = (slug: string, title: string, body: string, extra: Partial<CmsPageContent> = {}): CmsPageContent => ({
   slug,

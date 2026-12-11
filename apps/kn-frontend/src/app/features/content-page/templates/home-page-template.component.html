@@ -84,8 +84,8 @@
 
     <a class="tile tile-urgent" routerLink="/pilna-pomoc">
       <span>
-        <strong>{{ text().urgentFooterTitle }}</strong>
-        <span>{{ text().urgentFooterBody }}</span>
+        <strong>{{ contacts.urgentTitle() || text().urgentFooterTitle }}</strong>
+        <span>{{ contacts.urgentLead() || text().urgentFooterBody }}</span>
       </span>
       <span class="tile-arrow" aria-hidden="true"><mat-icon>arrow_forward</mat-icon></span>
     </a>
