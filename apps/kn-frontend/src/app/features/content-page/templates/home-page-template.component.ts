@@ -7,6 +7,7 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { AdoptionRabbit, CmsPageContent, imageFocus } from '../../../core/cms-content';
 import { ContentApiService } from '../../../core/content-api.service';
+import { SiteContactsStore } from '../../../core/site-contacts.store';
 import { ShellTextService } from '../../../layout/shell-text.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
 import { SitePageTemplateComponent } from './site-page-template.component';
@@ -24,6 +25,8 @@ export class HomePageTemplateComponent {
   readonly content = input.required<CmsPageContent>();
   private readonly contentApi = inject(ContentApiService);
   protected readonly text = inject(ShellTextService).text;
+  /** The urgent tile shows the "Pilna pomoc" page: its eyebrow and first paragraph, as in the footer. */
+  protected readonly contacts = inject(SiteContactsStore);
   private readonly blog = toSignal(this.contentApi.getBlog(), { initialValue: null });
   private readonly adoptions = toSignal(this.contentApi.getAdoptions(), { initialValue: null });
 
