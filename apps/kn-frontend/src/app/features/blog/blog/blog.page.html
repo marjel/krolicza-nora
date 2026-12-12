@@ -84,10 +84,10 @@
         [tags]="availableTags()"
         [selectable]="true"
         [selectedSlugs]="selectedTags()"
-        [showSelectAll]="true"
-        [selectAllLabel]="allTagsSelected() ? 'Odznacz wszystkie' : 'Zaznacz wszystkie'"
+        [showSelectAll]="selectedTags().length > 0"
+        selectAllLabel="Pokaż wszystkie"
         (tagToggle)="toggleTag($event)"
-        (selectAll)="selectAllTags()"
+        (selectAll)="showAllTags()"
       />
     </div>
     @if (tagRows.overflowing() || tagsExpanded()) {
