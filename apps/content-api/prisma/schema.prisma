@@ -21,6 +21,7 @@ model CmsAsset {
   folder    CmsAssetFolder? @relation(fields: [folderId], references: [id])
   sectionMedia CmsSectionMedia[]
   adoptionRabbitMedia AdoptionRabbitMedia[]
+  adoptionListingUpdates AdoptionListingUpdate[]
 
   @@index([folderId])
 }
@@ -116,14 +117,44 @@ model AdoptionListing {
   contactPhone String?
   isPublished  Boolean  @default(true)
   position     Int      @default(0)
+  /// Registry tab the profile is listed in.
+  section      AdoptionListingSection @default(ADOPTION)
+  /// Not adoptable yet (too young, tests, castration…): shown in "Do adopcji" with a note.
+  availableFrom    DateTime?
+  availabilityNote String?
+  adoptedAt    DateTime?
+  /// Public line about the new home, e.g. "zamieszkał w Krakowie". No adopter data.
+  adoptedNote  String?  @db.Text
+  facebookUrl  String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   rabbits      AdoptionRabbit[]
+  updates      AdoptionListingUpdate[]
   region       Region?  @relation(fields: [regionSlug], references: [slug])
 
   @@index([isPublished, position])
   @@index([regionSlug])
+  @@index([section])
+}
+
+/// "Co u nich słychać": news about a rabbit after adoption (or a resident).
+model AdoptionListingUpdate {
+  id          Int      @id @default(autoincrement())
+  listingId   Int
+  publishedAt DateTime @default(now())
+  body        String   @db.Text
+  assetId     Int?
+  focusX      Int      @default(50)
+  focusY      Int      @default(50)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  listing     AdoptionListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  asset       CmsAsset?       @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([listingId, publishedAt])
+  @@index([assetId])
 }
 
 model AdoptionRabbit {
@@ -143,6 +174,11 @@ model AdoptionRabbit {
   isVaccinated        Boolean              @default(false)
   isCastrated         Boolean              @default(false)
   description         String?              @db.LongText
+  story               String?              @db.LongText
+  /// Character tags, e.g. ["przytulas", "łobuz"].
+  traits              Json?
+  funFacts            String?              @db.LongText
+  favoriteTreat       String?
   position            Int                  @default(0)
   lastVerifiedAt      DateTime?
   lastSyncedAt        DateTime?
@@ -496,6 +532,13 @@ enum RabbitSex {
   FEMALE
   MALE
   UNKNOWN
+}
+
+enum AdoptionListingSection {
+  ADOPTION
+  RESIDENT
+  OUTSIDE
+  ADOPTED
 }
 
 enum AdoptionHomeType {

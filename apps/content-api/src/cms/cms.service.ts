@@ -483,6 +483,7 @@ export class CmsService {
             },
             orderBy: [{ position: 'asc' }, { id: 'asc' }],
           },
+          updates: { include: { asset: true }, orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }] },
         },
           orderBy: [{ position: 'asc' }, { updatedAt: 'desc' }, { id: 'desc' }],
         }),
@@ -531,6 +532,7 @@ export class CmsService {
             },
             orderBy: [{ position: 'asc' }, { id: 'asc' }],
           },
+          updates: { include: { asset: true }, orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }] },
         },
       });
 
@@ -564,6 +566,16 @@ export class CmsService {
       throw new Error('Adoption listing title is required');
     }
 
+    const section = this.adoptionSection(data.section);
+    const registryFields = {
+      section,
+      availableFrom: this.nullableDate(data.availableFrom),
+      availabilityNote: String(data.availabilityNote ?? '').trim() || null,
+      adoptedAt: this.nullableDate(data.adoptedAt),
+      adoptedNote: String(data.adoptedNote ?? '').trim() || null,
+      facebookUrl: String(data.facebookUrl ?? '').trim() || null,
+    };
+
     const listing = await (this.prisma as any).adoptionListing.upsert({
       where: { slug },
       update: {
@@ -578,6 +590,7 @@ export class CmsService {
         contactPhone: String(data.contactPhone ?? '').trim() || null,
         isPublished: data.isPublished ?? true,
         position: Number(data.position ?? 0),
+        ...registryFields,
       },
       create: {
         slug: cleanSlug,
@@ -591,6 +604,7 @@ export class CmsService {
         contactPhone: String(data.contactPhone ?? '').trim() || null,
         isPublished: data.isPublished ?? true,
         position: Number(data.position ?? 0),
+        ...registryFields,
       },
     });
 
@@ -627,6 +641,10 @@ export class CmsService {
         isVaccinated: Boolean(rabbit.isVaccinated),
         isCastrated: Boolean(rabbit.isCastrated),
         description: rabbit.description ?? null,
+        story: String(rabbit.story ?? '').trim() || null,
+        traits: this.traitList(rabbit.traits),
+        funFacts: String(rabbit.funFacts ?? '').trim() || null,
+        favoriteTreat: String(rabbit.favoriteTreat ?? '').trim() || null,
         position,
       };
 
@@ -687,6 +705,49 @@ export class CmsService {
       }
     }
 
+    // Keep the rabbits' lifecycle status in step with the registry tab.
+    if (section === 'ADOPTED') {
+      await (this.prisma as any).adoptionRabbit.updateMany({
+        where: { listingId: listing.id, status: { notIn: ['ADOPTED', 'DECEASED'] } },
+        data: { status: 'ADOPTED' },
+      });
+    } else if (section === 'ADOPTION' || section === 'OUTSIDE') {
+      await (this.prisma as any).adoptionRabbit.updateMany({
+        where: { listingId: listing.id, status: { in: ['ADOPTED', 'DRAFT'] } },
+        data: { status: 'AVAILABLE' },
+      });
+    }
+
+    if (Array.isArray(data.updates)) {
+      await (this.prisma as any).adoptionListingUpdate.deleteMany({ where: { listingId: listing.id } });
+      for (const update of data.updates) {
+        const updateBody = String(update?.body ?? '').trim();
+        if (!updateBody) continue;
+        const image = update.image;
+        const asset = image?.src || image?.assetId
+          ? await this.ensureAsset({
+              id: image.assetId,
+              name: image.name ?? image.alt ?? image.src,
+              src: image.src,
+              alt: image.alt ?? image.name ?? title,
+              kind: image.kind ?? 'IMAGE',
+              folderId: image.folderId ?? null,
+              folderSlug: image.folderSlug ?? null,
+            })
+          : null;
+        await (this.prisma as any).adoptionListingUpdate.create({
+          data: {
+            listingId: listing.id,
+            publishedAt: this.optionalDate(update.publishedAt),
+            body: updateBody,
+            assetId: asset?.id ?? null,
+            focusX: this.focusPercent(image?.focusX),
+            focusY: this.focusPercent(image?.focusY),
+          },
+        });
+      }
+    }
+
     const removedRabbits = existingRabbits.filter((entry) => !retainedIds.has(entry.id));
     for (const removed of removedRabbits) {
       const canDelete = !removed.carerUserId && !removed.registerAnimalId && ['DRAFT', 'AVAILABLE'].includes(removed.status);
@@ -707,6 +768,7 @@ export class CmsService {
           },
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
         },
+        updates: { include: { asset: true }, orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }] },
       },
     });
 
@@ -867,6 +929,7 @@ export class CmsService {
               },
               orderBy: [{ position: 'asc' }, { id: 'asc' }],
             },
+            updates: { include: { asset: true }, orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }] },
           },
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
         }) ?? [],
@@ -1773,9 +1836,25 @@ export class CmsService {
         hasDiseases: diseases.length > 0,
         diseases,
         description: includeLong ? rabbit.description ?? '' : '',
+        story: includeLong ? rabbit.story ?? '' : '',
+        traits: this.traitList(rabbit.traits),
+        funFacts: includeLong ? rabbit.funFacts ?? '' : '',
+        favoriteTreat: rabbit.favoriteTreat ?? '',
         images,
       };
     });
+    const updates = (listing.updates ?? []).map((update: any) => ({
+      publishedAt: this.dateInputValue(update.publishedAt),
+      body: update.body,
+      image: update.asset
+        ? {
+            src: this.publicAssetSrc(update.asset.src),
+            alt: update.asset.alt ?? listing.title,
+            focusX: update.focusX ?? 50,
+            focusY: update.focusY ?? 50,
+          }
+        : null,
+    }));
 
     return {
       slug: listing.slug,
@@ -1786,9 +1865,34 @@ export class CmsService {
       regionSlug: listing.regionSlug ?? '',
       contactEmail: listing.contactEmail ?? '',
       contactPhone: listing.contactPhone ?? '',
+      section: String(listing.section ?? 'ADOPTION').toLowerCase(),
+      availableFrom: listing.availableFrom ? this.dateInputValue(listing.availableFrom) : '',
+      availabilityNote: listing.availabilityNote ?? '',
+      adoptedAt: listing.adoptedAt ? this.dateInputValue(listing.adoptedAt) : '',
+      adoptedNote: listing.adoptedNote ?? '',
+      facebookUrl: listing.facebookUrl ?? '',
+      lastUpdateAt: updates[0]?.publishedAt ?? null,
+      updates: includeLong ? updates : [],
       rabbits,
       updatedAt: listing.updatedAt,
     };
+  }
+
+  private adoptionSection(value: unknown): 'ADOPTION' | 'RESIDENT' | 'OUTSIDE' | 'ADOPTED' {
+    const section = String(value ?? '').toUpperCase();
+    return section === 'RESIDENT' || section === 'OUTSIDE' || section === 'ADOPTED' ? section : 'ADOPTION';
+  }
+
+  /** An optional date from the editor: empty or invalid = none. */
+  private nullableDate(value: unknown): Date | null {
+    if (!value) return null;
+    const date = new Date(String(value));
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  private traitList(value: unknown): string[] {
+    const list = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : [];
+    return list.map((entry) => String(entry).trim()).filter(Boolean).slice(0, 12);
   }
 
   private fallbackAdoptionRegions() {

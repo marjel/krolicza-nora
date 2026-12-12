@@ -1,16 +1,36 @@
-﻿<section class="content-band adoption-heading" aria-labelledby="adoption-list-title">
+<section class="content-band adoption-heading" aria-labelledby="adoption-list-title">
   <div>
-    @if (content().eyebrow) {
-      <p class="eyebrow">{{ content().eyebrow }}</p>
+    @if (heading().eyebrow) {
+      <p class="eyebrow">{{ heading().eyebrow }}</p>
     }
-    <h1 id="adoption-list-title">{{ content().title }}</h1>
+    <h1 id="adoption-list-title">{{ heading().title }}</h1>
   </div>
-  @if (content().body) {
-    <p class="adoption-intro">{{ content().body }}</p>
+  @if (heading().body) {
+    <div class="adoption-intro" [innerHTML]="heading().body"></div>
   }
 </section>
 
 <section class="content-band adoption-browser">
+  <nav class="registry-tabs" aria-label="Zakładki rejestru królików">
+    @for (tab of tabs(); track tab.key) {
+      <a
+        [routerLink]="[]"
+        [queryParams]="{ zakladka: tab.key === 'do-adopcji' ? null : tab.key }"
+        [class.is-active]="activeTab().key === tab.key"
+        [attr.aria-current]="activeTab().key === tab.key ? 'page' : null"
+      >
+        {{ tab.label }}
+        @if (adoptionsLoaded()) {
+          <span class="registry-tab-count">{{ tabCount(tab.section) }}</span>
+        }
+      </a>
+    }
+  </nav>
+  @if (activeTab().intro) {
+    <div class="registry-tab-intro" [innerHTML]="activeTab().intro"></div>
+  }
+
+  @if (showFilters()) {
   <div id="adoption-chips" class="adoption-chips" appRowsOverflow #chipRows="rowsOverflow" [class.is-expanded]="chipsExpanded()" role="group" aria-label="Szybkie filtry">
     <button type="button" [class.is-active]="!hasFilters()" [attr.aria-pressed]="!hasFilters()" (click)="clearFilters()">Wszystkie</button>
     <button type="button" [class.is-active]="sexFilter() === 'female'" [attr.aria-pressed]="sexFilter() === 'female'" (click)="toggleSex('female')">Samiczki</button>
@@ -101,6 +121,7 @@
       </mat-select>
     </mat-form-field>
   </div>
+  }
 
   <div class="adoption-summary">
     <p>{{ filteredListings().length }} {{ listingsLabel(filteredListings().length) }}</p>
@@ -127,7 +148,13 @@
               <mat-icon class="adoption-photo-placeholder" aria-hidden="true">pets</mat-icon>
             }
           </span>
-          @if (listing.location) {
+          @if (listing.section === 'adopted') {
+            <span class="adoption-badge is-home">{{ hasFreshUpdate(listing) ? 'nowe wieści' : homeBadge(listing) }}</span>
+          } @else if (listing.section === 'resident') {
+            <span class="adoption-badge is-resident">mieszkaniec Nory</span>
+          } @else if (isUpcoming(listing)) {
+            <span class="adoption-badge is-upcoming">{{ availabilityLabel(listing) }}</span>
+          } @else if (listing.location) {
             <span class="adoption-badge">{{ listing.location }}</span>
           }
           <button
@@ -147,8 +174,34 @@
                 <span class="adoption-sex" [attr.aria-label]="sexLabel(rabbit.sex)">{{ rabbit.sex === 'female' ? '♀' : '♂' }}</span>
               }
             </h2>
-            <p class="adoption-source">{{ listing.organization }}</p>
+            @switch (listing.section) {
+              @case ('adopted') {
+                <p class="adoption-source">{{ adoptedLabel(listing) }}</p>
+              }
+              @case ('resident') {
+                <p class="adoption-source">{{ ageLabel(rabbit) }}</p>
+              }
+              @default {
+                <p class="adoption-source">{{ listing.organization }}</p>
+              }
+            }
+            @if (listing.section === 'adopted' || listing.section === 'resident') {
+              <ul class="adoption-facts" aria-label="Najważniejsze informacje">
+                @if (listing.adoptedNote && listing.section === 'adopted') {
+                  <li>{{ listing.adoptedNote }}</li>
+                }
+                @for (trait of traits(listing); track trait) {
+                  <li>{{ trait }}</li>
+                }
+                @if (rabbit?.favoriteTreat) {
+                  <li>przysmak: {{ rabbit?.favoriteTreat }}</li>
+                }
+              </ul>
+            } @else {
             <ul class="adoption-facts" aria-label="Najważniejsze informacje">
+              @if (isUpcoming(listing) && listing.availabilityNote) {
+                <li class="is-upcoming">{{ listing.availabilityNote }}</li>
+              }
               <li>{{ ageLabel(rabbit) }}</li>
               <li>szuka {{ homeLabel(rabbit) }}</li>
               @if (allCastrated(listing) === 'tak') {
@@ -161,12 +214,13 @@
                 <li class="is-warning">zdrowie: wymaga uwagi</li>
               }
             </ul>
+            }
           </div>
         </article>
       } @empty {
         <div class="adoption-empty">
-          <h2>Brak ogłoszeń</h2>
-          <p>Zmień ustawienia filtrów.</p>
+          <h2>Na razie pusto</h2>
+          <p>{{ hasFilters() && showFilters() ? 'Zmień ustawienia filtrów.' : 'Zajrzyj tu wkrótce.' }}</p>
         </div>
       }
     </div>

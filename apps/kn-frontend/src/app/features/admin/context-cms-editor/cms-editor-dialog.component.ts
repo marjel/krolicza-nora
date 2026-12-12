@@ -16,7 +16,7 @@ import { NotificationService } from '../../../core/notification.service';
 import { RichTextEditorComponent } from '../../../shared/rich-text-editor/rich-text-editor.component';
 import { ImageLibraryService } from '../../../shared/image-library-dialog/image-library.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
-import { AdminAdoptionListing, AdminAdoptionRabbit, AdminApiService, AdminMenuItem, AdminOrganization, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
+import { AdminAdoptionListing, AdminAdoptionRabbit, AdminAdoptionUpdate, AdminApiService, AdminMenuItem, AdminOrganization, AdminPage, AdminSnapshot, AdminTranslation } from '../admin/admin-api.service';
 import { CmsAsideEditorComponent } from './cms-aside-editor/cms-aside-editor.component';
 import { CmsSlideshowEditorComponent } from './cms-slideshow-editor/cms-slideshow-editor.component';
 import { CmsEditorDialogData, CmsEntityKind, cleanCmsPath, cmsPageSlugForPath, defaultKindForPath, resolveCmsEntity } from './cms-context.models';
@@ -240,6 +240,25 @@ export class CmsEditorDialogComponent {
     rabbit.images.splice(index, 1);
   }
 
+  protected splitTraits(value: string): string[] {
+    return value.split(',').map((trait) => trait.trim()).filter(Boolean);
+  }
+
+  protected addListingUpdate(listing: AdminAdoptionListing): void {
+    listing.updates = [{ publishedAt: this.todayInputValue(), body: '', image: null }, ...(listing.updates ?? [])];
+  }
+
+  protected removeListingUpdate(listing: AdminAdoptionListing, index: number): void {
+    listing.updates?.splice(index, 1);
+  }
+
+  protected chooseUpdateImage(update: AdminAdoptionUpdate): void {
+    this.imageLibrary.open('Wybierz zdjęcie do wieści').subscribe((asset) => {
+      if (!asset) return;
+      update.image = { assetId: asset.id, src: asset.src, alt: asset.alt ?? asset.name, name: asset.name, kind: 'IMAGE', position: 0 };
+    });
+  }
+
   private initializeDraft(snapshot: AdminSnapshot): void {
     if (this.data.mode === 'edit') {
       const resolved = resolveCmsEntity(snapshot, this.data.path);
@@ -314,6 +333,7 @@ export class CmsEditorDialogComponent {
         diseaseSlugs: rabbit.diseaseSlugs ?? rabbit.diseases?.map((disease) => disease.slug) ?? [],
         images: (rabbit.images ?? []).map((image, imageIndex) => ({ ...image, position: imageIndex })),
       }));
+      listing.updates = (listing.updates ?? []).filter((update) => update.body.trim());
       if (!listing.slug || !listing.title || !listing.rabbits.length) {
         this.notifications.warning('Podaj tytuł ogłoszenia i dodaj przynajmniej jednego królika.');
         return false;
@@ -481,6 +501,8 @@ export class CmsEditorDialogComponent {
       contactPhone: '+48 787 569 833',
       isPublished: true,
       position: 0,
+      section: 'adoption',
+      updates: [],
       rabbits: [this.emptyRabbit(1)],
     };
   }

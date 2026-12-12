@@ -1,6 +1,6 @@
-﻿<div class="adoption-detail-page">
+<div class="adoption-detail-page">
   <header class="adoption-detail-head" aria-labelledby="adoption-detail-title">
-    <a class="adoption-back-link" routerLink="/adopcje/kroliczki">
+    <a class="adoption-back-link" routerLink="/adopcje/kroliczki" [queryParams]="backTab()">
       <mat-icon aria-hidden="true">arrow_back</mat-icon>
       <span>Wszystkie króliki</span>
     </a>
@@ -16,6 +16,18 @@
         <li>{{ regionLabel() }}</li>
       }
     </ul>
+    @if (isUpcoming()) {
+      <p class="adoption-status-note is-upcoming">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        <span>{{ availabilityLabel() }}@if (currentListing().availabilityNote) { – {{ currentListing().availabilityNote }}}. Jeśli myślisz o adopcji, możesz już teraz się przygotować.</span>
+      </p>
+    }
+    @if (section() === 'adopted') {
+      <p class="adoption-status-note is-home">
+        <mat-icon aria-hidden="true">home</mat-icon>
+        <span>{{ adoptedLabel() }}@if (currentListing().adoptedNote) { – {{ currentListing().adoptedNote }}}</span>
+      </p>
+    }
     <div class="adoption-actions">
       <ng-container [ngTemplateOutlet]="contactActions" />
     </div>
@@ -78,7 +90,17 @@
             <h2 [id]="'rabbit-' + rabbitIndex">{{ rabbit.name }}</h2>
             <span class="rabbit-sex" [attr.aria-label]="sexLabel(rabbit.sex)">{{ sexSymbol(rabbit.sex) }}</span>
           </div>
-          <p class="rabbit-seeking">{{ seekingHomeLabel(rabbit) }}</p>
+          <p class="rabbit-seeking">{{ statusLine(rabbit) }}</p>
+          @if (rabbit.traits?.length || rabbit.favoriteTreat) {
+            <ul class="rabbit-traits" aria-label="Charakter">
+              @for (trait of rabbit.traits; track trait) {
+                <li>{{ trait }}</li>
+              }
+              @if (rabbit.favoriteTreat) {
+                <li class="is-treat"><mat-icon aria-hidden="true">eco</mat-icon>{{ rabbit.favoriteTreat }}</li>
+              }
+            </ul>
+          }
 
           <ul class="rabbit-facts" aria-label="Cechy królika">
             <li><mat-icon aria-hidden="true">{{ sexIcon(rabbit.sex) }}</mat-icon><span><small>Płeć</small>{{ sexLabel(rabbit.sex) }}</span></li>
@@ -105,12 +127,44 @@
               <div class="rich-content" [innerHTML]="rabbit.description"></div>
             </section>
           }
+
+          @if (rabbit.story) {
+            <section class="rabbit-description" [attr.aria-labelledby]="'rabbit-story-' + rabbitIndex">
+              <h3 [id]="'rabbit-story-' + rabbitIndex">Historia</h3>
+              <div class="rich-content" [innerHTML]="rabbit.story"></div>
+            </section>
+          }
+
+          @if (rabbit.funFacts) {
+            <section class="rabbit-description" [attr.aria-labelledby]="'rabbit-facts-' + rabbitIndex">
+              <h3 [id]="'rabbit-facts-' + rabbitIndex">Ciekawostki</h3>
+              <div class="rich-content" [innerHTML]="rabbit.funFacts"></div>
+            </section>
+          }
         </div>
       </article>
     } @empty {
       <p class="adoption-empty">Nie znaleziono królików w tym ogłoszeniu.</p>
     }
 
+    @if (currentListing().updates?.length) {
+      <section class="rabbit-updates" aria-labelledby="rabbit-updates-title">
+        <h2 id="rabbit-updates-title">Co u {{ currentListing().rabbits.length > 1 ? 'nich' : pronounGenitive() }} słychać</h2>
+        <ol>
+          @for (update of currentListing().updates; track $index) {
+            <li>
+              <time [attr.datetime]="update.publishedAt">{{ longDate(update.publishedAt) }}</time>
+              @if (update.image) {
+                <img [src]="update.image.src" [alt]="update.image.alt" [style.object-position]="imageFocus(update.image)" loading="lazy" />
+              }
+              <p>{{ update.body }}</p>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    @if (isAdoptable()) {
     <section class="adoption-contact" aria-labelledby="adoption-contact-title">
       <div>
         <h2 id="adoption-contact-title">Kontakt w sprawie adopcji</h2>
@@ -122,11 +176,19 @@
         <ng-container [ngTemplateOutlet]="contactActions" />
       </div>
     </section>
+    }
   </div>
 </div>
 
 <ng-template #contactActions>
-  <a class="contact-pill is-primary" [href]="'mailto:' + contactEmail()">
+  @if (isAdoptable()) {
+  @if (section() === 'adoption') {
+    <a class="contact-pill is-primary" routerLink="/adopcje/kreator-opiekuna" [queryParams]="{ krolik: currentListing().slug }">
+      <mat-icon aria-hidden="true">assignment</mat-icon>
+      <span>{{ isUpcoming() ? 'Przygotuj się do adopcji' : 'Chcę adoptować' }}</span>
+    </a>
+  }
+  <a class="contact-pill" [class.is-primary]="section() !== 'adoption'" [href]="'mailto:' + contactEmail()">
     <mat-icon aria-hidden="true">mail</mat-icon>
     <span>{{ contactEmail() }}</span>
   </a>
@@ -134,6 +196,13 @@
     <a class="contact-pill" [href]="telHref(phone)">
       <mat-icon aria-hidden="true">call</mat-icon>
       <span>{{ phone }}</span>
+    </a>
+  }
+  }
+  @if (currentListing().facebookUrl) {
+    <a class="contact-pill" [href]="currentListing().facebookUrl" target="_blank" rel="noopener">
+      <mat-icon aria-hidden="true">open_in_new</mat-icon>
+      <span>Zobacz na Facebooku</span>
     </a>
   }
   <button type="button" class="contact-pill is-favorite" [class.is-active]="isFavorite()" [attr.aria-pressed]="isFavorite()" (click)="toggleFavorite()">

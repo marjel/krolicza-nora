@@ -1,24 +1,44 @@
-﻿import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterLink } from '@angular/router';
-import { tap } from 'rxjs';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map, tap } from 'rxjs';
 
-import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, CmsImage, imageFocus } from '../../../core/cms-content';
+import { AdoptionHomeType, AdoptionListing, AdoptionRabbit, AdoptionRegion, AdoptionSection, CmsImage, CmsPageContent, imageFocus } from '../../../core/cms-content';
 import { RowsOverflowDirective } from '../../../shared/rows-overflow/rows-overflow.directive';
 import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
+import { genderForm, monthYearGenitive } from '../registry-dates';
 
 type SexFilter = 'all' | 'female' | 'male' | 'unknown';
 type AgeFilter = 'all' | 'young' | 'adult' | 'senior' | 'unknown';
 type HealthFilter = 'all' | 'healthy' | 'treatment';
 type HomeFilter = 'all' | AdoptionHomeType;
 type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
+
+/** Registry tabs: the key is the `zakladka` query param and the section key of the CMS page "rejestr-krolikow". */
+interface RegistryTab {
+  key: string;
+  section: AdoptionSection;
+  label: string;
+  intro: string;
+}
+
+/** Labels here are only used until the CMS page answers (or when it is missing). */
+const REGISTRY_TABS: ReadonlyArray<{ key: string; section: AdoptionSection; label: string }> = [
+  { key: 'do-adopcji', section: 'adoption', label: 'Do adopcji' },
+  { key: 'mieszkancy', section: 'resident', label: 'Stali mieszkańcy Nory' },
+  { key: 'spoza-nory', section: 'outside', label: 'Spoza Nory' },
+  { key: 'znalazly-dom', section: 'adopted', label: 'Znalazły dom' },
+];
+
+/** A news badge shows on "Znalazły dom" tiles for this long after the latest update. */
+const FRESH_UPDATE_DAYS = 60;
 
 @Component({
   selector: 'app-adoption-list-page',
@@ -29,6 +49,7 @@ type SortMode = 'newest' | 'oldest' | 'age-asc' | 'age-desc';
 export class AdoptionListPage {
   protected readonly imageFocus = imageFocus;
   private readonly contentApi = inject(ContentApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly slideTransitionTimers = new Map<string, number>();
   protected readonly favorites = inject(AdoptionFavoritesStore);
   protected readonly adoptionsLoaded = signal(false);
@@ -49,7 +70,32 @@ export class AdoptionListPage {
   protected readonly homeFilter = signal<HomeFilter>('all');
   protected readonly regionFilter = signal('all');
   protected readonly sortMode = signal<SortMode>('newest');
-  protected readonly listings = computed(() => this.content().listings);
+  private readonly registryPage = toSignal<CmsPageContent | null>(this.contentApi.getPage('rejestr-krolikow'), { initialValue: null });
+  private readonly tabKey = toSignal(this.route.queryParamMap.pipe(
+    map((params) => params.get('zakladka') ?? ''),
+    tap(() => this.pageIndex.set(0)),
+  ), { initialValue: '' });
+  protected readonly tabs = computed<RegistryTab[]>(() => {
+    const sections = this.registryPage()?.sections ?? [];
+    return REGISTRY_TABS.map((tab) => {
+      const cms = sections.find((section) => section.key === tab.key);
+      return { ...tab, label: cms?.title || tab.label, intro: cms?.body ?? '' };
+    });
+  });
+  protected readonly activeTab = computed(() => this.tabs().find((tab) => tab.key === this.tabKey()) ?? this.tabs()[0]);
+  protected readonly heading = computed(() => {
+    const page = this.registryPage();
+    return page?.title && page.title !== page.slug
+      ? { eyebrow: page.eyebrow, title: page.title, body: page.body }
+      : { eyebrow: this.content().eyebrow, title: this.content().title, body: '' };
+  });
+  /** Filters about finding a home only make sense in the adoption tabs. */
+  protected readonly showFilters = computed(() => ['adoption', 'outside'].includes(this.activeTab().section));
+  protected readonly allListings = computed(() => this.content().listings);
+  protected readonly listings = computed(() => {
+    const section = this.activeTab().section;
+    return this.allListings().filter((listing) => (listing.section ?? 'adoption') === section);
+  });
   protected readonly regionOptions = computed(() => {
     if (this.content().regions?.length) {
       return [...(this.content().regions ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.label.localeCompare(b.label));
@@ -234,11 +280,47 @@ export class AdoptionListPage {
     return this.favorites.isFavorite(slug);
   }
 
+  protected tabCount(section: AdoptionSection): number {
+    return this.allListings().filter((listing) => (listing.section ?? 'adoption') === section).length;
+  }
+
+  /** "Do adopcji" profiles that are not ready yet: too young, tests, castration… */
+  protected isUpcoming(listing: AdoptionListing): boolean {
+    if (listing.availabilityNote) return true;
+    return this.dateValue(listing.availableFrom ?? null) > Date.now();
+  }
+
+  protected availabilityLabel(listing: AdoptionListing): string {
+    const from = this.dateValue(listing.availableFrom ?? null);
+    const available = genderForm(listing.rabbits, 'dostępny', 'dostępna', 'dostępne');
+    return from > Date.now() ? `${available} od ${monthYearGenitive(from)}` : `${available} wkrótce`;
+  }
+
+  protected adoptedLabel(listing: AdoptionListing): string {
+    const adopted = this.dateValue(listing.adoptedAt ?? null);
+    return adopted
+      ? `w nowym domu od ${monthYearGenitive(adopted)}`
+      : 'w nowym domu';
+  }
+
+  protected homeBadge(listing: AdoptionListing): string {
+    return genderForm(listing.rabbits, 'znalazł', 'znalazła', 'znalazły') + ' dom';
+  }
+
+  protected hasFreshUpdate(listing: AdoptionListing): boolean {
+    const last = this.dateValue(listing.lastUpdateAt ?? null);
+    return last > 0 && Date.now() - last < FRESH_UPDATE_DAYS * 24 * 60 * 60 * 1000;
+  }
+
+  protected traits(listing: AdoptionListing): string[] {
+    return [...new Set(listing.rabbits.flatMap((rabbit) => rabbit.traits ?? []))].slice(0, 3);
+  }
+
   protected listingsLabel(count: number): string {
-    if (count === 1) return 'og\u0142oszenie';
+    if (count === 1) return 'profil';
     const lastDigit = count % 10;
     const lastTwo = count % 100;
-    return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'og\u0142oszenia' : 'og\u0142osze\u0144';
+    return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'profile' : 'profili';
   }
 
   protected primaryRabbit(listing: AdoptionListing): AdoptionRabbit | null {
