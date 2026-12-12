@@ -586,43 +586,16 @@ body:has(.cms-fullscreen-dialog) {
 
 .language-menu-panel.mat-mdc-menu-panel,
 .account-menu-panel.mat-mdc-menu-panel {
-  position: relative;
-  overflow: visible !important;
   margin-top: 0.75rem;
   border: var(--line-card);
-  /* Same rounding as the header dropdowns. */
+  /* A plain rounded bubble, no pointer: same rounding as the header dropdowns. */
   border-radius: var(--radius-xl);
   background: var(--color-card) !important;
   box-shadow: none !important;
 }
 
-.language-menu-panel.mat-mdc-menu-panel::before,
-.account-menu-panel.mat-mdc-menu-panel::before {
-  position: absolute;
-  top: -0.52rem;
-  right: var(--menu-bubble-tail-right, 1.25rem);
-  z-index: 0;
-  width: 0.95rem;
-  height: 0.95rem;
-  border-top: var(--line-card);
-  border-left: var(--line-card);
-  background: var(--color-card);
-  content: '';
-  transform: rotate(45deg);
-}
-
-.language-menu-panel.mat-mdc-menu-panel {
-  --menu-bubble-tail-right: 1.15rem;
-}
-
-.account-menu-panel.mat-mdc-menu-panel {
-  --menu-bubble-tail-right: 1.3rem;
-}
-
 .language-menu-panel .mat-mdc-menu-content,
 .account-menu-panel .mat-mdc-menu-content {
-  position: relative;
-  z-index: 1;
   padding: 0.5rem;
   /* The content paints the background, so it must follow the panel's rounded corners. */
   border-radius: inherit;
