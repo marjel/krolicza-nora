@@ -122,7 +122,19 @@ export interface AdminAdoptionRabbit {
   diseaseSlugs?: string[];
   diseases?: Array<{ slug: string; label: string; description?: string | null }>;
   description: string;
+  story?: string | null;
+  traits?: string[];
+  funFacts?: string | null;
+  favoriteTreat?: string | null;
   images: AdminMedia[];
+}
+
+export type AdminAdoptionSection = 'adoption' | 'resident' | 'outside' | 'adopted';
+
+export interface AdminAdoptionUpdate {
+  publishedAt: string;
+  body: string;
+  image: AdminMedia | null;
 }
 
 export interface AdminOrganization {
@@ -158,6 +170,13 @@ export interface AdminAdoptionListing {
   contactPhone?: string | null;
   isPublished?: boolean;
   position?: number;
+  section?: AdminAdoptionSection;
+  availableFrom?: string | null;
+  availabilityNote?: string | null;
+  adoptedAt?: string | null;
+  adoptedNote?: string | null;
+  facebookUrl?: string | null;
+  updates?: AdminAdoptionUpdate[];
   rabbits: AdminAdoptionRabbit[];
   updatedAt?: string | null;
 }

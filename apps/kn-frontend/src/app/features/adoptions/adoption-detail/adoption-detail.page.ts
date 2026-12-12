@@ -1,4 +1,4 @@
-﻿import { NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,6 +9,7 @@ import { AdoptionFavoritesStore } from '../../../core/adoption-favorites.store';
 import { AdoptionListing, AdoptionRabbit, CmsImage, imageFocus } from '../../../core/cms-content';
 import { ContentApiService } from '../../../core/content-api.service';
 import { PreloaderComponent } from '../../../shared/preloader/preloader.component';
+import { genderForm, monthYearGenitive, monthYearLocative, registryDateValue } from '../registry-dates';
 
 @Component({
   selector: 'app-adoption-detail-page',
@@ -63,6 +64,17 @@ export class AdoptionDetailPage {
   );
   protected readonly currentListing = computed(() => this.listing() ?? this.emptyListing);
   protected readonly title = computed(() => this.currentListing().title || this.currentListing().names.join(', '));
+  protected readonly section = computed(() => this.currentListing().section ?? 'adoption');
+  /** Only "Do adopcji" and "Spoza Nory" profiles are about finding a home. */
+  protected readonly isAdoptable = computed(() => this.section() === 'adoption' || this.section() === 'outside');
+  protected readonly isUpcoming = computed(() => {
+    const listing = this.currentListing();
+    if (!this.isAdoptable()) return false;
+    return Boolean(listing.availabilityNote) || this.dateValue(listing.availableFrom) > Date.now();
+  });
+  protected readonly backTab = computed(() => ({
+    zakladka: { resident: 'mieszkancy', outside: 'spoza-nory', adopted: 'znalazly-dom' }[this.section() as string] ?? null,
+  }));
   protected readonly contactEmail = computed(() => this.currentListing().contactEmail || 'fundacja@krolicza-nora.com.pl');
 
   protected activeImage(name: string): number {
@@ -128,6 +140,46 @@ export class AdoptionDetailPage {
     if (homeTypes.includes('temporary') && homeTypes.includes('permanent')) return prefix + ' sta\u0142ego lub tymczasowego';
     if (homeTypes.includes('temporary')) return prefix + ' tymczasowego';
     return prefix + ' sta\u0142ego';
+  }
+
+  protected statusLine(rabbit: AdoptionRabbit): string {
+    const many = this.currentListing().rabbits.length > 1;
+    switch (this.section()) {
+      case 'resident':
+        return many ? 'mieszkają w Króliczej Norze na stałe' : 'mieszka w Króliczej Norze na stałe';
+      case 'adopted':
+        return 'w nowym domu';
+      default:
+        return this.seekingHomeLabel(rabbit);
+    }
+  }
+
+  protected availabilityLabel(): string {
+    const from = this.dateValue(this.currentListing().availableFrom);
+    const available = genderForm(this.currentListing().rabbits, 'dostępny', 'dostępna', 'dostępne');
+    return from > Date.now()
+      ? `${available} do adopcji od ${monthYearGenitive(from)}`
+      : `${available} do adopcji wkrótce`;
+  }
+
+  protected adoptedLabel(): string {
+    const adopted = this.dateValue(this.currentListing().adoptedAt);
+    const base = genderForm(this.currentListing().rabbits, 'znalazł', 'znalazła', 'znalazły') + ' dom';
+    return adopted ? `${base} w ${monthYearLocative(adopted)}` : base;
+  }
+
+  /** "u niego" / "u niej" for a single rabbit. */
+  protected pronounGenitive(): string {
+    return this.currentListing().rabbits[0]?.sex === 'female' ? 'niej' : 'niego';
+  }
+
+  protected longDate(value: string): string {
+    const date = this.dateValue(value);
+    return date ? new Date(date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  }
+
+  private dateValue(value: string | null | undefined): number {
+    return registryDateValue(value);
   }
 
   protected healthLabel(rabbit: AdoptionRabbit): string {

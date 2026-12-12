@@ -345,6 +345,73 @@
             <mat-form-field><mat-label>Telefon kontaktowy</mat-label><input matInput [(ngModel)]="$any(entity).contactPhone" /></mat-form-field>
           </div>
           <mat-checkbox [(ngModel)]="$any(entity).isPublished">Opublikowane</mat-checkbox>
+          <div class="cms-dialog-grid">
+            <mat-form-field>
+              <mat-label>Zakładka w rejestrze</mat-label>
+              <mat-select [(ngModel)]="$any(entity).section">
+                <mat-option value="adoption">Do adopcji (z Króliczej Nory)</mat-option>
+                <mat-option value="resident">Stali mieszkańcy Nory</mat-option>
+                <mat-option value="outside">Spoza Nory</mat-option>
+                <mat-option value="adopted">Znalazły dom</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field><mat-label>Post na Facebooku (link)</mat-label><input matInput [(ngModel)]="$any(entity).facebookUrl" /></mat-form-field>
+          </div>
+          @if ($any(entity).section === 'adoption' || $any(entity).section === 'outside') {
+            <div class="cms-dialog-grid">
+              <mat-form-field>
+                <mat-label>Dostępny do adopcji od</mat-label>
+                <input matInput type="date" [(ngModel)]="$any(entity).availableFrom" />
+                <mat-hint>Puste = dostępny od razu</mat-hint>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>Dlaczego jeszcze nie teraz</mat-label>
+                <input matInput [(ngModel)]="$any(entity).availabilityNote" [attr.list]="'cms-availability-notes'" />
+                <mat-hint>np. za młody, w trakcie badań, czeka na kastrację</mat-hint>
+              </mat-form-field>
+              <datalist id="cms-availability-notes">
+                <option value="za młody"></option>
+                <option value="w trakcie badań"></option>
+                <option value="czeka na kastrację"></option>
+                <option value="w trakcie leczenia"></option>
+                <option value="kwarantanna"></option>
+              </datalist>
+            </div>
+          }
+          @if ($any(entity).section === 'adopted') {
+            <div class="cms-dialog-grid">
+              <mat-form-field><mat-label>Data adopcji</mat-label><input matInput type="date" [(ngModel)]="$any(entity).adoptedAt" /></mat-form-field>
+              <mat-form-field>
+                <mat-label>O nowym domu (publicznie)</mat-label>
+                <input matInput [(ngModel)]="$any(entity).adoptedNote" />
+                <mat-hint>np. „zamieszkał w Krakowie z dwiema króliczkami” – bez danych opiekunów</mat-hint>
+              </mat-form-field>
+            </div>
+          }
+          @if ($any(entity).section === 'adopted' || $any(entity).section === 'resident') {
+            <div class="cms-section-heading">
+              <h3>Co u nich słychać</h3>
+              <button mat-stroked-button type="button" (click)="addListingUpdate($any(entity))">Dodaj wieści</button>
+            </div>
+            @for (update of $any(entity).updates; track $index; let updateIndex = $index) {
+              <section class="cms-adoption-rabbit">
+                <div class="cms-dialog-grid">
+                  <mat-form-field><mat-label>Data</mat-label><input matInput type="date" [(ngModel)]="update.publishedAt" /></mat-form-field>
+                  <button mat-stroked-button type="button" (click)="chooseUpdateImage(update)">{{ update.image ? 'Zmień zdjęcie' : 'Dodaj zdjęcie' }}</button>
+                  <button mat-stroked-button type="button" (click)="removeListingUpdate($any(entity), updateIndex)">Usuń wieści</button>
+                </div>
+                <mat-form-field class="cms-dialog-wide"><mat-label>Treść</mat-label><textarea matInput rows="3" [(ngModel)]="update.body"></textarea></mat-form-field>
+                @if (update.image) {
+                  <div class="cms-rabbit-images">
+                    <figure>
+                      <app-image-focus-picker [src]="update.image.src" [alt]="update.image.alt" [x]="update.image.focusX" [y]="update.image.focusY" (focusChange)="update.image.focusX = $event.x; update.image.focusY = $event.y" />
+                      <button mat-stroked-button type="button" (click)="update.image = null">Usuń zdjęcie</button>
+                    </figure>
+                  </div>
+                }
+              </section>
+            }
+          }
           <div class="cms-section-heading">
             <h3>Króliki w ogłoszeniu</h3>
             <button mat-stroked-button type="button" (click)="addRabbit($any(entity))">Dodaj królika</button>
@@ -394,6 +461,18 @@
               </div>
               <h4>Opis królika</h4>
               <app-rich-text-editor [value]="rabbit.description ?? ''" (valueChange)="rabbit.description = $event" />
+              <div class="cms-dialog-grid">
+                <mat-form-field>
+                  <mat-label>Charakter (cechy po przecinku)</mat-label>
+                  <input matInput [ngModel]="(rabbit.traits ?? []).join(', ')" (ngModelChange)="rabbit.traits = splitTraits($event)" />
+                  <mat-hint>np. przytulas, łobuz, ciekawski</mat-hint>
+                </mat-form-field>
+                <mat-form-field><mat-label>Ulubiony przysmak</mat-label><input matInput [(ngModel)]="rabbit.favoriteTreat" /></mat-form-field>
+              </div>
+              <h4>Historia</h4>
+              <app-rich-text-editor [value]="rabbit.story ?? ''" (valueChange)="rabbit.story = $event" />
+              <h4>Ciekawostki</h4>
+              <app-rich-text-editor [value]="rabbit.funFacts ?? ''" (valueChange)="rabbit.funFacts = $event" />
               <div class="cms-section-heading">
                 <h4>Zdjęcia / slideshow</h4>
                 <button mat-stroked-button type="button" (click)="chooseRabbitImage(rabbit)">Dodaj z biblioteki</button>

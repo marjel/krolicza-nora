@@ -183,7 +183,19 @@ export interface AdoptionRabbit {
   homeTypes?: AdoptionHomeType[];
   seekingSince?: string | null;
   description: string;
+  story?: string;
+  traits?: string[];
+  funFacts?: string;
+  favoriteTreat?: string;
   images: CmsImage[];
+}
+
+export type AdoptionSection = 'adoption' | 'resident' | 'outside' | 'adopted';
+
+export interface AdoptionUpdate {
+  publishedAt: string;
+  body: string;
+  image: CmsImage | null;
 }
 
 export interface AdoptionListing {
@@ -195,6 +207,14 @@ export interface AdoptionListing {
   regionSlug?: string;
   contactEmail?: string;
   contactPhone?: string | null;
+  section?: AdoptionSection;
+  availableFrom?: string;
+  availabilityNote?: string;
+  adoptedAt?: string;
+  adoptedNote?: string;
+  facebookUrl?: string;
+  lastUpdateAt?: string | null;
+  updates?: AdoptionUpdate[];
   rabbits: AdoptionRabbit[];
   updatedAt: string | null;
 }

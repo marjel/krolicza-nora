@@ -84,7 +84,7 @@ export class ContentApiService {
   getAdoptions(): Observable<AdoptionsContent> {
     return this.getWithFallback<AdoptionsContent>('adoptions', {
       eyebrow: 'Adopcje',
-      title: 'Króliczki do adopcji',
+      title: 'Króliczki',
       body: 'Profile królików szukających odpowiedzialnych domów.',
       regions: [],
       listings: [],
@@ -206,7 +206,7 @@ export class ContentApiService {
       item('/dzialania/interwencje', 'Interwencje', 'Interventions', 'health_and_safety'),
     ]);
     const adoptions = section('/adopcje', 'Adopcje', 'Adoptions', 'favorite', [
-      withDefaults('/adopcje/kroliczki', 'Króliczki do adopcji', 'pets'),
+      withDefaults('/adopcje/kroliczki', 'Króliczki', 'pets'),
       withDefaults('/adopcje/kreator-opiekuna', 'Rejestracja opiekuna', 'person_add'),
     ]);
     const volunteering = section('/wolontariat', 'Wolontariat', 'Volunteering', 'diversity_3', [
