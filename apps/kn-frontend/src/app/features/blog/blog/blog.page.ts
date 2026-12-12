@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,13 +20,16 @@ import {
   ContentTagsComponent,
 } from '@krolicza-nora/ui';
 
-const BLOG_SELECTED_TAGS_STORAGE_KEY = 'krolicza-nora-blog-selected-tags-v3';
 type BlogSortMode = 'newest' | 'oldest';
 type BlogStatusFilter = 'all' | 'published' | 'drafts';
 
-interface StoredBlogTagSelection {
-  selected: string[];
-  known: string[];
+/**
+ * Tag filter: no tag picked shows every article; picking tags shows the articles
+ * that have at least one of them.
+ */
+export function filterArticlesByTags<T extends { tags?: { slug: string }[] | null }>(articles: T[], selected: string[]): T[] {
+  if (!selected.length) return articles;
+  return articles.filter((article) => selected.some((slug) => article.tags?.some((tag) => tag.slug === slug)));
 }
 
 @Component({
@@ -52,7 +55,6 @@ export class BlogPage {
   private readonly cmsRefresh = inject(CmsRefreshService);
   private readonly auth = inject(AuthStore);
   private readonly adminApi = inject(AdminApiService);
-  private tagsInitialized = false;
 
   protected readonly isAdmin = this.auth.canManageBlog;
   protected readonly statusFilter = signal<BlogStatusFilter>('all');
@@ -87,7 +89,7 @@ export class BlogPage {
       articles: [],
     },
   });
-  protected readonly selectedTags = signal<string[]>(this.readSelectedTags());
+  protected readonly selectedTags = signal<string[]>([]);
   protected readonly sortMode = signal<BlogSortMode>('newest');
   protected readonly pageSizeOptions = [6, 12, 20];
   protected readonly pageSize = signal(6);
@@ -107,11 +109,7 @@ export class BlogPage {
   protected readonly draftCount = computed(() =>
     this.content().articles.filter((article) => article.isPublished === false).length,
   );
-  protected readonly allTagSlugs = computed(() => this.availableTags().map((tag) => tag.slug));
   protected readonly filteredArticles = computed(() => {
-    const selected = this.selectedTags();
-    const allSlugs = this.allTagSlugs();
-    const allTagsSelected = allSlugs.length > 0 && allSlugs.every((slug) => selected.includes(slug));
     const status = this.isAdmin() ? this.statusFilter() : 'published';
 
     let articles = this.content().articles.filter((article) => {
@@ -120,10 +118,8 @@ export class BlogPage {
       return true;
     });
 
-    if (selected.length && !allTagsSelected && status !== 'drafts') {
-      articles = articles.filter((article) =>
-        selected.some((slug) => article.tags?.some((tag) => tag.slug === slug)),
-      );
+    if (status !== 'drafts') {
+      articles = filterArticlesByTags(articles, this.selectedTags());
     }
 
     return this.sortArticles(articles);
@@ -137,42 +133,21 @@ export class BlogPage {
     return this.filteredArticles().slice(start, start + this.pageSize());
   });
 
-  constructor() {
-    effect(() => {
-      const allSlugs = this.allTagSlugs();
-      if (this.tagsInitialized || !allSlugs.length) {
-        return;
-      }
-
-      const storedTags = this.readStoredSelectedTags();
-      const selected = storedTags === null ? allSlugs : this.mergeKnownTags(storedTags, allSlugs);
-
-      this.tagsInitialized = true;
-      this.setSelectedTags(selected);
-    });
-  }
-
   protected toggleTag(slug: string): void {
     const selected = this.selectedTags().includes(slug)
       ? this.selectedTags().filter((selectedSlug) => selectedSlug !== slug)
       : [...this.selectedTags(), slug];
 
-    this.setSelectedTags(selected);
+    this.selectedTags.set(selected);
     this.pageIndex.set(0);
   }
 
   /** Phones: the tag filter shows two rows until expanded. */
   protected readonly tagsExpanded = signal(false);
 
-  protected readonly allTagsSelected = computed(() => {
-    const selected = this.selectedTags();
-    const allSlugs = this.allTagSlugs();
-    return allSlugs.length > 0 && allSlugs.every((slug) => selected.includes(slug));
-  });
-
-  /** Toggles all tags: with everything selected it clears the selection, so one tag can be picked. */
-  protected selectAllTags(): void {
-    this.setSelectedTags(this.allTagsSelected() ? [] : this.allTagSlugs());
+  /** Clears the tag filter: every article is shown again. */
+  protected showAllTags(): void {
+    this.selectedTags.set([]);
     this.pageIndex.set(0);
   }
 
@@ -291,58 +266,6 @@ export class BlogPage {
     return new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' }).format(date);
   }
 
-  private setSelectedTags(tags: string[]): void {
-    const allSlugs = this.allTagSlugs();
-
-    this.selectedTags.set(tags);
-    this.storage?.setItem(BLOG_SELECTED_TAGS_STORAGE_KEY, JSON.stringify({
-      selected: tags,
-      known: allSlugs,
-    } satisfies StoredBlogTagSelection));
-  }
-
-  private readSelectedTags(): string[] {
-    return [];
-  }
-
-  private readStoredSelectedTags(): StoredBlogTagSelection | null {
-    const rawTags = this.storage?.getItem(BLOG_SELECTED_TAGS_STORAGE_KEY);
-    if (rawTags === null || rawTags === undefined) {
-      return null;
-    }
-
-    try {
-      const tags = JSON.parse(rawTags);
-      if (Array.isArray(tags)) {
-        const selected = tags.filter((tag): tag is string => typeof tag === 'string');
-        return { selected, known: selected };
-      }
-
-      if (tags && typeof tags === 'object') {
-        const selected = Array.isArray(tags.selected)
-          ? tags.selected.filter((tag: unknown): tag is string => typeof tag === 'string')
-          : [];
-        const known = Array.isArray(tags.known)
-          ? tags.known.filter((tag: unknown): tag is string => typeof tag === 'string')
-          : selected;
-        return { selected, known };
-      }
-
-      return null;
-    } catch {
-      this.storage?.removeItem(BLOG_SELECTED_TAGS_STORAGE_KEY);
-      return null;
-    }
-  }
-
-  private mergeKnownTags(storedTags: StoredBlogTagSelection, allSlugs: string[]): string[] {
-    const selected = storedTags.selected.filter((slug) => allSlugs.includes(slug));
-    const known = storedTags.known.filter((slug) => allSlugs.includes(slug));
-    const newSlugs = allSlugs.filter((slug) => !known.includes(slug));
-
-    return [...new Set([...selected, ...newSlugs])];
-  }
-
   protected articleDate(article: BlogArticleSummary): string {
     return article.publishedAt ?? article.updatedAt;
   }
@@ -358,9 +281,5 @@ export class BlogPage {
     if (!value) return 0;
     const date = new Date(value).getTime();
     return Number.isNaN(date) ? 0 : date;
-  }
-
-  private get storage(): Storage | null {
-    return typeof localStorage === 'undefined' ? null : localStorage;
   }
 }

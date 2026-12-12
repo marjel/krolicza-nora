@@ -89,7 +89,11 @@
     <section class="article-rating" aria-labelledby="article-rating-title">
       <div>
         <h2 id="article-rating-title">Jak oceniasz ten tekst?</h2>
-        <p>Średnia: {{ article().rating.average.toFixed(1) }} / 5 ({{ article().rating.count }})</p>
+        @if (article().rating.count) {
+          <p>Średnia: {{ article().rating.average.toFixed(1) }} / 5 ({{ article().rating.count }})</p>
+        } @else {
+          <p>Nikt jeszcze nie ocenił tego tekstu.</p>
+        }
       </div>
       @if (user()) {
         <div class="star-rating" aria-label="Twoja ocena">
@@ -100,7 +104,7 @@
           }
         </div>
       } @else {
-        <a class="article-login-link" routerLink="/konto">Zaloguj się, aby ocenić</a>
+        <a class="article-login-link" routerLink="/konto">Zaloguj się lub załóż konto, aby ocenić</a>
       }
     </section>
 
@@ -129,7 +133,7 @@
           <button mat-flat-button type="submit">Dodaj komentarz</button>
         </form>
       } @else {
-        <a class="article-login-link" routerLink="/konto">Zaloguj się, aby dodać komentarz</a>
+        <a class="article-login-link" routerLink="/konto">Zaloguj się lub załóż konto, aby dodać komentarz</a>
       }
     </section>
   </div>
