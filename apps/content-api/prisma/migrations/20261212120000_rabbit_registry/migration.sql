@@ -105,3 +105,14 @@ WHERE NOT EXISTS (
   SELECT 1 FROM `CmsSectionTranslation` existing
   WHERE existing.`sectionId` = section.`id` AND existing.`language` = t.`language`
 );
+
+-- The page lists residents and adopted rabbits too, so "Króliczki do adopcji" becomes "Króliczki".
+-- Only the untouched default label is renamed; a label already changed in the CMS stays.
+UPDATE `CmsMenuItem`
+SET `label` = 'Króliczki', `updatedAt` = NOW(3)
+WHERE `path` = '/adopcje/kroliczki' AND `label` = 'Króliczki do adopcji';
+
+UPDATE `CmsMenuItemTranslation` t
+JOIN `CmsMenuItem` m ON m.`id` = t.`menuItemId`
+SET t.`label` = 'Króliczki', t.`updatedAt` = NOW(3)
+WHERE m.`path` = '/adopcje/kroliczki' AND t.`language` = 'pl' AND t.`label` = 'Króliczki do adopcji';

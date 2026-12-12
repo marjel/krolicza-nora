@@ -492,7 +492,7 @@ export class CmsService {
 
       return {
         eyebrow: 'Adopcje',
-        title: this.isEnglish(language) ? 'Rabbits looking for homes' : 'Króliczki do adopcji',
+        title: this.isEnglish(language) ? 'Rabbits' : 'Króliczki',
         body: this.isEnglish(language)
           ? 'Adoption announcements can include one rabbit or bonded groups looking for one home.'
           : 'Ogłoszenie adopcyjne może zawierać jednego królika albo kilka królików szukających wspólnego domu.',
@@ -501,7 +501,7 @@ export class CmsService {
       };
     }, () => ({
       eyebrow: 'Adopcje',
-      title: this.isEnglish(language) ? 'Rabbits looking for homes' : 'Króliczki do adopcji',
+      title: this.isEnglish(language) ? 'Rabbits' : 'Króliczki',
       body: '',
       regions: this.fallbackAdoptionRegions(),
       listings: this.fallbackAdoptions(),

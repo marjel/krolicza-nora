@@ -157,7 +157,7 @@ const menu = [
   { key: 'article-home', parent: 'blog', label: 'Jak przygotowa\u0107 dom dla kr\u00f3lika', path: '/blog/jak-przygotowac-dom-dla-krolika', icon: 'article', area: 'MAIN' as const, position: 10 },
   { key: 'article-adoption', parent: 'blog', label: 'Odpowiedzialna adopcja', path: '/blog/odpowiedzialna-adopcja', icon: 'article', area: 'MAIN' as const, position: 20 },
   { key: 'adoptions', label: 'Adopcje/Pomoc', path: '/adopcje', icon: 'favorite', area: 'MAIN' as const, position: 30 },
-  { key: 'adoption-list', parent: 'adoptions', label: 'Kr\u00f3liczki do adopcji', path: '/adopcje/kroliczki', icon: 'pets', area: 'MAIN' as const, position: 10 },
+  { key: 'adoption-list', parent: 'adoptions', label: 'Kr\u00f3liczki', path: '/adopcje/kroliczki', icon: 'pets', area: 'MAIN' as const, position: 10 },
   { key: 'adoption-map', parent: 'adoptions', label: 'Wyszukiwarka na mapie', path: '/adopcje/mapa', icon: 'map', area: 'MAIN' as const, position: 20 },
   { key: 'guardian', parent: 'adoptions', label: 'Rejestracja opiekuna', path: '/adopcje/kreator-opiekuna', icon: 'person_add', area: 'MAIN' as const, position: 30 },
   { key: 'account', label: 'Konto', path: '/konto', icon: 'account_circle', area: 'UTILITY' as const, position: 10 },

@@ -145,7 +145,7 @@ export class BreadcrumbsComponent {
 
     const links = [...navigation.main, ...navigation.utility];
     const adoptionsLabel = this.findLabel(links, '/adopcje') ?? 'Adopcje/Pomoc';
-    const listingsLabel = this.findLabel(links, '/adopcje/kroliczki') ?? 'Kr\u00f3liczki do adopcji';
+    const listingsLabel = this.findLabel(links, '/adopcje/kroliczki') ?? 'Kr\u00f3liczki';
 
     return this.contentApi.getAdoption(slug).pipe(
       map((listing) => this.finalizeTrail(this.ensureHome([

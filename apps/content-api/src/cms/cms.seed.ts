@@ -30,7 +30,7 @@ export const navigation: { main: NavLink[]; utility: NavLink[] } = {
       path: '/adopcje',
       icon: 'favorite',
       children: [
-        { label: 'Króliczki do adopcji', path: '/adopcje/kroliczki', icon: 'pets' },
+        { label: 'Króliczki', path: '/adopcje/kroliczki', icon: 'pets' },
         { label: 'Wyszukiwarka na mapie', path: '/adopcje/mapa', icon: 'map' },
         { label: 'Kreator opiekuna', path: '/adopcje/kreator-opiekuna', icon: 'favorite' },
       ],

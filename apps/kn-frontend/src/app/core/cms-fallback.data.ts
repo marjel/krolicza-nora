@@ -47,7 +47,7 @@ export const fallbackNavigation: NavigationContent = {
       path: '/adopcje',
       icon: 'favorite',
       children: [
-        { label: 'Kr\u00f3liczki do adopcji', path: '/adopcje/kroliczki', icon: 'pets' },
+        { label: 'Kr\u00f3liczki', path: '/adopcje/kroliczki', icon: 'pets' },
         { label: 'Rejestracja opiekuna', path: '/adopcje/kreator-opiekuna', icon: 'person_add' },
       ],
     },
